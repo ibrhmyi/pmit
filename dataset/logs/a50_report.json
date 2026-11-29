@@ -1,0 +1,62 @@
+{
+ "control_of": {
+  "control_rows_v121": 56398,
+  "control_rows_v130": 56399,
+  "same_attachment": 47559,
+  "attachment_differs_or_new": 8840
+ },
+ "rows_compared": 26768,
+ "rows_only_v121": 2268,
+ "rows_only_v130": 2261,
+ "prior_markets_changed": 0,
+ "prior_net_long_win_rate_changed": 623,
+ "max_abs_win_rate_change": 0.028571428571428525,
+ "band_assignments_changed": 0,
+ "band_changes": [],
+ "changed_by_role": {
+  "control_other_side_large_buyer": 420,
+  "control_same_side": 203
+ },
+ "changed_by_design": [
+  {
+   "t_news_version": "day",
+   "control_design": "age_matched",
+   "n": 38
+  },
+  {
+   "t_news_version": "day",
+   "control_design": "open",
+   "n": 100
+  },
+  {
+   "t_news_version": "day",
+   "control_design": "standard",
+   "n": 107
+  },
+  {
+   "t_news_version": "day",
+   "control_design": "winrate_matched",
+   "n": 35
+  },
+  {
+   "t_news_version": "precise",
+   "control_design": "age_matched",
+   "n": 47
+  },
+  {
+   "t_news_version": "precise",
+   "control_design": "open",
+   "n": 139
+  },
+  {
+   "t_news_version": "precise",
+   "control_design": "standard",
+   "n": 129
+  },
+  {
+   "t_news_version": "precise",
+   "control_design": "winrate_matched",
+   "n": 28
+  }
+ ]
+}

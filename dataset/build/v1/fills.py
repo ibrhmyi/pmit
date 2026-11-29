@@ -104,6 +104,7 @@ c.sql(f"""COPY (SELECT 'placebo' market_set, {sel} FROM ({LEG.format(src="read_p
 print("placebo", c.sql(f"SELECT count(*) FROM '{OUT}/fills_placebo.parquet'").fetchall(), flush=True)
 # twin markets (A22): Polymarket-v1 pass over the twins only (layer B9 of build/hf_pass_v9.py)
 TW_API = f" UNION ALL SELECT * FROM read_parquet('{API}/t_*.parquet')" if glob.glob(os.path.join(API, "t_*.parquet")) else ""  # A53
+c.sql("SET threads=2")  # A53: the twin sort with the Data API union needs less parallelism to fit the memory limit
 c.sql(f"""COPY (SELECT 'twin' market_set, {sel} FROM ({LEG.format(src="read_parquet('" + WORK + "/B9/*.parquet', union_by_name=true)")}{TW_API})
           WHERE condition_id IN (SELECT v FROM tm) AND condition_id NOT IN (SELECT v FROM cm)
           ORDER BY condition_id, ts, leg_id) TO '{OUT}/fills_twin.parquet' (FORMAT parquet, COMPRESSION zstd, ROW_GROUP_SIZE 500000)""")

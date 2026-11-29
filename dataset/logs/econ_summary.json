@@ -58,37 +58,37 @@
   "wallets": 771714
  },
  "twin": {
-  "legs": 12916368,
-  "sell_legs": 6458184,
-  "inferred": 2526703,
+  "legs": 13385415,
+  "sell_legs": 6551965,
+  "inferred": 2532956,
   "inferred_maker": 54321,
   "inferred_taker": 2472382,
-  "partial": 78001,
+  "partial": 78217,
   "iterations": [
-   465364,
-   438440,
-   482822,
-   872371,
-   488779,
-   442021,
-   454835,
-   334269,
-   415012,
-   584108,
-   401887,
-   446248,
-   609748,
-   355511,
-   643223,
-   755113
+   465860,
+   441017,
+   483053,
+   875829,
+   492970,
+   442439,
+   455336,
+   334773,
+   415276,
+   584874,
+   402166,
+   448420,
+   610042,
+   355659,
+   645212,
+   756887
   ],
-  "wallets_changed": 425479,
+  "wallets_changed": 425657,
   "markets_no_complement": 0,
-  "wallets": 594001
+  "wallets": 622732
  },
  "label_other": {
-  "legs": 67024,
-  "sell_legs": 27593,
+  "legs": 66912,
+  "sell_legs": 27591,
   "inferred": 6948,
   "inferred_maker": 0,
   "inferred_taker": 6948,
@@ -112,7 +112,7 @@
    1841
   ],
   "wallets_changed": 87,
-  "markets_no_complement": 746,
+  "markets_no_complement": 745,
   "wallets": 107
  }
 }
