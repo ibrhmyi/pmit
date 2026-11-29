@@ -263,6 +263,10 @@ def t2(data, splits, version, lset, tune, quick, design="standard", same_side_on
     e["use_tr"] = pd.Series(owner).isin(ep_tr).values; e["use_ev"] = pd.Series(owner).isin(ep_ev).values
     e = e[e.use_tr | e.use_ev]
     # A44: a control (case, market, token, wallet) matched to several episodes counts once
+    # coverage counted before the A44 dedup (v1.3.0 fix: counting after it undercounted episodes with a same-side control, 44 vs 122 of 140)
+    _s = e[e.role == "suspected"]
+    cov_pre = dict(n_episodes=int(_s.episode_id.nunique()), n_episodes_with_same_side=int(_s.episode_id.isin(set(e[e.role == "control_same_side"].control_of)).sum()),
+                   n_control_rows_before_dedup=int((e.role != "suspected").sum()))
     k = ["case_id", "condition_id", "asset_id", "wallet"]; ctl = e[e.role != "suspected"]
     fl = ctl.groupby(k)[["use_tr", "use_ev"]].transform("max")
     ctl = ctl.assign(use_tr=fl.use_tr.values, use_ev=fl.use_ev.values).drop_duplicates(k)
@@ -276,8 +280,7 @@ def t2(data, splits, version, lset, tune, quick, design="standard", same_side_on
     res = run_task(e, T2_FEATURES, auc_cw, std, "gate1_score", "account_age_days_at_first_buy", tune, 10**9, np.random.default_rng(SEED), "T2")
     ev = e[e.use_ev]
     sus = e[e.role == "suspected"]; ctl = e[e.role != "suspected"]
-    cov = dict(n_episodes=int(sus.episode_id.nunique()), n_episodes_with_same_side=int(e[e.role == "control_same_side"].control_of.nunique()),
-               n_control_rows=int(len(ctl)), n_relaxed_band_control_rows=int(ctl.relaxed_band.sum()) if "relaxed_band" in ctl else 0,
+    cov = dict(cov_pre, n_control_rows=int(len(ctl)), n_relaxed_band_control_rows=int(ctl.relaxed_band.sum()) if "relaxed_band" in ctl else 0,
                n_episodes_relaxed_band=int(ctl[ctl.relaxed_band == True].control_of.nunique()) if "relaxed_band" in ctl else 0)  # noqa: E712
     res.update(control_design=design, same_side_only=same_side_only, a52=a52, train_label=tr, coverage=cov, n_rows_eval=int(len(ev)), n_pos_eval=int(ev.y.sum()),
                won_post_rate_by_role={k: round(float(v), 4) for k, v in ev.groupby("role").won_post.mean().items()},
