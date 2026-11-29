@@ -1,5 +1,17 @@
 # Changelog
 
+## v1.3.0 (2026-11-29, run 12): pre-registered amendments A50-A54
+- A53: twins for case markets after the tape end. A dated Gamma snapshot (1,025,621 closed events ending after 2026-04-28 11:00:40 UTC; SHA-256 per page in `logs/gamma_snapshot_20261129.csv`) and a tag-to-category map committed before any selection (`data/gamma_tag_map.csv`: 3,074 tags, 533 mapped, 2,541 unmapped). 305 twins for 61 of the 127 in-scope case markets (Ballon d'Or 19, World Cup 37, Nvidia 4, MicroStrategy 1); 65 in-scope rows have zero volume in their cached Gamma record and stay unmatched, 1 had no eligible twin; 76 case markets missing from the tape that ended inside it are outside A53 and stay unmatched. Twin fills from the Data API (469,047 legs; raw pulls snapshotted with SHA-256 in `logs/data_api_snapshot_20261129.csv`). New column `twin_markets.category_source`.
+- A50: deterministic outcome labels in the episode-history join. No `n_prior_markets` cell changed; 623 `prior_net_long_win_rate` cells changed (all control rows, at most 0.029); no A33 win-rate band changed (`logs/a50_report.json`, `logs/a50_changes.csv`).
+- A51: a fold is evaluable only with at least 5 positives of its label set; every fold is reported with n+ and `evaluable`, and ranges use evaluable folds only.
+- A52: headline T2 tasks `T2s_same_side`, `T2w_same_side`, `T2open_same_side` keep only alleged episodes with a same-side control; `T2s`, `T2w`, `T2open` become secondary.
+- A54: no time split for the alleged-position tasks; kept for the wallet-level results and for T3/T3b over all matched case markets.
+- Owner decisions (2026-11-29): CL0079 unchanged, the A48 ceasefire cut kept, the strict column kept with n+ per fold.
+- **Correction of v1.2.1 and v1.2.2:** the statement "only 44 of 140 alleged episodes have a same-side control in T2s (39 in T2w)" in the v1.2.1 report, the v1.2.2 card and A52's rationale was a counting error (the benchmark counted after deduplicating repeated controls). The true counts are 122 of 140 (age-matched), 117 (win-rate-matched) and 135 (open); the counter is fixed (note to A52).
+- Reproducibility: the case-market fill parts (Data API part included), the placebo parts and the tape twin part are byte-identical to v1.2.1; both known answers match exactly. Control selection is not reproducible run to run (seeded sampling over an unordered query; 21% of control rows differed between two back-to-back runs): recorded in the run-12 report as a v1.4 proposal, not changed here.
+- `release_safe/scripts/rebuild_data_api_fills.py` also rebuilds the A53 twin fills, and skips twin markets in the labelled-wallet pull as `fills.py` does.
+- EXTRACTION: 17 claims carry extractor `claude` with no recorded version.
+
 ## v1.2.2 (2026-11-28): docs only
 No data table, benchmark result or rule changed; tables, fills and `baselines.json` are byte-identical to v1.2.1 (their SHA-256 in `MANIFEST.json` are unchanged).
 - Dataset card: the benchmark target is `label_<set> & is_alleged_position`; `label_*` is also true on `labelled_other_position` rows. The leftover "mean ± SD" wording is gone (every cell is a range of fold values). n+ per strict fold, with folds under 5 positives marked not evaluable (strict has 2 evaluable folds in the headline tasks). 114 of 140 `label_standard` alleged positives sit in one group, which is why the time split is empty; the time split is retired for the alleged-position tasks. Only 44 of 140 alleged episodes have a same-side control in T2s.
