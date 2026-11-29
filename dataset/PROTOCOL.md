@@ -462,3 +462,9 @@ Minutes with no fills are left out. The table covers the outcome token of each m
 **A54. Time split retired for the A35 tasks.** The A15/A37 time split is no longer computed or reported for tasks whose positives are alleged positions (A35): in v1.2.1 its test groups hold no alleged positive for any label set, because the group holding 114 of 140 `label_standard` alleged positives (`bubblemaps-military-cluster`, the Iran strike plus the ceasefire cases) is dated by its first claim, 2026-02-28. It is kept for the wallet-level secondary results, where its test groups have positives. A37's group construction is unchanged.
 
 *Open question for v1.3 (no rule change).* A35.1 (1) excludes daily "on <date>" markets from event-level mappings. CL0079 names the 2024-10-01 strike and a Yes side, but the only same-event market is the daily "Iran strike on Israel today?" market, so CL0079 has no `claim_positions` row (`logs/claim_positions_audit.csv`). A35.1 and CL0079 stay as they are; whether a daily market should map when it is an event's only market is to be decided before v1.3 is computed.
+
+**Owner decisions (2026-11-29, before v1.3.0 is computed).**
+- CL0079 / A35.1: unchanged. Daily "on <date>" markets stay excluded from event-level mappings even when they are an event's only market; CL0079 keeps no `claim_positions` row. The v1.3 open question is closed.
+- A48's effect through A36 is kept: the cut of "US x Iran ceasefire by March 31?" stays at 2026-03-24 00:00 UTC (source case `us-iran-ceasefire-2026-03`).
+- The `label_strict` column stays in the card, as per-fold values with n+ (A51 marks which folds are evaluable).
+- EXTRACTION.md records that 17 claims carry extractor `claude` with no recorded version; claims are not edited to fix this.
