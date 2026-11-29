@@ -101,7 +101,7 @@ if MODE == "winrate_matched":  # A33: prior win-rate band, computed as episodes.
         c.sql(f"""CREATE OR REPLACE TABLE pm AS
             WITH p AS (SELECT wallet, condition_id, asset_id, min(first_ts) fts, sum(buy_shares) bs, sum(sell_shares) ss
                        FROM read_parquet('{WORK}/P/*.parquet') WHERE hash(wallet) % {NB} = {bkt} AND wallet IN (SELECT DISTINCT wallet FROM qb) GROUP BY 1, 2, 3),
-                 r AS (SELECT asset_id, condition_id, any_value(outcome_label) ol, any_value(winning_outcome_label) wl, any_value(resolution_status) st
+                 r AS (SELECT asset_id, condition_id, min(outcome_label) ol, min(winning_outcome_label) wl, min(resolution_status) st  -- A50: deterministic
                        FROM '{OUT0}/hf_market_catalog.parquet' GROUP BY 1, 2)
             SELECT p.wallet, p.condition_id, p.fts, CASE WHEN r.st = 'resolved' AND r.wl IS NOT NULL AND p.bs > p.ss THEN (r.ol = r.wl)::INT END win
             FROM p LEFT JOIN r ON r.asset_id = p.asset_id AND r.condition_id = p.condition_id""")
@@ -237,7 +237,7 @@ X = X.merge(wl, on="wallet", how="left")
 X["account_age_days_at_first_buy"] = (X["first_buy_ts_f"] - secs(X["first_fill_utc"])) / 86400
 hist = c.sql(f"""WITH p AS (SELECT wallet, condition_id, asset_id, min(first_ts) fts, sum(buy_shares) bs, sum(sell_shares) ss
                   FROM read_parquet('{WORK}/P/*.parquet') WHERE wallet IN (SELECT DISTINCT wallet FROM er) GROUP BY 1, 2, 3),
-                 r AS (SELECT asset_id, condition_id, any_value(outcome_label) ol, any_value(winning_outcome_label) wl, any_value(resolution_status) st
+                 r AS (SELECT asset_id, condition_id, min(outcome_label) ol, min(winning_outcome_label) wl, min(resolution_status) st  -- A50: deterministic
                        FROM '{OUT0}/hf_market_catalog.parquet' GROUP BY 1, 2)
   SELECT er.row_id, count(DISTINCT p.condition_id) prior_markets,
          avg(CASE WHEN r.st = 'resolved' AND r.wl IS NOT NULL AND p.bs > p.ss THEN (r.ol = r.wl)::INT END) prior_net_long_win_rate
