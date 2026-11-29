@@ -1,6 +1,6 @@
-# PMITC v1.2.2 benchmark tasks (results unchanged from v1.2.1)
+# PMITC v1.3.0 benchmark tasks
 
-Rules: PROTOCOL A15, A23, A26, A27, A29, A32, A33, A34-A34.2, A35, A37, A44 and A46. Run `python3 pmitc_bench.py` (writes `baselines.json`, seed 192; several hours with gradient-boosting tuning on 4 CPUs) or `python3 pmitc_bench.py --quick`; `notebooks/03_benchmarks.ipynb` shows the results.
+Rules: PROTOCOL A15, A23, A26, A27, A29, A32, A33, A34-A34.2, A35, A37, A44, A46, A51, A52, A53 and A54. Run `python3 pmitc_bench.py` (writes `baselines.json`, seed 192; several hours with gradient-boosting tuning on 4 CPUs) or `python3 pmitc_bench.py --quick`; `notebooks/03_benchmarks.ipynb` shows the results.
 
 Labels are allegations by named sources. Positives are sparse and clustered: 74 of the 119 `label_broad` wallets come from two cases (52 Feb-28 2026 Iran strike, 22 KPMG), and 87 are cluster members linked by money flows. Every task therefore runs on three nested label sets (`label_strict` ⊆ `label_standard` ⊆ `label_broad`, A20) and every metric is reported per fold, per case and case-weighted. **Training and evaluation labels (A26):** every model is trained on `label_standard` (the main training label; `label_broad` for its own column) and scored on the label set of the column; `label_strict` is evaluation-only and is never used to fit or tune. In an evaluation on a smaller set, documented wallets outside the set are dropped from the test rows (neither positive nor negative). `label_strict` requires a buy before the market's precise news time; `wallets.strict_no_prenews` marks the wallets that meet the rest of the rule without one.
 
@@ -10,7 +10,11 @@ Labels are allegations by named sources. Positives are sparse and clustered: 74 
 
 **Economic view (A34-A34.2):** T1 candidates are directional pre-news positions (`is_directional_position`): sells of tokens never held are read as buys of the other token, and full sets are netted out. Episodes and controls follow the same rule.
 
-**Few folds (A32):** a task and label set with fewer than 6 leave-one-group-out folds is summarised by its fold values with min and max only (`reporting = per_fold_only_A32`); no mean, SD or single headline number. This applies to every `label_strict` result.
+**Evaluable folds (A51):** a fold is evaluable for a label set only if its test part holds at least 5 positives of that set (alleged positions; for T3, case markets with an alleged position). Every fold is reported with its value, `n_test_positives` and `evaluable`; `loco_min`, `loco_max`, `n_loco_folds` (evaluable) and any mean use evaluable folds only (`n_loco_folds_all` counts all).
+
+**No time split for the alleged-position tasks (A54):** the A15/A37 time split had no alleged positive in its test groups, so it is not computed for them; it is kept for the wallet-level secondary results and for T3/T3b over all matched case markets.
+
+**Few folds (A32):** a task and label set with fewer than 6 evaluable leave-one-group-out folds is summarised by its fold values with min and max only (`reporting = per_fold_only_A32`); no mean, SD or single headline number. This applies to every `label_strict` result.
 
 News times are per market (A25): `positions.t_cut_ts` is the market's own cut (scheduled start, deadline or case time, `markets.t_news_market_method`).
 
@@ -26,7 +30,8 @@ News times are per market (A25): `positions.t_cut_ts` is the market's own cut (s
 - `logistic_regression`: standardised, L2, C = 1.
 - `gradient_boosting_tuned`: HistGradientBoosting tuned by inner leave-cases-out CV on the training cases (grid in `baselines.json`), precise version only. Flagged `below_prevalence` when it scores under the prevalence baseline.
 
-## Headline tasks: selection-controlled (A27)
+## Headline tasks: selection-controlled (A27, A52)
+- **T2s_same_side, T2w_same_side, T2open_same_side (A52, headline T2).** As T2s, T2w and T2-open, but only alleged episodes with at least one same-side control are kept (with all their controls); `a52` in `baselines.json` gives the episodes kept and dropped per design and label set. Without this, most alleged episodes were compared only with other-side buyers, who all lost. T2s, T2w and T2-open on all alleged episodes are secondary from v1.3.0.
 Sources flag large bets on fresh wallets; T1 and T2 partly reward learning that selection rule. The headline tasks remove it by design.
 - **T1s, size-banded ranking.** As T1, but each case market's candidates are only the pre-news buyers whose `buy_usdc_pre` lies within [0.5 × smallest, 2 × largest] positive in that market. Size alone no longer separates the classes. Metric: per-market AP, case-weighted.
 - **T2s, age-matched episodes.** As T2, with controls from `episodes` rows of `control_design = age_matched`: controls also share the episode's account-age band (`lt_1d`, `1_7d`, `7_30d`, `30_180d`, `ge_180d`, `unknown`; never relaxed). Metric: AUC, case-weighted.

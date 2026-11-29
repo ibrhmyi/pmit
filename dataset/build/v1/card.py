@@ -20,13 +20,23 @@ n_exact = int((exact != "day_fallback").sum())
 fmt = lambda x: "n/a" if x is None else f"{x:.3f}"
 
 
+HEAD = ["T1s", "T2s_same_side", "T2w_same_side", "T2open_same_side"]  # A52
+SEC = ["T2s", "T2w", "T2open", "T1", "T2", "T3", "T3b"]
+TASKS = [("T1s", "AP"), ("T2s_same_side", "AUC"), ("T2w_same_side", "AUC"), ("T2open_same_side", "AUC"), ("T2s", "AUC"), ("T2w", "AUC"),
+         ("T2open", "AUC"), ("T1", "AP"), ("T2", "AUC"), ("T3", "AUC"), ("T3b", "AUC")]
+MINP = B["min_test_positives"]  # A51
+
+
 def cell(task, s, model):
+    """A51: range over evaluable folds only; (evaluable of all folds); A54: no time split for these tasks."""
     r = B["precise"][s][task]["summary"].get(model)
-    if not r or r.get("loco_min") is None:
+    if not r:
         return "n/a"
-    if r.get("reporting") == "per_fold_only_A32":  # A32: fewer than 6 folds -> range of fold values only
-        return f"folds {fmt(r['loco_min'])}-{fmt(r['loco_max'])} ({r['n_loco_folds']}) / {fmt(r['time_split'])}"
-    return f"{fmt(r['loco_mean'])} ± {fmt(r['loco_sd'])} ({r['n_loco_folds']}) / {fmt(r['time_split'])}"
+    if r.get("loco_min") is None:
+        return f"no evaluable fold (0 of {r['n_loco_folds_all']})"
+    if r.get("reporting") == "per_fold_only_A32":  # A32 on the evaluable folds
+        return f"{fmt(r['loco_min'])}-{fmt(r['loco_max'])} ({r['n_loco_folds']} of {r['n_loco_folds_all']})"
+    return f"{fmt(r['loco_mean'])} ± {fmt(r['loco_sd'])} ({r['n_loco_folds']} of {r['n_loco_folds_all']})"
 
 
 XU = B["excluded_unreliable"]
@@ -34,48 +44,46 @@ EC = json.load(open(os.path.join(D, "logs", "econ_positions_compare.json")))  # 
 ec = lambda ms: f"{EC[ms + '/precise']['all']['directional_econ_only_share']:.0%}"
 LBL = pd.read_csv(os.path.join(D, "logs", "econ_labelled_prenews.csv"))
 n_std_dir = int(LBL[LBL.label_standard.astype(str).str.lower() == "true"].econ_pre.sum())
-# Maduro strict fold (one positive): tasks where logistic regression ranks the wallet below all its controls
-MAD = sorted(t for t in ["T1s", "T2s", "T2w", "T2open", "T1", "T2"] if B["precise"]["label_strict"][t]["summary"].get("logistic_regression", {}).get("fold_values", {}).get("loco:maduro-2026-01") == 0.0)
-MAD_TXT = (f"- In the strict leave-one-case-out fold for Maduro (one positive: the wallet in the charged, E2 case), logistic regression ranks that wallet below all of its matched controls (AUC 0.0 in {', '.join(MAD)}): the pattern learned from the cluster-heavy training cases does not match the strongest-evidence case."
-           if MAD else "- In the strict Maduro fold (one positive), results rest on a single wallet; see the per-fold values in `baselines.json`.")
-
-
+MAD_TXT = "- In the strict Maduro fold (one positive), results rest on a single wallet; under A51 that fold is not evaluable (its value is still listed in `baselines.json`)."
 A35 = json.load(open(os.path.join(D, "logs", "a35_report.json")))["precise"]  # build/v1/a35_report.py
 a35l = A35["label_sets"]
-HEAD = ["T1s", "T2s", "T2w", "T2open"]
-nf = {s: {t: B["precise"][s][t]["summary"].get("logistic_regression", {}).get("n_loco_folds", 0) for t in HEAD} for s in ["label_strict", "label_standard", "label_broad"]}
-sf = sorted(set(nf["label_strict"].values()))
-STRICT_FOLDS = (f"**`label_strict` has fewer than 4 usable leave-one-group-out folds** ({', '.join(f'{t}: {nf['label_strict'][t]}' for t in HEAD)} leave-one-group-out folds, of which 2 are evaluable, see below; the time split is empty): strict results are anecdotal, one fold can move the range by more than any model difference, and no strict number should be read as a detector's accuracy."
-                if max(sf) < 4 else f"`label_strict` has {', '.join(f'{t}: {nf['label_strict'][t]}' for t in HEAD)} usable leave-one-group-out folds; below 6 folds results are per fold only (A32).")
-few = [s_ for s_ in ["label_standard", "label_broad"] if max(nf[s_].values()) < 6]
-FEW_TXT = (f" With alleged positions as positives (A35) and whole groups as folds (A37), {' and '.join(f'`{x}`' for x in few)} also have fewer than 6 folds ({', '.join(f'{x}: {max(nf[x].values())}' for x in few)}), so **every cell is a range of fold values**." if few else "")
-ts_none = all(B["precise"][s_][t]["summary"].get("logistic_regression", {}).get("time_split") is None for s_ in nf for t in HEAD)
-TS_TXT = ""  # v1.2.2: written after the concentration values below
-# v1.2.2 docs: target note, strict n+ per fold, group concentration, empty time split, T2 coverage
 _ep = rp("episodes"); _lo = _ep[_ep.role == "labelled_other_position"]
 _lo_ps = _lo[(_lo.t_news_version == "precise") & (_lo.control_design == "standard")]
 LO_STD_ALL, LO_STD_PS = int(_lo.label_standard.sum()), int(_lo_ps.label_standard.sum())
 _lost = _lo_ps[_lo_ps.won_post == False]  # noqa: E712
 LOST_N, LOST_STD, LOST_BROAD, LOST_STRICT = len(_lost), int(_lost.label_standard.sum()), int(_lost.label_broad.sum()), int(_lost.label_strict.sum())
-MIN_EVAL = 5  # docs-only marking; A51 pre-registers it as a rule for v1.3
-def _npos(s_, t):
-    return {f: v["n_test_positives"] for f, v in B["precise"][s_][t]["folds"].items() if f.startswith("loco:")}
-STRICT_NPOS = "\n".join(f"- {t}: " + "; ".join(f"`{f}` n+={n}" + ("" if n >= MIN_EVAL else " (**not evaluable**)") for f, n in _npos("label_strict", t).items())
-                        + f" ({sum(n >= MIN_EVAL for n in _npos('label_strict', t).values())} evaluable)" for t in ["T1s", "T2s", "T2w", "T2open", "T1", "T2", "T3", "T3b"])
-N_EVAL_STRICT = sorted({sum(n >= MIN_EVAL for n in _npos("label_strict", t).values()) for t in HEAD})
+
+
+def _folds(s_, t):
+    return {f: v for f, v in B["precise"][s_][t]["folds"].items() if f.startswith("loco:")}
+
+
+def npos_line(s_, t):
+    F = _folds(s_, t)
+    return (f"- {t}: " + "; ".join(f"`{f}` n+={v['n_test_positives']}" + ("" if v["evaluable"] else " (not evaluable)") for f, v in F.items())
+            + f" ({sum(v['evaluable'] for v in F.values())} evaluable)")
+
+
+NEV = {s_: {t: sum(v["evaluable"] for v in _folds(s_, t).values()) for t in HEAD} for s_ in ["label_strict", "label_standard", "label_broad"]}
+STRICT_NPOS = "\n".join(npos_line("label_strict", t) for t, _ in TASKS)
+STD_NPOS = "\n".join(npos_line("label_standard", t) for t in HEAD)
 _SPL = pd.read_csv(os.path.join(REL, "benchmarks", "splits.csv"))
-_std_npos = _npos("label_standard", "T2s"); BIG_G = max(_std_npos, key=_std_npos.get); BIG_N = _std_npos[BIG_G]; BIG_G = BIG_G[5:]
+_std_npos = {f: v["n_test_positives"] for f, v in _folds("label_standard", "T2s").items()}
+BIG_G = max(_std_npos, key=_std_npos.get); BIG_N = _std_npos[BIG_G]; BIG_G = BIG_G[5:]
 STD_POS = B["precise"]["label_standard"]["T2s"]["n_pos_eval"]
 BIG_CASES = sorted(_SPL[_SPL.group_id == BIG_G].case_id); BIG_DATE = _SPL[_SPL.group_id == BIG_G].group_first_claim_date.iloc[0]
-COV = {t: B["precise"]["label_standard"][t]["coverage"] for t in ["T2s", "T2w"]}
+A52 = {(s_, t): B["precise"][s_][t]["a52"] for s_ in ["label_strict", "label_standard", "label_broad"] for t in HEAD[1:]}
+A52_TXT = "; ".join(f"{t.replace('_same_side', '')}: {A52[('label_standard', t)]['kept']} kept, {A52[('label_standard', t)]['dropped']} dropped (strict {A52[('label_strict', t)]['kept']}/{A52[('label_strict', t)]['dropped']})" for t in HEAD[1:])
 ea = claims[claims.claim_timing == "ex_ante"]; eaw = ea[ea.alleged_side_won.notna()]
 ea_full = eaw[eaw.claim_day_contains_resolution == False]  # noqa: E712  (A49)
 TW_CM = int(tw[tw.twin_id.notna()].case_condition_id.nunique())
+TW53 = tw[(tw.category_source == "gamma_tag_map_A53") & tw.twin_id.notna()]
 bench_rows = []
-for task, metric in [("T1s", "AP"), ("T2s", "AUC"), ("T2w", "AUC"), ("T2open", "AUC"), ("T1", "AP"), ("T2", "AUC"), ("T3", "AUC"), ("T3b", "AUC")]:
+for task, metric in TASKS:
     for model in ["prevalence", "gate1_rule", "account_age_heuristic", "logistic_regression", "gradient_boosting_tuned"]:
         if model in B["precise"]["label_strict"][task]["summary"] or model in B["precise"]["label_standard"][task]["summary"]:
-            bench_rows.append(f"| {task} | {metric} | {model} | " + " | ".join(cell(task, s, model) for s in ["label_standard", "label_strict", "label_broad"]) + " |")
+            tag = "headline" if task in HEAD else "secondary"
+            bench_rows.append(f"| {task} ({tag}) | {metric} | {model} | " + " | ".join(cell(task, s_, model) for s_ in ["label_standard", "label_strict", "label_broad"]) + " |")
 yaml_cfg = []
 for t in TABLES:
     files = "data/fills_part*.parquet" if t == "fills" else f"data/{t}.parquet"
@@ -93,7 +101,7 @@ configs:
 {chr(10).join(yaml_cfg)}
 ---
 
-# PMITC v1.2.2: Prediction-Market Informed-Trading Casebook
+# PMITC v1.3.0: Prediction-Market Informed-Trading Casebook
 
 PMITC is a source-traced register of **publicly documented, suspected** informed trading on prediction markets (Polymarket and Kalshi): {len(cases)} cases and {len(claims)} claims from courts, regulators, platforms, researchers, journalists and on-chain analysts, each graded E1 (adjudicated) to E6 (rule-based screen), joined to the trades. For every case market it ships every fill, every buyer before the news, matched controls, hard negatives, same-category "twin" markets and placebo markets where nobody can know the outcome early, so that detection methods can be trained and tested honestly. **Every label is an allegation by a named source ("flagged by <source>"), not a finding.** No table contains a personal name.
 
@@ -137,28 +145,29 @@ Every time-dependent table exists for two cut times (`t_news_version`): `day` an
 
 **`t_news_reliable` (A29, A29.1).** A market whose cut came from the deadline rule (a coarse case date and nothing better for that market) has no trustworthy cut: `t_news_reliable = false` (the deadline time is kept as `markets.t_news_deadline_rule_utc`). Sourced exact times and checked scheduled starts are reliable; markets that fall back to the case date keep `true` (their cut is the start of the documented period, earlier than the news). **Default analyses and every benchmark use `t_news_reliable = true` only.** This removes {XU['n_markets']} of {XU['n_markets_total']} markets: whole cases {", ".join(f"`{c}`" for c in XU['cases_fully_removed'])}; part of {", ".join(f"`{c}`" for c in XU['cases_partly_removed'])}. Of the documented wallets with a pre-news position it keeps {XU['positives']['label_strict']['kept']} of {XU['positives']['label_strict']['with_prenews_position']} strict, {XU['positives']['label_standard']['kept']} of {XU['positives']['label_standard']['with_prenews_position']} standard and {XU['positives']['label_broad']['kept']} of {XU['positives']['label_broad']['with_prenews_position']} broad.
 
-## Benchmarks (PROTOCOL A23, A26, A27, A29, A32, A33, A34; `benchmarks/`)
+## Benchmarks (PROTOCOL A23, A26, A27, A29, A32-A35, A37, A51, A52, A54; `benchmarks/`)
 
-Leave-one-group-out over connected case groups (A37: cases sharing a market or Gamma event are one group) with at least 3 `label_standard` wallets, plus a time split by group (test = groups first claimed on or after 2026-03-01). Positives are alleged positions (A35). Only `t_news_reliable = true` markets (A29) and directional pre-news positions in the economic view (A34-A34.2). Cells: the range of leave-one-group-out fold values, "folds min-max (number of folds) / time split" (A32: below 6 folds there is no mean, SD or single number); precise news times; seed 192; per-fold values are in `baselines.json`.{FEW_TXT}{TS_TXT} {STRICT_FOLDS} Models train on `label_standard` (`label_broad` for its own column); the `label_strict` column scores the same models on strict positives.
+Leave-one-group-out over connected case groups (A37: cases sharing a market or Gamma event are one group) with at least 3 `label_standard` wallets. Positives are alleged positions (A35): the target is `label_<set> & is_alleged_position`. Only `t_news_reliable = true` markets (A29) and directional pre-news positions in the economic view (A34-A34.2). Precise news times; seed 192. Models train on `label_standard` (`label_broad` for its own column); the `label_strict` column scores the same models on strict positives.
 
-**Headline tasks control for how sources select cases (A27):** **T1s** ranks pre-news buyers only within the size band of the market's positives (size alone no longer separates them); **T2s** matches controls on account-age band as well as time, price and size; **T2w** matches on account-age and prior win-rate bands (A33); both retry with the adjacent band before dropping an episode (`relaxed_band`); **T2-open** lets Orca/Inca-flagged wallets be controls. Secondary: T1 (all buyers), T2 (standard controls), T3 (case vs same-category twin markets), T3b (case vs crypto/weather placebo markets; market-type sensitive).
+- **Evaluable folds (A51).** A fold counts only if its test group holds at least {MINP} positives of the evaluated label set. Every cell gives the range over evaluable folds and "(evaluable of all folds)"; with fewer than 6 evaluable folds (A32) there is no mean, SD or single number. Every fold, evaluable or not, is listed with its value and n+ in `baselines.json`.
+- **Headline T2 (A52).** `T2s_same_side`, `T2w_same_side` and `T2open_same_side` keep only alleged episodes that have at least one same-side control (with all their controls). The A27/A33 tasks on all alleged episodes (`T2s`, `T2w`, `T2open`) are secondary. Episodes kept and dropped (`label_standard`): {A52_TXT}.
+- **No time split (A54).** The time split is retired for the alleged-position tasks: {BIG_N} of the {STD_POS} `label_standard` alleged positives are in one group, `{BIG_G}` ({", ".join(f"`{c}`" for c in BIG_CASES)}), dated by its first claim ({BIG_DATE}), so its test part had no alleged positive. It is kept for the wallet-level secondary results and for T3/T3b over all matched case markets.
 
 | Task | Metric | Model | label_standard | label_strict (eval only) | label_broad |
 |---|---|---|---|---|---|
 {chr(10).join(bench_rows)}
 
-**Concentration and the time split.** {BIG_N} of the {STD_POS} `label_standard` alleged positives are in one group, `{BIG_G}` ({", ".join(f"`{c}`" for c in BIG_CASES)}: the Iran strike plus the ceasefire cases). A37 dates a whole group by its first claim ({BIG_DATE}, before the 2026-03-01 cut), so that group and every other group with an alleged positive fall in `train`, and **the time split has no test positive for any label set. The time split is retired for the alleged-position tasks** (the "/ n/a" in every cell; pre-registered as A54 for v1.3). It is kept for the wallet-level secondary results, where it still has test positives.
-
-**Strict folds (n+ = alleged strict positives in the test group; a fold with fewer than {MIN_EVAL} is marked not evaluable).** `label_strict` has **{" or ".join(map(str, N_EVAL_STRICT))} evaluable folds** in the headline tasks; the ranges in the strict column above still include the not-evaluable folds (A51 pre-registers excluding them for v1.3).
+**Evaluable strict folds (headline tasks): {", ".join(f"{t} {NEV['label_strict'][t]}" for t in HEAD)}.** n+ per fold:
 {STRICT_NPOS}
 
-**T2 controls.** Only {COV['T2s']['n_episodes_with_same_side']} of {COV['T2s']['n_episodes']} alleged episodes have a same-side control in T2s ({COV['T2w']['n_episodes_with_same_side']} of {COV['T2w']['n_episodes']} in T2w); the rest are compared only with large buyers of the other token. Alleged episodes and same-side controls all won, and other-side controls all lost, so **T2s and T2w mostly compare alleged winners with other-side losers**, and price features separate them partly by construction (A52 pre-registers a headline T2 restricted to episodes with a same-side control for v1.3). Full per-fold results, leakage lists and the known shortcuts are in `benchmarks/README.md` and `benchmarks/baselines.json`.
+`label_standard`, headline tasks:
+{STD_NPOS}
 
 ## Coverage
 
 - Cases by grade: {", ".join(f"{k} {v}" for k, v in grade.items())}. Investigation outcome: {", ".join(f"{k} {v}" for k, v in outc.items())}.
 - Claims: {len(claims)} ({int((claims.verified == 'true').sum())} verified by reading the source page, {int((claims.verified == 'pending').sum())} pending).
-- Twin markets: {int(tw.twin_id.notna().sum()):,} for {TW_CM} case markets (A46: chosen from the full Polymarket-v1 catalog with the A38 question-type and subject rules; Data-API-era case markets have no catalog category and get no twins); placebo markets: {int(pl.placebo_id.notna().sum()):,}.
+- Twin markets: {int(tw.twin_id.notna().sum()):,} for {TW_CM} case markets (A46: chosen from the full Polymarket-v1 catalog with the A38 question-type and subject rules; plus A53: {len(TW53)} twins for {TW53.case_condition_id.nunique()} case markets after the tape end, categories from the Gamma tag map `data/gamma_tag_map.csv`, fills from the Data API; 76 case markets missing from the tape that ended inside it, and 65 post-tape ones with zero volume in their cached Gamma record, still have no twins); placebo markets: {int(pl.placebo_id.notna().sum()):,}.
 - Claim timing (A42, A49): {len(ea)} claims were published before their alleged market resolved (`ex_ante`); the alleged side won in {int((eaw.alleged_side_won == True).sum())} of {len(eaw)}. Only {len(ea_full)} of them are dated a full day before the resolution ({int((ea_full.alleged_side_won == True).sum())} won); the others are dated on the resolution day (`claim_day_contains_resolution`). The March 31 ceasefire flag (CL0031) is the clearest ex-ante claim, and its market resolved No.
 - Trades: Polymarket-v1 (Hugging Face, 746 M fills to 2026-04-28) and the Polymarket Data API v2 after that. Kalshi trades and accounts are not public here.
 
@@ -185,7 +194,7 @@ CC-BY-4.0 for PMITC tables and docs; MIT for code. Polymarket-v1 (TimeSeventeen,
 
 ## How to cite
 
-> Yildiz, I. (2026). *Prediction-Market Informed-Trading Casebook (PMITC)*, version 1.2.2 [dataset]. Protocol v1.0 with amendments A1 to A49 (A50-A54 pre-registered for v1.3). https://github.com/ibrhmyi/insider
+> Yildiz, I. (2026). *Prediction-Market Informed-Trading Casebook (PMITC)*, version 1.3.0 [dataset]. Protocol v1.0 with amendments A1 to A54. https://github.com/ibrhmyi/insider
 
 See `docs/CITATION.cff`. Please also cite Polymarket-v1 for the fills.
 """

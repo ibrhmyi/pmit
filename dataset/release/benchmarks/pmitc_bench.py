@@ -1,4 +1,7 @@
-"""PMITC v1.2.1 benchmark tasks (PROTOCOL A15, A23, A26, A27, A29, A32, A33, A34).
+"""PMITC v1.3.0 benchmark tasks (PROTOCOL A15, A23, A26, A27, A29, A32, A33, A34, A35, A37, A44, A51, A52, A54).
+v1.3.0: A51 a fold is evaluable only with >= 5 positives of its label set in the test part; every fold is reported with n+, summaries use
+evaluable folds only. A52 headline T2 tasks (T2s_same_side, T2w_same_side, T2open_same_side) keep only alleged episodes with >= 1 same-side
+control; T2s, T2w, T2open (all alleged episodes) are secondary. A54 no time split for the alleged-position (A35) tasks; kept for wallet_level.
 A34-A34.2: positions are in the economic view, net of full sets; T1 candidates are directional pre-news positions. Runs on the released files only (../data).
   python3 pmitc_bench.py [--data ../data] [--out baselines.json] [--quick]
 Folds: leave-one-case-out over cases with >= 3 label_standard wallets in the task's rows, plus the A15 time split (splits.csv).
@@ -132,7 +135,8 @@ def auc_cw(df):
 
 
 def folds_for(df, std_counts):
-    """A37: leave-one-group-out over connected groups (splits.csv group_id) with >= 3 label_standard wallets."""
+    """A37: leave-one-group-out over connected groups (splits.csv group_id) with >= 3 label_standard wallets; A54: the time split only
+    for the wallet-level secondary results (ALLEGED = False)."""
     grp = df.drop_duplicates("case_id").set_index("case_id").group_id
     gc = {}
     for c, n in std_counts.items():
@@ -140,25 +144,29 @@ def folds_for(df, std_counts):
             gc[grp[c]] = gc.get(grp[c], 0) + n
     loco = sorted([g for g, n in gc.items() if n >= 3])
     f = [("loco:" + g, df.group_id != g, df.group_id == g) for g in loco]
-    f.append(("time_split", df.split == "train", df.split == "test"))
+    if not ALLEGED:  # A54
+        f.append(("time_split", df.split == "train", df.split == "test"))
     return f
 
 
 MIN_FOLDS = 6  # A32
+MIN_POS = 5  # A51: a fold is evaluable only with at least this many positives of its label set in the test part
 ALLEGED = True  # A35: alleged positions are the positives; False = the wallet-level secondary version
 
 
-def summarise(per_fold):
+def summarise(per_fold, npos):
+    """A51: min, max, mean and fold counts over evaluable folds only (>= MIN_POS test positives); fold_values lists every fold."""
     out = {}
     for model in sorted({m for f in per_fold.values() for m in f}):
         vals = {f: r[model] for f, r in per_fold.items() if model in r}
-        loco = [v["primary"] for f, v in vals.items() if f.startswith("loco:") and not np.isnan(v["primary"])]
+        loco = [v["primary"] for f, v in vals.items() if f.startswith("loco:") and not np.isnan(v["primary"]) and npos.get(f, 0) >= MIN_POS]
         out[model] = dict(loco_mean=round(float(np.mean(loco)), 4) if loco else None, loco_sd=round(float(np.std(loco)), 4) if loco else None,
                           loco_min=round(float(np.min(loco)), 4) if loco else None, loco_max=round(float(np.max(loco)), 4) if loco else None,
-                          n_loco_folds=len(loco), time_split=round(vals["time_split"]["primary"], 4) if "time_split" in vals and not np.isnan(vals["time_split"]["primary"]) else None)
+                          n_loco_folds=len(loco), n_loco_folds_all=len([f for f in vals if f.startswith("loco:")]),
+                          time_split=round(vals["time_split"]["primary"], 4) if "time_split" in vals and not np.isnan(vals["time_split"]["primary"]) else None)
         if len(loco) < MIN_FOLDS:  # A32: per-fold values with min and max only
             out[model].pop("loco_mean"); out[model].pop("loco_sd")
-            out[model]["fold_values"] = {f: round(float(v["primary"]), 4) for f, v in vals.items() if not np.isnan(v["primary"])}
+            out[model]["fold_values"] = {f: round(float(v["primary"]), 4) for f, v in vals.items() if not np.isnan(v["primary"])}  # every fold, evaluable or not
             out[model]["reporting"] = "per_fold_only_A32"
     return out
 
@@ -189,10 +197,13 @@ def run_task(df, feats, metric, std_counts, rule_col, age_col, tune, n_neg, rng,
             per_fold[name]["logistic_regression"]["extra"] = {k: round(x, 4) for k, x in extra(test.assign(score=m.predict_proba(test[feats])[:, 1])).items()}
         per_fold[name]["_n"] = dict(primary=float(test.y.sum()))
     clean = {f: {m: v for m, v in r.items() if m != "_n"} for f, r in per_fold.items()}
-    s = summarise(clean)
+    npos = {f: int(r["_n"]["primary"]) for f, r in per_fold.items()}
+    s = summarise(clean, npos)
     if "gradient_boosting_tuned" in s and "prevalence" in s and s["gradient_boosting_tuned"].get("loco_mean") is not None and s["prevalence"].get("loco_mean") is not None:
         s["gradient_boosting_tuned"]["below_prevalence"] = s["gradient_boosting_tuned"]["loco_mean"] < s["prevalence"]["loco_mean"]
-    return dict(summary=s, folds={f: {m: {k: (round(x, 4) if isinstance(x, float) else x) for k, x in v.items()} for m, v in r.items() if m != "_n"} | {"n_test_positives": int(r["_n"]["primary"])} for f, r in per_fold.items()})
+    return dict(summary=s, min_test_positives=MIN_POS,
+                folds={f: {m: {k: (round(x, 4) if isinstance(x, float) else x) for k, x in v.items()} for m, v in r.items() if m != "_n"}
+                       | {"n_test_positives": npos[f], "evaluable": npos[f] >= MIN_POS} for f, r in per_fold.items()})
 
 
 def univariate(df, feats):
@@ -233,13 +244,20 @@ def t1(data, splits, version, lset, tune, quick, size_band=False):
     return res
 
 
-def t2(data, splits, version, lset, tune, quick, design="standard"):
+def t2(data, splits, version, lset, tune, quick, design="standard", same_side_only=False):
     """T2 (standard controls), T2s (A27: age_matched), T2w (A33: winrate_matched) or T2-open (A27: open)."""
     e = pd.read_parquet(os.path.join(data, "episodes.parquet"), filters=[("t_news_version", "==", version), ("control_design", "==", design), ("t_news_reliable", "==", True)]).merge(splits, on="case_id")
     tr = train_set(lset)
     if not ALLEGED:  # wallet-level (secondary): every position of a labelled wallet counts as suspected
         e.loc[e.role == "labelled_other_position", "role"] = "suspected"
     e = e[e.role != "labelled_other_position"]  # A35: positives are alleged positions only
+    a52 = None
+    if same_side_only:  # A52: keep alleged episodes with >= 1 same-side control, with all their controls
+        has_ss = set(e[e.role == "control_same_side"].control_of)
+        sus = e[(e.role == "suspected") & e[lset]]
+        a52 = dict(rule="A52", episodes_in_label_set=int(sus.episode_id.nunique()), kept=int(sus.episode_id.isin(has_ss).sum()),
+                   dropped=int((~sus.episode_id.isin(has_ss)).sum()))
+        e = e[((e.role == "suspected") & e.episode_id.isin(has_ss)) | ((e.role != "suspected") & e.control_of.isin(has_ss))]
     ep_tr = set(e[(e.role == "suspected") & e[tr]].episode_id); ep_ev = set(e[(e.role == "suspected") & e[lset]].episode_id)
     owner = np.where(e.role == "suspected", e.episode_id, e.control_of)
     e["use_tr"] = pd.Series(owner).isin(ep_tr).values; e["use_ev"] = pd.Series(owner).isin(ep_ev).values
@@ -261,7 +279,7 @@ def t2(data, splits, version, lset, tune, quick, design="standard"):
     cov = dict(n_episodes=int(sus.episode_id.nunique()), n_episodes_with_same_side=int(e[e.role == "control_same_side"].control_of.nunique()),
                n_control_rows=int(len(ctl)), n_relaxed_band_control_rows=int(ctl.relaxed_band.sum()) if "relaxed_band" in ctl else 0,
                n_episodes_relaxed_band=int(ctl[ctl.relaxed_band == True].control_of.nunique()) if "relaxed_band" in ctl else 0)  # noqa: E712
-    res.update(control_design=design, train_label=tr, coverage=cov, n_rows_eval=int(len(ev)), n_pos_eval=int(ev.y.sum()),
+    res.update(control_design=design, same_side_only=same_side_only, a52=a52, train_label=tr, coverage=cov, n_rows_eval=int(len(ev)), n_pos_eval=int(ev.y.sum()),
                won_post_rate_by_role={k: round(float(v), 4) for k, v in ev.groupby("role").won_post.mean().items()},
                base_result="matched same-side controls win about as often as documented episodes: outcome alone does not separate them",
                univariate_auc=univariate(ev, T2_FEATURES + ["share_on_this_ladder_market"]))
@@ -348,8 +366,9 @@ if __name__ == "__main__":
     ap.add_argument("--quick", action="store_true", help="no gradient-boosting tuning, smaller negative samples (for the notebook)")
     a = ap.parse_args()
     splits = pd.read_csv(os.path.join(here, "splits.csv"))[["case_id", "split", "group_id"]]
-    out = dict(seed=SEED, protocol="A15, A23, A26, A27, A29, A32, A33, A34, A35, A37, A44", positives="alleged positions (A35); wallet_level = secondary", label_sets=SETS, training_label="label_standard (label_broad for the broad run); label_strict evaluation-only (A26)",
-               headline_tasks=["T1s", "T2s", "T2w", "T2open"], secondary_tasks=["T1", "T2", "T3", "T3b"], leakage=LEAKAGE, known_shortcuts=SHORTCUTS,
+    out = dict(seed=SEED, protocol="A15, A23, A26, A27, A29, A32, A33, A34, A35, A37, A44, A51, A52, A54", positives="alleged positions (A35); wallet_level = secondary", label_sets=SETS, training_label="label_standard (label_broad for the broad run); label_strict evaluation-only (A26)",
+               headline_tasks=["T1s", "T2s_same_side", "T2w_same_side", "T2open_same_side"], secondary_tasks=["T2s", "T2w", "T2open", "T1", "T2", "T3", "T3b"],
+               min_test_positives=MIN_POS, time_split="A54: not computed for the alleged-position tasks; kept for wallet_level and all_case_markets", leakage=LEAKAGE, known_shortcuts=SHORTCUTS,
                features=dict(T1=T1_FEATURES, T2=T2_FEATURES, T3=T3_FEATURES), gb_grid=GRID, min_folds_for_summary=MIN_FOLDS,
                excluded_unreliable=excluded_unreliable(a.data))
     cache = {}
@@ -359,15 +378,20 @@ if __name__ == "__main__":
         for s_ in SETS:
             out[v][s_] = dict(T1s=t1(a.data, splits, v, s_, tune, a.quick, size_band=True), T2s=t2(a.data, splits, v, s_, tune, a.quick, "age_matched"),
                               T2w=t2(a.data, splits, v, s_, tune, a.quick, "winrate_matched"),
-                              T2open=t2(a.data, splits, v, s_, tune, a.quick, "open"), T1=t1(a.data, splits, v, s_, False, a.quick),
+                              T2open=t2(a.data, splits, v, s_, tune, a.quick, "open"),
+                              T2s_same_side=t2(a.data, splits, v, s_, tune, a.quick, "age_matched", same_side_only=True),
+                              T2w_same_side=t2(a.data, splits, v, s_, tune, a.quick, "winrate_matched", same_side_only=True),
+                              T2open_same_side=t2(a.data, splits, v, s_, tune, a.quick, "open", same_side_only=True), T1=t1(a.data, splits, v, s_, False, a.quick),
                               T2=t2(a.data, splits, v, s_, False, a.quick, "standard"), T3=t3(a.data, splits, v, "twin", s_, tune, cache),
                               T3b=t3(a.data, splits, v, "placebo", s_, tune, cache))
             ALLEGED = False  # A35 secondary: wallet-level positives (any position of a labelled wallet), no gradient boosting
             out[v][s_]["wallet_level"] = dict(T1s=t1(a.data, splits, v, s_, False, a.quick, size_band=True), T2s=t2(a.data, splits, v, s_, False, a.quick, "age_matched"))
             ALLEGED = True
             print(v, s_, "done", flush=True)
+        ALLEGED = False  # A54: every matched case market is a positive here (not alleged positions), so the time split is kept
         out[v]["all_case_markets"] = dict(T3=t3(a.data, splits, v, "twin", "all", tune, cache), T3b=t3(a.data, splits, v, "placebo", "all", tune, cache))
+        ALLEGED = True
     json.dump(out, open(a.out, "w"), indent=1, default=lambda x: None if (isinstance(x, float) and np.isnan(x)) else (bool(x) if isinstance(x, np.bool_) else float(x)))
     for s_ in SETS:
-        for t in ["T1s", "T2s", "T2w", "T2open", "T1", "T2", "T3", "T3b"]:
+        for t in ["T1s", "T2s_same_side", "T2w_same_side", "T2open_same_side", "T2s", "T2w", "T2open", "T1", "T2", "T3", "T3b"]:
             print("precise", s_, t, {m: (r.get("loco_mean"), r.get("loco_min"), r.get("loco_max"), r["time_split"]) for m, r in out["precise"][s_][t]["summary"].items()})

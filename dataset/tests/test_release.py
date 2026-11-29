@@ -503,3 +503,52 @@ def test_lifetime_share_in_unit_interval():
     """A43: case_share_of_lifetime_volume uses one source for numerator and denominator."""
     e = load("episodes", ["case_share_of_lifetime_volume"]).dropna()
     assert ((e.case_share_of_lifetime_volume >= 0) & (e.case_share_of_lifetime_volume <= 1)).all()
+
+
+def _bench():
+    return json.load(open(os.path.join(PKG, "benchmarks", "baselines.json")))
+
+
+def _a35_tasks(B):
+    for v in ["precise", "day"]:
+        for s_ in B["label_sets"]:
+            for t, r in B[v][s_].items():
+                if t != "wallet_level":
+                    yield v, s_, t, r
+
+
+def test_a51_evaluable_folds():
+    """A51: every fold carries n+ and an evaluable flag (n+ >= min_test_positives); ranges and fold counts use evaluable folds only."""
+    B = _bench(); k = B["min_test_positives"]; n = 0
+    for v, s_, t, r in _a35_tasks(B):
+        for f, x in r["folds"].items():
+            assert x["evaluable"] == (x["n_test_positives"] >= k), (v, s_, t, f)
+        for m, sm in r["summary"].items():
+            ev = [x[m]["primary"] for f, x in r["folds"].items() if f.startswith("loco:") and x["evaluable"] and m in x and x[m]["primary"] is not None]
+            assert sm["n_loco_folds"] == len(ev), (v, s_, t, m)
+            if ev:
+                assert abs(sm["loco_min"] - round(min(ev), 4)) < 1e-4 and abs(sm["loco_max"] - round(max(ev), 4)) < 1e-4, (v, s_, t, m)
+            else:
+                assert sm["loco_min"] is None, (v, s_, t, m)
+            n += 1
+    assert n > 0
+
+
+def test_a52_headline_t2_same_side():
+    """A52: headline T2 tasks keep only alleged episodes with a same-side control; kept + dropped = episodes of the label set."""
+    B = _bench()
+    assert {"T2s_same_side", "T2w_same_side", "T2open_same_side"} <= set(B["headline_tasks"])
+    assert {"T2s", "T2w"} <= set(B["secondary_tasks"])
+    for v in ["precise", "day"]:
+        for s_ in B["label_sets"]:
+            for t in ["T2s_same_side", "T2w_same_side", "T2open_same_side"]:
+                r = B[v][s_][t]; a = r["a52"]
+                assert r["same_side_only"] and a["kept"] + a["dropped"] == a["episodes_in_label_set"], (v, s_, t)
+
+
+def test_a54_no_time_split_for_alleged_tasks():
+    """A54: no time split for the alleged-position tasks; the wallet-level results keep it."""
+    B = _bench()
+    for v, s_, t, r in _a35_tasks(B):
+        assert "time_split" not in r["folds"] and all(sm["time_split"] is None for sm in r["summary"].values()), (v, s_, t)
+    assert any("time_split" in r["folds"] for s_ in B["label_sets"] for r in B["precise"][s_]["wallet_level"].values())
