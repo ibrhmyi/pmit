@@ -2,7 +2,7 @@
  "seed": 192,
  "n_episodes": 414,
  "n_controls": 6400,
- "n_pre_rows": 1430045,
+ "n_pre_rows": 1430043,
  "n_excluded_addresses": 12515,
  "episodes_with_same_side_controls": 361,
  "relaxation_counts": {
@@ -30,12 +30,12 @@
   "zachxbt-axiom-2026-02": 7,
   "maduro-2026-01": 6,
   "walz-vp-2024": 5,
-  "nobel-peace-2025": 2,
   "israel-rising-lion-2025-06": 2,
-  "fed-chair-nomination-2026": 1,
+  "nobel-peace-2025": 2,
   "taylor-swift-engagement": 1,
   "trump-pardon-cz-2025": 1,
-  "draftkings-pm-launch": 1,
-  "world-cup-2026-06": 1
+  "fed-chair-nomination-2026": 1,
+  "world-cup-2026-06": 1,
+  "draftkings-pm-launch": 1
  }
 }

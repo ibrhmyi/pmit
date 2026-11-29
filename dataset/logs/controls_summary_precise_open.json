@@ -1,8 +1,8 @@
 {
  "seed": 192,
  "n_episodes": 527,
- "n_controls": 9264,
- "n_pre_rows": 1530430,
+ "n_controls": 9265,
+ "n_pre_rows": 1530428,
  "n_excluded_addresses": 1942,
  "episodes_with_same_side_controls": 483,
  "relaxation_counts": {
@@ -13,10 +13,10 @@
  },
  "n_episodes_without_same_side": 44,
  "n_episodes_relaxed_band": 0,
- "n_episode_rows": 9791,
+ "n_episode_rows": 9792,
  "rows_by_role": {
   "control_other_side_large_buyer": 5233,
-  "control_same_side": 4031,
+  "control_same_side": 4032,
   "suspected": 527
  },
  "suspected_episodes_by_case": {
@@ -25,12 +25,12 @@
   "google-yis-2025": 18,
   "nobel-peace-2025": 17,
   "us-iran-ceasefire-2026-04-07": 15,
-  "super-bowl-halftime-2026": 13,
   "zachxbt-axiom-2026-02": 13,
+  "super-bowl-halftime-2026": 13,
   "world-cup-2026-06": 12,
+  "bubblemaps-military-cluster": 9,
   "biden-pardons": 9,
   "maduro-2026-01": 9,
-  "bubblemaps-military-cluster": 9,
   "walz-vp-2024": 5,
   "israel-rising-lion-2025-06": 2,
   "taylor-swift-engagement": 1,
