@@ -5,13 +5,15 @@ a Data API row is one leg). Writes out/v1/fills/fills_<market_set>.parquet with 
   label_other legs of labelled wallets (data/wallet_labels.csv, any polarity) in all other markets
 Sources: hf_polymarket_v1 (pass outputs A and B of build/hf_pass_v7.py) up to HF_END; data_api_v2 after HF_END and for markets/wallets
 the HF pass did not cover. Withheld markets (A12.6) get market_slug NULL.
-Usage: python3 build/v1/fills.py <hf_pass_work_dir> <api_trades_dir> <tmp_dir>
+Usage: python3 build/v1/fills.py <hf_pass_work_dir> <api_trades_dir> <tmp_dir> [<twin_api_trades_dir>]
+A53 (v1.3.0): twins after the tape end have Data API v2 fills only (trades_<cid>.json.gz in <twin_api_trades_dir>, all rows).
 """
 import csv, glob, gzip, json, os, sys
 import duckdb, pyarrow as pa, pyarrow.parquet as pq
 
 D = os.path.join(os.path.dirname(__file__), "..", "..")
 WORK, APIT, TMPD = sys.argv[1:4]
+TWAPI = sys.argv[4] if len(sys.argv) > 4 else None  # A53
 OUT = os.path.join(D, "out", "v1", "fills"); os.makedirs(OUT, exist_ok=True)
 HF_END = 1777374040
 c = duckdb.connect(); c.sql(f"SET memory_limit='9GB'; SET temp_directory='{TMPD}'; SET enable_progress_bar=false; SET preserve_insertion_order=false")
@@ -63,6 +65,18 @@ for p in sorted(glob.glob(os.path.join(APIT, "trades_*.json.gz"))):
                          x.get("outcome"), x.get("outcome_index"), float(x["price"]), float(x["size"]) * float(x["price"]), float(x["size"]),
                          None, (x.get("proxy_wallet") or "").lower() or None, "unknown", x.get("side"), None, None, None, x.get("slug")))
     write(rows, outp)
+# A53: twin markets after the tape end (Data API only; every row)
+for p in sorted(glob.glob(os.path.join(TWAPI, "trades_*.json.gz"))) if TWAPI else []:
+    cid = os.path.basename(p)[7:-8].lower(); outp = os.path.join(API, "t_" + cid + ".parquet")
+    if os.path.exists(outp) and os.path.getmtime(outp) > os.path.getmtime(p):
+        continue
+    rows = []
+    for i, x in enumerate(json.load(gzip.open(p, "rt"))):
+        h = x.get("transaction_hash") or ""
+        rows.append(("data_api_v2", f"{h}:{i}", f"{h}:{i}", h or None, int(x["timestamp"]), cid, str(x.get("token_id") or "") or None,
+                     x.get("outcome"), x.get("outcome_index"), float(x["price"]), float(x["size"]) * float(x["price"]), float(x["size"]),
+                     None, (x.get("proxy_wallet") or "").lower() or None, "unknown", x.get("side"), None, None, None, x.get("slug")))
+    write(rows, outp)
 hfp_set = set(hfp)
 for a in labels:
     p = os.path.join(D, "logs", "gamma_raw", f"activity_{a}.json.gz"); outp = os.path.join(API, "w_" + a + ".parquet")
@@ -89,7 +103,8 @@ c.sql(f"""COPY (SELECT 'placebo' market_set, {sel} FROM ({LEG.format(src="read_p
           ORDER BY condition_id, ts, leg_id) TO '{OUT}/fills_placebo.parquet' (FORMAT parquet, COMPRESSION zstd, ROW_GROUP_SIZE 500000)""")
 print("placebo", c.sql(f"SELECT count(*) FROM '{OUT}/fills_placebo.parquet'").fetchall(), flush=True)
 # twin markets (A22): Polymarket-v1 pass over the twins only (layer B9 of build/hf_pass_v9.py)
-c.sql(f"""COPY (SELECT 'twin' market_set, {sel} FROM ({LEG.format(src="read_parquet('" + WORK + "/B9/*.parquet', union_by_name=true)")})
+TW_API = f" UNION ALL SELECT * FROM read_parquet('{API}/t_*.parquet')" if glob.glob(os.path.join(API, "t_*.parquet")) else ""  # A53
+c.sql(f"""COPY (SELECT 'twin' market_set, {sel} FROM ({LEG.format(src="read_parquet('" + WORK + "/B9/*.parquet', union_by_name=true)")}{TW_API})
           WHERE condition_id IN (SELECT v FROM tm) AND condition_id NOT IN (SELECT v FROM cm)
           ORDER BY condition_id, ts, leg_id) TO '{OUT}/fills_twin.parquet' (FORMAT parquet, COMPRESSION zstd, ROW_GROUP_SIZE 500000)""")
 print("twin", c.sql(f"SELECT count(*) FROM '{OUT}/fills_twin.parquet'").fetchall(), flush=True)
