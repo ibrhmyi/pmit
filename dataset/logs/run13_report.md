@@ -280,6 +280,6 @@ Controls were drawn five times. Each entry gives the low and high ends of the ev
 | Benchmarks (one run) | 14:34:28 | 17:03:32 | 2 h 29.1 min |
 | Card, notebooks (executed), figure, CHANGELOG, CODEBOOK, MANIFEST, release_safe, upload copies | 17:04:47 | 17:10:03 | 5.3 min |
 | Gates on every copy (two runs, with the definition fixes), known answers, byte-identity | 17:10:06 | 17:25:50 | 15.7 min |
-| Report | 17:27 | 17:40 | ~13 min |
+| Report (tables generator, write-up, checks of its figures) | 17:25:50 | 17:28:25 | 2.6 min |
 
-Total from start to report: about 4 h 30 min.
+Total from start to report: 4 h 17 min (13:11:02-17:28:25).
