@@ -70,9 +70,23 @@ def _folds(s_, t):
     return {f: v for f, v in B["precise"][s_][t]["folds"].items() if f.startswith("loco:")}
 
 
+_SPLG = pd.read_csv(os.path.join(REL, "benchmarks", "splits.csv"))[["case_id", "group_id"]]
+_DES = {"T2s_vs_same": "age_matched", "T2w_vs_same": "winrate_matched", "T2open_vs_same": "open"}
+
+
+def n_controls(s_, t):
+    """Same-side control rows (A44 dedup) in the cases of each group that hold both classes, i.e. the rows the case-weighted AUC uses."""
+    e = _ep[(_ep.t_news_version == "precise") & (_ep.control_design == _DES[t]) & _ep.t_news_reliable].merge(_SPLG, on="case_id")
+    sus = e[(e.role == "suspected") & e[s_]]
+    c = e[(e.role == "control_same_side") & e.control_of.isin(set(sus.episode_id))].drop_duplicates(["case_id", "condition_id", "asset_id", "wallet"])
+    both = set(sus.case_id) & set(c.case_id)
+    return c[c.case_id.isin(both)].groupby("group_id").size().to_dict()
+
+
 def npos_line(s_, t):
-    F = _folds(s_, t)
-    return (f"- {t}, {s_}: " + "; ".join(f"`{f[5:]}` n+={v['n_test_positives']}" + ("" if v["evaluable"] else " (not evaluable)") for f, v in F.items())
+    F = _folds(s_, t); nc = n_controls(s_, t) if t in _DES else {}
+    return (f"- {t}, {s_}: " + "; ".join(f"`{f[5:]}` n+={v['n_test_positives']}" + (f", n-={nc.get(f[5:], 0)}" if t in _DES else "")
+                                         + ("" if v["evaluable"] else " (not evaluable)") for f, v in F.items())
             + f" ({sum(v['evaluable'] for v in F.values())} evaluable)")
 
 
@@ -83,7 +97,10 @@ _std_npos = {f: v["n_test_positives"] for f, v in _folds("label_standard", "T2s_
 BIG_G = max(_std_npos, key=_std_npos.get); BIG_N = _std_npos[BIG_G]; BIG_G = BIG_G[5:]
 STD_POS = B["precise"]["label_standard"]["T2s_vs_same"]["n_pos_eval"]
 BIG_CASES = sorted(_SPL[_SPL.group_id == BIG_G].case_id); BIG_DATE = _SPL[_SPL.group_id == BIG_G].group_first_claim_date.iloc[0]
-TWO_GROUPS = sorted({f[5:] for t in HEAD for f, v in _folds("label_standard", t).items() if v["evaluable"]})
+TWO_GROUPS = sorted({f[5:] for t in HEAD for f, v in _folds("label_strict", t).items() if v["evaluable"]})  # the only evaluable strict folds
+TWO_N = sum(_std_npos.get("loco:" + g, 0) for g in TWO_GROUPS)
+_SMALL = {g: n for g, n in ((f[5:], v["n_test_positives"]) for f, v in _folds("label_standard", "T2s_vs_same").items() if v["evaluable"]) if g not in TWO_GROUPS}
+_NC_S = n_controls("label_standard", "T2s_vs_same"); _NC_W = n_controls("label_standard", "T2w_vs_same")
 ea = claims[claims.claim_timing == "ex_ante"]; eaw = ea[ea.alleged_side_won.notna()]
 ea_full = eaw[eaw.claim_day_contains_resolution == False]  # noqa: E712  (A49)
 TW_CM = int(tw[tw.twin_id.notna()].case_condition_id.nunique())
@@ -175,7 +192,7 @@ Every time-dependent table exists for two cut times (`t_news_version`): `day` an
 
 Leave-one-group-out over connected case groups (A37) with at least 3 `label_standard` wallets. Positives are alleged positions (A35): the target is `label_<set> & is_alleged_position`. Only `t_news_reliable = true` markets (A29) and directional pre-news positions in the economic view (A34). Precise news times; controls from seed 192 (A56); models train on `label_standard` (`label_broad` for its own column) and the `label_strict` column scores the same models on strict positives. A fold counts only if its test group holds at least {MINP} positives of the label set (A51); every cell is the range over evaluable folds, "(evaluable of all folds)", because no label set has 6 evaluable folds (A32). There is no time split for these tasks (A54).
 
-**Two groups carry every headline result: {", ".join(f"`{g}`" for g in TWO_GROUPS)} are the only evaluable `label_standard` folds of the headline tasks, and one of them (`{BIG_G}`: {", ".join(f"`{c}`" for c in BIG_CASES)}) holds {BIG_N} of the {STD_POS} alleged positives, so these numbers are not evidence of a general detector.**
+**Two groups carry every headline result: {" and ".join(f"`{g}`" for g in TWO_GROUPS)} hold {TWO_N} of the {STD_POS} `label_standard` alleged positives ({BIG_N} in `{BIG_G}` alone: {", ".join(f"`{c}`" for c in BIG_CASES)}) and are the only evaluable `label_strict` folds, while the other evaluable `label_standard` folds ({", ".join(f"`{g}` n+={n}" for g, n in _SMALL.items())}) are scored against {" and ".join(str(_NC_S.get(g, 0)) for g in _SMALL)} same-side controls respectively in T2s_vs_same and {" and ".join(str(_NC_W.get(g, 0)) for g in _SMALL)} in T2w_vs_same, so these numbers are not evidence of a general detector.**
 
 **Headline tasks.** **T1s** ranks pre-news buyers within the size band of the market's positives (A27). **T2s_vs_same, T2w_vs_same, T2open_vs_same** (A55) compare alleged positions with *same-side* controls only (age-matched, win-rate-matched and open designs); other-side controls are excluded because their price separates them from alleged positions almost perfectly. The A57 columns repeat each `label_standard` cell without a shortcut feature; `share_on_this_ladder_market` is not a model input of any task (it is 1 for every control by construction), and T1s uses neither feature.
 
@@ -183,7 +200,7 @@ Leave-one-group-out over connected case groups (A37) with at least 3 `label_stan
 |---|---|---|---|---|---|---|---|---|
 {chr(10).join(head_rows)}
 
-n+ per fold (alleged positives in the test group; folds under {MINP} are listed but not evaluable):
+n+ per fold (alleged positives in the test group; folds under {MINP} are listed but not evaluable); for the T2 tasks also n- (same-side control rows in the fold's cases that hold both classes, which the case-weighted AUC uses; A51 counts positives only):
 {NPOS}
 
 **Seed spread (A56; controls drawn with seeds 192-196; precise, `label_standard`).** Mean [min, max] over the seeds of the lower and upper ends of each cell's range:
@@ -218,6 +235,7 @@ T3 (case vs twin markets) is reported only over all matched case markets (A59): 
 - {int((claims.verified == "pending").sum())} claims are pending (pages blocked or unread); the blind second-extractor check (A4) is pending.
 - Rule outputs (coordinated-buyer rule, Gate 1, ACDC, Inca) are screens with known false-positive rates, not labels.
 {MAD_TXT}
+- In the A55 tasks a fold is evaluable with at least {MINP} positives whatever its number of controls (A51). In T2s_vs_same and T2w_vs_same the {" and ".join(f"`{g}`" for g in _SMALL)} folds hold only {", ".join(str(_NC_S.get(g, 0)) for g in _SMALL)} same-side controls, so their AUCs (0, 0.25, 0.375 or 1 in several cells) rest on a handful of pairs; read the ranges with the n+ and n- lists.
 - Positions are economic and net of full sets (A34-A34.2): a SELL of a token the wallet did not hold is read as a BUY of the other token, and a held Yes + No pair counts as no direction. The raw fills are unchanged and the raw view stays comparable (`raw_view_prenews_buy`, `econ_inferred_buy_usdc_pre`). Merges cannot be inferred from fills, so some full sets come from buys of both tokens. In this view {n_std_dir} of {ls['label_standard']} `label_standard` wallets have a directional pre-news position in their case. The share of directional pre-news positions that exist only in the economic view is {ec('case')} in case markets, {ec('twin')} in twins and {ec('placebo')} in placebos (precise cut; the same for non-market-makers): the re-reading is market mechanics, not a case-market signal.
 - `is_market_maker` is a reporting flag with a simple rule (both tokens traded in most active minutes); it also flags some large one-way buyers (see the run-11 report).
 
