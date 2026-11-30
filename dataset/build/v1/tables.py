@@ -170,23 +170,35 @@ REL_REF = _ref.groupby(["market_set", "case_id", "cid"]).rel.any().to_dict()  # 
 def rel_of(ms, case, cid):
     return REL_M.get((case, cid), True) if ms == "case" else REL_REF.get((ms, case, cid), True)
 ctrl = pd.concat([pd.read_parquet(os.path.join(V1, f"controls_{v}_{d}.parquet")) for v in ["day", "precise"] for d in DES], ignore_index=True)
-ep_ids = {}
-for v in ["day", "precise"]:
-    for d in DES:
-        ep_ids[(v, d)] = pd.read_parquet(os.path.join(V1, f"episodes_{v}_{d}.parquet"))
-epi = pd.concat(ep_ids.values(), ignore_index=True)
 LS = wallets[["wallet", "case_id", "label_strict", "label_standard", "label_broad"]]
-epi = epi.merge(LS, on=["wallet", "case_id"], how="left")
-for x in ["label_strict", "label_standard", "label_broad"]:  # A20: only suspected rows carry a label set (before the A35 role split below)
-    epi[x] = epi[x].fillna(False).astype(bool) & (epi.role == "suspected")
-epi["t_news_reliable"] = [REL_M.get((a, b), True) for a, b in zip(epi.case_id, epi.condition_id.str.lower())]
-epi["case_share_of_lifetime_volume"] = epi.case_share_of_lifetime_volume.clip(upper=1.0)  # A43: the lifetime denominator is rounded to cents
 _alg = set(zip(ALG.wallet, ALG.case_id, ALG.condition_id, ALG.side.str.lower()))  # A35
-epi["is_alleged_position"] = [(w.lower(), k, cid.lower(), str(o).lower()) in _alg for w, k, cid, o in zip(epi.wallet, epi.case_id, epi.condition_id, epi.outcome_label)]
-epi["is_alleged_position"] = epi.is_alleged_position & (epi.role == "suspected")
-epi.loc[(epi.role == "suspected") & ~epi.is_alleged_position, "role"] = "labelled_other_position"
+
+
+def release_episodes(frames):
+    """episodes rows as released (label sets on suspected rows, A29.1 flag, A43 clip, A35 alleged flag and role split)."""
+    epi = pd.concat(frames, ignore_index=True)
+    epi = epi.merge(LS, on=["wallet", "case_id"], how="left")
+    for x in ["label_strict", "label_standard", "label_broad"]:  # A20: only suspected rows carry a label set (before the A35 role split below)
+        epi[x] = epi[x].fillna(False).astype(bool) & (epi.role == "suspected")
+    epi["t_news_reliable"] = [REL_M.get((a, b), True) for a, b in zip(epi.case_id, epi.condition_id.str.lower())]
+    epi["case_share_of_lifetime_volume"] = epi.case_share_of_lifetime_volume.clip(upper=1.0)  # A43: the lifetime denominator is rounded to cents
+    epi["is_alleged_position"] = [(w.lower(), k, cid.lower(), str(o).lower()) in _alg for w, k, cid, o in zip(epi.wallet, epi.case_id, epi.condition_id, epi.outcome_label)]
+    epi["is_alleged_position"] = epi.is_alleged_position & (epi.role == "suspected")
+    epi.loc[(epi.role == "suspected") & ~epi.is_alleged_position, "role"] = "labelled_other_position"
+    return epi.drop(columns=[x for x in epi.columns if x not in [k["name"] for k in TABLES["episodes"]["cols"]] and x not in RENAME["episodes"]])
+
+
 write("controls", ctrl)
-write("episodes", epi.drop(columns=[x for x in epi.columns if x not in [k["name"] for k in TABLES["episodes"]["cols"]] and x not in RENAME["episodes"]]))
+epi = release_episodes([pd.read_parquet(os.path.join(V1, f"episodes_{v}_{d}.parquet")) for v in ["day", "precise"] for d in DES])
+write("episodes", epi)
+# A56: seeds 193-196 (precise version) as benchmarks/seeds/episodes_seed<NNN>.parquet, same schema as episodes
+SEEDS_DIR = os.path.join(D, "release", "benchmarks", "seeds"); os.makedirs(SEEDS_DIR, exist_ok=True)
+for sd in [193, 194, 195, 196]:
+    fr_ = [os.path.join(V1, f"episodes_precise_{d}_seed{sd}.parquet") for d in DES]
+    if all(os.path.exists(x) for x in fr_):
+        t_ = pa.Table.from_pandas(cast("episodes", release_episodes([pd.read_parquet(x) for x in fr_])), schema=schema_of("episodes"), preserve_index=False)
+        pq.write_table(t_, os.path.join(SEEDS_DIR, f"episodes_seed{sd}.parquet"), compression="zstd")
+        print("seed", sd, t_.num_rows, flush=True)
 # positions with label columns, assembled in DuckDB and streamed to parquet (pandas does not fit the memory limit)
 DT = {"string": "VARCHAR", "int64": "BIGINT", "float64": "DOUBLE", "bool": "BOOLEAN", "timestamp": "TIMESTAMPTZ"}
 doc = wallets[wallets.is_documented][["wallet", "case_id", "doc_grade"]].assign(is_documented=True)
