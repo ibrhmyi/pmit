@@ -1,22 +1,22 @@
 {
  "seed": 192,
  "n_episodes": 527,
- "n_controls": 5017,
+ "n_controls": 5026,
  "n_pre_rows": 1530428,
  "n_excluded_addresses": 12515,
- "episodes_with_same_side_controls": 401,
+ "episodes_with_same_side_controls": 403,
  "relaxation_counts": {
-  "size_0.25_4x": 397,
+  "size_0.25_4x": 399,
   "price_0.10": 2,
   "base": 1,
   "window_72h": 1
  },
- "n_episodes_without_same_side": 126,
- "n_episodes_relaxed_band": 90,
- "n_episode_rows": 5544,
+ "n_episodes_without_same_side": 124,
+ "n_episodes_relaxed_band": 92,
+ "n_episode_rows": 5553,
  "rows_by_role": {
-  "control_other_side_large_buyer": 3673,
-  "control_same_side": 1344,
+  "control_other_side_large_buyer": 3680,
+  "control_same_side": 1346,
   "suspected": 527
  },
  "suspected_episodes_by_case": {
@@ -34,8 +34,8 @@
   "walz-vp-2024": 5,
   "israel-rising-lion-2025-06": 2,
   "draftkings-pm-launch": 1,
+  "fed-chair-nomination-2026": 1,
   "taylor-swift-engagement": 1,
-  "trump-pardon-cz-2025": 1,
-  "fed-chair-nomination-2026": 1
+  "trump-pardon-cz-2025": 1
  }
 }
