@@ -1,5 +1,5 @@
 """Derive cases.csv from claims.csv (computed fields) plus a hand-written title and category per case."""
-import csv, os
+import csv, os, re
 from collections import defaultdict
 
 D = os.path.join(os.path.dirname(__file__), "..", "data")
@@ -77,7 +77,7 @@ for cid in sorted(by):
     fam = sorted({x["family"] for x in cl})
     out.append(dict(
         case_id=cid, title=title, category=cat,
-        platform=";".join(sorted({x["platform"] for x in cl})), family=";".join(fam),
+        platform=";".join(sorted({t for x in cl for t in re.split(r"[+;]", x["platform"])}))  # v1.5.0: one separator, family=";".join(fam),
         case_grade=grades[0], grades_present=";".join(grades),
         event_date=earliest(cl, "event_date")[0], event_date_earliest=earliest(cl, "event_date")[1],
         event_date_precision=earliest(cl, "event_date")[2],

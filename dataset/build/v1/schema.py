@@ -16,8 +16,8 @@ def col(name, dtype, desc, unit="", allowed="", source="", leak="meta", pk=False
 TABLES = {}
 TABLES["cases"] = dict(desc="One row per case (underlying event). Derived from claims (build/build_cases.py) plus market and wallet counts.", cols=[
     col("case_id", S, "case key", pk=True, source="claims"), col("title", S, "short title; no names of alleged traders", source="hand-written"),
-    col("category", S, "topic category", source="hand-written"), col("platform", S, "platforms in the case's claims, ';'-joined", allowed="polymarket;kalshi;both"),
-    col("family", S, "families in the case's claims, ';'-joined (PROTOCOL 2)"), col("case_grade", S, "strongest evidence grade among the case's claims", allowed=GR, leak="label"),
+    col("category", S, "topic category", source="hand-written"), col("platform", S, "platforms in the case's claims, ';'-joined (one separator since v1.5.0)", allowed="polymarket;kalshi;multi"),
+    col("family", S, "families in the case's claims, ';'-joined (PROTOCOL 2)", allowed="informed_trading;public_data_leak;manipulation;negative_control;oracle_manipulation;pre_taped_leak;resolution_event;contested"), col("case_grade", S, "strongest evidence grade among the case's claims", allowed=GR, leak="label"),
     col("grades_present", S, "all grades present, ';'-joined"), col("investigation_outcome", S, "PROTOCOL A9.2", allowed="sanctioned;charged;cleared_official;cleared_analyst;disputed;under_investigation;unresolved", leak="label"),
     col("event_occurred_utc", T, "A44: earliest documented occurrence of the event (= the case-level t_news_utc)", leak="label"),
     col("market_deadline_utc", T, "A44: deadline of the case's alleged market (claim_positions), the earliest if several; NULL without a mapped market"),
