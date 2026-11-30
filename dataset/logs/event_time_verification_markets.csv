@@ -1,0 +1,359 @@
+verification_id,condition_id,case_id,t_news_market_utc,market_question_type,resolves_on
+V01,0x8e93a6d09bd936035b48e503d5227bc71b088e47027fffc8a122d82b0132004b,arbitrum-airdrop-2023,2023-03-16T13:00:00Z,airdrop by date,the Arbitrum airdrop (its official announcement fixes the date)
+V02,0xb36886bb0cf7cede4fd57fedbbbf80342ec76921d567fa9958275c22e1df04bd,btc-etf-2024,2024-01-10T20:50:00Z,approval by date,SEC approval of spot bitcoin ETFs
+V03,0x9372742055caba82f16fc0d4c57c4f28bec40052c04ae78c0e8f0f73922281a0,iran-strike-2024-10,2024-10-01T15:57:00Z,strike by date / today,an Iranian strike on Israel (the 2024-10-01 missile attack)
+V03,0xc1b6d7128a66a72fe6d0799e2179135cc903ef3b9f7cc0db6ece551fb6a66597,iran-strike-2024-10,2024-10-01T15:57:00Z,strike by date / today,an Iranian strike on Israel (the 2024-10-01 missile attack)
+V03,0xc83128531d31cc5e5b3ca1f0065f39f6f88047d0905ae2a0ae94d9be1eec2aa5,iran-strike-2024-10,2024-10-01T15:57:00Z,strike by date / today,an Iranian strike on Israel (the 2024-10-01 missile attack)
+V04,0x0621570d0ce75e9ada3514f12984dd2c8c90f60f563662c83f9d8ca5697b471c,pope-conclave-2025,2025-05-08T17:25:00Z,identity of the next pope,the name of the elected pope
+V04,0x1300e1cf7068c5581642cedbf18aa37b9089f94a4a732ab918900dd57c6f6033,pope-conclave-2025,2025-05-08T17:25:00Z,identity of the next pope,the name of the elected pope
+V04,0x14197a2979391a7bb1e6918582334640f309c22c7718f824c9fa1e149302662f,pope-conclave-2025,2025-05-08T17:25:00Z,identity of the next pope,the name of the elected pope
+V04,0x1e6597f4cb7216d962f60555fc1c37b06bc5fed9ecda9f920e2ed70034169684,pope-conclave-2025,2025-05-08T17:25:00Z,identity of the next pope,the name of the elected pope
+V04,0x201d65793c52d5fb5a2b992813f1077a3a95f0c6daa676965ac1b49e7182eb1e,pope-conclave-2025,2025-05-08T17:25:00Z,identity of the next pope,the name of the elected pope
+V04,0x2159d94a70d398ff04e8736adf08e151695aa19e2041dd1b0c4f295ae37acbca,pope-conclave-2025,2025-05-08T17:25:00Z,identity of the next pope,the name of the elected pope
+V04,0x310856dda37a2cc0df91c98d55b4af046b803843a3255cfa6f3549ab6edb0920,pope-conclave-2025,2025-05-08T17:25:00Z,identity of the next pope,the name of the elected pope
+V04,0x31ffd9aab0ebb5be9ec63c29f42bbe1d6c7a43c246612ce3e42febc8658e242a,pope-conclave-2025,2025-05-08T17:25:00Z,identity of the next pope,the name of the elected pope
+V04,0x3ab814a91628c1ba02720670c334d3d25a9414adca1e74928c6db3f077257219,pope-conclave-2025,2025-05-08T17:25:00Z,identity of the next pope,the name of the elected pope
+V04,0x4bb6de97e799c4202ab568e696667519bc9877316367da60c852ab6b29e826b1,pope-conclave-2025,2025-05-08T17:25:00Z,identity of the next pope,the name of the elected pope
+V04,0x57071c7077ba6f2825b49d40d344a69995b3bd6a48059a92a4db3f0670379451,pope-conclave-2025,2025-05-08T17:25:00Z,identity of the next pope,the name of the elected pope
+V04,0x7c0cea4d74ffb2c8451f8834fc9f93e72479eab3a4a98b75127940f5f60f1622,pope-conclave-2025,2025-05-08T17:25:00Z,identity of the next pope,the name of the elected pope
+V04,0x843f8eb5959f17324cd6272b3665aa9c377e28d8d2d94ec120aceb745f3fdb9c,pope-conclave-2025,2025-05-08T17:25:00Z,identity of the next pope,the name of the elected pope
+V04,0x89490b19b255f817a912085a607a58349b399033d9cdaa2a1e53422ae6f95fc9,pope-conclave-2025,2025-05-08T17:25:00Z,identity of the next pope,the name of the elected pope
+V04,0x89f0bc25093b13c1bbba16731bbdd8a8a9c4a4454d029ea52a2ea8f995205715,pope-conclave-2025,2025-05-08T17:25:00Z,identity of the next pope,the name of the elected pope
+V04,0x8d095e53627bf3991ec7d7259f5d9db121945d343bf7d9d79e9aafef3a0d6924,pope-conclave-2025,2025-05-08T17:25:00Z,identity of the next pope,the name of the elected pope
+V04,0x90dd69cd3383c1a4de4255e2848e367fff87052c1cdb14a575faea068cb8ec06,pope-conclave-2025,2025-05-08T17:25:00Z,identity of the next pope,the name of the elected pope
+V04,0x94804ca845f8a47d7b57ded99651443836d4b7b10ee8ec6ed991b6c88eb37216,pope-conclave-2025,2025-05-08T17:25:00Z,identity of the next pope,the name of the elected pope
+V04,0xad060ea1394b5b608758c7894b78102fea337251f9065ac3db96e1f8fc211abe,pope-conclave-2025,2025-05-08T17:25:00Z,identity of the next pope,the name of the elected pope
+V04,0xb1e19f6cd8016a3b997fc1ccc6defe28fd4dc27d6412e285abc5230c10dc85ac,pope-conclave-2025,2025-05-08T17:25:00Z,identity of the next pope,the name of the elected pope
+V04,0xbc313b9d1136eada02794b4299fa04bab53da830001d73966fb9ca1e7ffbad5a,pope-conclave-2025,2025-05-08T17:25:00Z,identity of the next pope,the name of the elected pope
+V04,0xbf94e0a29a7c5f810c79be85579bcb7f684d8dc12f660185a970c564fe2b1f36,pope-conclave-2025,2025-05-08T17:25:00Z,identity of the next pope,the name of the elected pope
+V04,0xd2f2ff896c1c43703671bb7e4bea21f3fdae0ad2ca2dda1afd712d6ac99b2221,pope-conclave-2025,2025-05-08T17:25:00Z,identity of the next pope,the name of the elected pope
+V04,0xd711be2656ef48392bc30e556d55a507f366e56cdd6f3f8321989f44b82dec59,pope-conclave-2025,2025-05-08T17:25:00Z,identity of the next pope,the name of the elected pope
+V04,0xe13ed1b2e0a0f4276534a9c0e3343987aa244d94cb1b60a1c3d6ac1774cec9c1,pope-conclave-2025,2025-05-08T17:25:00Z,identity of the next pope,the name of the elected pope
+V04,0xe36af7728445b62f1e06a904041d5f1455f9c290b07b91fc903696d08db762be,pope-conclave-2025,2025-05-08T17:25:00Z,identity of the next pope,the name of the elected pope
+V04,0xe3cce9907c9cf32d35a376fbb581d97beba2e2cea485bce1840e23d0af42f9c6,pope-conclave-2025,2025-05-08T17:25:00Z,identity of the next pope,the name of the elected pope
+V04,0xf7ebaf3d4a9cf1790c11cb955b52d516b02d3b1a37475b036332df68778cd061,pope-conclave-2025,2025-05-08T17:25:00Z,identity of the next pope,the name of the elected pope
+V05,0x71efc09081b0e1afb01434ad7d626e22673c90494cbc64916e7476c707bc8bac,pope-conclave-2025,2025-05-08T17:25:00Z,pope elected by date,the election of a pope (white smoke)
+V06,0x7f39808829da93cfd189807f13f6d86a0e604835e6f9482d8094fac46b3abaac,israel-rising-lion-2025-06,2025-06-13T00:00:00Z,Israeli military action by date,the first Israeli strikes on Iran (Operation Rising Lion)
+V06,0xd25ff3223a2233f6cd96a349455ca3237931c64358792f90c5f02d8cc39be38d,israel-rising-lion-2025-06,2025-06-13T00:00:00Z,Israeli military action by date,the first Israeli strikes on Iran (Operation Rising Lion)
+V06,0x7f39808829da93cfd189807f13f6d86a0e604835e6f9482d8094fac46b3abaac,israel-strike-2025-06-week,2025-06-13T00:00:00Z,Israeli military action by date,the first Israeli strikes on Iran (Operation Rising Lion)
+V07,0x03b8baedc72d81ec2bf2b60dd92551bef35eca16233888294b04fa050f6c755f,israel-rising-lion-2025-06,2025-06-13T00:00:00Z,Israeli strike on a named later day,an Israeli strike on Iran on that calendar day (June 14-30)
+V07,0x136b33d1184f4f249e01ab9af3d5de88f1777563091a5827b811191c63a1dc73,israel-rising-lion-2025-06,2025-06-13T00:00:00Z,Israeli strike on a named later day,an Israeli strike on Iran on that calendar day (June 14-30)
+V07,0x1787709d26783b87187e284388ea7451e0a482eb74326db554655c27722a36e8,israel-rising-lion-2025-06,2025-06-13T00:00:00Z,Israeli strike on a named later day,an Israeli strike on Iran on that calendar day (June 14-30)
+V07,0x18a6babc7c4bb20e58c8515ea0aa545784301a47ea2f17de89d23f028c493110,israel-rising-lion-2025-06,2025-06-13T00:00:00Z,Israeli strike on a named later day,an Israeli strike on Iran on that calendar day (June 14-30)
+V07,0x1f96ae92bb56176b892e06b24d7f6f54d1c54e82981d544523b7f86410fe0a59,israel-rising-lion-2025-06,2025-06-13T00:00:00Z,Israeli strike on a named later day,an Israeli strike on Iran on that calendar day (June 14-30)
+V07,0x39adf00f000bf978a7f9f6fadf67ceabceee776d237702287d371131bda6e24e,israel-rising-lion-2025-06,2025-06-13T00:00:00Z,Israeli strike on a named later day,an Israeli strike on Iran on that calendar day (June 14-30)
+V07,0x3b16386c5637d55be456aa825d2eb8099009136aedaf7153321377a07a911b75,israel-rising-lion-2025-06,2025-06-13T00:00:00Z,Israeli strike on a named later day,an Israeli strike on Iran on that calendar day (June 14-30)
+V07,0x60228ec3a4a3ffbc074dfa4304e7203d59637cdee9fe5ee5451f07d24b2b48af,israel-rising-lion-2025-06,2025-06-13T00:00:00Z,Israeli strike on a named later day,an Israeli strike on Iran on that calendar day (June 14-30)
+V07,0x63a66ab25d89ddd0f8346d0dfae09c4f363e3fc9e61ecb75c6a03fcc69a8a300,israel-rising-lion-2025-06,2025-06-13T00:00:00Z,Israeli strike on a named later day,an Israeli strike on Iran on that calendar day (June 14-30)
+V07,0x6dcb9711a01ad19fc4bddbd2f47795a6a4f8fc14738799ebc0e0a4600e6f9f81,israel-rising-lion-2025-06,2025-06-13T00:00:00Z,Israeli strike on a named later day,an Israeli strike on Iran on that calendar day (June 14-30)
+V07,0x837b24f2899e9a6ee990e4ba6615e275e77c5da402a63b13c9c259cf07f50e81,israel-rising-lion-2025-06,2025-06-13T00:00:00Z,Israeli strike on a named later day,an Israeli strike on Iran on that calendar day (June 14-30)
+V07,0x8723ce398f9522cc16a0264a7a4a1eb1415df1c4dedcaccb0ac6c33f8f919878,israel-rising-lion-2025-06,2025-06-13T00:00:00Z,Israeli strike on a named later day,an Israeli strike on Iran on that calendar day (June 14-30)
+V07,0xa1cea47a71a65f0880b1d2ba1892fa2f7b3d22c6142f7e83bba445e881e8a1e8,israel-rising-lion-2025-06,2025-06-13T00:00:00Z,Israeli strike on a named later day,an Israeli strike on Iran on that calendar day (June 14-30)
+V07,0xa56c34613ba2e5315c78610dc2fcb3e42b77064f777f4b5fde5e71791892698b,israel-rising-lion-2025-06,2025-06-13T00:00:00Z,Israeli strike on a named later day,an Israeli strike on Iran on that calendar day (June 14-30)
+V07,0xd1b4bc6282f5e00d5a4d91e45c15dc51bb3751900adf9486c23c98f0e3166084,israel-rising-lion-2025-06,2025-06-13T00:00:00Z,Israeli strike on a named later day,an Israeli strike on Iran on that calendar day (June 14-30)
+V07,0xd2055601def8961bea2e6fc911538c64ee181e7ae944f67c78f395e39df43580,israel-rising-lion-2025-06,2025-06-13T00:00:00Z,Israeli strike on a named later day,an Israeli strike on Iran on that calendar day (June 14-30)
+V07,0xf62215a839a8d6c35595bb387c42b8bc34f31d045179af0f21d116a0a7665b88,israel-rising-lion-2025-06,2025-06-13T00:00:00Z,Israeli strike on a named later day,an Israeli strike on Iran on that calendar day (June 14-30)
+V08,0x4ec4d0c92654ccfed5b161c3ca1b4e3664608581b9d21d80939ce792a3a3b94f,us-iran-strike-2025-06,2025-06-21T23:50:00Z,US military action by date,the US strikes on Iranian nuclear sites
+V08,0x6a67b9d828d53862160e470329ffea5246f338ecfffdf2cab45211ec578b0347,us-iran-strike-2025-06,2025-06-21T23:50:00Z,US military action by date,the US strikes on Iranian nuclear sites
+V08,0x6c6cff89b135f5684f5a25a98fd0335814d1bc411d08bfcf0be400db76ce511a,us-iran-strike-2025-06,2025-06-21T23:50:00Z,US military action by date,the US strikes on Iranian nuclear sites
+V08,0xb2f2bdc4427cfe0b7ae878355610478ad2384e387705e42cf8c8f596193488c6,us-iran-strike-2025-06,2025-06-21T23:50:00Z,US military action by date,the US strikes on Iranian nuclear sites
+V09,0x14a3dfeba8b22a32feb0f10763db68bc4d2abeb5bff90e9ae20de53793b35a1d,nobel-peace-2025,2025-10-10T09:00:00Z,Nobel Peace Prize laureate,the announced 2025 Nobel Peace Prize laureate
+V09,0x188d65bfaf1f2ab40a448b53549e290692065ca57b94b22695e6fcd6956e5110,nobel-peace-2025,2025-10-10T09:00:00Z,Nobel Peace Prize laureate,the announced 2025 Nobel Peace Prize laureate
+V09,0x1bd7da79df4bb2d9c054c47d5cc99d640815e3d2ddd2c0d26865a374421d8ddf,nobel-peace-2025,2025-10-10T09:00:00Z,Nobel Peace Prize laureate,the announced 2025 Nobel Peace Prize laureate
+V09,0x200369a7fc4dad910665c5a77e1c0c0d16237f79c637928bf0c5112cac2db708,nobel-peace-2025,2025-10-10T09:00:00Z,Nobel Peace Prize laureate,the announced 2025 Nobel Peace Prize laureate
+V09,0x23d0855f34ae30728444f26df2f6c397917a852eb051e91d5c73a7909920b8de,nobel-peace-2025,2025-10-10T09:00:00Z,Nobel Peace Prize laureate,the announced 2025 Nobel Peace Prize laureate
+V09,0x29c9edd3d5dbb551ba9367d230b8629bd18f5e9d8ab5c2ac4b591feee78bda33,nobel-peace-2025,2025-10-10T09:00:00Z,Nobel Peace Prize laureate,the announced 2025 Nobel Peace Prize laureate
+V09,0x319825b4422801a53da59c796e17cfb0fb08bd5183f30d837bf6c1ae564fb9cf,nobel-peace-2025,2025-10-10T09:00:00Z,Nobel Peace Prize laureate,the announced 2025 Nobel Peace Prize laureate
+V09,0x33d54cba21c85c98282d0819a380cc5031cbeec65570e6a58558237ba8f05f61,nobel-peace-2025,2025-10-10T09:00:00Z,Nobel Peace Prize laureate,the announced 2025 Nobel Peace Prize laureate
+V09,0x344a688afd5f05b2c9f27a4d7c69cd8a328a8fea81542e9929e558fa763bf92a,nobel-peace-2025,2025-10-10T09:00:00Z,Nobel Peace Prize laureate,the announced 2025 Nobel Peace Prize laureate
+V09,0x3a2e4ae1fa0f7df7e78ef8497a3e9867345032c51109aacc9b4caa68fcb6d49b,nobel-peace-2025,2025-10-10T09:00:00Z,Nobel Peace Prize laureate,the announced 2025 Nobel Peace Prize laureate
+V09,0x3babdbeccd1b2ff90547d2789e605f8c55067b4a411b1fb47b92b0fbcc8d5696,nobel-peace-2025,2025-10-10T09:00:00Z,Nobel Peace Prize laureate,the announced 2025 Nobel Peace Prize laureate
+V09,0x3c6f5bc200e7168319ad95ebee84adaad77bdca0e1bacfa4e0c169b25974fe8e,nobel-peace-2025,2025-10-10T09:00:00Z,Nobel Peace Prize laureate,the announced 2025 Nobel Peace Prize laureate
+V09,0x48c57483c51c8661b8a369619498bdc34450868b6b7506536a8b079eb5d959fb,nobel-peace-2025,2025-10-10T09:00:00Z,Nobel Peace Prize laureate,the announced 2025 Nobel Peace Prize laureate
+V09,0x5c45f91ecf88a2f7769fc0de20959208a19a45e1aff2284f5d008ec45455c80e,nobel-peace-2025,2025-10-10T09:00:00Z,Nobel Peace Prize laureate,the announced 2025 Nobel Peace Prize laureate
+V09,0x640c6d16a7a0c054862009f2d9b3c0938fbb3d58528624de7fb370ac375ce3fa,nobel-peace-2025,2025-10-10T09:00:00Z,Nobel Peace Prize laureate,the announced 2025 Nobel Peace Prize laureate
+V09,0x685e3893dae94ff0e3499eedbf98f6258338a1af7370f62e64302882968c7c19,nobel-peace-2025,2025-10-10T09:00:00Z,Nobel Peace Prize laureate,the announced 2025 Nobel Peace Prize laureate
+V09,0x8ac4ee7c497ecad066ae3953cc278789c9788ff46599c43f581a93369c81a455,nobel-peace-2025,2025-10-10T09:00:00Z,Nobel Peace Prize laureate,the announced 2025 Nobel Peace Prize laureate
+V09,0x929411eddaf4454dbcfdb0eb01bd484c3b152183ffc6d4d271ed9ec10195ef27,nobel-peace-2025,2025-10-10T09:00:00Z,Nobel Peace Prize laureate,the announced 2025 Nobel Peace Prize laureate
+V09,0x97fba3b0673ce9033225e8116e489c8f36c50982e99011f1eb2e5cd74c5e5327,nobel-peace-2025,2025-10-10T09:00:00Z,Nobel Peace Prize laureate,the announced 2025 Nobel Peace Prize laureate
+V09,0xa09682ea8596488f75b62f24fa509adae13754d34f21b5f927d9c1932d363c6f,nobel-peace-2025,2025-10-10T09:00:00Z,Nobel Peace Prize laureate,the announced 2025 Nobel Peace Prize laureate
+V09,0xa4f655be902cf140f5fab7d0fd5fe8762792f84efde5d9d3eaaf6429281f900d,nobel-peace-2025,2025-10-10T09:00:00Z,Nobel Peace Prize laureate,the announced 2025 Nobel Peace Prize laureate
+V09,0xad6ab679a1f5d18fbed1cac4bd7d22a4c6df37396c7f26b6c7f1898ccb6b2b52,nobel-peace-2025,2025-10-10T09:00:00Z,Nobel Peace Prize laureate,the announced 2025 Nobel Peace Prize laureate
+V09,0xafd81047bb2656182a32a419e9a30107cac66b97d91a15966aacd7e6e6468795,nobel-peace-2025,2025-10-10T09:00:00Z,Nobel Peace Prize laureate,the announced 2025 Nobel Peace Prize laureate
+V09,0xb1de8e4de72cc5674815e0ac09adce40ba94f3dec50e64ea15918f109fa58339,nobel-peace-2025,2025-10-10T09:00:00Z,Nobel Peace Prize laureate,the announced 2025 Nobel Peace Prize laureate
+V09,0xbe3877266e119ce1420166dded4f04146030ec78126bcc084f0f8dbf303e28b2,nobel-peace-2025,2025-10-10T09:00:00Z,Nobel Peace Prize laureate,the announced 2025 Nobel Peace Prize laureate
+V09,0xc5ca427b1b6a383af1c02278c5076b791111b1b4d632793f9fabf6cddcfe0b16,nobel-peace-2025,2025-10-10T09:00:00Z,Nobel Peace Prize laureate,the announced 2025 Nobel Peace Prize laureate
+V09,0xe2a517df2fd0d480e5303aece91fc7e18ff09230ebe43e5a4b778c21abf28d4d,nobel-peace-2025,2025-10-10T09:00:00Z,Nobel Peace Prize laureate,the announced 2025 Nobel Peace Prize laureate
+V09,0xe674576a95017969f60cedca16f6851503fd65209136cf8b8bf1044b3ecab4cb,nobel-peace-2025,2025-10-10T09:00:00Z,Nobel Peace Prize laureate,the announced 2025 Nobel Peace Prize laureate
+V09,0xf528db5d06a72bcc7ffda90c95c940c054cce0894200f0d331e1d399058537f5,nobel-peace-2025,2025-10-10T09:00:00Z,Nobel Peace Prize laureate,the announced 2025 Nobel Peace Prize laureate
+V09,0xf6e5c6e4de2678ab415f2bb5a08139aae9f12bf46bdfa75a063883b38f865577,nobel-peace-2025,2025-10-10T09:00:00Z,Nobel Peace Prize laureate,the announced 2025 Nobel Peace Prize laureate
+V09,0xf7275a8b9e8a29e2a2cfde9b6c4563666cbcba1785c9322f6aa9b982f2d2da7c,nobel-peace-2025,2025-10-10T09:00:00Z,Nobel Peace Prize laureate,the announced 2025 Nobel Peace Prize laureate
+V09,0xf848a5c9b7a6f3f0b400734103c8cf005a83ba7084a90adb9a4ce455c62e697e,nobel-peace-2025,2025-10-10T09:00:00Z,Nobel Peace Prize laureate,the announced 2025 Nobel Peace Prize laureate
+V09,0xf951b846695e2126cd069015ca5e13a1c3dc1d16982e90a883fa6b4274387efd,nobel-peace-2025,2025-10-10T09:00:00Z,Nobel Peace Prize laureate,the announced 2025 Nobel Peace Prize laureate
+V09,0xfc12a2b3d8a64912f25f937f3d04d83dedf6bd834b4ddc47c110ba02c2993675,nobel-peace-2025,2025-10-10T09:00:00Z,Nobel Peace Prize laureate,the announced 2025 Nobel Peace Prize laureate
+V09,0xfeb0a711aaee1d9cf8eb6c982c6486b5e5b06a3085bdff11b1c3cdb945b768da,nobel-peace-2025,2025-10-10T09:00:00Z,Nobel Peace Prize laureate,the announced 2025 Nobel Peace Prize laureate
+V10,0x007dbf92f1a25cd375383759ccfc1caa37efac0cd4f80a87dd737a55db4a29fb,gemini3-release-2025,2025-11-18T16:00:00Z,release by / on date,the public release of Gemini 3
+V10,0x0e380ea07550bd6b3cfa6707c683ab2969d218fbdaa65339bcfef4292225f7f7,gemini3-release-2025,2025-11-18T16:00:00Z,release by / on date,the public release of Gemini 3
+V10,0x3b5066a3712b57a10579156bbe76bd87034f4c4e8f5125cfa490f6c29806e747,gemini3-release-2025,2025-11-18T16:00:00Z,release by / on date,the public release of Gemini 3
+V10,0x3ee720f0f5748ee895c741e49586a26ee8744ddc3f1c048452eb4644e476fa6a,gemini3-release-2025,2025-11-18T16:00:00Z,release by / on date,the public release of Gemini 3
+V10,0x45932bc66b00af152e158b1f4c916d9f1e7639b5641c7e8c2a6901a7efa905a9,gemini3-release-2025,2025-11-18T16:00:00Z,release by / on date,the public release of Gemini 3
+V10,0x4e576390d1e1279fbefde42d24d192817787bd57ed1f3245a780dcf9894f6976,gemini3-release-2025,2025-11-18T16:00:00Z,release by / on date,the public release of Gemini 3
+V10,0x5225b36939e0cc7a1c02c1adfd3ff925e1e94eddec515b34f1e25c814e17738a,gemini3-release-2025,2025-11-18T16:00:00Z,release by / on date,the public release of Gemini 3
+V10,0x530015f3567429db61778fbfd63605f588a37b892544de4936cccbe371beb04d,gemini3-release-2025,2025-11-18T16:00:00Z,release by / on date,the public release of Gemini 3
+V10,0x60476825733eb8bfeff41f505b15b14a5ddaec2dde80a95b2cdf001fd9358821,gemini3-release-2025,2025-11-18T16:00:00Z,release by / on date,the public release of Gemini 3
+V10,0x73b4e15186c6f3b744b0f3402d1f81c167b7e8a61dfa15221a36483f7281dbc6,gemini3-release-2025,2025-11-18T16:00:00Z,release by / on date,the public release of Gemini 3
+V10,0x7c444802bdca11649715072fd2c6ec4054b1c1e4f55eb8d1a4c11db85e921b2f,gemini3-release-2025,2025-11-18T16:00:00Z,release by / on date,the public release of Gemini 3
+V10,0x8e5a61a388dd2ecb9e992c400e302ad245853d0d290d89f01aafdc87df5cec5a,gemini3-release-2025,2025-11-18T16:00:00Z,release by / on date,the public release of Gemini 3
+V10,0x9fd256d11b5ccaf11bfc213e2c01cb5b5d7cfc090bf9ff102d429897d590c076,gemini3-release-2025,2025-11-18T16:00:00Z,release by / on date,the public release of Gemini 3
+V10,0xa80521a8d3f21dc60c4a80588a3ec5bb1903c7b1b2bc4f06fb0455986b3ca8a5,gemini3-release-2025,2025-11-18T16:00:00Z,release by / on date,the public release of Gemini 3
+V10,0xaa130f4b49d4335ef0e02eb6814bf3aa23ea74c6803dd37f82878adf44214966,gemini3-release-2025,2025-11-18T16:00:00Z,release by / on date,the public release of Gemini 3
+V10,0xb65d38b20b1405e0f246ce4ae2d027a17537986d7af927cabf974eff17e0868f,gemini3-release-2025,2025-11-18T16:00:00Z,release by / on date,the public release of Gemini 3
+V10,0xba1d8294981a89bc42520fe65c234684a64a6643fea82de99cac50b869f286e3,gemini3-release-2025,2025-11-18T16:00:00Z,release by / on date,the public release of Gemini 3
+V10,0xca115707c2c17262646adee5b0eb92286d4761ad8ae76cea66f2f2df57e85f5e,gemini3-release-2025,2025-11-18T16:00:00Z,release by / on date,the public release of Gemini 3
+V10,0xcb42ce799c32e8f0bbe7df6a20396a7ecb1ca494316c5df0027ab89d941e1ca7,gemini3-release-2025,2025-11-18T16:00:00Z,release by / on date,the public release of Gemini 3
+V10,0xcef1d53c8d5da95df81885e658dd3a30ae937bbe18bbe40cbb166058710fdff1,gemini3-release-2025,2025-11-18T16:00:00Z,release by / on date,the public release of Gemini 3
+V10,0xd306e0caf547a2fbb58ea326099c2f591b17460d5b7b2e03f159c9df8209664e,gemini3-release-2025,2025-11-18T16:00:00Z,release by / on date,the public release of Gemini 3
+V10,0xeef60f2c3ee6c4de28a61afcfcb909a67ea3a656961d49a5d250d52832c19da3,gemini3-release-2025,2025-11-18T16:00:00Z,release by / on date,the public release of Gemini 3
+V10,0xf1f084c0c03c445fe98e782ba5587499e1b99daf97f8d4acc7d8fdf5e29df307,gemini3-release-2025,2025-11-18T16:00:00Z,release by / on date,the public release of Gemini 3
+V10,0xf854db857ffd547a69b7c424ce7bf3948b0090159f54fe593fbcd51f8d9e511b,gemini3-release-2025,2025-11-18T16:00:00Z,release by / on date,the public release of Gemini 3
+V10,0xf8c5537a83fab9f41aea38666c14dd7652b27b924aa1c3eab1f29a8a11d85516,gemini3-release-2025,2025-11-18T16:00:00Z,release by / on date,the public release of Gemini 3
+V10,0xfcaae4f0ba7d638dc5f9234c950a41b20af3f3c41dc1b6648121afb573d460d2,gemini3-release-2025,2025-11-18T16:00:00Z,release by / on date,the public release of Gemini 3
+V11,0x18d8c59309811ce5618ea941f9bde2a96afa5d876a69c42fba2da4bcc56d3c5e,maduro-2026-01,2026-01-03T05:30:00Z,Maduro out by date,Maduro ceasing to be in power (his capture)
+V11,0x405d8bce742fa300a306df3bede02ef29a5d45f8e788a8a4c056e17badf5a56a,maduro-2026-01,2026-01-03T05:30:00Z,Maduro out by date,Maduro ceasing to be in power (his capture)
+V11,0x580adc1327de9bf7c179ef5aaffa3377bb5cb252b7d6390b027172d43fd6f993,maduro-2026-01,2026-01-03T05:30:00Z,Maduro out by date,Maduro ceasing to be in power (his capture)
+V11,0xa374f4c047b99a8e2950783b7306c2a8c313fb88d98ae2c1ea0efb58231c3250,maduro-2026-01,2026-01-03T05:30:00Z,Maduro out by date,Maduro ceasing to be in power (his capture)
+V11,0xa953bea944d7264285c0a2cc1f92809a7d9db78138b1c3de9cc23d8917f14d6a,maduro-2026-01,2026-01-03T05:30:00Z,Maduro out by date,Maduro ceasing to be in power (his capture)
+V11,0xafc235557ace53ff0b0d2e93392314a7c3f3daab26a79050e985c11282f66df7,maduro-2026-01,2026-01-03T05:30:00Z,Maduro out by date,Maduro ceasing to be in power (his capture)
+V11,0x18d8c59309811ce5618ea941f9bde2a96afa5d876a69c42fba2da4bcc56d3c5e,railgun-venezuela-control,2026-01-03T05:30:00Z,Maduro out by date,Maduro ceasing to be in power (his capture)
+V11,0x405d8bce742fa300a306df3bede02ef29a5d45f8e788a8a4c056e17badf5a56a,railgun-venezuela-control,2026-01-03T05:30:00Z,Maduro out by date,Maduro ceasing to be in power (his capture)
+V11,0x580adc1327de9bf7c179ef5aaffa3377bb5cb252b7d6390b027172d43fd6f993,railgun-venezuela-control,2026-01-03T05:30:00Z,Maduro out by date,Maduro ceasing to be in power (his capture)
+V11,0xa374f4c047b99a8e2950783b7306c2a8c313fb88d98ae2c1ea0efb58231c3250,railgun-venezuela-control,2026-01-03T05:30:00Z,Maduro out by date,Maduro ceasing to be in power (his capture)
+V11,0xa953bea944d7264285c0a2cc1f92809a7d9db78138b1c3de9cc23d8917f14d6a,railgun-venezuela-control,2026-01-03T05:30:00Z,Maduro out by date,Maduro ceasing to be in power (his capture)
+V11,0xafc235557ace53ff0b0d2e93392314a7c3f3daab26a79050e985c11282f66df7,railgun-venezuela-control,2026-01-03T05:30:00Z,Maduro out by date,Maduro ceasing to be in power (his capture)
+V12,0x00f55dbfd1c7fd5d61c3d6b1d79bbc41df26c53f949bc80b2a55ecf88ad70255,railgun-venezuela-control,2026-01-03T05:30:00Z,US military action in Venezuela by date,US military strikes or forces in Venezuela
+V12,0x0fa3cfab9c53c89b71a72b4d8d0fd2a726c9c8b5feb73636dd9ee9ba1e8dbfc3,railgun-venezuela-control,2026-01-03T05:30:00Z,US military action in Venezuela by date,US military strikes or forces in Venezuela
+V12,0x12eacf9f9fb7c122bf45985259b1ad158c30889dc4f0779a21b63d451abbfaba,railgun-venezuela-control,2026-01-03T05:30:00Z,US military action in Venezuela by date,US military strikes or forces in Venezuela
+V12,0x1e4108df7616c998a17721c3331e6a58faa68814cab6a9a42026e2f76d913775,railgun-venezuela-control,2026-01-03T05:30:00Z,US military action in Venezuela by date,US military strikes or forces in Venezuela
+V12,0x206662f144a3241bcd1aaa4a2a82268ff90c2f371f88f1279dfa3bac15aaa259,railgun-venezuela-control,2026-01-03T05:30:00Z,US military action in Venezuela by date,US military strikes or forces in Venezuela
+V12,0x3ad10b05e536a030e250fa6f19e5ffc95133d87d34c084f8cd2075e129332cab,railgun-venezuela-control,2026-01-03T05:30:00Z,US military action in Venezuela by date,US military strikes or forces in Venezuela
+V12,0x3b4b3c1b3c57646192cc82d219b984ba8ce3f659277e114d08066bfd9bfb935a,railgun-venezuela-control,2026-01-03T05:30:00Z,US military action in Venezuela by date,US military strikes or forces in Venezuela
+V12,0x3bb28ce9b8247f8a76d24c15a6d8198880e8aee27d07e5666b9498428ea93b16,railgun-venezuela-control,2026-01-03T05:30:00Z,US military action in Venezuela by date,US military strikes or forces in Venezuela
+V12,0x3d16ed6f91ad7d3ffb1633e792a6b5595cbd30cf8a9f63883ade9e6e97c8bdc8,railgun-venezuela-control,2026-01-03T05:30:00Z,US military action in Venezuela by date,US military strikes or forces in Venezuela
+V12,0x437cf49afb5743c4f40b24fdc920f333dbb739604d4615eda4edafce1a5c26c0,railgun-venezuela-control,2026-01-03T05:30:00Z,US military action in Venezuela by date,US military strikes or forces in Venezuela
+V12,0x467176b3079c10574bef26546e834f5d3c1551bada9ec1d43ee5814651a0baf9,railgun-venezuela-control,2026-01-03T05:30:00Z,US military action in Venezuela by date,US military strikes or forces in Venezuela
+V12,0x5268d9f23e0092bbb4f352c6eacf577b3349c76c4f7e0bd6197fdb56037df277,railgun-venezuela-control,2026-01-03T05:30:00Z,US military action in Venezuela by date,US military strikes or forces in Venezuela
+V12,0x62b0cd598091a179147acbd4616400f804acfdff6f76f029944b481b37cbd45f,railgun-venezuela-control,2026-01-03T05:30:00Z,US military action in Venezuela by date,US military strikes or forces in Venezuela
+V12,0x73d1889af687706e15192c3998be6f87cea33a07d1f76e38f287447505d41c0e,railgun-venezuela-control,2026-01-03T05:30:00Z,US military action in Venezuela by date,US military strikes or forces in Venezuela
+V12,0x7869dccfeb331854df1c7394ba79fe6edc4bb2b9f6467c8971a71eff593561ca,railgun-venezuela-control,2026-01-03T05:30:00Z,US military action in Venezuela by date,US military strikes or forces in Venezuela
+V12,0x7c2759b6cd5453d11a0e01d210a8394af66542734f5b9f3ee3e2da30777ed8c5,railgun-venezuela-control,2026-01-03T05:30:00Z,US military action in Venezuela by date,US military strikes or forces in Venezuela
+V12,0x8b3251d2b414f75280ad4626de201089b8be8043c6c531497a1549540f6717e8,railgun-venezuela-control,2026-01-03T05:30:00Z,US military action in Venezuela by date,US military strikes or forces in Venezuela
+V12,0x92a5c5555d26f52758609c2da6a684a96fd54265abfb1d3c247d57335b6e13bd,railgun-venezuela-control,2026-01-03T05:30:00Z,US military action in Venezuela by date,US military strikes or forces in Venezuela
+V12,0xa5bb4e0372c9ee5bacacead059be216a5760cdb2b43f1b50c423d5ea4d04218e,railgun-venezuela-control,2026-01-03T05:30:00Z,US military action in Venezuela by date,US military strikes or forces in Venezuela
+V12,0xb0a8054ce6ce1c55ff8afd3adc897bf6936a27dc21b8359be48e37abc553ea89,railgun-venezuela-control,2026-01-03T05:30:00Z,US military action in Venezuela by date,US military strikes or forces in Venezuela
+V12,0xbb8bfdef9052b2709557a6f8f28b23551e3134bfb86eca800211e2191703ee65,railgun-venezuela-control,2026-01-03T05:30:00Z,US military action in Venezuela by date,US military strikes or forces in Venezuela
+V12,0xbea5d5174cb5355eaf0f8cee780e67d0b22a6ff614ef7ec82cc2fe6ce8f4b111,railgun-venezuela-control,2026-01-03T05:30:00Z,US military action in Venezuela by date,US military strikes or forces in Venezuela
+V12,0xc4d083666a4637974bdc4ecde5b8160a5719e22ab4ff7c167e2ebb023fc8bc3f,railgun-venezuela-control,2026-01-03T05:30:00Z,US military action in Venezuela by date,US military strikes or forces in Venezuela
+V12,0xc6aa24fcc9f2729702dab1e43bf30e690657efc895a22af0e1d8626da7a3e895,railgun-venezuela-control,2026-01-03T05:30:00Z,US military action in Venezuela by date,US military strikes or forces in Venezuela
+V12,0xcfb3d3597be156c6eb4721bc40bf16a084bb647e5ab5bab26f4cc77e58fb5111,railgun-venezuela-control,2026-01-03T05:30:00Z,US military action in Venezuela by date,US military strikes or forces in Venezuela
+V12,0xd548f81d61927511b75416bf486b776287dad0d4af12b2cc4a9dc6d1ee107189,railgun-venezuela-control,2026-01-03T05:30:00Z,US military action in Venezuela by date,US military strikes or forces in Venezuela
+V12,0xdb696d4fe889e38e950b9ff13d15f6c3f7fafea2f9dd8265f630385eb8c15367,railgun-venezuela-control,2026-01-03T05:30:00Z,US military action in Venezuela by date,US military strikes or forces in Venezuela
+V12,0xdeeff0fab51826569ed14b4dfe1bf373e0313fedced77c9f32a352b9bfee08c9,railgun-venezuela-control,2026-01-03T05:30:00Z,US military action in Venezuela by date,US military strikes or forces in Venezuela
+V12,0xe1b054e176226b74cffcdf4653f47002067de7c28a82e3c8888815497fcae5d5,railgun-venezuela-control,2026-01-03T05:30:00Z,US military action in Venezuela by date,US military strikes or forces in Venezuela
+V12,0xe7b9a3bb729a5e2ba090932ae5c1bcb471e6dfc03f158776cac16d09b8b5ab92,railgun-venezuela-control,2026-01-03T05:30:00Z,US military action in Venezuela by date,US military strikes or forces in Venezuela
+V12,0xf169f6c7a57a0e385556cf5a8e1cfc58ea83d58d40d8dd21bf41cec09018e416,railgun-venezuela-control,2026-01-03T05:30:00Z,US military action in Venezuela by date,US military strikes or forces in Venezuela
+V12,0xfa572c1d5ccc5ab4e33f65a49ff0757a411ab04c0ecbb6ef5a428c6d8b34970a,railgun-venezuela-control,2026-01-03T05:30:00Z,US military action in Venezuela by date,US military strikes or forces in Venezuela
+V12,0xfc3b5ca63d2588fe51c1027c182bccb58e50d0bbca6bfeb2fbff76f6499b7c5d,railgun-venezuela-control,2026-01-03T05:30:00Z,US military action in Venezuela by date,US military strikes or forces in Venezuela
+V13,0x0112cc26d1cdd7444f8bac2edf251ba26b50409921db3b5a0e324b19ce543646,zachxbt-axiom-2026-02,2026-02-26T14:16:00Z,company accused of insider trading,ZachXBT's published accusation (naming Axiom)
+V13,0x03acdb3de946862ccb896558294dc5659b12ece70c5be1c2ac22e06a8db13dd1,zachxbt-axiom-2026-02,2026-02-26T14:16:00Z,company accused of insider trading,ZachXBT's published accusation (naming Axiom)
+V13,0x08c3b8bc3c66f7e447dcce28731936704a52e3e9562fb6a3d4c6ca30a50b4503,zachxbt-axiom-2026-02,2026-02-26T14:16:00Z,company accused of insider trading,ZachXBT's published accusation (naming Axiom)
+V13,0x0fe8edae737df9319d808b1ba3c98cbd54a36caee2dfb31d225194b529aba461,zachxbt-axiom-2026-02,2026-02-26T14:16:00Z,company accused of insider trading,ZachXBT's published accusation (naming Axiom)
+V13,0x198da1d5fbf5da58c24f50ea81eeb6fa9c2b5c6e9ff95c6d229419fafc24e5e0,zachxbt-axiom-2026-02,2026-02-26T14:16:00Z,company accused of insider trading,ZachXBT's published accusation (naming Axiom)
+V13,0x1f01c8beb9525cea456b161c65a01df23c1778e39baa4264d1ea02b798d9c3a9,zachxbt-axiom-2026-02,2026-02-26T14:16:00Z,company accused of insider trading,ZachXBT's published accusation (naming Axiom)
+V13,0x28ef80ff8b1fd14886cd6bf4cddd41f7b6182405ec7671c5074440b82d02531c,zachxbt-axiom-2026-02,2026-02-26T14:16:00Z,company accused of insider trading,ZachXBT's published accusation (naming Axiom)
+V13,0x2b311e4645ce245a94206e0714bebdbeebf7e648b14565733b163d0e3ce9d0b4,zachxbt-axiom-2026-02,2026-02-26T14:16:00Z,company accused of insider trading,ZachXBT's published accusation (naming Axiom)
+V13,0x37d26b10b03e63c2e4b70f721fcc5ffd56a3d76153f6480b0e2b5199702655a0,zachxbt-axiom-2026-02,2026-02-26T14:16:00Z,company accused of insider trading,ZachXBT's published accusation (naming Axiom)
+V13,0x39c2451895dfda410be0d1b98fdf704ff33def737e838a30d1079dcb11c207a1,zachxbt-axiom-2026-02,2026-02-26T14:16:00Z,company accused of insider trading,ZachXBT's published accusation (naming Axiom)
+V13,0x4cf1ceacb9314c4ad3b523ed50a4583cd89e176f3a4e64c29497f9a0c1399ea0,zachxbt-axiom-2026-02,2026-02-26T14:16:00Z,company accused of insider trading,ZachXBT's published accusation (naming Axiom)
+V13,0x55b33a16797631390658be907329d39fcc6cce046b554f96aeb16b84797f1f49,zachxbt-axiom-2026-02,2026-02-26T14:16:00Z,company accused of insider trading,ZachXBT's published accusation (naming Axiom)
+V13,0x5868afbb75d3128abcc2bf06b648529140a25bed65311800a57778f977dc26e1,zachxbt-axiom-2026-02,2026-02-26T14:16:00Z,company accused of insider trading,ZachXBT's published accusation (naming Axiom)
+V13,0x5a13eb7e2e67f541928dbf8373ba84664b901ab1a46a70932f354961b3314d61,zachxbt-axiom-2026-02,2026-02-26T14:16:00Z,company accused of insider trading,ZachXBT's published accusation (naming Axiom)
+V13,0x5af0ae80888068a1f9217765752ce2715426a4d1f0968e7ee6ab8d42df9b4d9d,zachxbt-axiom-2026-02,2026-02-26T14:16:00Z,company accused of insider trading,ZachXBT's published accusation (naming Axiom)
+V13,0x5f79bb22e991fef6073f8baf31879b4b2c51b9fd0a42694da340293cbbe0f3cc,zachxbt-axiom-2026-02,2026-02-26T14:16:00Z,company accused of insider trading,ZachXBT's published accusation (naming Axiom)
+V13,0x6994b82c975d7a5443abbdab5c0c3c1bd8dc3b3775c1cca143d43371b8b33414,zachxbt-axiom-2026-02,2026-02-26T14:16:00Z,company accused of insider trading,ZachXBT's published accusation (naming Axiom)
+V13,0x752e842d6fce18dcd1e62de06455ab05bc55471860da376223c8a811e0106b2c,zachxbt-axiom-2026-02,2026-02-26T14:16:00Z,company accused of insider trading,ZachXBT's published accusation (naming Axiom)
+V13,0x7586833c16b5b01b5984cd0d5fd6d4210f574f4ccda8747341b07751df8220c3,zachxbt-axiom-2026-02,2026-02-26T14:16:00Z,company accused of insider trading,ZachXBT's published accusation (naming Axiom)
+V13,0x78854a5e0aec69888ae017a6e0aba22f26a4425153e27833a8ab2414cdc3c7ff,zachxbt-axiom-2026-02,2026-02-26T14:16:00Z,company accused of insider trading,ZachXBT's published accusation (naming Axiom)
+V13,0x79dbae2810fa8ac0df5fa82c2bbbec9c266d4e1213305d7e9173635d11045fdf,zachxbt-axiom-2026-02,2026-02-26T14:16:00Z,company accused of insider trading,ZachXBT's published accusation (naming Axiom)
+V13,0x7f70b4401e7138919056725cb691c1bafe6951c1a46052ad9ab44764373e3e6d,zachxbt-axiom-2026-02,2026-02-26T14:16:00Z,company accused of insider trading,ZachXBT's published accusation (naming Axiom)
+V13,0x804bc34275d7d610dea3293c06105e925ebfcd6e454813aa27d59a882d50e86d,zachxbt-axiom-2026-02,2026-02-26T14:16:00Z,company accused of insider trading,ZachXBT's published accusation (naming Axiom)
+V13,0x820c25789c4fabb46befbe83ca5fd0a8f53774d2d9880cdb439923a7c65d3c07,zachxbt-axiom-2026-02,2026-02-26T14:16:00Z,company accused of insider trading,ZachXBT's published accusation (naming Axiom)
+V13,0x890f7843056b268ef1b38ec9e06c6bf09958e39e331920334ba7278aee02e4d7,zachxbt-axiom-2026-02,2026-02-26T14:16:00Z,company accused of insider trading,ZachXBT's published accusation (naming Axiom)
+V13,0x9ac44cf510be54d4891e497cee02f5a4ec54367ba12a8fe21d8681ad7fb8df11,zachxbt-axiom-2026-02,2026-02-26T14:16:00Z,company accused of insider trading,ZachXBT's published accusation (naming Axiom)
+V13,0x9c8b6186c7360a80d07439328edce639457417ab11bf488840373ceadaab34fa,zachxbt-axiom-2026-02,2026-02-26T14:16:00Z,company accused of insider trading,ZachXBT's published accusation (naming Axiom)
+V13,0xa0752f08c118bc53dbf37f88064cff809f39f733052c382394fddc046a8a48c1,zachxbt-axiom-2026-02,2026-02-26T14:16:00Z,company accused of insider trading,ZachXBT's published accusation (naming Axiom)
+V13,0xa95a9c3d74e8fcc3825ecfa69f5b9144dbbcea20ca1ebf311298d8397a8cb7d4,zachxbt-axiom-2026-02,2026-02-26T14:16:00Z,company accused of insider trading,ZachXBT's published accusation (naming Axiom)
+V13,0xae06fdd1a0f5e982683a1bfc1963587f77d5edd60bd5ac29ce4c12fc22442e97,zachxbt-axiom-2026-02,2026-02-26T14:16:00Z,company accused of insider trading,ZachXBT's published accusation (naming Axiom)
+V13,0xb1195b23733dfbc75364d8a46f49f18a612cadeb2b5eeba35b8a8ae62b2c2598,zachxbt-axiom-2026-02,2026-02-26T14:16:00Z,company accused of insider trading,ZachXBT's published accusation (naming Axiom)
+V13,0xb83f562a5d94106020871807e2ea3700f23cd82bba6fcf04a717bddc379623c1,zachxbt-axiom-2026-02,2026-02-26T14:16:00Z,company accused of insider trading,ZachXBT's published accusation (naming Axiom)
+V13,0xb914e0f9c90e04c44c475c7eec99fd0cbd6f95d36104fa4ecbd58a59a101834b,zachxbt-axiom-2026-02,2026-02-26T14:16:00Z,company accused of insider trading,ZachXBT's published accusation (naming Axiom)
+V13,0xbe886b186773444cdc3a750cccb2bd7e2fae1b0180105b1a2b62b1675331f692,zachxbt-axiom-2026-02,2026-02-26T14:16:00Z,company accused of insider trading,ZachXBT's published accusation (naming Axiom)
+V13,0xc8e38a783aab579f4c2cb1e017327efdc1afc9d889202d8d1a9aef5d253516c5,zachxbt-axiom-2026-02,2026-02-26T14:16:00Z,company accused of insider trading,ZachXBT's published accusation (naming Axiom)
+V13,0xd4538024bca024c439c801a1cb18139caaa09ada0369e7a567f8c2a654c35af3,zachxbt-axiom-2026-02,2026-02-26T14:16:00Z,company accused of insider trading,ZachXBT's published accusation (naming Axiom)
+V13,0xecdc3495f2186259cb60572234d39feb8720186040e44f7fb322e74b3c1bf7a8,zachxbt-axiom-2026-02,2026-02-26T14:16:00Z,company accused of insider trading,ZachXBT's published accusation (naming Axiom)
+V13,0xf1e8eca7e2ee7d55336ec7831064d712d95cc4b4e7e1de7c0abf65934076e7de,zachxbt-axiom-2026-02,2026-02-26T14:16:00Z,company accused of insider trading,ZachXBT's published accusation (naming Axiom)
+V13,0xf4992699d2ad8dba988b0f83f67b1ca5cf46df61b4f520669fd0ab4c9bc418be,zachxbt-axiom-2026-02,2026-02-26T14:16:00Z,company accused of insider trading,ZachXBT's published accusation (naming Axiom)
+V13,0xf8fc80a4fd1c94b60d875b04a9bd898d0e379f9c5bb07c29a57f597cc10fc1a4,zachxbt-axiom-2026-02,2026-02-26T14:16:00Z,company accused of insider trading,ZachXBT's published accusation (naming Axiom)
+V14,0x09cbe3e796661a1d820580145488ad2ccb9ad1e720efcd64b448bb77b97007c1,bubblemaps-military-cluster,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0x15aa3c1259a716915e068a0d63c3885d2301d29e8982cbb1717ecb9b63d02d95,bubblemaps-military-cluster,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0x168959e2c7e997109d9bb7b6dd4c51d8a4f4fb0d8a65eb2b034d29e1240b15e1,bubblemaps-military-cluster,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0x1a9c672954add1948931ece050d225bfbfa7650979bbe6458ac3af08d1e44742,bubblemaps-military-cluster,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0x1b9cfd142b849edf7a886364d9821f7e8049cf7648e97c73f05e68827f516e2e,bubblemaps-military-cluster,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0x1c9a2a68c5e470cff041f2633405fd8e7799dd599dd30c20622ec7c7d9032f6c,bubblemaps-military-cluster,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0x22cd37c5d898b14fb912e2f7501cdc76760551c483c9fb9f78f61b21eebfcb24,bubblemaps-military-cluster,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0x2d4d7f2eea43913d65c93351621a733f66ec079e111c278b34e8cc9e06ebe751,bubblemaps-military-cluster,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0x3397bfce4b2b513ae72da122de53f4f3747c9660fd62cb2b980132c6e7e4923d,bubblemaps-military-cluster,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0x3488f31e6449f9803f99a8b5dd232c7ad883637f1c86e6953305a2ef19c77f20,bubblemaps-military-cluster,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0x3bed62b0b7e3eb52c1f0d8a5d11edad1f74989038fc1cae2889cdbe96a248dfe,bubblemaps-military-cluster,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0x3fc804e4d893f86d49229eb42492cabf6150f5bcbf36c1b66d1e8f22bc15ec6d,bubblemaps-military-cluster,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0x42911c6ff6bc9f36adb99592a9ecd5e31e14e7dfe9beef7c2b18c36b0db23cc4,bubblemaps-military-cluster,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0x43edd40756d4dfaa633687ddbfab445cdd21f9083a45289871e95b5292793bca,bubblemaps-military-cluster,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0x4b02efe53e631ada84681303fd66d79ad615f3d2b6a28b4633d43d935f89af58,bubblemaps-military-cluster,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0x4cca07aafd4267f7ceeb16e4ef7c7d5587cb906a13f5ab404275dad21dd6bff2,bubblemaps-military-cluster,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0x4f7faa55b26773289b8253c2cb587a8bf880f083c79963076e524c599d03efda,bubblemaps-military-cluster,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0x5da48084a431e8c888b18c89e33f317207c8f5282605a052e155dcde9a4b9ac8,bubblemaps-military-cluster,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0x63eed4826f75272a6ff68e0d0d6d0e0e685407a75e5dc9dd78236693c4ab1741,bubblemaps-military-cluster,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0x64b14a09a6cf9dc02b840bc83f4dcfd41ca6108544c47ecabc6e5d00bc15fd2e,bubblemaps-military-cluster,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0x680efda99a9c43cae7a318972ec3156a6b100b48a43d12478bcbcea85eb58ed7,bubblemaps-military-cluster,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0x6a4d97b6b54f49991f3984998fc8423668b09e9ea21de7074f27ab7dd4953ba3,bubblemaps-military-cluster,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0x6bbdeb8773a1470ba1053959a446bb0912b38f6091c8794583612bfa76a81a15,bubblemaps-military-cluster,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0x6c75d784a1595477270d81e764cf5b2b61f9a149fc6d5c7b4b040f6f44870946,bubblemaps-military-cluster,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0x7011cb54689f777d1010d94178451ee3c03a6b892e2ace8787abbe85e762bd11,bubblemaps-military-cluster,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0x70cdc92881a74fa13b6d861aae79f3b153989f29b285f234bd8be08f723812a9,bubblemaps-military-cluster,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0x7320a31f5b0babc0c2c99e8a14d120f577affb38793379307b6f56efdb849f49,bubblemaps-military-cluster,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0x76a213c1f24dd30025a9f20355341a7a0fefcf1499b7c015ebd8493f55794d7a,bubblemaps-military-cluster,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0x78b1ffc4bfa756a54d9a4b61c2d68f1ce1d632bbaede8ba569f6cfa8ac19acc4,bubblemaps-military-cluster,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0x797d586ad45522306490b0cc9b2f21bdf957f3843476fae99f3bcc2cec83b74b,bubblemaps-military-cluster,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0x7c39ac9cc39be478f9fc273f78ad5e61cef5869f5b87860cc3f439a9abfa2648,bubblemaps-military-cluster,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0x7e7e6199b1670c7f083fa22ee2bc53ff51d710a417fae70bb96b623e6f4c281c,bubblemaps-military-cluster,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0x824df6aa7e270678a5239d697918e918834a52cc6e59ebc25b650b2df649ac82,bubblemaps-military-cluster,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0x843913ab7d12cd0603524e2766ce3d128997bd0f64bfc6385a4a579552ecd152,bubblemaps-military-cluster,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0x843fc1f23d8cfd3df343031312a8a3f0a930ad118c0c0e81a56c21f0ea9ff217,bubblemaps-military-cluster,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0x88d15da5bbd95766495c0229da4dab1382cc81e313c6be925558f86b8b628d91,bubblemaps-military-cluster,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0x8a38e9511fe17e13fa7c3fc65923983c22d4d494b69091fad0107637a7cd1e32,bubblemaps-military-cluster,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0x8fcd8d30e559d75d1f1ac26fb61c118910d271a55ecce8e05367b1a6114bf20e,bubblemaps-military-cluster,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0x905bd0615b38b035e60e69a46e0f185729ace5825a92f6dc39aede1d3ad31a13,bubblemaps-military-cluster,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0x94d52f34382e9c074fb62d6ad0cf715e4ae799fb58867bbf4b443b8c34a51a09,bubblemaps-military-cluster,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0x98c0aa27e741d5bfeb0a06e68bddd256b857fd27597c76c500250db1483c51aa,bubblemaps-military-cluster,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0xa9f0b0c67a815b423a435c523dc9358d98ab5633de5108fe44e203e8d6c2f062,bubblemaps-military-cluster,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0xabb86b080e9858dcb3f46954010e49b6f539c20036856c7f999395bfd58d01e6,bubblemaps-military-cluster,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0xac4c8f562f7c6f4a191570b07a6cd8926854205a91d6da197a43924bdc4659a3,bubblemaps-military-cluster,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0xacb70ddf71d1bdc0268016fb8e00099fc8f533c59ef1f13231d0af5fad0fbb34,bubblemaps-military-cluster,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0xb02e8bc0b915c7d6fc79363f84ca301edeb3c5cd7a7c30cf9517cb4a49a96e35,bubblemaps-military-cluster,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0xb4bc113c6da82db67b6b17d39369de522e61425dd3609b9bf9306d266230b3a7,bubblemaps-military-cluster,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0xb755d7a41ab845801e7b03e69c763169880c9970d12aaf4a90a40aa97da4c65e,bubblemaps-military-cluster,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0xb75c745c6d2d6031875955ba01b62af90c622b22852af00391d45fab49ef0aea,bubblemaps-military-cluster,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0xc40e1cfe1b34a6062a93583328707d6d363d63b5d0234139efcfd66719da11ca,bubblemaps-military-cluster,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0xc734f61dbb7fbf5ff7afac8c18b1f05f13c4b9b408f8f8d6d210a862ebabd00d,bubblemaps-military-cluster,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0xd1047755d35a03b7ceea9923daae56ecf67784446daa63e87eebc471b4b9dbd9,bubblemaps-military-cluster,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0xda368e1f843931105e33e4d00c06e20f962ffc233389b8df15f53efc9d3d2984,bubblemaps-military-cluster,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0xdc286ca5f101f7a88e51c89e0be838983f32e4932e941a881973df91f5878536,bubblemaps-military-cluster,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0xde198459d02ee47ff256c5e42210f7956baf2257c99f82b8216dc2f85b23dd71,bubblemaps-military-cluster,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0xe1c67f75aac5b10dc28f1a2fbb79b079fc7f7320abfbd6a950a50c372979569b,bubblemaps-military-cluster,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0xe209dc6ca6921ff591483aef5a5e8873ab6f59fa69b1d6cbe05b627c71e8ba44,bubblemaps-military-cluster,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0xe5535e41e78edb730150ac1a497fbef7cef536022168771cb51a6b702705ebb1,bubblemaps-military-cluster,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0xe57fce6d333b67f7fb948464a393689ef410fe70dbded0f2f8bce59ffb205355,bubblemaps-military-cluster,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0xebb6eccd872f55e23da6aaf653a3460299237ebdd0a71bdb58681685fd95eb05,bubblemaps-military-cluster,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0xeea3c1ef1764cffd540a50c7c85513ede593ce3d4bfe452aec6a0bce3e3b4d62,bubblemaps-military-cluster,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0xf7ebe673ed7e71d3846b4f0c74065351d9f7f2717088ea2a517d86ef0d02c7a8,bubblemaps-military-cluster,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0xf91604aae685d24b889529b101c599db739db5d883d393d841c0f88924046d27,bubblemaps-military-cluster,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0xf98a7ee2b96f9f3f95a66b62f19cac40c48421f75a976bad7cd402758a54e3d0,bubblemaps-military-cluster,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0xfabc0ff190e456ad309ec0559554b4549f90aebcd636d9a6293a89abf5c78722,bubblemaps-military-cluster,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0x09cbe3e796661a1d820580145488ad2ccb9ad1e720efcd64b448bb77b97007c1,us-iran-strike-2026-02-28,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0x15aa3c1259a716915e068a0d63c3885d2301d29e8982cbb1717ecb9b63d02d95,us-iran-strike-2026-02-28,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0x168959e2c7e997109d9bb7b6dd4c51d8a4f4fb0d8a65eb2b034d29e1240b15e1,us-iran-strike-2026-02-28,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0x1a9c672954add1948931ece050d225bfbfa7650979bbe6458ac3af08d1e44742,us-iran-strike-2026-02-28,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0x1b9cfd142b849edf7a886364d9821f7e8049cf7648e97c73f05e68827f516e2e,us-iran-strike-2026-02-28,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0x1c9a2a68c5e470cff041f2633405fd8e7799dd599dd30c20622ec7c7d9032f6c,us-iran-strike-2026-02-28,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0x22cd37c5d898b14fb912e2f7501cdc76760551c483c9fb9f78f61b21eebfcb24,us-iran-strike-2026-02-28,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0x2d4d7f2eea43913d65c93351621a733f66ec079e111c278b34e8cc9e06ebe751,us-iran-strike-2026-02-28,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0x3397bfce4b2b513ae72da122de53f4f3747c9660fd62cb2b980132c6e7e4923d,us-iran-strike-2026-02-28,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0x3488f31e6449f9803f99a8b5dd232c7ad883637f1c86e6953305a2ef19c77f20,us-iran-strike-2026-02-28,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0x3bed62b0b7e3eb52c1f0d8a5d11edad1f74989038fc1cae2889cdbe96a248dfe,us-iran-strike-2026-02-28,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0x3fc804e4d893f86d49229eb42492cabf6150f5bcbf36c1b66d1e8f22bc15ec6d,us-iran-strike-2026-02-28,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0x42911c6ff6bc9f36adb99592a9ecd5e31e14e7dfe9beef7c2b18c36b0db23cc4,us-iran-strike-2026-02-28,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0x43edd40756d4dfaa633687ddbfab445cdd21f9083a45289871e95b5292793bca,us-iran-strike-2026-02-28,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0x4b02efe53e631ada84681303fd66d79ad615f3d2b6a28b4633d43d935f89af58,us-iran-strike-2026-02-28,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0x4cca07aafd4267f7ceeb16e4ef7c7d5587cb906a13f5ab404275dad21dd6bff2,us-iran-strike-2026-02-28,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0x4f7faa55b26773289b8253c2cb587a8bf880f083c79963076e524c599d03efda,us-iran-strike-2026-02-28,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0x5da48084a431e8c888b18c89e33f317207c8f5282605a052e155dcde9a4b9ac8,us-iran-strike-2026-02-28,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0x63eed4826f75272a6ff68e0d0d6d0e0e685407a75e5dc9dd78236693c4ab1741,us-iran-strike-2026-02-28,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0x64b14a09a6cf9dc02b840bc83f4dcfd41ca6108544c47ecabc6e5d00bc15fd2e,us-iran-strike-2026-02-28,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0x680efda99a9c43cae7a318972ec3156a6b100b48a43d12478bcbcea85eb58ed7,us-iran-strike-2026-02-28,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0x6a4d97b6b54f49991f3984998fc8423668b09e9ea21de7074f27ab7dd4953ba3,us-iran-strike-2026-02-28,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0x6bbdeb8773a1470ba1053959a446bb0912b38f6091c8794583612bfa76a81a15,us-iran-strike-2026-02-28,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0x6c75d784a1595477270d81e764cf5b2b61f9a149fc6d5c7b4b040f6f44870946,us-iran-strike-2026-02-28,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0x7011cb54689f777d1010d94178451ee3c03a6b892e2ace8787abbe85e762bd11,us-iran-strike-2026-02-28,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0x70cdc92881a74fa13b6d861aae79f3b153989f29b285f234bd8be08f723812a9,us-iran-strike-2026-02-28,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0x7320a31f5b0babc0c2c99e8a14d120f577affb38793379307b6f56efdb849f49,us-iran-strike-2026-02-28,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0x76a213c1f24dd30025a9f20355341a7a0fefcf1499b7c015ebd8493f55794d7a,us-iran-strike-2026-02-28,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0x78b1ffc4bfa756a54d9a4b61c2d68f1ce1d632bbaede8ba569f6cfa8ac19acc4,us-iran-strike-2026-02-28,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0x797d586ad45522306490b0cc9b2f21bdf957f3843476fae99f3bcc2cec83b74b,us-iran-strike-2026-02-28,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0x7c39ac9cc39be478f9fc273f78ad5e61cef5869f5b87860cc3f439a9abfa2648,us-iran-strike-2026-02-28,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0x7e7e6199b1670c7f083fa22ee2bc53ff51d710a417fae70bb96b623e6f4c281c,us-iran-strike-2026-02-28,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0x824df6aa7e270678a5239d697918e918834a52cc6e59ebc25b650b2df649ac82,us-iran-strike-2026-02-28,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0x843913ab7d12cd0603524e2766ce3d128997bd0f64bfc6385a4a579552ecd152,us-iran-strike-2026-02-28,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0x843fc1f23d8cfd3df343031312a8a3f0a930ad118c0c0e81a56c21f0ea9ff217,us-iran-strike-2026-02-28,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0x88d15da5bbd95766495c0229da4dab1382cc81e313c6be925558f86b8b628d91,us-iran-strike-2026-02-28,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0x8a38e9511fe17e13fa7c3fc65923983c22d4d494b69091fad0107637a7cd1e32,us-iran-strike-2026-02-28,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0x8fcd8d30e559d75d1f1ac26fb61c118910d271a55ecce8e05367b1a6114bf20e,us-iran-strike-2026-02-28,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0x905bd0615b38b035e60e69a46e0f185729ace5825a92f6dc39aede1d3ad31a13,us-iran-strike-2026-02-28,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0x94d52f34382e9c074fb62d6ad0cf715e4ae799fb58867bbf4b443b8c34a51a09,us-iran-strike-2026-02-28,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0x98c0aa27e741d5bfeb0a06e68bddd256b857fd27597c76c500250db1483c51aa,us-iran-strike-2026-02-28,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0xa9f0b0c67a815b423a435c523dc9358d98ab5633de5108fe44e203e8d6c2f062,us-iran-strike-2026-02-28,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0xabb86b080e9858dcb3f46954010e49b6f539c20036856c7f999395bfd58d01e6,us-iran-strike-2026-02-28,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0xac4c8f562f7c6f4a191570b07a6cd8926854205a91d6da197a43924bdc4659a3,us-iran-strike-2026-02-28,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0xacb70ddf71d1bdc0268016fb8e00099fc8f533c59ef1f13231d0af5fad0fbb34,us-iran-strike-2026-02-28,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0xb02e8bc0b915c7d6fc79363f84ca301edeb3c5cd7a7c30cf9517cb4a49a96e35,us-iran-strike-2026-02-28,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0xb4bc113c6da82db67b6b17d39369de522e61425dd3609b9bf9306d266230b3a7,us-iran-strike-2026-02-28,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0xb755d7a41ab845801e7b03e69c763169880c9970d12aaf4a90a40aa97da4c65e,us-iran-strike-2026-02-28,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0xb75c745c6d2d6031875955ba01b62af90c622b22852af00391d45fab49ef0aea,us-iran-strike-2026-02-28,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0xc40e1cfe1b34a6062a93583328707d6d363d63b5d0234139efcfd66719da11ca,us-iran-strike-2026-02-28,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0xc734f61dbb7fbf5ff7afac8c18b1f05f13c4b9b408f8f8d6d210a862ebabd00d,us-iran-strike-2026-02-28,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0xd1047755d35a03b7ceea9923daae56ecf67784446daa63e87eebc471b4b9dbd9,us-iran-strike-2026-02-28,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0xda368e1f843931105e33e4d00c06e20f962ffc233389b8df15f53efc9d3d2984,us-iran-strike-2026-02-28,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0xdc286ca5f101f7a88e51c89e0be838983f32e4932e941a881973df91f5878536,us-iran-strike-2026-02-28,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0xde198459d02ee47ff256c5e42210f7956baf2257c99f82b8216dc2f85b23dd71,us-iran-strike-2026-02-28,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0xe1c67f75aac5b10dc28f1a2fbb79b079fc7f7320abfbd6a950a50c372979569b,us-iran-strike-2026-02-28,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0xe209dc6ca6921ff591483aef5a5e8873ab6f59fa69b1d6cbe05b627c71e8ba44,us-iran-strike-2026-02-28,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0xe5535e41e78edb730150ac1a497fbef7cef536022168771cb51a6b702705ebb1,us-iran-strike-2026-02-28,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0xe57fce6d333b67f7fb948464a393689ef410fe70dbded0f2f8bce59ffb205355,us-iran-strike-2026-02-28,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0xebb6eccd872f55e23da6aaf653a3460299237ebdd0a71bdb58681685fd95eb05,us-iran-strike-2026-02-28,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0xeea3c1ef1764cffd540a50c7c85513ede593ce3d4bfe452aec6a0bce3e3b4d62,us-iran-strike-2026-02-28,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0xf7ebe673ed7e71d3846b4f0c74065351d9f7f2717088ea2a517d86ef0d02c7a8,us-iran-strike-2026-02-28,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0xf91604aae685d24b889529b101c599db739db5d883d393d841c0f88924046d27,us-iran-strike-2026-02-28,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0xf98a7ee2b96f9f3f95a66b62f19cac40c48421f75a976bad7cd402758a54e3d0,us-iran-strike-2026-02-28,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V14,0xfabc0ff190e456ad309ec0559554b4549f90aebcd636d9a6293a89abf5c78722,us-iran-strike-2026-02-28,2026-02-28T06:15:00Z,US strike on Iran by date,the first US strikes on Iran (2026-02-28)
+V15,0x70909f0ba8256a89c301da58812ae47203df54957a07c7f8b10235e877ad63c2,bubblemaps-military-cluster,2026-02-28T06:15:00Z,Khamenei out by date,Khamenei ceasing to be Supreme Leader (his reported death)
+V15,0x70909f0ba8256a89c301da58812ae47203df54957a07c7f8b10235e877ad63c2,khamenei-removal-2026,2026-02-28T06:15:00Z,Khamenei out by date,Khamenei ceasing to be Supreme Leader (his reported death)
+V16,0x07d45de444dbe0595c068a9eade49ace2bd381e30d6a45022d801ec10e7d0294,bubblemaps-military-cluster,2026-02-28T06:15:00Z,ceasefire by an early-March date,a US-Iran ceasefire
+V16,0x184f4a327edc0cd0af1f409980f6cc8d227fa96855625ce1ae9dad10e80057a1,bubblemaps-military-cluster,2026-02-28T06:15:00Z,ceasefire by an early-March date,a US-Iran ceasefire
+V16,0x74d513ded76c21815373eae49004f36291d958b034087e7bb3669f156e3d116e,bubblemaps-military-cluster,2026-02-28T06:15:00Z,ceasefire by an early-March date,a US-Iran ceasefire
+V16,0x07d45de444dbe0595c068a9eade49ace2bd381e30d6a45022d801ec10e7d0294,us-iran-ceasefire-2026-04-07,2026-02-28T06:15:00Z,ceasefire by an early-March date,a US-Iran ceasefire
+V16,0x184f4a327edc0cd0af1f409980f6cc8d227fa96855625ce1ae9dad10e80057a1,us-iran-ceasefire-2026-04-07,2026-02-28T06:15:00Z,ceasefire by an early-March date,a US-Iran ceasefire
+V16,0x74d513ded76c21815373eae49004f36291d958b034087e7bb3669f156e3d116e,us-iran-ceasefire-2026-04-07,2026-02-28T06:15:00Z,ceasefire by an early-March date,a US-Iran ceasefire
+V17,0x0de3f76fe9b60857833856bec4f30d815cdb0c283361112b46e13b759cd8ef38,bubblemaps-military-cluster,2026-04-07T22:00:00Z,ceasefire by date,the US-Iran two-week ceasefire (Trump's post accepting it)
+V17,0x4c5701bcde0b8fb7d7f48c8e9d20245a6caa58c61a77f981fad98f2bfa0b1bc7,bubblemaps-military-cluster,2026-04-07T22:00:00Z,ceasefire by date,the US-Iran two-week ceasefire (Trump's post accepting it)
+V17,0x4ccff8c606ad71080c7611d28f1593a528a8ca6c11c1fb63bfa24a7eb2ad30d7,bubblemaps-military-cluster,2026-04-07T22:00:00Z,ceasefire by date,the US-Iran two-week ceasefire (Trump's post accepting it)
+V17,0x773abaa5fe55e5cde51a261f444b7921652a4e059ead6b3be9fe56499c2d4609,bubblemaps-military-cluster,2026-04-07T22:00:00Z,ceasefire by date,the US-Iran two-week ceasefire (Trump's post accepting it)
+V17,0x80059ff4e694f878c0498f6f3a067ee7ca62dc2fc46251a4287b58355ce47bc5,bubblemaps-military-cluster,2026-04-07T22:00:00Z,ceasefire by date,the US-Iran two-week ceasefire (Trump's post accepting it)
+V17,0x81b06cb917c9a2aabc67a7765bc3c640e88a699bbf451b29915049c0766cde04,bubblemaps-military-cluster,2026-04-07T22:00:00Z,ceasefire by date,the US-Iran two-week ceasefire (Trump's post accepting it)
+V17,0xa9937410f8aae98cc6440a7480ad832be5a1a998afcf5a6e77c6f5aa4c0f259f,bubblemaps-military-cluster,2026-04-07T22:00:00Z,ceasefire by date,the US-Iran two-week ceasefire (Trump's post accepting it)
+V17,0xd9a8b5917a3bc25caf28784fddac39bc45a9f2fe4c63fbf4e3ac8684d8b757df,bubblemaps-military-cluster,2026-04-07T22:00:00Z,ceasefire by date,the US-Iran two-week ceasefire (Trump's post accepting it)
+V17,0x0de3f76fe9b60857833856bec4f30d815cdb0c283361112b46e13b759cd8ef38,us-iran-ceasefire-2026-04-07,2026-04-07T22:00:00Z,ceasefire by date,the US-Iran two-week ceasefire (Trump's post accepting it)
+V17,0x4c5701bcde0b8fb7d7f48c8e9d20245a6caa58c61a77f981fad98f2bfa0b1bc7,us-iran-ceasefire-2026-04-07,2026-04-07T22:00:00Z,ceasefire by date,the US-Iran two-week ceasefire (Trump's post accepting it)
+V17,0x4ccff8c606ad71080c7611d28f1593a528a8ca6c11c1fb63bfa24a7eb2ad30d7,us-iran-ceasefire-2026-04-07,2026-04-07T22:00:00Z,ceasefire by date,the US-Iran two-week ceasefire (Trump's post accepting it)
+V17,0x773abaa5fe55e5cde51a261f444b7921652a4e059ead6b3be9fe56499c2d4609,us-iran-ceasefire-2026-04-07,2026-04-07T22:00:00Z,ceasefire by date,the US-Iran two-week ceasefire (Trump's post accepting it)
+V17,0x80059ff4e694f878c0498f6f3a067ee7ca62dc2fc46251a4287b58355ce47bc5,us-iran-ceasefire-2026-04-07,2026-04-07T22:00:00Z,ceasefire by date,the US-Iran two-week ceasefire (Trump's post accepting it)
+V17,0x81b06cb917c9a2aabc67a7765bc3c640e88a699bbf451b29915049c0766cde04,us-iran-ceasefire-2026-04-07,2026-04-07T22:00:00Z,ceasefire by date,the US-Iran two-week ceasefire (Trump's post accepting it)
+V17,0xa9937410f8aae98cc6440a7480ad832be5a1a998afcf5a6e77c6f5aa4c0f259f,us-iran-ceasefire-2026-04-07,2026-04-07T22:00:00Z,ceasefire by date,the US-Iran two-week ceasefire (Trump's post accepting it)
+V17,0xd9a8b5917a3bc25caf28784fddac39bc45a9f2fe4c63fbf4e3ac8684d8b757df,us-iran-ceasefire-2026-04-07,2026-04-07T22:00:00Z,ceasefire by date,the US-Iran two-week ceasefire (Trump's post accepting it)
