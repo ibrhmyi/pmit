@@ -1,7 +1,7 @@
 """A63 (a) diagnostic, no rule change: for each alleged precise episode, its prior net-long markets (the history behind
 prior_net_long_win_rate), the share that are PMITC case markets (any case; a case of the same A37 group), and how many are the wallet's
 own alleged positions (A35) in another case. Reads the released episodes (v1.4.0 definition), the tape pass P layer and the catalog.
-Writes logs/a63_prior_wr_diagnostic.json. Usage: python3 build/v1/a63_diagnostic.py <hf_pass_work_dir> [episodes.parquet]"""
+Writes logs/a63_prior_wr_diagnostic.json. Usage: python3 build/v1/a63_diagnostic.py <hf_pass_work_dir> [episodes.parquet] [markets.csv]"""
 import json, os, sys
 import duckdb, numpy as np, pandas as pd
 sys.path.insert(0, os.path.dirname(__file__)); from alleged import alleged_positions  # noqa
@@ -9,7 +9,8 @@ sys.path.insert(0, os.path.dirname(__file__)); from alleged import alleged_posit
 D = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 WORK = sys.argv[1]; EP = sys.argv[2] if len(sys.argv) > 2 else os.path.join(D, "release", "data", "episodes.parquet")
 OUT0 = os.path.join(D, "out")
-mk = pd.read_csv(os.path.join(D, "data", "markets.csv"), dtype=str, keep_default_na=False); mk["condition_id"] = mk.condition_id.str.lower()
+MK = sys.argv[3] if len(sys.argv) > 3 else os.path.join(D, "data", "markets.csv")  # v1.4.0 markets (the cuts the released episodes used)
+mk = pd.read_csv(MK, dtype=str, keep_default_na=False); mk["condition_id"] = mk.condition_id.str.lower()
 spl = pd.read_csv(os.path.join(D, "release", "benchmarks", "splits.csv")).set_index("case_id").group_id
 e = pd.read_parquet(EP)
 e = e[(e.role == "suspected") & e.is_alleged_position & (e.t_news_version == "precise") & (e.control_design == "standard")].copy()
@@ -31,10 +32,10 @@ alg = alleged_positions(D); alg_set = {(w, k, cid, sd.lower()) for w, k, cid, sd
 rows = []
 for r in e.itertuples():
     g = pm[pm.episode_id == r.episode_id]; grp = spl.get(r.case_id)
-    in_case = g.condition_id.map(lambda x: x in case_of)
-    same_grp = g.condition_id.map(lambda x: any(spl.get(k) == grp for k in case_of.get(x, [])))
+    in_case = np.array([x in case_of for x in g.condition_id], dtype=bool)
+    same_grp = np.array([any(spl.get(k) == grp for k in case_of.get(x, [])) for x in g.condition_id], dtype=bool)
     own = [any((r.wallet, k, cid, str(ol).lower()) in alg_set for k in case_of.get(cid, []) if k != r.case_id) for cid, ol in zip(g.condition_id, g.outcome_label)]
-    n = len(g); wr_all = g.win.mean() if n else np.nan; ex = g[~in_case.values]
+    n = len(g); wr_all = g.win.mean() if n else np.nan; ex = g[~in_case]
     rows.append(dict(episode_id=r.episode_id, case_id=r.case_id, group_id=grp, label_standard=bool(r.label_standard), n_prior_net_long=n,
                      n_case_markets=int(in_case.sum()), n_same_group_case_markets=int(same_grp.sum()), n_own_alleged_other_case=int(sum(own)),
                      share_case=round(float(in_case.mean()), 4) if n else None, share_same_group=round(float(same_grp.mean()), 4) if n else None,
