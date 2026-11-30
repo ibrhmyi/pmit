@@ -1,0 +1,13 @@
+{
+ "a_rows": 65,
+ "a_in_snapshot": 62,
+ "a_volume_positive": 0,
+ "b_rows": 76,
+ "b_case_markets_matched": 0,
+ "b_twins": 0,
+ "b_outcomes": {
+  "zero_volume": 76
+ },
+ "b_by_case": {},
+ "b_categories": {}
+}
