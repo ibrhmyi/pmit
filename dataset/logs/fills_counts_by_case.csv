@@ -1,4 +1,4 @@
-case_id,source,legs,fills,wallets,usdc_half_of_legs
+case_id,source,legs,distinct_fills,distinct_wallets,usdc_half_of_legs
 arbitrum-airdrop-2023,hf_polymarket_v1,11318,5659,1194,3088555.0
 ballon-dor-2026,data_api_v2,1049103,1049103,32655,27702669.0
 ballon-dor-2026,hf_polymarket_v1,35680,17840,2414,1138301.0
