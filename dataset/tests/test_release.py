@@ -537,7 +537,7 @@ def test_a51_evaluable_folds():
 def test_a52_headline_t2_same_side():
     """A52: headline T2 tasks keep only alleged episodes with a same-side control; kept + dropped = episodes of the label set."""
     B = _bench()
-    assert {"T2s_same_side", "T2w_same_side", "T2open_same_side"} <= set(B["headline_tasks"])
+    assert {"T2s_same_side", "T2w_same_side", "T2open_same_side"} <= set(B["headline_tasks"]) | set(B["secondary_tasks"])  # A55: secondary from v1.4.0
     assert {"T2s", "T2w"} <= set(B["secondary_tasks"])
     for v in ["precise", "day"]:
         for s_ in B["label_sets"]:
@@ -552,3 +552,48 @@ def test_a54_no_time_split_for_alleged_tasks():
     for v, s_, t, r in _a35_tasks(B):
         assert "time_split" not in r["folds"] and all(sm["time_split"] is None for sm in r["summary"].values()), (v, s_, t)
     assert any("time_split" in r["folds"] for s_ in B["label_sets"] for r in B["precise"][s_]["wallet_level"].values())
+
+
+def test_a55_headline_t2_has_no_other_side_controls():
+    """A55: headline T2 = alleged positions vs same-side controls only (no other-side control rows), AP reported with its prevalence."""
+    B = _bench(); n = 0
+    assert {"T2s_vs_same", "T2w_vs_same", "T2open_vs_same"} <= set(B["headline_tasks"])
+    for v in ["precise", "day"]:
+        for s_ in B["label_sets"]:
+            for t in ["T2s_vs_same", "T2w_vs_same", "T2open_vs_same"]:
+                r = B[v][s_][t]
+                assert r["vs_same_side_only"] and r["n_other_side_control_rows"] == 0, (v, s_, t)
+                assert all("ap" in x.get("logistic_regression", {}).get("extra", {}) and "prevalence" in x["logistic_regression"]["extra"]
+                           for x in r["folds"].values()), (v, s_, t); n += 1
+    assert n == 18
+
+
+def test_a56_deterministic_controls():
+    """A56: the double run of episodes.py gave identical control wallets and rows; seeds 193-196 shipped with the episodes schema and the same alleged rows."""
+    d = json.load(open(os.path.join(D, "logs", "a56_determinism.json")))
+    assert d["pass_controls"] and d["control_wallet_rows_identical"]
+    ep = load("episodes", ["t_news_version", "role", "episode_id"]); ep = ep[(ep.t_news_version == "precise") & (ep.role == "suspected")]
+    want = [(c["name"], ARROW[c["dtype"]]) for c in TABLES["episodes"]["cols"]]
+    for sd in [193, 194, 195, 196]:
+        f = os.path.join(PKG, "benchmarks", "seeds", f"episodes_seed{sd}.parquet")
+        sch = pq.read_schema(f)
+        assert [(x.name, str(x.type)) for x in sch] == want, sd
+        e2 = pd.read_parquet(f, columns=["role", "episode_id"])
+        assert set(e2[e2.role == "suspected"].episode_id) == set(ep.episode_id), sd
+
+
+def test_a58_existing_twins_unchanged():
+    """A58: the 2,791 twins of v1.3.0 are unchanged (logs/twins_v1.3.0.csv)."""
+    o = pd.read_csv(os.path.join(D, "logs", "twins_v1.3.0.csv"), dtype=str, keep_default_na=False)
+    t = load("twin_markets"); t = t[t.twin_id.notna()]
+    k = ["twin_id", "case_id", "case_condition_id", "twin_condition_id"]
+    assert len(o) == 2791 and set(map(tuple, o[k].values)) <= set(map(tuple, t[k].astype(str).values))
+
+
+def test_a59_t3_only_over_all_case_markets():
+    """A59: no per-label-set T3, no T3b; T3 only over all matched case markets."""
+    B = _bench()
+    for v in ["precise", "day"]:
+        for s_ in B["label_sets"]:
+            assert "T3" not in B[v][s_] and "T3b" not in B[v][s_], (v, s_)
+        assert set(B[v]["all_case_markets"]) == {"T3"}, v
