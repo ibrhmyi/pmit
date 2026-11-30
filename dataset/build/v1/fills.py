@@ -16,7 +16,7 @@ WORK, APIT, TMPD = sys.argv[1:4]
 TWAPI = sys.argv[4] if len(sys.argv) > 4 else None  # A53
 OUT = os.path.join(D, "out", "v1", "fills"); os.makedirs(OUT, exist_ok=True)
 HF_END = 1777374040
-c = duckdb.connect(); c.sql(f"SET memory_limit='9GB'; SET temp_directory='{TMPD}'; SET enable_progress_bar=false; SET preserve_insertion_order=false")
+c = duckdb.connect(); c.sql(f"SET memory_limit='9GB'; SET threads=2; SET temp_directory='{TMPD}'; SET enable_progress_bar=false; SET preserve_insertion_order=false")  # run 14: threads=2 (OOM at 4 threads)
 mk = list(csv.DictReader(open(os.path.join(D, "data", "markets.csv"))))
 case = sorted({r["condition_id"].lower() for r in mk}); withheld = sorted({r["condition_id"].lower() for r in mk if r.get("title_withheld") == "true"})
 plc = sorted({r["placebo_condition_id"] for r in csv.DictReader(open(os.path.join(D, "data", "placebo_markets.csv"))) if r.get("placebo_condition_id")})
