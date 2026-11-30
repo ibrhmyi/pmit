@@ -1,0 +1,82 @@
+utc,target,url,channel,result,http_status,page_text_read,notes
+2026-11-30T21:15Z,cftc_press_release,https://www.cftc.gov/PressRoom/PressReleases/9217-26,curl_container,opened,200,yes,
+2026-11-30T21:15Z,cftc_press_release,https://www.cftc.gov/PressRoom/PressReleases/9217-26,web_fetch_tool,opened,200,yes,title and body returned
+2026-11-30T21:15Z,doj_press_release,https://www.justice.gov/opa/pr/us-soldier-charged-using-classified-information-profit-prediction-market-bets,curl_container,opened,200,yes,
+2026-11-30T21:15Z,doj_press_release,https://www.justice.gov/opa/pr/us-soldier-charged-using-classified-information-profit-prediction-market-bets,web_fetch_tool,opened,200,yes,title and body returned
+2026-11-30T21:15Z,courtlistener_docket_search,https://www.courtlistener.com/?q=%22prediction+market%22+polymarket,curl_container,proxy_refused,CONNECT 403,no,environment network policy: host not allowed
+2026-11-30T21:15Z,courtlistener_docket_search,https://www.courtlistener.com/?q=%22prediction+market%22+polymarket,web_fetch_tool,dns_not_allowed,ENOTFOUND,no,page reader: host outside allowed domains
+2026-11-30T21:15Z,kalshi_news,https://news.kalshi.com/p/kalshi-trading-violation-enforcement-cases,curl_container,proxy_refused,CONNECT 403,no,environment network policy: host not allowed
+2026-11-30T21:15Z,kalshi_news,https://news.kalshi.com/p/kalshi-trading-violation-enforcement-cases,web_fetch_tool,dns_not_allowed,ENOTFOUND,no,page reader: host outside allowed domains
+2026-11-30T21:15Z,x_post,https://x.com/Polymarket/status/2047437923348357146,curl_container,proxy_refused,CONNECT 403,no,environment network policy: host not allowed
+2026-11-30T21:15Z,x_post,https://x.com/Polymarket/status/2047437923348357146,web_fetch_tool,dns_not_allowed,ENOTFOUND,no,page reader: host outside allowed domains
+2026-11-30T21:15Z,theblock_article,https://www.theblock.co/post/391650/fresh-accounts-netted-1-million-on-polymarket-hours-before-us-airstrikes-on-iran,curl_container,bot_challenge,403,no,"Cloudflare ""Just a moment"" challenge page; not worked around"
+2026-11-30T21:15Z,theblock_article,https://www.theblock.co/post/391650/fresh-accounts-netted-1-million-on-polymarket-hours-before-us-airstrikes-on-iran,web_fetch_tool,opened,200,yes,page reader returned article text (markdown); quotes capped at 125 chars by the reader
+2026-11-30T21:15Z,kalshi_notices_bucket,https://kalshi-public-docs.s3.amazonaws.com/?prefix=regulatory/notices/,curl_container,opened,200,yes,public S3 ListBucket XML (no login); host of the official Kalshi notice links
+2026-11-30T21:15Z,kalshi_site,https://kalshi.com/regulatory/notices,curl_container,proxy_refused,CONNECT 403,no,
+2026-11-30T21:15Z,polymarket_site,https://polymarket.com/,curl_container,proxy_refused,CONNECT 403,no,
+2026-11-30T21:15Z,polymarket_docs,https://docs.polymarket.com/,curl_container,opened,200,yes,
+2026-11-30T21:15Z,polymarket_gamma_api,https://gamma-api.polymarket.com/events?limit=1,curl_container,opened,200,yes,market metadata only
+2026-11-30T21:15Z,sec,https://www.sec.gov/litigation/litreleases,curl_container,proxy_refused,CONNECT 403,no,
+2026-11-30T21:15Z,nfa_basic,https://www.nfa.futures.org/BasicNet/,curl_container,proxy_refused,CONNECT 403,no,
+2026-11-30T21:15Z,congress_gov,https://www.congress.gov/,curl_container,proxy_refused,CONNECT 403,no,
+2026-11-30T21:15Z,israel_gov,https://www.gov.il/en,curl_container,proxy_refused,CONNECT 403,no,
+2026-11-30T21:15Z,uk_gambling_commission,https://www.gamblingcommission.gov.uk/,curl_container,proxy_refused,CONNECT 403,no,
+2026-11-30T21:15Z,cftc_staff_letters,https://www.cftc.gov/LawRegulation/CFTCStaffLetters/index.htm,curl_container,opened,200,yes,
+2026-11-30T21:15Z,doj_sdny_press,https://www.justice.gov/usao-sdny/pr,curl_container,opened,200,yes,
+2026-11-30T21:15Z,cointelegraph,https://cointelegraph.com/,curl_container,opened,200,yes,
+2026-11-30T21:15Z,crypto_news,https://crypto.news/,curl_container,opened,200,yes,
+2026-11-30T21:15Z,decrypt,https://decrypt.co/,curl_container,opened,200,yes,
+2026-11-30T21:15Z,kucoin_news,https://www.kucoin.com/news,curl_container,opened,200,yes,
+2026-11-30T21:15Z,blockchain_news,https://blockchain.news/,curl_container,opened,200,yes,
+2026-11-30T21:15Z,github_raw,https://raw.githubusercontent.com/Vedant-29/polymarket-insider-detection/main/README.md,curl_container,opened,200,yes,
+2026-11-30T21:15Z,beincrypto,https://beincrypto.com/,curl_container,bot_challenge,403,no,not worked around
+2026-11-30T21:15Z,cryptoslate,https://cryptoslate.com/,curl_container,bot_challenge,403,no,not worked around
+2026-11-30T21:15Z,coindesk,https://www.coindesk.com/,curl_container,proxy_refused,CONNECT 403,no,
+2026-11-30T21:15Z,reuters,https://www.reuters.com/,curl_container,proxy_refused,CONNECT 403,no,
+2026-11-30T21:15Z,apnews,https://apnews.com/,curl_container,proxy_refused,CONNECT 403,no,
+2026-11-30T21:15Z,npr,https://www.npr.org/,curl_container,proxy_refused,CONNECT 403,no,
+2026-11-30T21:15Z,bloomberg,https://www.bloomberg.com/,curl_container,proxy_refused,CONNECT 403,no,
+2026-11-30T21:15Z,web_archive,https://web.archive.org/,curl_container,proxy_refused,CONNECT 403,no,
+2026-11-30T21:15Z,times_of_israel,https://www.timesofisrael.com/,curl_container,proxy_refused,CONNECT 403,no,
+2026-11-30T21:15Z,jpost,https://www.jpost.com/,curl_container,proxy_refused,CONNECT 403,no,
+2026-11-30T21:15Z,calcalist,https://www.calcalistech.com/,curl_container,proxy_refused,CONNECT 403,no,
+2026-11-30T21:15Z,ynet,https://www.ynetnews.com/,curl_container,proxy_refused,CONNECT 403,no,
+2026-11-30T21:15Z,bubblemaps,https://bubblemaps.io/,curl_container,proxy_refused,CONNECT 403,no,
+2026-11-30T21:15Z,polygonscan,https://polygonscan.com/,curl_container,proxy_refused,CONNECT 403,no,
+2026-11-30T21:15Z,dune,https://dune.com/,curl_container,proxy_refused,CONNECT 403,no,
+2026-11-30T21:15Z,storage_courtlistener,https://storage.courtlistener.com/,curl_container,proxy_refused,CONNECT 403,no,
+2026-11-30T21:15Z,justia_dockets,https://dockets.justia.com/,curl_container,proxy_refused,CONNECT 403,no,
+2026-11-30T21:15Z,pacermonitor,https://www.pacermonitor.com/,curl_container,proxy_refused,CONNECT 403,no,
+2026-11-30T21:15Z,law360,https://www.law360.com/,curl_container,proxy_refused,CONNECT 403,no,
+2026-11-30T21:15Z,hsf_kramer,https://www.hsfkramer.com/,curl_container,proxy_refused,CONNECT 403,no,
+2026-11-30T21:15Z,dla_piper,https://www.dlapiper.com/,curl_container,proxy_refused,CONNECT 403,no,
+2026-11-30T21:15Z,google_search,https://www.google.com/,curl_container,proxy_refused,CONNECT 403,no,
+2026-11-30T21:15Z,kalshi_site,https://kalshi.com/regulatory/notices,web_fetch_tool,dns_not_allowed,ENOTFOUND,no,
+2026-11-30T21:15Z,polymarket_site,https://polymarket.com/,web_fetch_tool,dns_not_allowed,ENOTFOUND,no,
+2026-11-30T21:15Z,sec,https://www.sec.gov/enforcement-litigation/litigation-releases,web_fetch_tool,dns_not_allowed,ENOTFOUND,no,
+2026-11-30T21:15Z,nfa_basic,https://www.nfa.futures.org/BasicNet/,web_fetch_tool,dns_not_allowed,ENOTFOUND,no,
+2026-11-30T21:15Z,congress_gov,https://www.congress.gov/,web_fetch_tool,dns_not_allowed,ENOTFOUND,no,
+2026-11-30T21:15Z,israel_gov,https://www.gov.il/en,web_fetch_tool,dns_not_allowed,ENOTFOUND,no,
+2026-11-30T21:15Z,uk_gambling_commission,https://www.gamblingcommission.gov.uk/news/latest,web_fetch_tool,dns_not_allowed,ENOTFOUND,no,
+2026-11-30T21:15Z,coindesk,https://www.coindesk.com/,web_fetch_tool,dns_not_allowed,ENOTFOUND,no,
+2026-11-30T21:15Z,reuters,https://www.reuters.com/,web_fetch_tool,unable_to_fetch,none,no,
+2026-11-30T21:15Z,apnews,https://apnews.com/,web_fetch_tool,unable_to_fetch,none,no,
+2026-11-30T21:15Z,npr,https://www.npr.org/,web_fetch_tool,dns_not_allowed,ENOTFOUND,no,
+2026-11-30T21:15Z,bloomberg,https://www.bloomberg.com/,web_fetch_tool,dns_not_allowed,ENOTFOUND,no,
+2026-11-30T21:15Z,web_archive,https://web.archive.org/,web_fetch_tool,unable_to_fetch,none,no,
+2026-11-30T21:15Z,times_of_israel,https://www.timesofisrael.com/,web_fetch_tool,dns_not_allowed,ENOTFOUND,no,
+2026-11-30T21:15Z,jpost,https://www.jpost.com/,web_fetch_tool,dns_not_allowed,ENOTFOUND,no,
+2026-11-30T21:15Z,dune,https://dune.com/,web_fetch_tool,dns_not_allowed,ENOTFOUND,no,
+2026-11-30T21:15Z,hsf_kramer,https://www.hsfkramer.com/,web_fetch_tool,dns_not_allowed,ENOTFOUND,no,
+2026-11-30T21:15Z,storage_courtlistener,https://storage.courtlistener.com/,web_fetch_tool,dns_not_allowed,ENOTFOUND,no,
+2026-11-30T21:15Z,pacermonitor,https://www.pacermonitor.com/,web_fetch_tool,dns_not_allowed,ENOTFOUND,no,
+2026-11-30T21:15Z,justia_dockets,https://dockets.justia.com/,web_fetch_tool,dns_not_allowed,ENOTFOUND,no,
+2026-11-30T21:15Z,law360,https://www.law360.com/,web_fetch_tool,dns_not_allowed,ENOTFOUND,no,
+2026-11-30T21:15Z,beincrypto,https://beincrypto.com/,web_fetch_tool,http_403,403,no,
+2026-11-30T21:15Z,cryptoslate,https://cryptoslate.com/,web_fetch_tool,http_403,403,no,
+2026-11-30T21:15Z,lookonchain,https://www.lookonchain.com/,web_fetch_tool,dns_not_allowed,ENOTFOUND,no,
+2026-11-30T21:15Z,bubblemaps,https://bubblemaps.io/,web_fetch_tool,dns_not_allowed,ENOTFOUND,no,
+2026-11-30T21:15Z,polygonscan,https://polygonscan.com/,web_fetch_tool,dns_not_allowed,ENOTFOUND,no,
+2026-11-30T21:15Z,polymarket_news,https://news.polymarket.com/,web_fetch_tool,dns_not_allowed,ENOTFOUND,no,
+2026-11-30T21:15Z,cnn,https://www.cnn.com/,web_fetch_tool,dns_not_allowed,ENOTFOUND,no,
+2026-11-30T21:15Z,nytimes,https://www.nytimes.com/,web_fetch_tool,unable_to_fetch,none,no,
