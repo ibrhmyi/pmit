@@ -1,0 +1,80 @@
+{
+ "rule": "A56",
+ "task": "episodes.py precise standard, run twice on identical inputs",
+ "control_wallet_rows_identical": true,
+ "controls": {
+  "rows_run1": 9211,
+  "rows_run2": 9211,
+  "same_columns": true,
+  "column_diffs": {
+   "size_usdc": {
+    "cells_over_1e-9": 0,
+    "max_abs_diff": 1.4435499906539917e-08
+   }
+  },
+  "identical": true
+ },
+ "episodes": {
+  "rows_run1": 9738,
+  "rows_run2": 9738,
+  "same_columns": true,
+  "column_diffs": {
+   "prior_net_long_win_rate": {
+    "cells_over_1e-9": 3,
+    "max_abs_diff": 0.0008118355255771759
+   },
+   "case_share_of_lifetime_volume": {
+    "cells_over_1e-9": 0,
+    "max_abs_diff": 4.163336342344337e-17
+   },
+   "vwap": {
+    "cells_over_1e-9": 0,
+    "max_abs_diff": 1.7763568394002505e-15
+   },
+   "fill_size_cv": {
+    "cells_over_1e-9": 0,
+    "max_abs_diff": 6.217248937900877e-15
+   },
+   "pre_buy_usdc": {
+    "cells_over_1e-9": 0,
+    "max_abs_diff": 2.0954757928848267e-09
+   },
+   "pre_buy_shares": {
+    "cells_over_1e-9": 0,
+    "max_abs_diff": 1.862645149230957e-09
+   },
+   "size_price_slope": {
+    "cells_over_1e-9": 2,
+    "max_abs_diff": 6047.315124511719
+   },
+   "share_on_this_ladder_market": {
+    "cells_over_1e-9": 0,
+    "max_abs_diff": 1.1102230246251565e-16
+   },
+   "follower_buy_usdc_60m": {
+    "cells_over_1e-9": 0,
+    "max_abs_diff": 2.086162567138672e-07
+   },
+   "share_sold_before_resolution_post": {
+    "cells_over_1e-9": 0,
+    "max_abs_diff": 1.7763568394002505e-15
+   },
+   "pnl_post": {
+    "cells_over_1e-9": 0,
+    "max_abs_diff": 2.561137080192566e-09
+   },
+   "econ_inferred_buy_usdc_pre": {
+    "cells_over_1e-9": 0,
+    "max_abs_diff": 2.9103830456733704e-11
+   }
+  },
+  "identical": false
+ },
+ "pass_controls": true,
+ "pass_episode_features": false,
+ "episode_feature_cells_outside_tolerance": {
+  "prior_net_long_win_rate": 3,
+  "size_price_slope": 2
+ },
+ "pass": false
+}
