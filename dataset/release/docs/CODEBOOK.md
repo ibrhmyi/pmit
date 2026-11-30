@@ -508,15 +508,16 @@ One row per twin market (A22, A38): a resolved market of the same category and q
 | `case_id` | string |  |  |  | meta | matched case (FK cases) |
 | `case_condition_id` | string |  |  |  | meta | matched case market (FK markets) |
 | `twin_condition_id` | string |  |  |  | meta | twin market condition id (unique) |
-| `category_refined` | string |  |  |  | meta | Polymarket-v1 category shared by case market and twin (NULL if it names a withheld person, A39) |
+| `category_refined` | string |  |  |  | meta | category shared by case market and twin: Polymarket-v1 category_refined, or for markets after the tape end the A53 Gamma tag-map category (category_source); NULL if it names a withheld person, A39 |
+| `category_source` | string |  | polymarket_v1, gamma_tag_map_A53 |  | meta | polymarket_v1 (catalog category_refined, A22) or gamma_tag_map_A53 (data/gamma_tag_map.csv, broadest mapped tag; twins after the tape end, fills from the Data API) |
 | `question_type` | string |  | sports, legal_action, appointment, election, award, military_action, corporate_release, crypto_project, other |  | meta | A38: question type shared by case market and twin |
 | `twin_slug` | string |  |  |  | meta | twin market slug (NULL if it names a withheld person, A39) |
 | `twin_token_ids` | string |  |  |  | meta | token ids |
 | `twin_outcomes` | string |  |  |  | meta | outcome labels |
 | `twin_outcome` | string |  |  |  | post | winning outcome |
-| `twin_opens_utc` | timestamp |  |  |  | meta | opens_at |
-| `twin_end_utc` | timestamp |  |  |  | meta | resolved_at else close_at |
-| `twin_volume_usdc` | float64 | USDC |  |  | post | Polymarket-v1 volume |
+| `twin_opens_utc` | timestamp |  |  |  | meta | opens_at (A53 twins: Gamma createdAt, else startDate) |
+| `twin_end_utc` | timestamp |  |  |  | meta | resolved_at else close_at (A53 twins: Gamma closedTime, else endDate) |
+| `twin_volume_usdc` | float64 | USDC |  |  | post | Polymarket-v1 volume (A53 twins: Gamma volumeNum at the 2026-11-29 snapshot) |
 | `volume_decile` | int64 |  |  |  | post | case market's volume decile |
 | `duration_band` | string |  |  |  | meta | case market's duration band |
 | `resolution_year` | int64 |  |  |  | meta | case market's end year |
