@@ -1,0 +1,125 @@
+# PMITC v2.0 search protocol (searcher A)
+
+Version 2.0-A, written and committed 2026-11-30, before the first search query of the v2 sweep. It covers case-finding and extraction only (no benchmarks, no model work, no rebuild of v1 tables). The v1 rules in `dataset/PROTOCOL.md` apply unless this file says otherwise. Changes after the first search are added at the end as dated amendments, with the reason, and never edit the text above them.
+
+The owner set the defaults in section 4; the owner may change them.
+
+## 1. Purpose
+
+Collect documented cases of insider trading on prediction markets, as data to understand how insiders on prediction markets behave (what they trade, when, how much, how they are found) and to detect them in live markets. Detection value decides priorities: wallet-level evidence, exact trade and news times, how the case was detected, and cases that were flagged and then cleared (hard negatives).
+
+## 2. Unit of collection
+
+- **Case:** one alleged actor (one person, or one account cluster that a source says is under common control) x one information event (the fact the trades anticipated) x one venue.
+- **Enforcement files.** Each enforcement file (a CFTC order or complaint, a court docket, a Kalshi or other exchange disciplinary notice, a police or court statement) is its own case row. Where two files concern the same actor, event and venue (for example a regulator's order and an exchange notice on the same trader), each is its own row and both carry the same `actor_event_venue_key`, so users can collapse them; benchmark grouping must use that key.
+- **Aggregate statements** ("200 investigations", "referred nearly 100 wallets", a screen that flags thousands of wallets) are `aggregate_disclosure` rows in `staging/aggregate_disclosures_A.csv`, never cases.
+- **Claims** keep the v1 definition (one statement, by one source, at one time). Many claims can describe one case.
+
+### v1 cases this rule would split or reclassify (from the v1 tables only; v1 is not edited)
+
+| v1 case_id | Why | Would become |
+|---|---|---|
+| kalshi-candidate-own-race | 7 separate Kalshi notices (2026-02-25 notice (2), KE-2026-0003, KDA-2026-0004, -0005, -0007, -0008, -0009) on different candidates and races | one case per notice (7+) |
+| kalshi-teleprompter-2026 | Kalshi notice KDA-2026-0011 and a CFTC settlement on the same actor and event | 2 file rows, one actor_event_venue_key |
+| kalshi-sotu-attendance | Kalshi notice KDA-2026-0006 and CFTC release 9276-26 on the same actor and event | 2 file rows, one key |
+| maduro-2026-01 | DOJ indictment and CFTC complaint on the charged actor (2 files); analyst-flagged wallets that are not the charged actor's are other actors | 2 file rows for the charged actor + one case per other alleged actor or cluster |
+| google-yis-2025 | DOJ and CFTC files on the same actor | 2 file rows, one key |
+| gemini3-release-2025 / google-yis-2025 | already split by event in v1 | unchanged |
+| bubblemaps-military-cluster | one cluster, three information events (strike, Khamenei, ceasefire) | one case per event |
+| iran-military-trader-967k | one trader, many Iran military events since 2024 | one case per event |
+| kpmg-earnings-2025-26 | one cluster, many separate earnings releases | one case per earnings event |
+| world-cup-2026-06 | one cluster, several match markets | one case per match event |
+| tweet-count-self-2026-03 | weekly post-count events | one case per weekly event (manipulation, not positive) |
+| us-iran-strike-2026-02-28 | several actors (fresh wallets flagged separately, a 38-proxy cohort) | one case per actor or cluster |
+| us-iran-ceasefire-2026-04-07 | at least 50 fresh accounts, not shown to be one cluster | one case per actor or cluster; the count statement becomes aggregate |
+| openai-gpt52-2025-12 | four accounts (press) and one employee fired (employer finding) | one case per actor |
+| nobel-peace-2025 | one owner-key cluster plus separately reported accounts | one case per actor or cluster |
+| nvidia-ceo-return-2026-11 | two venues (Kalshi, Polymarket) | one case per venue |
+| survivor-50-2026 | two venues | one case per venue |
+| israel-strike-2025-06-week | 13 users | aggregate statement unless actors are separable |
+| solidus-multichain | several clusters | one case per cluster |
+| kalshi-q1-2026-aggregate, kalshi-q2q3-2026-aggregate, polymarket-referrals-aggregate, midterms-2026, campaign-staff-bets, nyt-80-accounts, openai-markets-aggregate | aggregate statements | aggregate_disclosure rows |
+| acdc-orcas, inca-digital-39, mitts-ofir-composite, polysights-flags-aggregate | rule-based screens | aggregate_disclosure rows (screen type) |
+
+## 3. Conduct
+
+- **Positive conduct** (`is_positive_conduct = true`): trading on material non-public information about the outcome (`conduct_type = insider_mnpi`), or trading by someone who can control or influence the outcome (`conduct_type = outcome_control`, for example a candidate trading their own race or a person trading on their own planned action).
+- **Manipulation** (`conduct_type = manipulation`): trading to move a market the trader can affect without trading on MNPI, or as the source charges it (for example a regulator order that calls it manipulative). Kept, not a positive.
+- Other families are kept but are not positives: `wash_or_self_trading`, `oracle_resolution`, `public_data_leak` (information reachable by the public before the announcement), `unclear`.
+- Where a source's charge and its facts differ, `conduct_type` follows the charge of the strongest official document read; the difference goes in `notes`.
+
+## 4. Scope (owner defaults; the owner may change these)
+
+- **Venues and tiers** (`venue_tier`):
+  - `crypto_prediction_market`: Polymarket (international), Limitless, Myriad, Drift BET, Azuro, SX Bet, Augur/Omen, others found.
+  - `regulated_event_contract`: Kalshi, Polymarket US, Crypto.com, ForecastEx/IBKR, Robinhood, Coinbase, CME, PredictIt, Railbird and other designated contract markets or no-action venues found.
+  - `betting_exchange`: betting exchanges and bookmakers on political or novelty markets (a separate tier).
+- **Out of scope:** sports-betting insider cases on sportsbooks or bookmakers (athletes, officials or staff betting on sports outcomes): logged as excluded, `SPORTS_BETTING`. A sports-related event contract traded on a venue of the first two tiers is in scope (`event_type = sports_adjacent`).
+- **Window:** events and claims from 2020-01-01 to 2026-11-30 (the freeze). Anything first seen with a claim date after the freeze goes to `search/intake_after_freeze.csv` (weekly intake), not into the sweep.
+
+## 5. Evidence grades and reading rules
+
+- **READ** means the page or document text was opened: by `curl` from the build container (HTML, or PDF converted to text) or by the page-reader tool. `read_via` records which. A search-result title or snippet is **screening only**.
+- **E1-E3** need the official document read (the regulator's, court's, police's, exchange's or platform's own page, release, order, notice or filing). If only a press page describing it was read, the claim is graded on what was read (E5 for a journalist report), `grade_if_confirmed` holds the official grade, and `status = pending_official_read`.
+- **E4** needs transaction-level evidence read: transaction hashes, or wallet + market + amounts + times, in the read page (a press article that reproduces an analyst's addresses, markets, amounts and times counts).
+- **E5, E6** as in v1 (pattern claim without transaction-level links; rule-based flag).
+- **Snippet only:** `read_level = snippet`, `status = pending_page_read`, `evidence_grade` no higher than E6 (`grade_if_confirmed` holds the provisional grade), and the row is listed in `search/needs_page_read.csv`.
+- No bot protection, paywall or login is worked around. A blocked page stays pending.
+- Addresses are copied exactly as published and checked for `0x` + 40 hex characters; a prefix stays a prefix. Addresses read through the page-reader tool (a model transcription) are marked `address_read_via = page_reader` and need a raw-text re-check before any use; addresses from raw curl text are `curl_raw`.
+
+## 6. Inclusion and exclusion reason codes
+
+A search result is **screened** (gets a row in `search/screen_A.csv`) when its title or snippet names a specific alleged case, account, wallet, cluster, enforcement file or market with a described trading pattern on a prediction market. Results that name none (explainers, policy, ads, generic risk) are counted in the query log (`n_hits` minus `n_screened`) and not listed.
+
+Include (decision `include`):
+- `INC_OFFICIAL`: official enforcement or inquiry document about a specific case.
+- `INC_PLATFORM`: platform or exchange statement about a specific case.
+- `INC_ONCHAIN_TX`: analyst or press with transaction-level evidence.
+- `INC_PATTERN`: analyst or journalist pattern claim about a specific subject.
+- `INC_CLEARED`: a flagged case later cleared or disputed (hard negative).
+- `INC_MANIPULATION`: manipulation or other non-positive family (kept, not positive).
+- `INC_BETTING_EXCHANGE`: case on the betting_exchange tier.
+- `INC_AGGREGATE`: aggregate statement (goes to aggregate_disclosures, not cases).
+- `INC_EXISTING_NEW_INFO`: a v1 case, with a new claim that adds a stronger grade, wallets, market identifiers or times.
+
+Exclude (decision `exclude`):
+- `SPORTS_BETTING`: sportsbook or bookmaker sports insider case.
+- `NO_PREDICTION_MARKET`: no prediction-market or event-contract venue involved (for example securities insider trading only).
+- `NOT_INSIDER_CONDUCT`: hacks, theft, platform fraud, unregistered-venue or licensing actions, market-design complaints, without a trading-on-information or outcome-control allegation.
+- `KNOWN_V1_NO_NEW_INFO`: points to a v1 case and adds nothing under `INC_EXISTING_NEW_INFO`.
+- `DUPLICATE_A`: same source content as an earlier screened row of this run (syndicated copy).
+- `OUT_OF_WINDOW`: event before 2020-01-01.
+- `AFTER_FREEZE`: claim date after 2026-11-30 (goes to intake).
+- `ANONYMOUS`: no traceable author or outlet.
+- `AUTOMATED_ALERT`: bot alert feed (v1 A2).
+- `PAID_PROMO`: copy-trading or promotion.
+- `RETRACTED`: the only source is retracted.
+- `OPINION_ONLY`: commentary with no factual claim about the subject.
+- `LAW_FIRM_SECONDARY`: law-firm roundup; used only to find the cited primary source, never cited as evidence.
+- `HYPOTHETICAL`: proposed rule, bill or hypothetical example, no actual case.
+
+## 7. Query matrix and stopping rule
+
+- The fixed matrix is `search/queries_v2.csv` (columns `query_id, block, order, source, channel, query, language, years, notes`), written before any search. Channels: `web_search` (search engine, results are screening only), `direct_listing` (an official index read in full and filtered by fixed terms), `api_search` (GitHub and Hugging Face search APIs), `anchor_read` (a named document and every document it links), `derived` (a template run once per item found, for example each docket number cited in a read release; each run is logged with the parent query id).
+- Queries run in `order`. Page reads and extraction are scheduled by priority: (1) on-chain cases with wallets, (2) cases from sources other than Bubblemaps/ZachXBT and event types v1 lacks (corporate, awards, entertainment, legal rulings, crypto projects, sports-adjacent event contracts), (3) official cases without wallets, (4) flagged-then-cleared cases, (5) cases from the last 90 days.
+- **Stopping rule:** the core block is done AND the last 10% of executed queries (by execution order, rounded up) produced no new case. If that 10% produced a new case, reserve queries (`block = reserve`) run in order, and the rule is re-checked after each; if the reserve is exhausted first, the report says the rule was not met.
+- Every executed query is logged in `search/log_A.csv` (`utc, query_id, source, query, n_hits, n_screened, n_included, n_excluded, notes`), misses included. A query that cannot run (blocked host) is logged with `n_hits` empty and the reason.
+- A result URL is screened once; when it reappears in a later query it counts in `n_hits` only, and the note says `repeat`.
+
+## 8. Extraction (staging only, `dataset/v2/staging/`)
+
+- `cases_A.csv`: v1 case columns where they apply (`case_id` = `case_key`, title, category, platform, family, case_grade, grades_present, event_date, precisions, first_claim_date, n_claims, n_sources, n_wallet_addresses, max_amount_claimed_usd, amounts_disagree, investigation_outcome, status_note) plus: `venue, venue_tier, conduct_type, is_positive_conduct, information_type` (`classified_government`, `corporate_confidential`, `outcome_control`, `leak`, `unknown`), `event_type`, `detected_by` (`platform_surveillance`, `regulator`, `onchain_analyst`, `journalist`, `self_disclosure`, `tip`, `unknown`), `detection_method` (one line, from the source), `first_trade_utc, last_trade_utc, news_utc, news_utc_source1, news_utc_source2, first_flag_utc, first_flag_source, amount_usd, amount_type` (profit, stake, penalty, payout, volume), `outcome_of_case, read_level, status, actor_event_venue_key, enforcement_file_id, dedupe` (`new_case`, `new_claim_existing_case`, `duplicate`), `v1_case_id`.
+- `claims_A.csv`: v1 claim columns plus `post_url, read_level, read_via, status, grade_if_confirmed, dedupe, v1_claim_id`. Claim ids are `A-CL0001...`; case keys start with `a-`.
+- `wallets_A.csv`: `wallet` exactly as published, `address_valid_40hex`, `prefix_only`, `handle` (only if the source gives it), `case_key, claim_id, source_url, address_read_via, market_slug, condition_id, v1_match, notes`.
+- `aggregate_disclosures_A.csv`, `contradictions_A.csv` (v1 contradictions columns), `kalshi_file_numbers_A.csv` (every Kalshi file number seen, with gaps listed as possible unpublished cases).
+- Dedupe against v1 `release/data/cases.csv` and `claims.csv`: every case and claim row is marked `new_case`, `new_claim_existing_case` or `duplicate` (with the v1 id).
+- **Names and identity.** No personal names in any data field (role descriptors only, for example "US Army service member"); names may appear only inside a source URL. No identity work: no wallet is linked to a person, or a person to a wallet, beyond what the source itself states. Every label is an allegation ("flagged by <source>"). Claims are never edited; contradictions become rows in `contradictions_A.csv`. Platform handles are recorded only as published, in `subject` or `handle`; a handle that is a person's real name is replaced by a role descriptor.
+- No API tokens are used, requested or stored.
+
+## 9. Independence
+
+A second searcher (B) runs the same matrix blind to searcher A's results. No case result is written into this file or into the query matrix. A's results live only in `search/log_A.csv`, `search/screen_A.csv`, `search/report_A.md` and `staging/*_A.csv`.
+
+## 10. Environment (from the access test, `search/access_test.csv`, before the sweep)
+
+From this build environment: `cftc.gov`, `justice.gov` (pages without query strings), the `kalshi-public-docs` S3 bucket, `docs.polymarket.com`, the Gamma API, GitHub and Hugging Face APIs, and a few crypto outlets open by `curl`; the page-reader tool also opens some news sites (The Block opened). CourtListener, news.kalshi.com, kalshi.com, polymarket.com, X, SEC, NFA, congress.gov, gov.il, UK regulators, most national press and Bloomberg are refused by the environment's network policy. Sources on refused hosts can only be screened from search-result text and stay `pending_page_read`. This biases graded rows toward CFTC, DOJ, Kalshi notices and the open crypto press.
