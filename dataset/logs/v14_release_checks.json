@@ -1,0 +1,8 @@
+{
+ "known_answers_A40_exact": {"maduro_yes_shares": 436759.61, "maduro_usdc": 32538.34, "alpharaccoon_usdc": 10650.04, "all_exact": true},
+ "fill_parts_vs_v1.3.0_manifest": {"parts": 10, "byte_identical": 10, "case_parts_identical": ["fills_part001_case_hf_polymarket_v1", "fills_part002_case_hf_polymarket_v1", "fills_part003_case_data_api_v2"]},
+ "gates": {"release": "128 passed", "release_safe": "126 passed, 2 skipped (need withheld data_api_v2 fills)", "upload/hf": "128 passed",
+           "upload/kaggle (folder view)": "127 passed, 1 expected failure (test_manifest_hashes: dataset-metadata.json is rewritten for Kaggle)", "upload/zenodo zip": "sha256 OK; 128 passed"},
+ "gates_first_run": "2 failures per copy, both in definitions written in run 13 and fixed before the second run: the A56 seed-schema gate did not normalise timestamp units (s vs ms) as the main schema gate does; twin_markets.category_source lacked the A58 value gamma_tag_map_A58",
+ "phrase_44_of_140_in_shipped_files": "docs/PROTOCOL.md (A52 original rationale, unedited amendment record, and the note to A52) and docs/CHANGELOG.md only"
+}
