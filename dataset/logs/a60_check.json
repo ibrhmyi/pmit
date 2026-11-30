@@ -1,0 +1,22 @@
+{
+ "fills_part003_case_data_api_v2.parquet": {
+  "rows": 2131706,
+  "columns_differing": {},
+  "schema_equal": true
+ },
+ "fills_part006_placebo_data_api_v2.parquet": {
+  "rows": 0,
+  "columns_differing": {},
+  "schema_equal": true
+ },
+ "fills_part008_twin_data_api_v2.parquet": {
+  "rows": 469047,
+  "columns_differing": {},
+  "schema_equal": true
+ },
+ "fills_part010_label_other_data_api_v2.parquet": {
+  "rows": 6031,
+  "columns_differing": {},
+  "schema_equal": true
+ }
+}
