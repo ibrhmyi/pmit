@@ -257,7 +257,7 @@ TABLES["twin_markets"] = dict(desc="One row per twin market (A22, A38): a resolv
     col("twin_row_id", S, "row key TRnnnnn", pk=True), col("twin_id", S, "TWnnnnn; NULL when unmatched"), col("case_id", S, "matched case (FK cases)"),
     col("case_condition_id", S, "matched case market (FK markets)"), col("twin_condition_id", S, "twin market condition id (unique)"),
     col("category_refined", S, "category shared by case market and twin: Polymarket-v1 category_refined, or for markets after the tape end the A53 Gamma tag-map category (category_source); NULL if it names a withheld person, A39"),
-    col("category_source", S, "polymarket_v1 (catalog category_refined, A22) or gamma_tag_map_A53 (data/gamma_tag_map.csv, broadest mapped tag; twins after the tape end, fills from the Data API)", allowed="polymarket_v1;gamma_tag_map_A53"),
+    col("category_source", S, "polymarket_v1 (catalog category_refined, A22) or gamma_tag_map_A53 (data/gamma_tag_map.csv, broadest mapped tag; twins after the tape end, fills from the Data API) or gamma_tag_map_A58 (the same map, for case markets missing from the tape; A58 rows, none matched: the markets never traded)", allowed="polymarket_v1;gamma_tag_map_A53;gamma_tag_map_A58"),
     col("question_type", S, "A38: question type shared by case market and twin", allowed="sports;legal_action;appointment;election;award;military_action;corporate_release;crypto_project;other"),
     col("twin_slug", S, "twin market slug (NULL if it names a withheld person, A39)"), col("twin_token_ids", S, "token ids"),
     col("twin_outcomes", S, "outcome labels"), col("twin_outcome", S, "winning outcome", leak="post"), col("twin_opens_utc", T, "opens_at (A53 twins: Gamma createdAt, else startDate)"),

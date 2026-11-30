@@ -577,7 +577,7 @@ def test_a56_deterministic_controls():
     for sd in [193, 194, 195, 196]:
         f = os.path.join(PKG, "benchmarks", "seeds", f"episodes_seed{sd}.parquet")
         sch = pq.read_schema(f)
-        assert [(x.name, str(x.type)) for x in sch] == want, sd
+        assert [(x.name, re.sub(r"timestamp\[(s|ms|us|ns), tz=UTC\]", "timestamp[s, tz=UTC]", str(x.type))) for x in sch] == want, sd  # as test_schema_dtypes_and_columns
         e2 = pd.read_parquet(f, columns=["role", "episode_id"])
         assert set(e2[e2.role == "suspected"].episode_id) == set(ep.episode_id), sd
 
