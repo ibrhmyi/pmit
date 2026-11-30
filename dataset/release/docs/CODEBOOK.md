@@ -509,7 +509,7 @@ One row per twin market (A22, A38): a resolved market of the same category and q
 | `case_condition_id` | string |  |  |  | meta | matched case market (FK markets) |
 | `twin_condition_id` | string |  |  |  | meta | twin market condition id (unique) |
 | `category_refined` | string |  |  |  | meta | category shared by case market and twin: Polymarket-v1 category_refined, or for markets after the tape end the A53 Gamma tag-map category (category_source); NULL if it names a withheld person, A39 |
-| `category_source` | string |  | polymarket_v1, gamma_tag_map_A53 |  | meta | polymarket_v1 (catalog category_refined, A22) or gamma_tag_map_A53 (data/gamma_tag_map.csv, broadest mapped tag; twins after the tape end, fills from the Data API) |
+| `category_source` | string |  | polymarket_v1, gamma_tag_map_A53, gamma_tag_map_A58 |  | meta | polymarket_v1 (catalog category_refined, A22) or gamma_tag_map_A53 (data/gamma_tag_map.csv, broadest mapped tag; twins after the tape end, fills from the Data API) or gamma_tag_map_A58 (the same map, for case markets missing from the tape; A58 rows, none matched: the markets never traded) |
 | `question_type` | string |  | sports, legal_action, appointment, election, award, military_action, corporate_release, crypto_project, other |  | meta | A38: question type shared by case market and twin |
 | `twin_slug` | string |  |  |  | meta | twin market slug (NULL if it names a withheld person, A39) |
 | `twin_token_ids` | string |  |  |  | meta | token ids |

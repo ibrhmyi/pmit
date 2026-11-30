@@ -4230,7 +4230,7 @@
      {
       "name": "category_source",
       "type": "string",
-      "description": "polymarket_v1 (catalog category_refined, A22) or gamma_tag_map_A53 (data/gamma_tag_map.csv, broadest mapped tag; twins after the tape end, fills from the Data API) Allowed: polymarket_v1, gamma_tag_map_A53. Leakage: meta."
+      "description": "polymarket_v1 (catalog category_refined, A22) or gamma_tag_map_A53 (data/gamma_tag_map.csv, broadest mapped tag; twins after the tape end, fills from the Data API) or gamma_tag_map_A58 (the same map, for case markets missing from the tape; A58 rows, none "
      },
      {
       "name": "question_type",
@@ -4373,7 +4373,7 @@
      {
       "name": "category_source",
       "type": "string",
-      "description": "polymarket_v1 (catalog category_refined, A22) or gamma_tag_map_A53 (data/gamma_tag_map.csv, broadest mapped tag; twins after the tape end, fills from the Data API) Allowed: polymarket_v1, gamma_tag_map_A53. Leakage: meta."
+      "description": "polymarket_v1 (catalog category_refined, A22) or gamma_tag_map_A53 (data/gamma_tag_map.csv, broadest mapped tag; twins after the tape end, fills from the Data API) or gamma_tag_map_A58 (the same map, for case markets missing from the tape; A58 rows, none "
      },
      {
       "name": "question_type",

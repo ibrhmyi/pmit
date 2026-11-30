@@ -315,8 +315,8 @@
   {
    "path": "dataset-metadata.json",
    "rows": null,
-   "bytes": 185034,
-   "sha256": "514acef039695a3f7b2b9b7fc01053517f18b4dea269369a6b4a54c64897589c"
+   "bytes": 185102,
+   "sha256": "1338ab49b2befaddd3156bd642f4e800e976a002ca47268d97b89e9e35f0ab61"
   },
   {
    "path": "docs/CHANGELOG.md",
@@ -333,8 +333,8 @@
   {
    "path": "docs/CODEBOOK.md",
    "rows": null,
-   "bytes": 48716,
-   "sha256": "5b786f5503ac41ecd02f30100d0db89d4c4a499c7073ba592680ca7a6fd67ff3"
+   "bytes": 48861,
+   "sha256": "ddb05af2238662f52374a1745662293436d1689ecdb4711efa33b2a9a39b9510"
   },
   {
    "path": "docs/DATASHEET.md",
