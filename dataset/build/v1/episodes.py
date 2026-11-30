@@ -237,12 +237,16 @@ X["share_sold_before_resolution_post"] = X["sold_shares_before_resolution_post"]
 wl = c.sql(f"SELECT address wallet, first_fill_utc, n_markets lifetime_markets, buy_usdc + sell_usdc lifetime_usdc FROM '{OUT0}/weak_labels.parquet' WHERE address IN (SELECT DISTINCT wallet FROM er)").df()
 X = X.merge(wl, on="wallet", how="left")
 X["account_age_days_at_first_buy"] = (X["first_buy_ts_f"] - secs(X["first_fill_utc"])) / 86400
+c.execute("CREATE OR REPLACE TABLE case_cids(v VARCHAR)"); c.executemany("INSERT INTO case_cids VALUES (?)", [(x,) for x in sorted(set(mk.condition_id.str.lower()))])
 hist = c.sql(f"""WITH p AS (SELECT wallet, condition_id, asset_id, min(first_ts) fts, sum(buy_shares) bs, sum(sell_shares) ss
                   FROM read_parquet('{WORK}/P/*.parquet') WHERE wallet IN (SELECT DISTINCT wallet FROM er) GROUP BY 1, 2, 3),
                  r AS (SELECT asset_id, condition_id, min(outcome_label) ol, min(winning_outcome_label) wl, min(resolution_status) st  -- A50: deterministic
                        FROM '{OUT0}/hf_market_catalog.parquet' GROUP BY 1, 2)
   SELECT er.row_id, count(DISTINCT p.condition_id) prior_markets,
-         avg(CASE WHEN r.st = 'resolved' AND r.wl IS NOT NULL AND p.bs - p.ss > 1e-6 THEN (r.ol = r.wl)::INT END) prior_net_long_win_rate
+         avg(CASE WHEN r.st = 'resolved' AND r.wl IS NOT NULL AND p.bs - p.ss > 1e-6 THEN (r.ol = r.wl)::INT END) prior_net_long_win_rate,
+         -- A63 (v1.5.0): same, with every PMITC case market (any case) removed from the history (no outcomes of labelled markets)
+         avg(CASE WHEN r.st = 'resolved' AND r.wl IS NOT NULL AND p.bs - p.ss > 1e-6 AND p.condition_id NOT IN (SELECT v FROM case_cids)
+                  THEN (r.ol = r.wl)::INT END) prior_net_long_win_rate_excl_case
   FROM er JOIN p ON p.wallet = er.wallet AND p.fts < er.first_buy_ts AND p.condition_id <> er.condition_id
   LEFT JOIN r ON r.asset_id = p.asset_id AND r.condition_id = p.condition_id GROUP BY 1""").df()
 X = X.merge(hist, on="row_id", how="left")
@@ -286,7 +290,7 @@ X["redemption_delay_hours_post"] = [((red.get((w, cid)) - r) / 3600) if (w, cid)
                                    for w, cid, r in zip(X["wallet"], X["condition_id"], X["resolved_ts"])]
 # A43: the A8 funding fields are not built (money graph not run) and are not released
 keep = ["row_id", "role", "control_of", "case_id", "condition_id", "event_slug", "asset_id", "outcome_label", "wallet", "source_pre",
-        "account_age_days_at_first_buy", "prior_markets", "prior_net_long_win_rate", "case_share_of_lifetime_volume",
+        "account_age_days_at_first_buy", "prior_markets", "prior_net_long_win_rate", "prior_net_long_win_rate_excl_case", "case_share_of_lifetime_volume",
         "first_price", "vwap", "max_price_paid", "n_buy_fills", "median_fill_usdc", "fill_size_cv", "taker_share", "hour_of_day_first_buy",
         "pre_buy_usdc", "pre_buy_shares", "signal_a_rebuy_1_5x", "size_price_slope", "hours_last_buy_to_tnews", "ladder_rank",
         "is_shortest_sufficient", "share_on_this_ladder_market", "hours_first_buy_to_tnews", "follower_wallets_60m", "follower_buy_usdc_60m",

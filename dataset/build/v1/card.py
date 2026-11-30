@@ -24,6 +24,8 @@ HEAD = ["T1s", "T2s_vs_same", "T2w_vs_same", "T2open_vs_same"]  # A55
 SECT = [("T2s_same_side", "AUC"), ("T2w_same_side", "AUC"), ("T2open_same_side", "AUC"), ("T2s", "AUC"), ("T2w", "AUC"), ("T2open", "AUC"),
         ("T1", "AP"), ("T2", "AUC")]
 MINP = B["min_test_positives"]  # A51
+MINN = B["min_test_negatives_a64"]  # A64
+A62_MOVED = len(pd.read_csv(os.path.join(D, "logs", "a62_cut_changes.csv")))
 SETS3 = ["label_standard", "label_strict", "label_broad"]
 MODELS = ["prevalence", "gate1_rule", "account_age_heuristic", "logistic_regression", "gradient_boosting_tuned"]
 
@@ -34,9 +36,9 @@ def rng_(r, key="loco"):
     return f"{fmt(r[f'{key}_min'])}-{fmt(r[f'{key}_max'])}"
 
 
-def cell(task, s, model, res=None):
-    """A51: range over evaluable folds only, (evaluable of all folds)."""
-    r = (res or B["precise"][s][task])["summary"].get(model)
+def cell(task, s, model, res=None, key="summary"):
+    """A64 (key="summary") or A51 (key="summary_a51"): range over evaluable folds only, (evaluable of all folds)."""
+    r = (res or B["precise"][s][task]).get(key, {}).get(model)
     if not r:
         return "n/a"
     if r.get("loco_min") is None:
@@ -44,8 +46,8 @@ def cell(task, s, model, res=None):
     return f"{rng_(r)} ({r['n_loco_folds']} of {r['n_loco_folds_all']})"
 
 
-def a57_cell(task, s, model, feat):
-    v = B["precise"][s][task].get("a57", {}).get(f"without_{feat}", {})
+def a57_cell(task, s, model, feat, kind="without"):
+    v = B["precise"][s][task].get("a57", {}).get(f"{kind}_{feat}", {})
     if v.get("not_a_model_input"):
         return "= headline (not an input)"
     return cell(task, s, model, res=v) if v else "n/a"
@@ -84,10 +86,11 @@ def n_controls(s_, t):
 
 
 def npos_line(s_, t):
-    F = _folds(s_, t); nc = n_controls(s_, t) if t in _DES else {}
-    return (f"- {t}, {s_}: " + "; ".join(f"`{f[5:]}` n+={v['n_test_positives']}" + (f", n-={nc.get(f[5:], 0)}" if t in _DES else "")
-                                         + ("" if v["evaluable"] else " (not evaluable)") for f, v in F.items())
-            + f" ({sum(v['evaluable'] for v in F.values())} evaluable)")
+    """A64: n+ and n- counted in the fold's cases that hold both classes (n- = control rows after the A44 dedup)."""
+    F = _folds(s_, t)
+    return (f"- {t}, {s_}: " + "; ".join(f"`{f[5:]}` n+={v['n_pos_both_classes']}, n-={v['n_neg_both_classes']}"
+                                         + ("" if v["evaluable"] else (" (A51 only)" if v["evaluable_a51"] else " (not evaluable)")) for f, v in F.items())
+            + f" ({sum(v['evaluable'] for v in F.values())} A64-evaluable, {sum(v['evaluable_a51'] for v in F.values())} A51-evaluable)")
 
 
 NPOS = "\n".join(npos_line(s_, t) for t in HEAD for s_ in SETS3)
@@ -99,7 +102,7 @@ STD_POS = B["precise"]["label_standard"]["T2s_vs_same"]["n_pos_eval"]
 BIG_CASES = sorted(_SPL[_SPL.group_id == BIG_G].case_id); BIG_DATE = _SPL[_SPL.group_id == BIG_G].group_first_claim_date.iloc[0]
 TWO_GROUPS = sorted({f[5:] for t in HEAD for f, v in _folds("label_strict", t).items() if v["evaluable"]})  # the only evaluable strict folds
 TWO_N = sum(_std_npos.get("loco:" + g, 0) for g in TWO_GROUPS)
-_SMALL = {g: n for g, n in ((f[5:], v["n_test_positives"]) for f, v in _folds("label_standard", "T2s_vs_same").items() if v["evaluable"]) if g not in TWO_GROUPS}
+_SMALL = {g: n for g, n in ((f[5:], v["n_test_positives"]) for f, v in _folds("label_standard", "T2s_vs_same").items() if v["evaluable_a51"]) if g not in TWO_GROUPS}
 _NC_S = n_controls("label_standard", "T2s_vs_same"); _NC_W = n_controls("label_standard", "T2w_vs_same")
 ea = claims[claims.claim_timing == "ex_ante"]; eaw = ea[ea.alleged_side_won.notna()]
 ea_full = eaw[eaw.claim_day_contains_resolution == False]  # noqa: E712  (A49)
@@ -112,7 +115,9 @@ for task in HEAD:
         if any(model in B["precise"][s_][task]["summary"] for s_ in SETS3):
             r = B["precise"]["label_standard"][task]["summary"].get(model, {})
             ap = f"{rng_(r, 'ap')} (prev. {rng_(r, 'prevalence')})" if task != "T1s" and r.get("ap_min") is not None else ""
-            head_rows.append(f"| {task} | {metric} | {model} | {cell(task, 'label_standard', model)} | {a57_cell(task, 'label_standard', model, 'prior_net_long_win_rate')} | "
+            head_rows.append(f"| {task} | {metric} | {model} | {cell(task, 'label_standard', model)} | {cell(task, 'label_standard', model, key='summary_a51')} | "
+                             f"{a57_cell(task, 'label_standard', model, 'prior_net_long_win_rate_excl_case')} | "
+                             f"{a57_cell(task, 'label_standard', model, 'old_prior_net_long_win_rate', kind='with') if task != 'T1s' else '= headline (not an input)'} | "
                              f"{a57_cell(task, 'label_standard', model, 'share_on_this_ladder_market')} | {ap} | {cell(task, 'label_strict', model)} | {cell(task, 'label_broad', model)} |")
 seed_rows = []
 for task in HEAD[1:] + ["T2s_same_side", "T2s"]:
@@ -144,7 +149,7 @@ configs:
 {chr(10).join(yaml_cfg)}
 ---
 
-# PMITC v1.4.0: Prediction-Market Informed-Trading Casebook
+# PMITC v1.5.0: Prediction-Market Informed-Trading Casebook
 
 PMITC is a source-traced register of **publicly documented, suspected** informed trading on prediction markets (Polymarket and Kalshi): {len(cases)} cases and {len(claims)} claims from courts, regulators, platforms, researchers, journalists and on-chain analysts, each graded E1 (adjudicated) to E6 (rule-based screen), joined to the trades. For every case market it ships every fill, every buyer before the news, matched controls, hard negatives, same-category "twin" markets and placebo markets where nobody can know the outcome early, so that detection methods can be trained and tested honestly. **Every label is an allegation by a named source ("flagged by <source>"), not a finding.** No table contains a personal name.
 
@@ -184,23 +189,23 @@ Every column has a type, unit, allowed values, source and leakage note in `docs/
 
 ## News times
 
-Every time-dependent table exists for two cut times (`t_news_version`): `day` and `precise`. Cuts are **per market** (A25): a Gamma scheduled start (matches, earnings releases), a market deadline inside a coarse case date, or else the case time; the case-level `t_news_utc` (00:00 UTC of the earliest documented day) and `t_news_precise_utc` (a sourced minute- or hour-level time, A10, inside the coarse date, A18) are kept. {n_exact} of {markets.case_id.nunique()} market-bearing cases have an exact time; the rest fall back to the day. A scheduled start is used only if it is before the market's close (A30).
+Every time-dependent table exists for two cut times (`t_news_version`): `day` and `precise`. Cuts are **per market** (A25): a Gamma scheduled start (matches, earnings releases), a market deadline inside a coarse case date, or else the case time; the case-level `t_news_utc` (00:00 UTC of the earliest documented day) and `t_news_precise_utc` (a sourced minute- or hour-level time, A10, inside the coarse date, A18) are kept. {n_exact} of {markets.case_id.nunique()} market-bearing cases have an exact time; the rest fall back to the day. A scheduled start is used only if it is before the market's close (A30). Since v1.5.0 a coarse case date never sets the day cut of a market with a sourced exact time: the day cut is the day of the precise cut (A61; it moved the 26 Gemini 3 markets from 2025-11-01 to 2025-11-18). Every pending exact time that sets a reliable cut was checked against the cited source and at least one independent source (A62, `logs/event_time_verification.csv`, read as search-result text); where the fact a market resolves on was reported earlier, the cut moved earlier ({A62_MOVED} market rows), and `markets.t_news_precise_verified` and `t_news_verification_id` record the verdict.
 
 **`t_news_reliable` (A29, A29.1).** A market whose cut came from the deadline rule (a coarse case date and nothing better for that market) has no trustworthy cut: `t_news_reliable = false` (the deadline time is kept as `markets.t_news_deadline_rule_utc`). Sourced exact times and checked scheduled starts are reliable; markets that fall back to the case date keep `true` (their cut is the start of the documented period, earlier than the news). **Default analyses and every benchmark use `t_news_reliable = true` only.** This removes {XU['n_markets']} of {XU['n_markets_total']} markets: whole cases {", ".join(f"`{c}`" for c in XU['cases_fully_removed'])}; part of {", ".join(f"`{c}`" for c in XU['cases_partly_removed'])}. Of the documented wallets with a pre-news position it keeps {XU['positives']['label_strict']['kept']} of {XU['positives']['label_strict']['with_prenews_position']} strict, {XU['positives']['label_standard']['kept']} of {XU['positives']['label_standard']['with_prenews_position']} standard and {XU['positives']['label_broad']['kept']} of {XU['positives']['label_broad']['with_prenews_position']} broad.
 
-## Benchmarks (PROTOCOL A23, A26, A27, A29, A32-A35, A37, A51, A54-A57, A59; `benchmarks/`)
+## Benchmarks (PROTOCOL A23, A26, A27, A29, A32-A35, A37, A51, A54-A57, A59, A63, A64; `benchmarks/`)
 
-Leave-one-group-out over connected case groups (A37) with at least 3 `label_standard` wallets. Positives are alleged positions (A35): the target is `label_<set> & is_alleged_position`. Only `t_news_reliable = true` markets (A29) and directional pre-news positions in the economic view (A34). Precise news times; controls from seed 192 (A56); models train on `label_standard` (`label_broad` for its own column) and the `label_strict` column scores the same models on strict positives. A fold counts only if its test group holds at least {MINP} positives of the label set (A51); every cell is the range over evaluable folds, "(evaluable of all folds)", because no label set has 6 evaluable folds (A32). There is no time split for these tasks (A54).
+Leave-one-group-out over connected case groups (A37) with at least 3 `label_standard` wallets. Positives are alleged positions (A35): the target is `label_<set> & is_alleged_position`. Only `t_news_reliable = true` markets (A29) and directional pre-news positions in the economic view (A34). Precise news times; controls from seed 192 (A56); models train on `label_standard` (`label_broad` for its own column) and the `label_strict` column scores the same models on strict positives. A fold counts only if its test group holds at least {MINP} positives **and** at least {MINN} control rows (after the A44 dedup), both counted in the test cases that hold both classes (A64; before v1.5.0, A51 counted positives only); every cell is the range over evaluable folds, "(evaluable of all folds)", because no label set has 6 evaluable folds (A32). The A51 range is shown next to the A64 range; folds below either threshold are listed with their values in `baselines.json` (`below_threshold_folds_a64`). The T2 tasks use `prior_net_long_win_rate_excl_case` (A63: the prior win rate with every PMITC case market removed from the history; a feature may not use outcomes of labelled markets) instead of `prior_net_long_win_rate`. There is no time split for these tasks (A54).
 
-**Two groups carry every headline result: {" and ".join(f"`{g}`" for g in TWO_GROUPS)} hold {TWO_N} of the {STD_POS} `label_standard` alleged positives ({BIG_N} in `{BIG_G}` alone: {", ".join(f"`{c}`" for c in BIG_CASES)}) and are the only evaluable `label_strict` folds, while the other evaluable `label_standard` folds ({", ".join(f"`{g}` n+={n}" for g, n in _SMALL.items())}) are scored against {" and ".join(str(_NC_S.get(g, 0)) for g in _SMALL)} same-side controls respectively in T2s_vs_same and {" and ".join(str(_NC_W.get(g, 0)) for g in _SMALL)} in T2w_vs_same, so these numbers are not evidence of a general detector.**
+**Two groups carry every headline result: {" and ".join(f"`{g}`" for g in TWO_GROUPS)} hold {TWO_N} of the {STD_POS} `label_standard` alleged positives ({BIG_N} in `{BIG_G}` alone: {", ".join(f"`{c}`" for c in BIG_CASES)}) and are the only evaluable `label_strict` folds, while the other A51-evaluable `label_standard` folds ({", ".join(f"`{g}` n+={n}" for g, n in _SMALL.items())}) had {" and ".join(str(_NC_S.get(g, 0)) for g in _SMALL)} same-side controls respectively in T2s_vs_same and {" and ".join(str(_NC_W.get(g, 0)) for g in _SMALL)} in T2w_vs_same (A64 excludes folds with fewer than {MINN}), so these numbers are not evidence of a general detector.**
 
-**Headline tasks.** **T1s** ranks pre-news buyers within the size band of the market's positives (A27). **T2s_vs_same, T2w_vs_same, T2open_vs_same** (A55) compare alleged positions with *same-side* controls only (age-matched, win-rate-matched and open designs); other-side controls are excluded because their price separates them from alleged positions almost perfectly. The A57 columns repeat each `label_standard` cell without a shortcut feature; `share_on_this_ladder_market` is not a model input of any task (it is 1 for every control by construction), and T1s uses neither feature.
+**Headline tasks.** **T1s** ranks pre-news buyers within the size band of the market's positives (A27). **T2s_vs_same, T2w_vs_same, T2open_vs_same** (A55) compare alleged positions with *same-side* controls only (age-matched, win-rate-matched and open designs); other-side controls are excluded because their price separates them from alleged positions almost perfectly. The A57 columns repeat each `label_standard` cell without a shortcut feature, and with the old `prior_net_long_win_rate` in place of the A63 feature; `share_on_this_ladder_market` is not a model input of any task (it is 1 for every control by construction), and T1s uses neither feature.
 
-| Task | Metric | Model | label_standard | without prior_net_long_win_rate (A57) | without share_on_this_ladder_market (A57) | AP (prevalence), label_standard | label_strict (eval only) | label_broad |
-|---|---|---|---|---|---|---|---|---|
+| Task | Metric | Model | label_standard (A64) | label_standard (A51) | without prior_net_long_win_rate_excl_case (A57) | with old prior_net_long_win_rate (A63) | without share_on_this_ladder_market (A57) | AP (prevalence), label_standard | label_strict (eval only) | label_broad |
+|---|---|---|---|---|---|---|---|---|---|---|
 {chr(10).join(head_rows)}
 
-n+ per fold (alleged positives in the test group; folds under {MINP} are listed but not evaluable); for the T2 tasks also n- (same-side control rows in the fold's cases that hold both classes, which the case-weighted AUC uses; A51 counts positives only):
+n+ and n- per fold (alleged positives and control rows, or for T1s other candidates, in the fold's cases that hold both classes, which the case-weighted metric uses; A64 needs at least {MINP} of each):
 {NPOS}
 
 **Seed spread (A56; controls drawn with seeds 192-196; precise, `label_standard`).** Mean [min, max] over the seeds of the lower and upper ends of each cell's range:
@@ -221,7 +226,7 @@ T3 (case vs twin markets) is reported only over all matched case markets (A59): 
 
 - Cases by grade: {", ".join(f"{k} {v}" for k, v in grade.items())}. Investigation outcome: {", ".join(f"{k} {v}" for k, v in outc.items())}.
 - Claims: {len(claims)} ({int((claims.verified == 'true').sum())} verified by reading the source page, {int((claims.verified == 'pending').sum())} pending).
-- Twin markets: {int(tw.twin_id.notna().sum()):,} for {TW_CM} case markets (A46: chosen from the full Polymarket-v1 catalog with the A38 question-type and subject rules; plus A53: {len(TW53)} twins for {TW53.case_condition_id.nunique()} case markets after the tape end, categories from the Gamma tag map `data/gamma_tag_map.csv`, fills from the Data API; 141 case markets have no twins because they never traded: no fills and zero Gamma volume, 76 inside the tape period and 65 after it; A58 checked them against the dated snapshot); placebo markets: {int(pl.placebo_id.notna().sum()):,}.
+- Twin markets: {int(tw.twin_id.notna().sum()):,} for {TW_CM} case markets ({int((~markets.ever_traded).sum())} of {len(markets)} case-market rows never traded, `markets.ever_traded`; A46: chosen from the full Polymarket-v1 catalog with the A38 question-type and subject rules; plus A53: {len(TW53)} twins for {TW53.case_condition_id.nunique()} case markets after the tape end, categories from the Gamma tag map `data/gamma_tag_map.csv`, fills from the Data API; 141 case markets have no twins because they never traded: no fills and zero Gamma volume, 76 inside the tape period and 65 after it; A58 checked them against the dated snapshot); placebo markets: {int(pl.placebo_id.notna().sum()):,}.
 - Claim timing (A42, A49): {len(ea)} claims were published before their alleged market resolved (`ex_ante`); the alleged side won in {int((eaw.alleged_side_won == True).sum())} of {len(eaw)}. Only {len(ea_full)} of them are dated a full day before the resolution ({int((ea_full.alleged_side_won == True).sum())} won); the others are dated on the resolution day (`claim_day_contains_resolution`). The March 31 ceasefire flag (CL0031) is the clearest ex-ante claim, and its market resolved No.
 - Trades: Polymarket-v1 (Hugging Face, 746 M fills to 2026-04-28) and the Polymarket Data API v2 after that. Kalshi trades and accounts are not public here.
 
@@ -235,7 +240,7 @@ T3 (case vs twin markets) is reported only over all matched case markets (A59): 
 - {int((claims.verified == "pending").sum())} claims are pending (pages blocked or unread); the blind second-extractor check (A4) is pending.
 - Rule outputs (coordinated-buyer rule, Gate 1, ACDC, Inca) are screens with known false-positive rates, not labels.
 {MAD_TXT}
-- In the A55 tasks a fold is evaluable with at least {MINP} positives whatever its number of controls (A51). In T2s_vs_same and T2w_vs_same the {" and ".join(f"`{g}`" for g in _SMALL)} folds hold only {", ".join(str(_NC_S.get(g, 0)) for g in _SMALL)} same-side controls, so their AUCs (0, 0.25, 0.375 or 1 in several cells) rest on a handful of pairs; read the ranges with the n+ and n- lists.
+- Under A51 (v1.4.0) a fold counted with at least {MINP} positives whatever its number of controls; in T2s_vs_same and T2w_vs_same the {" and ".join(f"`{g}`" for g in _SMALL)} folds hold only {", ".join(str(_NC_S.get(g, 0)) for g in _SMALL)} same-side controls. A64 (v1.5.0) drops such folds from the ranges; their values are still listed (`below_threshold_folds_a64`).
 - Positions are economic and net of full sets (A34-A34.2): a SELL of a token the wallet did not hold is read as a BUY of the other token, and a held Yes + No pair counts as no direction. The raw fills are unchanged and the raw view stays comparable (`raw_view_prenews_buy`, `econ_inferred_buy_usdc_pre`). Merges cannot be inferred from fills, so some full sets come from buys of both tokens. In this view {n_std_dir} of {ls['label_standard']} `label_standard` wallets have a directional pre-news position in their case. The share of directional pre-news positions that exist only in the economic view is {ec('case')} in case markets, {ec('twin')} in twins and {ec('placebo')} in placebos (precise cut; the same for non-market-makers): the re-reading is market mechanics, not a case-market signal.
 - `is_market_maker` is a reporting flag with a simple rule (both tokens traded in most active minutes); it also flags some large one-way buyers (see the run-11 report).
 
@@ -249,7 +254,7 @@ CC-BY-4.0 for PMITC tables and docs; MIT for code. Polymarket-v1 (TimeSeventeen,
 
 ## How to cite
 
-> Yildiz, I. (2026). *Prediction-Market Informed-Trading Casebook (PMITC)*, version 1.4.0 [dataset]. Protocol v1.0 with amendments A1 to A60. https://github.com/ibrhmyi/insider
+> Yildiz, I. (2026). *Prediction-Market Informed-Trading Casebook (PMITC)*, version 1.5.0 [dataset]. Protocol v1.0 with amendments A1 to A64. https://github.com/ibrhmyi/insider
 
 See `docs/CITATION.cff`. Please also cite Polymarket-v1 for the fills.
 """

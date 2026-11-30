@@ -140,6 +140,8 @@ mk = mk.drop(columns=["series_id"])
 for c_ in ["question", "slug", "event_slug"]:
     mk.loc[mk.title_withheld == "true", c_] = ""
 mk = scrub(mk, ["slug", "event_slug", "category", "category_refined"])  # A39
+_traded = {r[0] for r in duckdb.sql(f"SELECT DISTINCT lower(condition_id) FROM '{V1}/fills/fills_case.parquet'").fetchall()}
+mk["ever_traded"] = mk.condition_id.isin(_traded)  # v1.5.0: any fill in the tape or the Data API rows
 write("markets", nul(mk))
 pl = scrub(rd("data/placebo_markets.csv"), ["placebo_slug", "placebo_category"]); pl["benchmark_split"] = pl.case_id.map(split)
 pl.insert(0, "placebo_row_id", [f"PR{i:05d}" for i in range(1, len(pl) + 1)])
