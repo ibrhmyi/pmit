@@ -1,1 +1,106 @@
 utc,query_id,source,query,n_hits,n_screened,n_included,n_excluded,notes
+2026-11-30T21:40:00Z,K01,Kalshi,kalshi-public-docs S3 bucket regulatory/ listing; disciplinary-name filter; read each document,6185,11,10,1,"6185 keys listed (676 notices, 5497 product certifications); 16 matched the name filter (11 disciplinary files, 3 product certifications, 2 discipline-market certifications); 21 trade-review/halt/emergency notices also read: operational, no allegation. File numbers KDA-2026-0001..0011 all present (0003 printed KE-2026-0003): no gap. No 2025 or post-August-2026 disciplinary file. New vs v1: KDA-2026-0010 (excluded, account misuse). Other 10 = v1 claims CL0108-CL0117 (duplicates; split into one case per file under the v2 unit rule)"
+2026-11-30T21:50:00Z,C02,CFTC,"cftc.gov/LawRegulation/EnforcementActions index, 52 pages (2020-2026), titles and linked documents matched against prediction-market terms",6,6,5,1,"matches: release-linked complaint/orders of 2026-04-23, 2026-05-28, 2026-07-31, 2026-08-28 (the four anchors), the 2026-02-25 enforcement advisory, and the 2022-01-03 order against the Polymarket operator (unregistered venue: NOT_INSIDER_CONDUCT). No other event-contract enforcement action listed through 2026-11-30; other MNPI actions are energy/futures (NO_PREDICTION_MARKET, not screened)"
+2026-11-30T21:52:00Z,C03,CFTC,"cftc.gov staff letters list, all pages to 2020, titles/descriptions matched against prediction-market terms and insider",7,0,0,0,matches are policy or no-action letters (26-27 advisory on mention/attendance contracts 2026-09-22; 26-08 DMO prediction-markets advisory 2026-03-12; 26-12/13/14 no-action letters): no specific case
+2026-11-30T21:58:00Z,C05,CFTC,anchor: release 9185-26 and linked advisory PDF,2,2,2,0,"advisory describes the two Feb-2026 Kalshi cases (candidate; YouTube channel editor) with detection method; also cites CFTC v. Clark 4:22-cv-00365 and In re Webb 21-09 (energy MNPI, not prediction markets)"
+2026-11-30T21:59:00Z,C06,CFTC,anchor: release 9217-26 and linked complaint (S.D.N.Y. 26-cv-3369),2,2,2,0,"complaint read: masked wallet 0x31a5...8ed9, buy timeline, cost, profit, cash-out; docket 26-cv-3369 queued for L06"
+2026-11-30T22:00:00Z,C07,CFTC,anchor: release 9237-26 and linked complaint (S.D.N.Y. 26-cv-4419),2,2,2,0,"complaint read: 23+ contracts, Oct 15-Dec 4 2025, funding wallet prefix 0xAf6; docket 26-cv-4419 queued for L06"
+2026-11-30T22:01:00Z,C08,CFTC,anchor: release 9276-26 and linked order (CFTC Docket 26-05),2,2,2,0,order read: minute-level post times and price moves; profit differs from the Kalshi notice (contradiction rows)
+2026-11-30T22:02:00Z,C09,CFTC,anchor: release 9289-26 and linked order (CFTC Docket 26-06),2,2,2,0,"order read: 14 mention markets, 39 of 43 contracts profitable; trading period differs between release and order (contradiction row)"
+2026-11-30T21:38:46Z,C10,CFTC,"site:cftc.gov ""event contracts"" insider trading",17,3,0,3,"9289-26 (read, repeat), 9185-26 (read, repeat); law-firm alerts (Dechert, Gibson Dunn, Willkie, Foley, GT, Taft, Cleary) name only the four CFTC anchors and the two Kalshi cases: LAW_FIRM_SECONDARY; FIA surveillance paper: generic"
+2026-11-30T21:38:46Z,C11,CFTC,"site:cftc.gov ""prediction market"" insider trading",16,1,0,1,only anchors and law-firm alerts; Bloomberg Law item on enforcement director remarks: no new case
+2026-11-30T21:38:46Z,C12,CFTC,site:cftc.gov Polymarket,16,4,0,4,"2022 order against the Polymarket operator (NOT_INSIDER_CONDUCT); Senate letters to the CFTC chair (2026-01 ""suspicious Polymarket trade""; 2026-06-25) on senate.gov, refused by the network policy: screened for G block; Bloomberg Law 2026-06-26 ""broad probe"" into the platform (snippet: social-media activity tied to the platform)"
+2026-11-30T21:38:46Z,C13,CFTC,site:cftc.gov Kalshi,17,1,0,1,"designation and rule filings; 2026-11-16 order instituting proceedings on presidential mention contracts read: manipulation-susceptibility review of contracts, no trader case (policy)"
+2026-11-30T21:38:46Z,C14,CFTC,"site:cftc.gov ""event contract"" misappropriation order",17,0,0,0,only the anchors (repeat) and law-firm alerts
+2026-11-30T21:38:46Z,C15,CFTC,CFTC charges insider trading event contracts,17,0,0,0,"only the anchors and law-firm alerts (MoFo, DLA, Skadden, Alston, WSGR, NatLawReview)"
+2026-11-30T21:38:46Z,C16,CFTC,CFTC settles insider trading prediction market order,20,0,0,0,"teleprompter-operator order coverage (Decrypt, The Block, Gambling.com, FOW, SCCG, CTV): v1 case, no new information beyond the read order"
+2026-11-30T21:38:46Z,C17,CFTC,CFTC enforcement advisory event contracts insider trading 2026,17,0,0,0,advisory coverage only; Finance Magnates item on the two Kalshi sanctions (v1)
+2026-11-30T21:38:46Z,C18,CFTC,"CFTC complaint ""event contracts"" ""nonpublic information"" 2026",17,0,0,0,"anchors only; WRAL asset link (likely the indictment PDF, assets.wral.com) noted for D block"
+2026-11-30T21:38:46Z,C19,CFTC,CFTC Division of Enforcement prediction markets insider trading cases 2026,16,0,0,0,priority speeches and law-firm summaries; no further case
+2026-11-30T21:40:40Z,D01,DOJ,justice.gov sitemap slug filter,,,,,"blocked: sitemap index readable, every sitemap sub-page (?page=N) returns Akamai ""Access Denied"" to this client; not worked around"
+2026-11-30T21:40:40Z,D02,DOJ,site:justice.gov Polymarket,17,4,1,3,OPA soldier release (read: new claim on the DOJ file row); 2025 closure of DOJ/CFTC probes into the platform (NOT_INSIDER_CONDUCT); CNN/KRDO 2026-03-30 prosecutors exploring insider-trading laws (no specific case); Google case coverage (v1)
+2026-11-30T21:40:40Z,D03,DOJ,site:justice.gov Kalshi,15,1,0,1,"no justice.gov page; state gambling actions (NOT_INSIDER_CONDUCT); Kalshi letter to senators 2026-07-07 (warren.senate.gov, refused): noted for G block"
+2026-11-30T21:40:40Z,D04,DOJ,"site:justice.gov ""prediction market""",16,1,0,1,no justice.gov page; House letter (Casten-Lieu) on insider trading in prediction markets: noted for G block
+2026-11-30T21:40:40Z,D05,DOJ,"site:justice.gov ""event contracts"" insider",18,0,0,0,off-topic OIG/IRS pages
+2026-11-30T21:40:40Z,D06,DOJ,"site:justice.gov usao-sdny ""prediction market""",16,1,1,0,"SDNY soldier release (same text as OPA); docket ""26 Cr. 156"" from law-firm summaries queued for L06"
+2026-11-30T21:40:40Z,D07,DOJ,"site:justice.gov ""classified information"" bets ""prediction market""",19,0,0,0,soldier case coverage only; state executive orders (policy)
+2026-11-30T21:40:40Z,D08,DOJ,"site:justice.gov ""prediction market"" ""pleaded guilty""",16,1,0,1,no plea in a prediction-market case; sports-betting plea mentioned (SPORTS_BETTING)
+2026-11-30T21:40:40Z,D09,DOJ,"site:justice.gov ""prediction market"" sentenced",16,0,0,0,no sentencing found
+2026-11-30T21:40:40Z,D10,DOJ,U.S. Attorney charges prediction market insider trading indictment 2026,19,0,0,0,"soldier and Google cases only (Law360 2026-06-29 ""2 prediction market cases"" = these two)"
+2026-11-30T21:40:40Z,D11,DOJ,indicted Polymarket bets nonpublic information,14,1,0,1,"Israeli reservist indictment (AOL; v1 israel-rising-lion-2025-06, page read queued); Google DOJ/CFTC coverage"
+2026-11-30T21:40:40Z,D12,DOJ,arrested Kalshi bets inside information charged,17,2,0,0,"Front Office Sports 2026-09-04 ""Kalshi bans, fines 2 traders who bet on inside information"" and 2026-11-16 item; Washington Examiner: Kalshi banned the soldier: page reads queued (page reader)"
+2026-11-30T21:41:27Z,S01,SEC,"site:sec.gov ""prediction market"" insider",10,0,0,0,"zero SEC enforcement hits: corporate insider-trading policies that ban prediction-market trading (Micron, Moog, nVent, Parsons, CHS)"
+2026-11-30T21:41:27Z,S02,SEC,site:sec.gov Polymarket,10,0,0,0,"zero SEC enforcement hits: Robinhood 10-K (Nevada action vs Polymarket), ICE 8-K"
+2026-11-30T21:41:27Z,S03,SEC,"site:sec.gov ""event contract"" litigation release",10,0,0,0,zero hits: unrelated 8-K filings
+2026-11-30T21:41:27Z,S04,SEC,SEC charges prediction market insider trading,16,0,0,0,zero SEC actions; SEC enforcement director said agency is monitoring (crypto.news); only CFTC/DOJ cases
+2026-11-30T21:41:27Z,L01,CourtListener,site:courtlistener.com Polymarket,17,0,0,0,"gambling/consumer class actions and state enforcement (NOT_INSIDER_CONDUCT, not screened as cases); CourtListener hosts refused"
+2026-11-30T21:41:27Z,L02,CourtListener,site:courtlistener.com Kalshi,16,0,0,0,gambling litigation and state actions; no insider-trading docket
+2026-11-30T21:41:27Z,L03,CourtListener,"site:courtlistener.com ""event contract"" insider",13,0,0,0,no CourtListener page; law-firm commentary; Brattle paper on detecting manipulation (generic)
+2026-11-30T21:41:27Z,L04,CourtListener,"site:courtlistener.com ""prediction market"" insider trading",10,0,0,0,"one RECAP complaint vs Kalshi (gambling, mentions insider risk generically)"
+2026-11-30T21:41:27Z,L05,CourtListener,"""26-cv-3369""",15,0,0,0,no match for the docket number in the index
+2026-11-30T21:41:27Z,L06-1,CourtListener,"derived: ""26-cv-4419"" OR ""26 Cr. 156"" prediction market (dockets cited in read filings and summaries)",18,0,0,0,"CRS report confirms both docket numbers; Golan v. Kalshi (Khamenei market) class action = market-design suit, not insider; no new case"
+2026-11-30T21:41:27Z,L07,CourtListener,Polymarket insider trading lawsuit complaint filed court,19,0,0,0,"only the two CFTC/DOJ cases; consumer suits (NACA, Wisconsin nuisance) NOT_INSIDER_CONDUCT"
+2026-11-30T21:41:27Z,L08,CourtListener,Kalshi insider trading court filing complaint,19,1,0,1,"House Oversight chair announced (May 2026) an investigation into possible insider trading on Kalshi and Polymarket: aggregate, for G block; snippet cites the soldier complaint as 1:26-cv-03404 (contradicts 26-cv-3369 on the read complaint; snippet error, not recorded as a claim)"
+2026-11-30T21:43:01Z,K02,Kalshi,site:news.kalshi.com enforcement,18,0,0,0,"Kalshi integrity/enforcement posts (refused host); coverage of the Feb-2026 cases (v1); Super Bowl account freeze item (cryptoslate, 403) noted"
+2026-11-30T21:43:01Z,K03,Kalshi,site:news.kalshi.com insider trading,15,1,0,1,"Fortune 2026-08-09 Truth Social item (fortune.com refused): context; Front Office Sports 2026-09-04 bans/fines item (host refused, likely the Feb-2026 pair)"
+2026-11-30T21:43:01Z,K04,Kalshi,"Kalshi ""notice of disciplinary action""",14,1,1,0,"CFTC FOIA 26-00129 read: Kalshi-CFTC emails on the Feb-2026 cases (detection of the editor case: flagged trades) and the third matter (account access, = KDA-2026-0010)"
+2026-11-30T21:43:01Z,K05,Kalshi,"Kalshi ""KDA-2026""",20,0,0,0,no new file number; CFTC rule filings
+2026-11-30T21:43:01Z,K06,Kalshi,"Kalshi ""KE-2025"" OR ""KDA-2025"" disciplinary",18,0,0,0,no 2025-numbered file exists in results or in the bucket
+2026-11-30T21:43:01Z,K07,Kalshi,Kalshi suspends trader insider trading fine,12,0,0,0,"coverage of KDA-0001/0002 and the April candidates (v1); ""200 investigations"" (aggregate A-AGG02)"
+2026-11-30T21:43:01Z,K08,Kalshi,Kalshi enforcement update insider trading cases 2026,18,0,0,0,v1 cases only
+2026-11-30T21:43:01Z,K09,Kalshi,Kalshi surveillance flagged insider trading referred CFTC,17,1,1,0,teleprompter case detection: Kalshi monitoring systems (Bloomberg Law snippet) -> detection fields; referral counts 32 (Q2) and 50+ (Q2-Q3): aggregates
+2026-11-30T21:43:01Z,K10,Kalshi,"Kalshi ""Rule 5.17"" violation",18,0,0,0,notices already read; Kalshi rule filings
+2026-11-30T21:43:01Z,K11,Kalshi,kalshi.com regulatory notices disciplinary,18,0,0,0,notices already read; CFTC warning to Kalshi over contract filings (NOT_INSIDER_CONDUCT)
+2026-11-30T21:43:01Z,P01,Polymarket,site:polymarket.com integrity insider,18,1,0,1,"Polymarket integrity rules (Mar 2026), Chainalysis (Apr 2026): context; 152-wallet military report (aggregate A-AGG05)"
+2026-11-30T21:43:01Z,P02,Polymarket,Polymarket US disciplinary notice,19,0,0,0,no Polymarket US disciplinary notice found; 2022 CFTC order; Tennessee cease-and-desist (NOT_INSIDER_CONDUCT)
+2026-11-30T21:43:58Z,P03,Polymarket,Polymarket US rulebook disciplinary action insider,16,0,0,0,March-2026 integrity rules coverage only (policy); no notice
+2026-11-30T21:43:58Z,P04,Polymarket,QCEX disciplinary action,12,0,0,0,no QCEX/Polymarket US disciplinary action; unrelated similarly named firms
+2026-11-30T21:43:58Z,P05,Polymarket,Polymarket referred law enforcement insider trading accounts,19,0,0,0,"referral counts (dozens of military accounts to DOJ, ~100 wallets, 315 wallet details): v1 polymarket-referrals-aggregate"
+2026-11-30T21:43:58Z,P06,Polymarket,Polymarket bans account insider trading,19,0,0,0,rules coverage; deleted account of the Israeli case (v1)
+2026-11-30T21:43:58Z,P07,Polymarket,Polymarket statement investigating insider trading market,16,0,0,0,"midterm investigations (v1 midterms-2026, NPR), military referrals (v1), House Oversight letters (A-AGG06); The Block 397387 audit of copy-trading startups (context)"
+2026-11-30T21:43:58Z,P08,Polymarket,Polymarket market integrity enforcement 2026,18,0,0,0,"Polymarket: more than 100 cases referred (Aug 2026, company statement): v1 aggregate"
+2026-11-30T21:43:58Z,P09,Polymarket,docs.polymarket.com page index (llms.txt) filtered for insider|integrity|disciplin|enforcement|prohibited,0,0,0,0,index read (17 KB): no matching page; developer documentation only
+2026-11-30T21:43:58Z,V01,Crypto.com,Crypto.com prediction market insider trading disciplinary,18,0,0,0,"no Crypto.com case; House Oversight letter to Crypto.com 2026-09-29 (inquiry, cites the soldier indictment): context"
+2026-11-30T21:43:58Z,V02,Crypto.com,"""Crypto.com Derivatives North America"" disciplinary notice",10,0,0,0,no CDNA disciplinary notice; product filings and state litigation
+2026-11-30T21:43:58Z,V03,ForecastEx,ForecastEx disciplinary notice,2,0,0,0,rulebook only
+2026-11-30T21:43:58Z,V04,ForecastEx,Interactive Brokers ForecastTrader insider trading,16,0,0,0,no case; IBKR stock insider filings (off-topic)
+2026-11-30T21:43:58Z,V05,Robinhood,Robinhood prediction markets insider trading account,16,0,0,0,Robinhood restricted contracts over insider risk (policy); no case
+2026-11-30T21:43:58Z,V06,Coinbase,Coinbase prediction market insider trading,19,0,0,0,CEO reading words for an earnings-call mention market (v1 coinbase-earnings-mentions); no new case
+2026-11-30T21:43:58Z,V07,DraftKings,DraftKings Predictions insider trading,18,0,0,0,no case; DKNG stock insider filings
+2026-11-30T21:43:58Z,V08,FanDuel,FanDuel Predicts insider trading,16,1,0,1,"no case on FanDuel Predicts; 2015 daily-fantasy employee case (out of window, not a prediction market: OUT_OF_WINDOW)"
+2026-11-30T21:43:58Z,V09,PredictIt,PredictIt insider trading,25,0,0,0,"campaign staffers on Polymarket/PredictIt (v1 campaign-staff-bets, aggregate); research papers (Harvard corp-gov post, ECGI ""different markets"" Aug 2026) queued for A25/R20"
+2026-11-30T21:43:58Z,V10,Railbird,Railbird exchange disciplinary,3,0,0,0,rulebook only
+2026-11-30T21:45:08Z,V11,Limitless,Limitless prediction market insider,17,0,0,0,no case; Limitless DCM filing (May 2026)
+2026-11-30T21:45:08Z,V12,Myriad,Myriad Markets insider trading,16,0,0,0,"no case; Cornerstone ""economics of enforcement"" paper (Jul 2026) queued for A25/R20"
+2026-11-30T21:45:08Z,V13,Drift,Drift BET insider trading,18,0,0,0,no case; Drift protocol hack (NOT_INSIDER_CONDUCT)
+2026-11-30T21:45:08Z,V14,Azuro,Azuro prediction market insider,18,0,0,0,no case
+2026-11-30T21:45:08Z,V15,SX Bet,SX Bet insider trading,18,0,0,0,no case
+2026-11-30T21:45:08Z,V16,Augur/Omen,Augur OR Omen prediction market insider trading,19,0,0,0,no case on Augur/Omen
+2026-11-30T21:45:08Z,V17,CME,CME event contracts insider trading disciplinary,16,0,0,0,CME notices unrelated to event contracts
+2026-11-30T21:45:08Z,V18,other venues,Underdog OR Novig OR ProphetX prediction insider trading,19,0,0,0,no case; regulator pause of novel contracts at Novig/ProphetX (policy)
+2026-11-30T21:45:08Z,V19,NFA,site:nfa.futures.org prediction market disciplinary,10,0,0,0,no NFA action; NFA BASIC refused
+2026-11-30T21:45:08Z,V20,NFA,NFA disciplinary action event contracts,13,0,0,0,no NFA action on event contracts
+2026-11-30T21:45:08Z,G01,Congress,senators letter CFTC prediction market insider trading,14,2,1,1,"letters cite v1 cases (Maduro, Iran strike); Schiff/Hickenlooper January letter -> aggregate A-AGG08 (snippet)"
+2026-11-30T21:45:08Z,G02,Congress,House hearing prediction markets insider trading testimony,14,1,1,0,House Agriculture hearing 2026-04-16 (no case); House Oversight memo 2026-11-13 -> A-AGG07 (read via Decrypt)
+2026-11-30T21:45:08Z,G03,Congress,site:senate.gov Polymarket insider,10,0,0,0,Blumenthal letter to Polymarket 2026-04-09 (national security bets): context; refused host
+2026-11-30T21:45:08Z,G04,Congress,site:house.gov Polymarket insider,17,0,0,0,"Comer letters (May 2026), Vindman, Pappas, Lieu-Casten letters: inquiries citing v1 cases"
+2026-11-30T21:45:08Z,G05,Congress,congressional letter Kalshi insider trading,19,0,0,0,"Whitesides letter to Kalshi (Aug 2026, refused host); Comer letter cites the $200 candidate wager (v1)"
+2026-11-30T21:45:08Z,G06,Congress,inspector general prediction market bets government employees,18,0,0,0,"policy letters (CREW, CAP); White House staff warning 2026-03-24 (policy); Yahoo ""another high-profile case"" item (host refused; probably the Google case)"
+2026-11-30T21:47:26Z,F01,Israel,Israel indictment Polymarket bets classified information,17,0,0,0,v1 israel-rising-lion-2025-06 coverage
+2026-11-30T21:47:26Z,F02,Israel,Israel police arrest Polymarket bets military,17,1,0,1,"v1 cases; CasinoBeats 2026-08-17 ""second IAF officer arrested"" (host refused; page reader also refused) = v1 israel-iaf-officer-2 as far as snippets show"
+2026-11-30T21:47:26Z,F03,Israel,פולימרקט כתב אישום,9,0,0,0,Hebrew press on the v1 indictment (filed 2026-02-09 per snippet); Hebrew hosts refused
+2026-11-30T21:47:26Z,F04,Israel,פולימרקט הימורים מידע מסווג,9,0,0,0,v1 cases
+2026-11-30T21:47:26Z,F05,Israel,פולימרקט חשד הימור חייל,10,0,0,0,"Kan: civilian passed the information to five friends; two more people questioned incl. a senior IAF officer, no indictment (snippet): v1 case detail, page not readable"
+2026-11-30T21:47:26Z,F06,Israel,"פולימרקט שב""כ משטרה חקירה",9,0,0,0,v1 indictment; Israel election bets probe (v1 israel-election-2026-10)
+2026-11-30T21:47:26Z,F07,Israel,הימורים פולימרקט בחירות חשד מידע פנים,19,0,0,0,v1 Israel election and US midterm aggregates
+2026-11-30T21:47:26Z,F08,UK,UK Gambling Commission insider political betting charged,18,2,2,0,"2024 election-date betting prosecutions (15 charged, Ladbrokes flagged a PEP bet): new betting_exchange-tier case + aggregate; all snippet-only (hosts refused)"
+2026-11-30T21:47:26Z,F09,UK,election date betting scandal charges Gambling Commission,19,1,0,1,same as F08 (repeat)
+2026-11-30T21:47:26Z,F10,UK,Betfair insider political market suspicious bets investigation,16,1,1,0,"2026-07 suspicious next-Chancellor bets (TheLines): new case, snippet only"
+2026-11-30T21:47:26Z,F11,UK,bookmaker novelty market insider bets investigation Pope OR Eurovision OR award,16,1,0,1,French award (Ballon d'Or) leak: organiser contacted police (snippet; queued for N10); pope markets (v1 pope-conclave-2025)
+2026-11-30T21:47:26Z,F12,Spanish-language,Polymarket información privilegiada,23,0,0,0,v1 cases only
+2026-11-30T21:47:26Z,F13,Spanish-language,mercado de predicción apuestas información privilegiada investigación,10,0,0,0,v1 cases and SDNY probe coverage
+2026-11-30T21:47:26Z,F14,Portuguese-language,Polymarket informação privilegiada,22,0,0,0,v1 cases; $143M Columbia estimate (v1 mitts-ofir-composite)
+2026-11-30T21:47:26Z,F15,Portuguese-language,mercado de previsão aposta suspeita investigação,19,1,0,1,Brazil ban of prediction markets (policy); Flamengo player case is sportsbook betting (SPORTS_BETTING)
+2026-11-30T21:47:26Z,F16,other foreign,regulator investigation Polymarket insider bets,16,1,1,0,"CFTC authorized at least three insider-trading investigations tied to Polymarket (aggregate A-AGG10, snippet)"
+2026-11-30T21:47:26Z,F17,other foreign,police arrest prediction market bet leaked information,16,0,0,0,v1 Israel and US soldier cases
+2026-11-30T21:47:26Z,F18,other foreign,Taiwan OR Korea OR Japan Polymarket insider bet investigation,17,2,0,2,South Korea police probe of Polymarket users (illegal gambling) and Taiwan election-bet cases: NOT_INSIDER_CONDUCT
