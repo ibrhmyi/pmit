@@ -491,3 +491,13 @@ Minutes with no fills are left out. The table covers the outcome token of each m
 **A59. T3 only over all matched case markets.** T3 (case vs twin markets) is reported only over all matched case markets (`all_case_markets`, time split kept, A54). Per-label-set T3 is dropped, and T3b (case vs crypto/weather placebos, market-type sensitive) is dropped entirely.
 
 **A60. Econ columns in rebuilt Data API parts.** `scripts/rebuild_data_api_fills.py` (shipped in `release_safe`) computes the A34/A34.1 econ columns for the rebuilt Data API rows from all legs of the same (wallet, market), Polymarket-v1 parts included, with the same sequential rule as `build/v1/econ.py`, so a `release_safe` user who rebuilds gets the economic view.
+
+*Note to A56 (2026-11-30, v1.4.0; written after the first A56 double run and before the rebuild; determinism only, no rule changes).* With the A56 ordering in place, two runs of `episodes.py precise standard` on identical inputs gave identical control wallets and rows (`size_usdc` within 1.7e-10), but two episode features still differed: `prior_net_long_win_rate` in 281 cells (up to 0.045) and `first_price` in 5 cells (up to 0.116). The causes:
+- the net-long test `buy_shares > sell_shares` flips when a wallet fully exited a market and the two float sums agree only up to rounding;
+- `arg_min(price, ts)` picks arbitrarily among fills with the same timestamp.
+
+Fixes, applied before the rebuild:
+- the net-long test becomes `buy_shares - sell_shares > 1e-6` (the A34 share tolerance), in both places it is computed (the A33 band and `prior_net_long_win_rate`);
+- first-price `arg_min` breaks timestamp ties by `leg_id`.
+
+The remaining differences are float summation order on large values (for example `follower_buy_usdc_60m` near 4e6, with differences of order 1e-9 absolute and 1e-16 relative). For A56, "floats equal within 1e-9" is therefore read as |a - b| <= 1e-9 * max(1, |a|, |b|). The double run is repeated with these fixes, and its result is the one reported.
