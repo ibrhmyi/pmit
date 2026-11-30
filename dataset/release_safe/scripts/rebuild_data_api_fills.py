@@ -3,6 +3,8 @@
 Uses only released files: data/markets.parquet and data/wallets.parquet, plus the Polymarket-v1 fill parts present in data/.
   1. case markets: every row of /v2/trades?condition=<id>&taker_only=false after 2026-04-28 11:00:40 UTC (end of
      Polymarket-v1), or all rows for markets with no Polymarket-v1 fills  -> fills_partNNN_case_data_api_v2.parquet
+  1b. A53 twins after the tape end (twin_markets.category_source = gamma_tag_map_A53): every row of /v2/trades?condition=<id>
+     -> fills_partNNN_twin_data_api_v2.parquet
   2. labelled wallets: /v2/activity TRADE rows after that time (all time for wallets with no Polymarket-v1 legs), outside
      case and placebo markets                                            -> fills_partNNN_label_other_data_api_v2.parquet
 Same schema as the other parts (CODEBOOK, table fills). The API keeps adding rows, so the rebuilt files will not match
@@ -68,9 +70,18 @@ if __name__ == "__main__":
                                 float(x["price"]), float(x["size"]) * float(x["price"]), float(x["size"]), (x.get("proxy_wallet") or "").lower(),
                                 x.get("side"), None if cid in withheld else x.get("slug")))
     n += 1; write(rows, os.path.join(a.data, f"fills_part{n:03d}_case_data_api_v2.parquet")); print("case legs", len(rows))
+    tw = duckdb.sql(f"SELECT DISTINCT twin_condition_id, twin_slug FROM '{a.data}/twin_markets.parquet' WHERE category_source = 'gamma_tag_map_A53' AND twin_condition_id IS NOT NULL").df()
+    rows = []
+    for cid, slug in zip(tw.twin_condition_id, tw.twin_slug):  # A53 (v1.3.0)
+        for i, x in enumerate(paged("trades", {"condition": cid, "limit": 1000, "taker_only": "false", "filter_amount": 0})):
+            h = x.get("transaction_hash") or ""
+            rows.append(leg("twin", f"{h}:{i}", h, x["timestamp"], cid, str(x.get("token_id") or ""), x.get("outcome"), x.get("outcome_index"),
+                            float(x["price"]), float(x["size"]) * float(x["price"]), float(x["size"]), (x.get("proxy_wallet") or "").lower(), x.get("side"), slug))
+    n += 1; write(rows, os.path.join(a.data, f"fills_part{n:03d}_twin_data_api_v2.parquet")); print("twin legs", len(rows))
     wallets = sorted({r[0] for r in duckdb.sql(f"SELECT DISTINCT wallet FROM '{a.data}/wallets.parquet'").fetchall()})
     hf_w = {r[0] for r in duckdb.sql(f"SELECT DISTINCT wallet FROM read_parquet({hf_parts!r})").fetchall()}
     skip = hf_cids | {r[0] for r in duckdb.sql(f"SELECT DISTINCT placebo_condition_id FROM '{a.data}/placebo_markets.parquet' WHERE placebo_condition_id IS NOT NULL").fetchall()} | set(mk.condition_id)
+    skip |= {r[0] for r in duckdb.sql(f"SELECT DISTINCT twin_condition_id FROM '{a.data}/twin_markets.parquet' WHERE twin_condition_id IS NOT NULL").fetchall()}  # as fills.py
     rows = []
     for w in wallets:
         for i, x in enumerate(paged("activity", {"user": w, "limit": 500, "start": 1})):
