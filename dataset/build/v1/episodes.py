@@ -22,7 +22,8 @@ OUT = os.path.join(D, "out", "v1")
 sys.path.insert(0, os.path.dirname(__file__)); from econ_view import legs_sql  # A34: economic view
 LEGS_FILE = os.path.join(OUT, "fills", "fills_case.parquet")
 import hashlib
-SEED = 192
+SEED = int(sys.argv[4]) if len(sys.argv) > 4 else 192  # A56: seeds 192-196; 192 is the shipped table
+SFX = "" if SEED == 192 else f"_seed{SEED}"
 c = duckdb.connect(); c.sql(f"SET memory_limit='5GB'; SET enable_progress_bar=false; SET temp_directory='{WORK}/tmp'")
 c.sql(f"CREATE VIEW legs_v AS SELECT * FROM {legs_sql(LEGS_FILE)}"); LEGS = "legs_v"
 
@@ -52,7 +53,7 @@ cand = pd.read_csv(exp_p, dtype=str)[["address"]].assign(case_id="") if expanded
 # --- per (case, market, token, wallet): pre-news BUY aggregates for every wallet in every case market
 c.sql(f"""CREATE TABLE pre AS
   SELECT m.case_id, l.condition_id, l.asset_id, any_value(l.outcome_label) outcome_label, l.wallet,
-         min(l.ts) first_buy_ts, arg_min(l.price, l.ts) first_buy_price, sum(l.usdc) size_usdc, sum(l.shares) shares,
+         min(l.ts) first_buy_ts, arg_min(l.price, (l.ts, l.leg_id)) first_buy_price, sum(l.usdc) size_usdc, sum(l.shares) shares,
          count(*) n_buys
   FROM {LEGS} l JOIN mk m USING (condition_id)
   WHERE l.wallet_side = 'BUY' AND l.ts < m.t_news AND l.wallet <> ''
@@ -66,7 +67,7 @@ n_pre = c.sql("SELECT count(*) FROM pre").fetchall()[0][0]
 
 # --- episodes of suspected (case-matched) and candidate wallets
 c.register("sus_df", sus); c.sql("CREATE TABLE sus AS SELECT address wallet, case_id FROM sus_df")
-ep = c.sql("SELECT p.*, 'suspected' polarity FROM pre p JOIN sus s USING (wallet, case_id)").df()
+ep = c.sql("SELECT p.*, 'suspected' polarity FROM pre p JOIN sus s USING (wallet, case_id) ORDER BY case_id, condition_id, asset_id, wallet").df()  # A56
 ep["episode_id"] = ["EP_" + hashlib.sha1(f"{a}|{b}|{c_}|{d}".encode()).hexdigest()[:12] for a, b, c_, d in zip(ep.case_id, ep.wallet, ep.condition_id, ep.asset_id)]
 print("episodes", len(ep), flush=True)
 
@@ -79,7 +80,7 @@ def age_band(df):  # A27: days from first Polymarket-v1 fill to first pre-cut bu
     return [("unknown" if pd.isna(x) else next(n for lo, hi, n in BANDS if lo <= x < hi)) for x in d]
 ffw = c.sql("SELECT * FROM ffw WHERE wallet IN (SELECT DISTINCT wallet FROM pre)").df().set_index("wallet").ffts
 ep["ffts"] = ep.wallet.map(ffw); ep["age_band"] = age_band(ep)
-pre_df = c.sql("SELECT * FROM pre WHERE wallet NOT IN (SELECT a FROM excl)").df()
+pre_df = c.sql("SELECT * FROM pre WHERE wallet NOT IN (SELECT a FROM excl) ORDER BY case_id, condition_id, asset_id, wallet").df()  # A56
 pre_df["ffts"] = pre_df.wallet.map(ffw); pre_df["age_band"] = age_band(pre_df)
 AGE_ORDER = [n for _, _, n in BANDS]; WR_ORDER = ["lt_0.25", "0.25_0.5", "0.5_0.75", "ge_0.75"]
 def near(b, order):  # A33: the band and its neighbours; unknown / none have no neighbour
@@ -103,7 +104,7 @@ if MODE == "winrate_matched":  # A33: prior win-rate band, computed as episodes.
                        FROM read_parquet('{WORK}/P/*.parquet') WHERE hash(wallet) % {NB} = {bkt} AND wallet IN (SELECT DISTINCT wallet FROM qb) GROUP BY 1, 2, 3),
                  r AS (SELECT asset_id, condition_id, min(outcome_label) ol, min(winning_outcome_label) wl, min(resolution_status) st  -- A50: deterministic
                        FROM '{OUT0}/hf_market_catalog.parquet' GROUP BY 1, 2)
-            SELECT p.wallet, p.condition_id, p.fts, CASE WHEN r.st = 'resolved' AND r.wl IS NOT NULL AND p.bs > p.ss THEN (r.ol = r.wl)::INT END win
+            SELECT p.wallet, p.condition_id, p.fts, CASE WHEN r.st = 'resolved' AND r.wl IS NOT NULL AND p.bs - p.ss > 1e-6 THEN (r.ol = r.wl)::INT END win
             FROM p LEFT JOIN r ON r.asset_id = p.asset_id AND r.condition_id = p.condition_id""")
         c.sql("""CREATE OR REPLACE TABLE cum AS SELECT wallet, fts, sum(n) OVER w cn, sum(k) OVER w ck FROM
                    (SELECT wallet, fts, count(win) n, sum(win) k FROM pm GROUP BY 1, 2) WINDOW w AS (PARTITION BY wallet ORDER BY fts ROWS UNBOUNDED PRECEDING)""")
@@ -126,7 +127,7 @@ LADDER = [("base", 86400, 0.05, (0.5, 2.0)), ("window_72h", 3 * 86400, 0.05, (0.
           ("price_0.10", 3 * 86400, 0.10, (0.5, 2.0)), ("size_0.25_4x", 3 * 86400, 0.10, (0.25, 4.0))]
 ctrl = []
 def pick(g, e):
-    same = g[g["asset_id"] == e["asset_id"]]
+    same = g[g["asset_id"] == e["asset_id"]]  # A56: already sorted by wallet (pre_df ORDER BY case, market, token, wallet; groupby keeps row order)
     picked, used = pd.DataFrame(), "none_available"
     for name, win, dp, (lo, hi) in LADDER:
         q = same[(abs(same["first_buy_ts"] - e["first_buy_ts"]) <= win) & (abs(same["first_buy_price"] - e["first_buy_price"]) <= dp)
@@ -159,14 +160,15 @@ for _, e in ep.iterrows():
         ctrl.append(dict(episode_id=e["episode_id"], control_type="same_side", relaxation=used, n_eligible=len(picked), relaxed_band=relaxed,
                          **{k: r[k] for k in ("case_id", "condition_id", "asset_id", "outcome_label", "wallet", "first_buy_ts",
                                                "first_buy_price", "size_usdc", "n_buys")}))
-    other = g[(g["asset_id"] != e["asset_id"]) & (abs(g["first_buy_ts"] - e["first_buy_ts"]) <= 86400)].nlargest(10, "size_usdc")
+    other = g[(g["asset_id"] != e["asset_id"]) & (abs(g["first_buy_ts"] - e["first_buy_ts"]) <= 86400)].sort_values(
+        ["size_usdc", "wallet"], ascending=[False, True], kind="mergesort").head(10)  # A56: ties broken by wallet
     for _, r in other.iterrows():
         ctrl.append(dict(episode_id=e["episode_id"], control_type="other_side_large_buyer", relaxation="base", n_eligible=len(other), relaxed_band=relaxed,
                          **{k: r[k] for k in ("case_id", "condition_id", "asset_id", "outcome_label", "wallet", "first_buy_ts",
                                                "first_buy_price", "size_usdc", "n_buys")}))
 ctrl = pd.DataFrame(ctrl)
 ctrl["t_news_version"] = VER; ctrl["control_design"] = MODE
-ctrl.to_parquet(os.path.join(OUT, f"controls_{VER}_{MODE}.parquet"), index=False)
+ctrl.to_parquet(os.path.join(OUT, f"controls_{VER}_{MODE}{SFX}.parquet"), index=False)
 summ = dict(seed=SEED, n_episodes=len(ep), n_controls=len(ctrl), n_pre_rows=n_pre, n_excluded_addresses=len(excluded),
             episodes_with_same_side_controls=int(ctrl[ctrl.control_type == "same_side"].episode_id.nunique()) if len(ctrl) else 0,
             relaxation_counts=ctrl[ctrl.control_type == "same_side"].groupby("episode_id").relaxation.first().value_counts().to_dict() if len(ctrl) else {},
@@ -192,7 +194,7 @@ F = c.sql("""
   SELECT row_id,
     -- entry (pre t_news)
     min(ts) FILTER (WHERE wallet_side='BUY' AND ts < t_news) first_buy_ts,
-    arg_min(price, ts) FILTER (WHERE wallet_side='BUY' AND ts < t_news) first_price,
+    arg_min(price, (ts, leg_id)) FILTER (WHERE wallet_side='BUY' AND ts < t_news) first_price,
     sum(usdc) FILTER (WHERE wallet_side='BUY' AND ts < t_news) / nullif(sum(shares) FILTER (WHERE wallet_side='BUY' AND ts < t_news), 0) vwap,
     max(price) FILTER (WHERE wallet_side='BUY' AND ts < t_news) max_price_paid,
     count(*) FILTER (WHERE wallet_side='BUY' AND ts < t_news) n_buy_fills,
@@ -216,7 +218,7 @@ F = c.sql("""
   FROM el GROUP BY row_id""").df()
 # Signal A: bought again at >= 1.5x the first price (pre t_news)
 sa = c.sql("""SELECT e.row_id, bool_or(e.price >= 1.5 * f.fp) signal_a_rebuy_1_5x
-              FROM el e JOIN (SELECT row_id, arg_min(price, ts) fp, min(ts) fts FROM el WHERE wallet_side='BUY' AND ts < t_news GROUP BY 1) f USING (row_id)
+              FROM el e JOIN (SELECT row_id, arg_min(price, (ts, leg_id)) fp, min(ts) fts FROM el WHERE wallet_side='BUY' AND ts < t_news GROUP BY 1) f USING (row_id)
               WHERE e.wallet_side='BUY' AND e.ts < e.t_news AND e.ts > f.fts GROUP BY 1""").df()
 # followers: other wallets' BUY legs on the same token within 60 min after each pre-news buy fill
 fol = c.sql(f"""WITH b AS (SELECT row_id, condition_id, asset_id, wallet, ts FROM el WHERE wallet_side='BUY' AND ts < t_news)
@@ -240,7 +242,7 @@ hist = c.sql(f"""WITH p AS (SELECT wallet, condition_id, asset_id, min(first_ts)
                  r AS (SELECT asset_id, condition_id, min(outcome_label) ol, min(winning_outcome_label) wl, min(resolution_status) st  -- A50: deterministic
                        FROM '{OUT0}/hf_market_catalog.parquet' GROUP BY 1, 2)
   SELECT er.row_id, count(DISTINCT p.condition_id) prior_markets,
-         avg(CASE WHEN r.st = 'resolved' AND r.wl IS NOT NULL AND p.bs > p.ss THEN (r.ol = r.wl)::INT END) prior_net_long_win_rate
+         avg(CASE WHEN r.st = 'resolved' AND r.wl IS NOT NULL AND p.bs - p.ss > 1e-6 THEN (r.ol = r.wl)::INT END) prior_net_long_win_rate
   FROM er JOIN p ON p.wallet = er.wallet AND p.fts < er.first_buy_ts AND p.condition_id <> er.condition_id
   LEFT JOIN r ON r.asset_id = p.asset_id AND r.condition_id = p.condition_id GROUP BY 1""").df()
 X = X.merge(hist, on="row_id", how="left")
@@ -295,8 +297,8 @@ X = X.rename(columns={})[keep]
 X = X.merge(ep[["episode_id", "case_id", "condition_id", "asset_id", "wallet"]], on=["case_id", "condition_id", "asset_id", "wallet"], how="left")
 X.loc[X.role != "suspected", "episode_id"] = None
 X["t_news_version"] = VER; X["control_design"] = MODE
-X.to_parquet(os.path.join(OUT, f"episodes_{VER}_{MODE}.parquet"), index=False)
+X.to_parquet(os.path.join(OUT, f"episodes_{VER}_{MODE}{SFX}.parquet"), index=False)
 summ.update(n_episode_rows=len(X), rows_by_role=X["role"].value_counts().to_dict(),
             suspected_episodes_by_case=X[X.role == "suspected"]["case_id"].value_counts().to_dict())
-json.dump(summ, open(os.path.join(D, "logs", f"controls_summary_{VER}_{MODE}.json"), "w"), indent=1, default=str)
+json.dump(summ, open(os.path.join(D, "logs", f"controls_summary_{VER}_{MODE}{SFX}.json"), "w"), indent=1, default=str)
 print(json.dumps(summ, indent=1, default=str))
