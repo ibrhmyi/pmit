@@ -33,7 +33,7 @@ GRID = [dict(max_depth=d, learning_rate=lr, max_iter=it, l2_regularization=l2) f
 T1_FEATURES = ["log_buy_usdc_pre", "vwap_price_usdc_pre", "first_buy_price_usdc", "max_buy_price_usdc", "log_n_buy_fills_pre", "taker_share_pre",
                "log_account_age_days", "log_market_usdc_pre", "f2_share", "log_n_lifetime_markets", "f5_conviction_ratio", "f6_hours_median_buy_to_tnews",
                "gate1_score", "gate2a_int", "sell_share_pre", "hours_first_buy_to_cut", "hours_last_buy_to_cut"]
-T2_FEATURES = ["account_age_days_at_first_buy", "n_prior_markets", "prior_net_long_win_rate", "first_price_usdc", "vwap_price_usdc", "max_price_paid_usdc",
+T2_FEATURES = ["account_age_days_at_first_buy", "n_prior_markets", "prior_net_long_win_rate_excl_case", "first_price_usdc", "vwap_price_usdc", "max_price_paid_usdc",
                "n_buy_fills", "median_fill_usdc", "fill_size_cv_ratio", "taker_share", "hour_of_day_first_buy", "pre_buy_usdc", "signal_a_rebuy_1_5x",
                "size_price_slope_usdc", "hours_last_buy_to_tnews", "ladder_rank", "hours_first_buy_to_tnews"]
 T3_FEATURES = ["log_usdc_48h", "log_usdc_24h", "log_usdc_1h", "usdc_share_last_6h", "log_n_wallets_48h", "new_wallet_share_48h", "price_change_24h",
@@ -159,15 +159,18 @@ def folds_for(df, std_counts):
 
 MIN_FOLDS = 6  # A32
 MIN_POS = 5  # A51: a fold is evaluable only with at least this many positives of its label set in the test part
+MIN_NEG = 5  # A64 (v1.5.0): and at least this many control rows (negatives), both counted in the test cases that hold both classes
 ALLEGED = True  # A35: alleged positions are the positives; False = the wallet-level secondary version
 
 
-def summarise(per_fold, npos):
-    """A51: min, max, mean and fold counts over evaluable folds only (>= MIN_POS test positives); fold_values lists every fold."""
+def summarise(per_fold, npos, nneg=None):
+    """A64 (v1.5.0; A51 when nneg is None): min, max, mean and fold counts over evaluable folds only (>= MIN_POS positives and, for A64,
+    >= MIN_NEG negatives in the test cases holding both classes); fold_values lists every fold."""
+    ok = lambda f: npos.get(f, 0) >= MIN_POS and (nneg is None or nneg.get(f, 0) >= MIN_NEG)
     out = {}
     for model in sorted({m for f in per_fold.values() for m in f}):
         vals = {f: r[model] for f, r in per_fold.items() if model in r}
-        loco = [v["primary"] for f, v in vals.items() if f.startswith("loco:") and not np.isnan(v["primary"]) and npos.get(f, 0) >= MIN_POS]
+        loco = [v["primary"] for f, v in vals.items() if f.startswith("loco:") and not np.isnan(v["primary"]) and ok(f)]
         out[model] = dict(loco_mean=round(float(np.mean(loco)), 4) if loco else None, loco_sd=round(float(np.std(loco)), 4) if loco else None,
                           loco_min=round(float(np.min(loco)), 4) if loco else None, loco_max=round(float(np.max(loco)), 4) if loco else None,
                           n_loco_folds=len(loco), n_loco_folds_all=len([f for f in vals if f.startswith("loco:")]),
@@ -207,21 +210,28 @@ def run_task(df, feats, metric, std_counts, rule_col, age_col, tune, n_neg, rng,
         if extra is not None:  # T1: P@10, R@10, R@100; A55 T2: case-weighted AP and prevalence; recomputed on the same scores, every model
             for mname, sdf in sc.items():
                 per_fold[name][mname]["extra"] = {k: round(x, 4) for k, x in extra(sdf).items()}
-        per_fold[name]["_n"] = dict(primary=float(test.y.sum()))
+        both = test[test.groupby("case_id").y.transform("nunique") == 2]  # A64: cases of the fold holding both classes
+        per_fold[name]["_n"] = dict(primary=float(test.y.sum()), pos_both=int(both.y.sum()), neg_both=int((both.y == 0).sum()))
     clean = {f: {m: v for m, v in r.items() if m != "_n"} for f, r in per_fold.items()}
     npos = {f: int(r["_n"]["primary"]) for f, r in per_fold.items()}
-    s = summarise(clean, npos)
-    for mname in s:  # ranges of the extra metrics over evaluable folds (A51)
-        ex = [per_fold[f][mname].get("extra", {}) for f in per_fold if f.startswith("loco:") and npos[f] >= MIN_POS and mname in per_fold[f]]
+    npb = {f: r["_n"]["pos_both"] for f, r in per_fold.items()}; nnb = {f: r["_n"]["neg_both"] for f, r in per_fold.items()}
+    s = summarise(clean, npb, nnb)  # A64 (headline)
+    s_a51 = summarise(clean, npos)  # A51, kept next to it (card)
+    ev64 = lambda f: npb[f] >= MIN_POS and nnb[f] >= MIN_NEG
+    for mname in s:  # ranges of the extra metrics over evaluable folds (A64)
+        ex = [per_fold[f][mname].get("extra", {}) for f in per_fold if f.startswith("loco:") and ev64(f) and mname in per_fold[f]]
         for key in sorted({k for e_ in ex for k in e_}):
             v = [e_[key] for e_ in ex if key in e_ and e_[key] == e_[key]]
             if v:
                 s[mname][f"{key}_min"], s[mname][f"{key}_max"] = round(min(v), 4), round(max(v), 4)
     if "gradient_boosting_tuned" in s and "prevalence" in s and s["gradient_boosting_tuned"].get("loco_mean") is not None and s["prevalence"].get("loco_mean") is not None:
         s["gradient_boosting_tuned"]["below_prevalence"] = s["gradient_boosting_tuned"]["loco_mean"] < s["prevalence"]["loco_mean"]
-    return dict(summary=s, min_test_positives=MIN_POS,
+    below = {f: dict(n_pos_both=npb[f], n_neg_both=nnb[f], values={m: round(v["primary"], 4) for m, v in clean[f].items() if v["primary"] == v["primary"]})
+             for f in clean if f.startswith("loco:") and not ev64(f)}  # A64: folds below either threshold, reported separately
+    return dict(summary=s, summary_a51=s_a51, min_test_positives=MIN_POS, min_test_negatives=MIN_NEG, below_threshold_folds_a64=below,
                 folds={f: {m: {k: (round(x, 4) if isinstance(x, float) else x) for k, x in v.items()} for m, v in r.items() if m != "_n"}
-                       | {"n_test_positives": npos[f], "evaluable": npos[f] >= MIN_POS} for f, r in per_fold.items()})
+                       | {"n_test_positives": npos[f], "n_pos_both_classes": npb[f], "n_neg_both_classes": nnb[f], "evaluable": ev64(f),
+                          "evaluable_a51": npos[f] >= MIN_POS} for f, r in per_fold.items()})
 
 
 def univariate(df, feats):
@@ -310,7 +320,7 @@ def t2(data, splits, version, lset, tune, quick, design="standard", same_side_on
                n_other_side_control_rows=int((e.role == "control_other_side_large_buyer").sum()), a52=a52, train_label=tr, coverage=cov, n_rows_eval=int(len(ev)), n_pos_eval=int(ev.y.sum()),
                won_post_rate_by_role={k: round(float(v), 4) for k, v in ev.groupby("role").won_post.mean().items()},
                base_result="matched same-side controls win about as often as documented episodes: outcome alone does not separate them",
-               univariate_auc=univariate(ev, T2_FEATURES + ["share_on_this_ladder_market"]))
+               univariate_auc=univariate(ev, T2_FEATURES + ["share_on_this_ladder_market", "prior_net_long_win_rate"]))
     return res
 
 
@@ -390,12 +400,15 @@ def t3(data, splits, version, comp, lset, tune, feats_cache):
 
 SEED_FILES = {sd: os.path.join(os.path.dirname(os.path.abspath(__file__)), "seeds", f"episodes_seed{sd}.parquet") for sd in [193, 194, 195, 196]}  # A56
 HEAD_T2 = {"T2s_vs_same": "age_matched", "T2w_vs_same": "winrate_matched", "T2open_vs_same": "open"}  # A55
-A57_DROP = ["share_on_this_ladder_market", "prior_net_long_win_rate"]
+A57_DROP = ["share_on_this_ladder_market", "prior_net_long_win_rate_excl_case"]  # A63: the T2 input is now the case-excluded win rate
 
 
 def a57_variants(fn, feats, **kw):
-    """A57: the headline cell without each shortcut feature, where the task uses it as a model input."""
+    """A57: the headline cell without each shortcut feature, where the task uses it as a model input; A63: and with the old
+    prior_net_long_win_rate (case markets in the history) in place of prior_net_long_win_rate_excl_case."""
     out = {}
+    if "prior_net_long_win_rate_excl_case" in feats:
+        out["with_old_prior_net_long_win_rate"] = fn(feats=[("prior_net_long_win_rate" if x == "prior_net_long_win_rate_excl_case" else x) for x in feats], **kw)
     for f in A57_DROP:
         if f in feats:
             out[f"without_{f}"] = fn(feats=[x for x in feats if x != f], **kw)
@@ -422,10 +435,10 @@ if __name__ == "__main__":
     ap.add_argument("--quick", action="store_true", help="no gradient-boosting tuning, smaller negative samples (for the notebook)")
     a = ap.parse_args()
     splits = pd.read_csv(os.path.join(here, "splits.csv"))[["case_id", "split", "group_id"]]
-    out = dict(seed=SEED, protocol="A15, A23, A26, A27, A29, A32-A35, A37, A44, A51, A52, A54, A55, A56, A57, A59", positives="alleged positions (A35); wallet_level = secondary",
+    out = dict(seed=SEED, protocol="A15, A23, A26, A27, A29, A32-A35, A37, A44, A51, A52, A54, A55, A56, A57, A59, A63, A64", positives="alleged positions (A35); wallet_level = secondary",
                label_sets=SETS, training_label="label_standard (label_broad for the broad run); label_strict evaluation-only (A26)",
                headline_tasks=["T1s"] + list(HEAD_T2), secondary_tasks=["T2s_same_side", "T2w_same_side", "T2open_same_side", "T2s", "T2w", "T2open", "T1", "T2", "all_case_markets.T3"],
-               min_test_positives=MIN_POS, time_split="A54: not computed for the alleged-position tasks; kept for wallet_level and all_case_markets",
+               min_test_positives=MIN_POS, min_test_negatives_a64=MIN_NEG, time_split="A54: not computed for the alleged-position tasks; kept for wallet_level and all_case_markets",
                seeds=dict(shipped=192, spread=[192] + sorted(SEED_FILES), version="precise", models=["logistic_regression", "gate1_rule", "account_age_heuristic"]),
                dropped_tasks="A59: per-label-set T3 and T3b dropped; T3 only over all matched case markets",
                leakage=LEAKAGE, known_shortcuts=SHORTCUTS, features=dict(T1=T1_FEATURES, T2=T2_FEATURES, T3=T3_FEATURES), gb_grid=GRID, min_folds_for_summary=MIN_FOLDS,
