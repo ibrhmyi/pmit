@@ -1,0 +1,18 @@
+precise label_strict done
+precise label_standard done
+precise label_broad done
+day label_strict done
+day label_standard done
+day label_broad done
+precise label_strict T1s {'account_age_heuristic': (0.0429, 0.1049, 2), 'gate1_rule': (0.09, 0.3081, 2), 'gradient_boosting_tuned': (0.0734, 0.2029, 2), 'logistic_regression': (0.1444, 0.4397, 2), 'prevalence': (0.0045, 0.0243, 2)}
+precise label_strict T2s_vs_same {'account_age_heuristic': (0.4007, 0.5253, 2), 'gate1_rule': (0.6364, 0.8641, 2), 'gradient_boosting_tuned': (0.3014, 0.9394, 2), 'logistic_regression': (0.7683, 0.9495, 2), 'prevalence': (0.5, 0.5, 2)}
+precise label_strict T2w_vs_same {'account_age_heuristic': (0.4444, 0.8274, 2), 'gate1_rule': (0.6778, 0.7619, 2), 'gradient_boosting_tuned': (0.5804, 0.9222, 2), 'logistic_regression': (0.4583, 0.9111, 2), 'prevalence': (0.5, 0.5, 2)}
+precise label_strict T2open_vs_same {'account_age_heuristic': (0.7141, 0.9039, 2), 'gate1_rule': (0.8435, 0.8889, 2), 'gradient_boosting_tuned': (0.7483, 0.9429, 2), 'logistic_regression': (0.7924, 0.8348, 2), 'prevalence': (0.5, 0.5, 2)}
+precise label_standard T1s {'account_age_heuristic': (0.0885, 0.6958, 4), 'gate1_rule': (0.2165, 0.8438, 4), 'gradient_boosting_tuned': (0.1276, 0.975, 4), 'logistic_regression': (0.312, 0.7292, 4), 'prevalence': (0.0197, 0.1481, 4)}
+precise label_standard T2s_vs_same {'account_age_heuristic': (0.4375, 0.6, 4), 'gate1_rule': (0.25, 1.0, 4), 'gradient_boosting_tuned': (0.0, 1.0, 4), 'logistic_regression': (0.375, 1.0, 4), 'prevalence': (0.5, 0.5, 4)}
+precise label_standard T2w_vs_same {'account_age_heuristic': (0.4263, 1.0, 4), 'gate1_rule': (0.25, 1.0, 4), 'gradient_boosting_tuned': (0.0, 0.93, 4), 'logistic_regression': (0.375, 1.0, 4), 'prevalence': (0.5, 0.5, 4)}
+precise label_standard T2open_vs_same {'account_age_heuristic': (0.7419, 0.9531, 4), 'gate1_rule': (0.7883, 0.9375, 4), 'gradient_boosting_tuned': (0.752, 1.0, 4), 'logistic_regression': (0.6138, 0.92, 4), 'prevalence': (0.5, 0.5, 4)}
+precise label_broad T1s {'account_age_heuristic': (0.0885, 0.6958, 4), 'gate1_rule': (0.2165, 0.8438, 4), 'gradient_boosting_tuned': (0.1366, 0.925, 4), 'logistic_regression': (0.3185, 0.7246, 4), 'prevalence': (0.0197, 0.1481, 4)}
+precise label_broad T2s_vs_same {'account_age_heuristic': (0.4375, 0.6, 4), 'gate1_rule': (0.25, 1.0, 4), 'gradient_boosting_tuned': (0.125, 1.0, 4), 'logistic_regression': (0.3125, 1.0, 4), 'prevalence': (0.5, 0.5, 4)}
+precise label_broad T2w_vs_same {'account_age_heuristic': (0.4263, 1.0, 4), 'gate1_rule': (0.25, 1.0, 4), 'gradient_boosting_tuned': (0.0, 1.0, 4), 'logistic_regression': (0.3125, 1.0, 4), 'prevalence': (0.5, 0.5, 4)}
+precise label_broad T2open_vs_same {'account_age_heuristic': (0.7419, 0.9531, 4), 'gate1_rule': (0.7883, 0.9375, 4), 'gradient_boosting_tuned': (0.8116, 1.0, 4), 'logistic_regression': (0.619, 0.92, 4), 'prevalence': (0.5, 0.5, 4)}
