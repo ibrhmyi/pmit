@@ -1,20 +1,20 @@
 {
  "seed": 192,
  "n_episodes": 414,
- "n_controls": 4160,
+ "n_controls": 4162,
  "n_pre_rows": 1430043,
  "n_excluded_addresses": 12515,
- "episodes_with_same_side_controls": 348,
+ "episodes_with_same_side_controls": 349,
  "relaxation_counts": {
-  "size_0.25_4x": 346,
+  "size_0.25_4x": 347,
   "base": 1,
   "window_72h": 1
  },
- "n_episodes_without_same_side": 66,
- "n_episodes_relaxed_band": 45,
- "n_episode_rows": 4574,
+ "n_episodes_without_same_side": 65,
+ "n_episodes_relaxed_band": 46,
+ "n_episode_rows": 4576,
  "rows_by_role": {
-  "control_other_side_large_buyer": 3013,
+  "control_other_side_large_buyer": 3015,
   "control_same_side": 1147,
   "suspected": 414
  },
@@ -29,12 +29,12 @@
   "zachxbt-axiom-2026-02": 7,
   "maduro-2026-01": 6,
   "walz-vp-2024": 5,
-  "nobel-peace-2025": 2,
   "israel-rising-lion-2025-06": 2,
+  "nobel-peace-2025": 2,
   "draftkings-pm-launch": 1,
-  "trump-pardon-cz-2025": 1,
+  "fed-chair-nomination-2026": 1,
   "taylor-swift-engagement": 1,
-  "world-cup-2026-06": 1,
-  "fed-chair-nomination-2026": 1
+  "trump-pardon-cz-2025": 1,
+  "world-cup-2026-06": 1
  }
 }

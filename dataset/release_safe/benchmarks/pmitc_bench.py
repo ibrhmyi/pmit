@@ -1,4 +1,6 @@
-"""PMITC v1.3.0 benchmark tasks (PROTOCOL A15, A23, A26, A27, A29, A32, A33, A34, A35, A37, A44, A51, A52, A54).
+"""PMITC v1.4.0 benchmark tasks. v1.4.0: A55 headline T2 = alleged positions vs same-side controls only (T2s_vs_same, T2w_vs_same,
+T2open_vs_same; AUC, AP next to prevalence); A56 seed spread (seeds 192-196, precise); A57 shortcut report; A59 T3 only over all case markets.
+Earlier: v1.3.0 (PROTOCOL A15, A23, A26, A27, A29, A32, A33, A34, A35, A37, A44, A51, A52, A54).
 v1.3.0: A51 a fold is evaluable only with >= 5 positives of its label set in the test part; every fold is reported with n+, summaries use
 evaluable folds only. A52 headline T2 tasks (T2s_same_side, T2w_same_side, T2open_same_side) keep only alleged episodes with >= 1 same-side
 control; T2s, T2w, T2open (all alleged episodes) are secondary. A54 no time split for the alleged-position (A35) tasks; kept for wallet_level.
@@ -128,6 +130,12 @@ def t1_ap(df):
     return market_ap(df)["ap"]
 
 
+def ap_cw(df):
+    """A55: case-weighted average precision and prevalence (share of positives) over cases with both classes."""
+    g = [(average_precision_score(x.y, x.score), x.y.mean()) for _, x in df.groupby("case_id") if x.y.nunique() == 2]
+    return dict(ap=float(np.mean([a for a, _ in g])), prevalence=float(np.mean([b for _, b in g]))) if g else dict(ap=np.nan, prevalence=np.nan)
+
+
 def auc_cw(df):
     """case-weighted AUC: per case with both classes, then mean."""
     v = [roc_auc_score(g.y, g.score) for _, g in df.groupby("case_id") if g.y.nunique() == 2]
@@ -178,27 +186,37 @@ def run_task(df, feats, metric, std_counts, rule_col, age_col, tune, n_neg, rng,
         test = df[tem & df.use_ev]
         if test.y.sum() == 0 or train.y.sum() == 0 or test.y.nunique() < 2:
             continue
-        r = {}
-        base = test.assign(score=0.0); r["prevalence"] = dict(primary=metric(base))
+        r = {}; sc = {}
+        sc["prevalence"] = test.assign(score=0.0); r["prevalence"] = dict(primary=metric(sc["prevalence"]))
         if rule_col is not None:
-            r["gate1_rule"] = dict(primary=metric(test.assign(score=test[rule_col].fillna(-1) + 1e-9 * test.get("tie", 0))))
+            sc["gate1_rule"] = test.assign(score=test[rule_col].fillna(-1) + 1e-9 * test.get("tie", 0)); r["gate1_rule"] = dict(primary=metric(sc["gate1_rule"]))
         if age_col is not None:
-            r["account_age_heuristic"] = dict(primary=metric(test.assign(score=-test[age_col].fillna(test[age_col].median()).fillna(0.0))))  # a test case with no known ages ranks as ties
+            sc["account_age_heuristic"] = test.assign(score=-test[age_col].fillna(test[age_col].median()).fillna(0.0))  # a test case with no known ages ranks as ties
+            r["account_age_heuristic"] = dict(primary=metric(sc["account_age_heuristic"]))
         tr = subsample(train, n_neg, rng)
-        m = lr_model().fit(tr[feats], tr.y); r["logistic_regression"] = dict(primary=metric(test.assign(score=m.predict_proba(test[feats])[:, 1])))
+        m = lr_model().fit(tr[feats], tr.y); sc["logistic_regression"] = test.assign(score=m.predict_proba(test[feats])[:, 1])
+        r["logistic_regression"] = dict(primary=metric(sc["logistic_regression"]))
         if tune:
             try:
                 gb, best = tuned_gb(train, feats, metric, rng, n_neg)
-                r["gradient_boosting_tuned"] = dict(primary=metric(test.assign(score=gb.predict_proba(test[gb.used_features_])[:, 1])), params=best)
+                sc["gradient_boosting_tuned"] = test.assign(score=gb.predict_proba(test[gb.used_features_])[:, 1])
+                r["gradient_boosting_tuned"] = dict(primary=metric(sc["gradient_boosting_tuned"]), params=best)
             except ValueError as ex:
                 r["gradient_boosting_tuned"] = dict(primary=np.nan, error=str(ex)[:80])
         per_fold[name] = {k: dict(v, primary=float(v["primary"]) if v["primary"] == v["primary"] else np.nan) for k, v in r.items()}
-        if extra is not None:  # T1: P@10, R@10, R@100 for logistic regression and the rule, recomputed on the same scores
-            per_fold[name]["logistic_regression"]["extra"] = {k: round(x, 4) for k, x in extra(test.assign(score=m.predict_proba(test[feats])[:, 1])).items()}
+        if extra is not None:  # T1: P@10, R@10, R@100; A55 T2: case-weighted AP and prevalence; recomputed on the same scores, every model
+            for mname, sdf in sc.items():
+                per_fold[name][mname]["extra"] = {k: round(x, 4) for k, x in extra(sdf).items()}
         per_fold[name]["_n"] = dict(primary=float(test.y.sum()))
     clean = {f: {m: v for m, v in r.items() if m != "_n"} for f, r in per_fold.items()}
     npos = {f: int(r["_n"]["primary"]) for f, r in per_fold.items()}
     s = summarise(clean, npos)
+    for mname in s:  # ranges of the extra metrics over evaluable folds (A51)
+        ex = [per_fold[f][mname].get("extra", {}) for f in per_fold if f.startswith("loco:") and npos[f] >= MIN_POS and mname in per_fold[f]]
+        for key in sorted({k for e_ in ex for k in e_}):
+            v = [e_[key] for e_ in ex if key in e_ and e_[key] == e_[key]]
+            if v:
+                s[mname][f"{key}_min"], s[mname][f"{key}_max"] = round(min(v), 4), round(max(v), 4)
     if "gradient_boosting_tuned" in s and "prevalence" in s and s["gradient_boosting_tuned"].get("loco_mean") is not None and s["prevalence"].get("loco_mean") is not None:
         s["gradient_boosting_tuned"]["below_prevalence"] = s["gradient_boosting_tuned"]["loco_mean"] < s["prevalence"]["loco_mean"]
     return dict(summary=s, min_test_positives=MIN_POS,
@@ -220,7 +238,7 @@ def train_set(lset):
     return "label_broad" if lset == "label_broad" else "label_standard"
 
 
-def t1(data, splits, version, lset, tune, quick, size_band=False):
+def t1(data, splits, version, lset, tune, quick, size_band=False, feats=None):
     """T1 (secondary) or T1s (A27 headline, size_band=True: candidates within [0.5 x min, 2 x max] of the market's positives' pre-cut BUY)."""
     p = pd.read_parquet(os.path.join(data, "positions.parquet"), filters=[("market_set", "==", "case"), ("t_news_version", "==", version), ("is_directional_position", "==", True), ("t_news_reliable", "==", True)])  # A34.2
     p = prep_t1(p).merge(splits, on="case_id")
@@ -237,20 +255,25 @@ def t1(data, splits, version, lset, tune, quick, size_band=False):
             p[use] = p[use] & (p.buy_usdc_pre >= lo) & (p.buy_usdc_pre <= hi)
     p = p[(p.groupby(k).y.transform("max") > 0) | (p.groupby(k).y_tr.transform("max") > 0)].reset_index(drop=True)
     std = p[p.label_standard].groupby("case_id").wallet.nunique().to_dict()
-    res = run_task(p, T1_FEATURES, t1_ap, std, "gate1_score", "account_age_days_at_first_buy", tune, 20000 if quick else 60000, np.random.default_rng(SEED), "T1s" if size_band else "T1", extra=market_ap)
+    feats = feats or T1_FEATURES
+    res = run_task(p, feats, t1_ap, std, "gate1_score", "account_age_days_at_first_buy", tune, 20000 if quick else 60000, np.random.default_rng(SEED), "T1s" if size_band else "T1", extra=market_ap)
     ev = p[p.use_ev]
     res.update(n_rows_eval=int(len(ev)), n_pos_eval=int(ev.y.sum()), n_cases_with_pos=int(ev[ev.y == 1].case_id.nunique()), train_label=tr,
                univariate_auc=univariate(ev, T1_FEATURES))
     return res
 
 
-def t2(data, splits, version, lset, tune, quick, design="standard", same_side_only=False):
+def t2(data, splits, version, lset, tune, quick, design="standard", same_side_only=False, vs_same=False, episodes_file=None, feats=None):
     """T2 (standard controls), T2s (A27: age_matched), T2w (A33: winrate_matched) or T2-open (A27: open)."""
-    e = pd.read_parquet(os.path.join(data, "episodes.parquet"), filters=[("t_news_version", "==", version), ("control_design", "==", design), ("t_news_reliable", "==", True)]).merge(splits, on="case_id")
+    ef = episodes_file or os.path.join(data, "episodes.parquet")  # A56: seed tables in benchmarks/seeds/
+    e = pd.read_parquet(ef, filters=[("t_news_version", "==", version), ("control_design", "==", design), ("t_news_reliable", "==", True)]).merge(splits, on="case_id")
+    feats = feats or T2_FEATURES
     tr = train_set(lset)
     if not ALLEGED:  # wallet-level (secondary): every position of a labelled wallet counts as suspected
         e.loc[e.role == "labelled_other_position", "role"] = "suspected"
     e = e[e.role != "labelled_other_position"]  # A35: positives are alleged positions only
+    if vs_same:  # A55: alleged positions vs same-side controls only
+        e = e[e.role != "control_other_side_large_buyer"]
     a52 = None
     if same_side_only:  # A52: keep alleged episodes with >= 1 same-side control, with all their controls
         has_ss = set(e[e.role == "control_same_side"].control_of)
@@ -263,7 +286,7 @@ def t2(data, splits, version, lset, tune, quick, design="standard", same_side_on
     e["use_tr"] = pd.Series(owner).isin(ep_tr).values; e["use_ev"] = pd.Series(owner).isin(ep_ev).values
     e = e[e.use_tr | e.use_ev]
     # A44: a control (case, market, token, wallet) matched to several episodes counts once
-    # coverage counted before the A44 dedup (v1.3.0 fix: counting after it undercounted episodes with a same-side control, 44 vs 122 of 140)
+    # coverage counted before the A44 dedup (v1.3.0 fix; see the note to A52)
     _s = e[e.role == "suspected"]
     cov_pre = dict(n_episodes=int(_s.episode_id.nunique()), n_episodes_with_same_side=int(_s.episode_id.isin(set(e[e.role == "control_same_side"].control_of)).sum()),
                    n_control_rows_before_dedup=int((e.role != "suspected").sum()))
@@ -277,12 +300,14 @@ def t2(data, splits, version, lset, tune, quick, design="standard", same_side_on
     e["y"] = (e.role == "suspected").astype(int); e["y_tr"] = e.y; e["tie"] = e.pre_buy_usdc
     W = pd.read_parquet(os.path.join(data, "wallets.parquet"), columns=["wallet", "case_id", "label_standard"])
     std = {c: n for c, n in W[W.label_standard].groupby("case_id").wallet.nunique().items() if c in set(e.case_id)}
-    res = run_task(e, T2_FEATURES, auc_cw, std, "gate1_score", "account_age_days_at_first_buy", tune, 10**9, np.random.default_rng(SEED), "T2")
+    res = run_task(e, feats, auc_cw, std, "gate1_score", "account_age_days_at_first_buy", tune, 10**9, np.random.default_rng(SEED), "T2",
+                   extra=ap_cw if vs_same else None)
     ev = e[e.use_ev]
     sus = e[e.role == "suspected"]; ctl = e[e.role != "suspected"]
     cov = dict(cov_pre, n_control_rows=int(len(ctl)), n_relaxed_band_control_rows=int(ctl.relaxed_band.sum()) if "relaxed_band" in ctl else 0,
                n_episodes_relaxed_band=int(ctl[ctl.relaxed_band == True].control_of.nunique()) if "relaxed_band" in ctl else 0)  # noqa: E712
-    res.update(control_design=design, same_side_only=same_side_only, a52=a52, train_label=tr, coverage=cov, n_rows_eval=int(len(ev)), n_pos_eval=int(ev.y.sum()),
+    res.update(control_design=design, same_side_only=same_side_only, vs_same_side_only=vs_same, features=list(feats),
+               n_other_side_control_rows=int((e.role == "control_other_side_large_buyer").sum()), a52=a52, train_label=tr, coverage=cov, n_rows_eval=int(len(ev)), n_pos_eval=int(ev.y.sum()),
                won_post_rate_by_role={k: round(float(v), 4) for k, v in ev.groupby("role").won_post.mean().items()},
                base_result="matched same-side controls win about as often as documented episodes: outcome alone does not separate them",
                univariate_auc=univariate(ev, T2_FEATURES + ["share_on_this_ladder_market"]))
@@ -363,38 +388,82 @@ def t3(data, splits, version, comp, lset, tune, feats_cache):
     return res
 
 
+SEED_FILES = {sd: os.path.join(os.path.dirname(os.path.abspath(__file__)), "seeds", f"episodes_seed{sd}.parquet") for sd in [193, 194, 195, 196]}  # A56
+HEAD_T2 = {"T2s_vs_same": "age_matched", "T2w_vs_same": "winrate_matched", "T2open_vs_same": "open"}  # A55
+A57_DROP = ["share_on_this_ladder_market", "prior_net_long_win_rate"]
+
+
+def a57_variants(fn, feats, **kw):
+    """A57: the headline cell without each shortcut feature, where the task uses it as a model input."""
+    out = {}
+    for f in A57_DROP:
+        if f in feats:
+            out[f"without_{f}"] = fn(feats=[x for x in feats if x != f], **kw)
+        else:
+            out[f"without_{f}"] = dict(not_a_model_input=True, note=f"{f} is not a model input of this task; the cell equals the headline cell")
+    return out
+
+
+def seed_spread(results):
+    """A56: per model, the evaluable-fold range endpoints over the 5 seeds (mean and min-max)."""
+    out = {}
+    for m in ["logistic_regression", "gate1_rule", "account_age_heuristic"]:
+        lo = [r["summary"][m]["loco_min"] for r in results if m in r["summary"] and r["summary"][m].get("loco_min") is not None]
+        hi = [r["summary"][m]["loco_max"] for r in results if m in r["summary"] and r["summary"][m].get("loco_max") is not None]
+        if lo:
+            out[m] = dict(n_seeds=len(lo), loco_min_mean=round(float(np.mean(lo)), 4), loco_min_range=[round(min(lo), 4), round(max(lo), 4)],
+                          loco_max_mean=round(float(np.mean(hi)), 4), loco_max_range=[round(min(hi), 4), round(max(hi), 4)])
+    return out
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(); here = os.path.dirname(os.path.abspath(__file__))
     ap.add_argument("--data", default=os.path.join(here, "..", "data")); ap.add_argument("--out", default=os.path.join(here, "baselines.json"))
     ap.add_argument("--quick", action="store_true", help="no gradient-boosting tuning, smaller negative samples (for the notebook)")
     a = ap.parse_args()
     splits = pd.read_csv(os.path.join(here, "splits.csv"))[["case_id", "split", "group_id"]]
-    out = dict(seed=SEED, protocol="A15, A23, A26, A27, A29, A32, A33, A34, A35, A37, A44, A51, A52, A54", positives="alleged positions (A35); wallet_level = secondary", label_sets=SETS, training_label="label_standard (label_broad for the broad run); label_strict evaluation-only (A26)",
-               headline_tasks=["T1s", "T2s_same_side", "T2w_same_side", "T2open_same_side"], secondary_tasks=["T2s", "T2w", "T2open", "T1", "T2", "T3", "T3b"],
-               min_test_positives=MIN_POS, time_split="A54: not computed for the alleged-position tasks; kept for wallet_level and all_case_markets", leakage=LEAKAGE, known_shortcuts=SHORTCUTS,
-               features=dict(T1=T1_FEATURES, T2=T2_FEATURES, T3=T3_FEATURES), gb_grid=GRID, min_folds_for_summary=MIN_FOLDS,
+    out = dict(seed=SEED, protocol="A15, A23, A26, A27, A29, A32-A35, A37, A44, A51, A52, A54, A55, A56, A57, A59", positives="alleged positions (A35); wallet_level = secondary",
+               label_sets=SETS, training_label="label_standard (label_broad for the broad run); label_strict evaluation-only (A26)",
+               headline_tasks=["T1s"] + list(HEAD_T2), secondary_tasks=["T2s_same_side", "T2w_same_side", "T2open_same_side", "T2s", "T2w", "T2open", "T1", "T2", "all_case_markets.T3"],
+               min_test_positives=MIN_POS, time_split="A54: not computed for the alleged-position tasks; kept for wallet_level and all_case_markets",
+               seeds=dict(shipped=192, spread=[192] + sorted(SEED_FILES), version="precise", models=["logistic_regression", "gate1_rule", "account_age_heuristic"]),
+               dropped_tasks="A59: per-label-set T3 and T3b dropped; T3 only over all matched case markets",
+               leakage=LEAKAGE, known_shortcuts=SHORTCUTS, features=dict(T1=T1_FEATURES, T2=T2_FEATURES, T3=T3_FEATURES), gb_grid=GRID, min_folds_for_summary=MIN_FOLDS,
                excluded_unreliable=excluded_unreliable(a.data))
     cache = {}
     for v in ["precise", "day"]:
         tune = (v == "precise") and not a.quick
         out[v] = {}
         for s_ in SETS:
-            out[v][s_] = dict(T1s=t1(a.data, splits, v, s_, tune, a.quick, size_band=True), T2s=t2(a.data, splits, v, s_, tune, a.quick, "age_matched"),
-                              T2w=t2(a.data, splits, v, s_, tune, a.quick, "winrate_matched"),
-                              T2open=t2(a.data, splits, v, s_, tune, a.quick, "open"),
-                              T2s_same_side=t2(a.data, splits, v, s_, tune, a.quick, "age_matched", same_side_only=True),
-                              T2w_same_side=t2(a.data, splits, v, s_, tune, a.quick, "winrate_matched", same_side_only=True),
-                              T2open_same_side=t2(a.data, splits, v, s_, tune, a.quick, "open", same_side_only=True), T1=t1(a.data, splits, v, s_, False, a.quick),
-                              T2=t2(a.data, splits, v, s_, False, a.quick, "standard"), T3=t3(a.data, splits, v, "twin", s_, tune, cache),
-                              T3b=t3(a.data, splits, v, "placebo", s_, tune, cache))
-            ALLEGED = False  # A35 secondary: wallet-level positives (any position of a labelled wallet), no gradient boosting
-            out[v][s_]["wallet_level"] = dict(T1s=t1(a.data, splits, v, s_, False, a.quick, size_band=True), T2s=t2(a.data, splits, v, s_, False, a.quick, "age_matched"))
+            r = {}
+            r["T1s"] = t1(a.data, splits, v, s_, tune, a.quick, size_band=True)
+            for t, d in HEAD_T2.items():  # A55 headline, gradient boosting tuned
+                r[t] = t2(a.data, splits, v, s_, tune, a.quick, d, vs_same=True)
+            if v == "precise":  # A57 shortcut report on the headline cells
+                r["T1s"]["a57"] = a57_variants(lambda feats: t1(a.data, splits, v, s_, tune, a.quick, size_band=True, feats=feats), T1_FEATURES)
+                for t, d in HEAD_T2.items():
+                    r[t]["a57"] = a57_variants(lambda feats, d=d: t2(a.data, splits, v, s_, tune, a.quick, d, vs_same=True, feats=feats), T2_FEATURES)
+            for t, d in [("T2s_same_side", "age_matched"), ("T2w_same_side", "winrate_matched"), ("T2open_same_side", "open")]:  # A52, secondary
+                r[t] = t2(a.data, splits, v, s_, False, a.quick, d, same_side_only=True)
+            for t, d in [("T2s", "age_matched"), ("T2w", "winrate_matched"), ("T2open", "open"), ("T2", "standard")]:
+                r[t] = t2(a.data, splits, v, s_, False, a.quick, d)
+            r["T1"] = t1(a.data, splits, v, s_, False, a.quick)
+            if v == "precise":  # A56 seed spread for every T2 task (no gradient boosting)
+                for t, d, kw in [(t, d, dict(vs_same=True)) for t, d in HEAD_T2.items()] + [
+                        ("T2s_same_side", "age_matched", dict(same_side_only=True)), ("T2w_same_side", "winrate_matched", dict(same_side_only=True)),
+                        ("T2open_same_side", "open", dict(same_side_only=True)), ("T2s", "age_matched", {}), ("T2w", "winrate_matched", {}),
+                        ("T2open", "open", {}), ("T2", "standard", {})]:
+                    runs = [r[t]] + [t2(a.data, splits, v, s_, False, a.quick, d, episodes_file=f, **kw) for sd, f in sorted(SEED_FILES.items()) if os.path.exists(f)]
+                    r[t]["seed_spread"] = seed_spread(runs)
+            ALLEGED = False  # A35 secondary: wallet-level positives (any position of a labelled wallet), no gradient boosting; time split kept (A54)
+            r["wallet_level"] = dict(T1s=t1(a.data, splits, v, s_, False, a.quick, size_band=True), T2s=t2(a.data, splits, v, s_, False, a.quick, "age_matched"))
             ALLEGED = True
+            out[v][s_] = r
             print(v, s_, "done", flush=True)
-        ALLEGED = False  # A54: every matched case market is a positive here (not alleged positions), so the time split is kept
-        out[v]["all_case_markets"] = dict(T3=t3(a.data, splits, v, "twin", "all", tune, cache), T3b=t3(a.data, splits, v, "placebo", "all", tune, cache))
+        ALLEGED = False  # A54/A59: every matched case market is a positive here, so the time split is kept
+        out[v]["all_case_markets"] = dict(T3=t3(a.data, splits, v, "twin", "all", tune, cache))
         ALLEGED = True
     json.dump(out, open(a.out, "w"), indent=1, default=lambda x: None if (isinstance(x, float) and np.isnan(x)) else (bool(x) if isinstance(x, np.bool_) else float(x)))
     for s_ in SETS:
-        for t in ["T1s", "T2s_same_side", "T2w_same_side", "T2open_same_side", "T2s", "T2w", "T2open", "T1", "T2", "T3", "T3b"]:
-            print("precise", s_, t, {m: (r.get("loco_mean"), r.get("loco_min"), r.get("loco_max"), r["time_split"]) for m, r in out["precise"][s_][t]["summary"].items()})
+        for t in out["headline_tasks"]:
+            print("precise", s_, t, {m: (r.get("loco_min"), r.get("loco_max"), r["n_loco_folds"]) for m, r in out["precise"][s_][t]["summary"].items()})

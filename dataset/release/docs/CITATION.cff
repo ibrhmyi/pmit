@@ -1,8 +1,8 @@
 cff-version: 1.2.0
 message: "If you use this dataset, please cite it as below."
 title: "Prediction-Market Informed-Trading Casebook (PMITC)"
-version: 1.3.0
-date-released: 2026-11-29
+version: 1.4.0
+date-released: 2026-11-30
 authors:
   - family-names: Yildiz
     given-names: I.
