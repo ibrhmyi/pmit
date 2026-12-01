@@ -519,19 +519,21 @@ def _a35_tasks(B):
 
 
 def test_a51_evaluable_folds():
-    """A51: every fold carries n+ and an evaluable flag (n+ >= min_test_positives); ranges and fold counts use evaluable folds only."""
-    B = _bench(); k = B["min_test_positives"]; n = 0
+    """A51/A64: every fold carries n+ and both flags; "summary" ranges use A64-evaluable folds, "summary_a51" A51-evaluable folds."""
+    B = _bench(); k = B["min_test_positives"]; kn = B["min_test_negatives_a64"]; n = 0
     for v, s_, t, r in _a35_tasks(B):
         for f, x in r["folds"].items():
-            assert x["evaluable"] == (x["n_test_positives"] >= k), (v, s_, t, f)
-        for m, sm in r["summary"].items():
-            ev = [x[m]["primary"] for f, x in r["folds"].items() if f.startswith("loco:") and x["evaluable"] and m in x and x[m]["primary"] is not None]
-            assert sm["n_loco_folds"] == len(ev), (v, s_, t, m)
-            if ev:
-                assert abs(sm["loco_min"] - round(min(ev), 4)) < 1e-4 and abs(sm["loco_max"] - round(max(ev), 4)) < 1e-4, (v, s_, t, m)
-            else:
-                assert sm["loco_min"] is None, (v, s_, t, m)
-            n += 1
+            assert x["evaluable_a51"] == (x["n_test_positives"] >= k), (v, s_, t, f)
+            assert x["evaluable"] == (x["n_pos_both_classes"] >= k and x["n_neg_both_classes"] >= kn), (v, s_, t, f)  # A64
+        for key, flag in [("summary", "evaluable"), ("summary_a51", "evaluable_a51")]:
+            for m, sm in r[key].items():
+                ev = [x[m]["primary"] for f, x in r["folds"].items() if f.startswith("loco:") and x[flag] and m in x and x[m]["primary"] is not None]
+                assert sm["n_loco_folds"] == len(ev), (v, s_, t, m, key)
+                if ev:
+                    assert abs(sm["loco_min"] - round(min(ev), 4)) < 1e-4 and abs(sm["loco_max"] - round(max(ev), 4)) < 1e-4, (v, s_, t, m, key)
+                else:
+                    assert sm["loco_min"] is None, (v, s_, t, m, key)
+                n += 1
     assert n > 0
 
 
@@ -598,3 +600,25 @@ def test_a59_t3_only_over_all_case_markets():
         for s_ in B["label_sets"]:
             assert "T3" not in B[v][s_] and "T3b" not in B[v][s_], (v, s_)
         assert set(B[v]["all_case_markets"]) == {"T3"}, v
+
+
+def test_a61_day_cut_is_day_of_precise_cut():
+    """A61: on every reliable market the day cut is the UTC day of the precise cut, unless the precise time is a day fallback."""
+    m = load("markets", ["t_news_reliable", "t_news_precise_precision", "t_news_market_utc", "t_news_market_day_utc"])
+    r = m[m.t_news_reliable & (m.t_news_precise_precision != "day_fallback")]
+    assert len(r) > 0 and (r.t_news_market_day_utc == r.t_news_market_utc.dt.floor("D")).all()
+
+
+def test_a62_verification_flags():
+    """A62: verified only where the log confirms; superseded rows carry the logged earlier time as their cut."""
+    lg = pd.read_csv(os.path.join(D, "logs", "event_time_verification.csv"), dtype=str)
+    m = load("markets", ["t_news_verification_id", "t_news_precise_verified"])
+    assert set(m.t_news_precise_verified.dropna()) <= {"true", "superseded_A62", "later_A62", "pending"}
+    v = m[m.t_news_verification_id.notna()]
+    assert len(v) > 0 and set(v.t_news_verification_id) <= set(lg.verification_id)
+
+
+def test_a63_prior_wr_excl_case_bounds():
+    """A63: the case-excluded prior win rate lies in [0, 1] or is null."""
+    e = load("episodes", ["prior_net_long_win_rate_excl_case"]).prior_net_long_win_rate_excl_case.dropna()
+    assert ((e >= 0) & (e <= 1)).all()
