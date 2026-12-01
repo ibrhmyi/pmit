@@ -1,0 +1,444 @@
+{
+ "units": [
+  "gemini3-release-2025/day",
+  "israel-rising-lion-2025-06/day",
+  "israel-rising-lion-2025-06/precise",
+  "israel-strike-2025-06-week/day",
+  "israel-strike-2025-06-week/precise",
+  "pope-conclave-2025/precise",
+  "zachxbt-axiom-2026-02/precise"
+ ],
+ "tables": {
+  "episodes": {
+   "sha_v140": "a9ac49835a81ec0e9d8f032d026e2f77847c370ef63ab7d7eb9a829a3e0043c6",
+   "sha_v150": "7f8adcf4049ba9aa9533ed5f63bfebbf8c02a6575fe35c231f1255caf3d93704",
+   "rows_v140": 60175,
+   "rows_v150": 60115,
+   "new_columns": [
+    "prior_net_long_win_rate_excl_case"
+   ],
+   "dropped_columns": [],
+   "added": 32,
+   "removed": 92,
+   "changed": 939,
+   "changed_columns": {
+    "econ_inferred_buy_usdc_pre": 35,
+    "directional_shares_pre": 135,
+    "full_sets_pre_shares": 41,
+    "directional_cost_usdc_pre": 137,
+    "directional_first_buy_price": 9,
+    "directional_vwap_price_usdc_pre": 83,
+    "directional_hours_first_buy_to_cut": 894,
+    "prior_net_long_win_rate": 15,
+    "vwap_price_usdc": 83,
+    "max_price_paid_usdc": 14,
+    "n_buy_fills": 83,
+    "median_fill_usdc": 58,
+    "fill_size_cv_ratio": 83,
+    "taker_share": 69,
+    "pre_buy_usdc": 83,
+    "pre_buy_shares": 83,
+    "signal_a_rebuy_1_5x": 4,
+    "size_price_slope_usdc": 105,
+    "hours_last_buy_to_tnews": 894,
+    "hours_first_buy_to_tnews": 894,
+    "n_follower_wallets_60m": 79,
+    "follower_buy_usdc_60m": 83
+   },
+   "added_by_unit": {
+    "israel-rising-lion-2025-06/day": 1,
+    "israel-rising-lion-2025-06/precise": 1,
+    "zachxbt-axiom-2026-02/precise": 30
+   },
+   "removed_by_unit": {
+    "israel-rising-lion-2025-06/day": 45,
+    "israel-rising-lion-2025-06/precise": 1,
+    "zachxbt-axiom-2026-02/precise": 46
+   },
+   "changed_by_unit": {
+    "israel-rising-lion-2025-06/day": 57,
+    "israel-rising-lion-2025-06/precise": 101,
+    "kpmg-earnings-2025-26/precise": 3,
+    "nobel-peace-2025/precise": 4,
+    "super-bowl-halftime-2026/day": 4,
+    "super-bowl-halftime-2026/precise": 8,
+    "us-iran-ceasefire-2026-04-07/precise": 1,
+    "us-iran-strike-2026-02-28/day": 17,
+    "us-iran-strike-2026-02-28/precise": 8,
+    "zachxbt-axiom-2026-02/precise": 736
+   },
+   "all_inside_run14_units": {
+    "added": true,
+    "removed": true,
+    "changed": false
+   }
+  },
+  "controls": {
+   "sha_v140": "eeed7168b9740ed24ea6fa353095944369b2e2031adde8776d873ebcfd1f78d8",
+   "sha_v150": "f720009e4a935cb4eaa30dee78b12082ffee5719a767c194f9c740fa8c9450df",
+   "rows_v140": 56411,
+   "rows_v150": 56355,
+   "new_columns": [],
+   "dropped_columns": [],
+   "added": 32,
+   "removed": 88,
+   "changed": 117,
+   "changed_columns": {
+    "n_eligible": 38,
+    "size_usdc": 83,
+    "n_buys": 83
+   },
+   "added_by_unit": {},
+   "removed_by_unit": {},
+   "changed_by_unit": {},
+   "all_inside_run14_units": {
+    "added": null,
+    "removed": null,
+    "changed": null
+   }
+  },
+  "market_minutes": {
+   "sha_v140": "08e7bb2e8842bbd6b94658cea3e42e4d3235a5edb1217b4191e322913c4138de",
+   "sha_v150": "f2a66ffdf588f13cd564de2285a2aaf0163a371cb1a3e926d079d2ed36dca9cd",
+   "rows_v140": 1823465,
+   "rows_v150": 1851027,
+   "new_columns": [],
+   "dropped_columns": [],
+   "added": 34925,
+   "removed": 7363,
+   "changed": 89311,
+   "changed_columns": {
+    "minutes_from_cut": 89221,
+    "n_fills_hf": 22,
+    "usdc": 22,
+    "vwap_price_usdc": 21,
+    "last_price_usdc": 22,
+    "taker_buy_usdc": 13,
+    "taker_sell_usdc": 21,
+    "n_wallets": 22,
+    "n_new_wallets": 135,
+    "n_wallets_age_unknown": 181
+   },
+   "added_by_unit": {
+    "gemini3-release-2025/day": 34257,
+    "israel-rising-lion-2025-06/day": 284,
+    "israel-rising-lion-2025-06/precise": 5,
+    "israel-strike-2025-06-week/day": 7,
+    "pope-conclave-2025/precise": 104,
+    "zachxbt-axiom-2026-02/precise": 268
+   },
+   "removed_by_unit": {
+    "gemini3-release-2025/day": 4443,
+    "israel-rising-lion-2025-06/day": 1675,
+    "israel-rising-lion-2025-06/precise": 1,
+    "israel-strike-2025-06-week/day": 1218,
+    "israel-strike-2025-06-week/precise": 21,
+    "zachxbt-axiom-2026-02/precise": 5
+   },
+   "changed_by_unit": {
+    "bubblemaps-military-cluster/day": 3,
+    "bubblemaps-military-cluster/precise": 3,
+    "gemini3-release-2025/day": 1176,
+    "gemini3-release-2025/precise": 1,
+    "israel-rising-lion-2025-06/day": 2486,
+    "israel-rising-lion-2025-06/precise": 4160,
+    "israel-strike-2025-06-week/day": 754,
+    "israel-strike-2025-06-week/precise": 1951,
+    "khamenei-removal-2026/day": 1,
+    "khamenei-removal-2026/precise": 1,
+    "pope-conclave-2025/day": 23,
+    "pope-conclave-2025/precise": 40327,
+    "railgun-venezuela-control/day": 2,
+    "railgun-venezuela-control/precise": 2,
+    "super-bowl-halftime-2026/day": 2,
+    "super-bowl-halftime-2026/precise": 2,
+    "us-iran-ceasefire-2026-03/day": 1,
+    "us-iran-ceasefire-2026-03/precise": 1,
+    "us-iran-strike-2025-06/precise": 4,
+    "us-iran-strike-2026-02-28/day": 3,
+    "us-iran-strike-2026-02-28/precise": 3,
+    "world-cup-2026-06/day": 1,
+    "world-cup-2026-06/precise": 1,
+    "zachxbt-axiom-2026-02/day": 34,
+    "zachxbt-axiom-2026-02/precise": 38369
+   },
+   "all_inside_run14_units": {
+    "added": true,
+    "removed": true,
+    "changed": false
+   }
+  },
+  "markets": {
+   "sha_v140": "2c343bb745420fe89e2619e029bad9423d86d1a1b6d1538b3422fcf56b35cd09",
+   "sha_v150": "c6eb95e13cee35cc38a8174b338458896af9817d921c06ab09a3dba78eb53d6d",
+   "rows_v140": 1107,
+   "rows_v150": 1107,
+   "new_columns": [
+    "t_news_verification_id",
+    "ever_traded"
+   ],
+   "dropped_columns": [],
+   "added": 0,
+   "removed": 0,
+   "changed": 358,
+   "changed_columns": {
+    "t_news_precise_verified": 358,
+    "t_news_market_utc": 72,
+    "t_news_market_day_utc": 29
+   },
+   "added_by_unit": {},
+   "removed_by_unit": {},
+   "changed_by_unit": {
+    "arbitrum-airdrop-2023": 1,
+    "btc-etf-2024": 1,
+    "bubblemaps-military-cluster": 77,
+    "gemini3-release-2025": 26,
+    "iran-strike-2024-10": 3,
+    "israel-rising-lion-2025-06": 19,
+    "israel-strike-2025-06-week": 1,
+    "khamenei-removal-2026": 1,
+    "maduro-2026-01": 6,
+    "nobel-peace-2025": 35,
+    "pope-conclave-2025": 29,
+    "railgun-venezuela-control": 39,
+    "us-iran-ceasefire-2026-04-07": 11,
+    "us-iran-strike-2025-06": 4,
+    "us-iran-strike-2026-02-28": 65,
+    "zachxbt-axiom-2026-02": 40
+   },
+   "all_inside_run14_units": {
+    "added": true,
+    "removed": true,
+    "changed": false
+   }
+  },
+  "cases": {
+   "sha_v140": "e1d28480979d86b32d2a9e2d22fa0debf687c402350cd27a7ad3f364872e56dc",
+   "sha_v150": "ae146c9c45d122143af639843d73ac416949b04674b5eb012de98386ce82a61f",
+   "rows_v140": 66,
+   "rows_v150": 66,
+   "new_columns": [],
+   "dropped_columns": [],
+   "added": 0,
+   "removed": 0,
+   "changed": 2,
+   "changed_columns": {
+    "platform": 1,
+    "n_wallets_coordinated_rule": 1
+   },
+   "added_by_unit": {},
+   "removed_by_unit": {},
+   "changed_by_unit": {
+    "survivor-50-2026": 1,
+    "zachxbt-axiom-2026-02": 1
+   },
+   "all_inside_run14_units": {
+    "added": true,
+    "removed": true,
+    "changed": false
+   }
+  },
+  "claims": {
+   "sha_v140": "75288aa3eaf3a050f1295601122ab562a25716523c9f563b05de5c373e8d0edc",
+   "sha_v150": "75288aa3eaf3a050f1295601122ab562a25716523c9f563b05de5c373e8d0edc",
+   "rows_v140": 124,
+   "rows_v150": 124,
+   "new_columns": [],
+   "dropped_columns": [],
+   "added": 0,
+   "removed": 0,
+   "changed": 0,
+   "changed_columns": {},
+   "added_by_unit": {},
+   "removed_by_unit": {},
+   "changed_by_unit": {},
+   "all_inside_run14_units": {
+    "added": null,
+    "removed": null,
+    "changed": null
+   }
+  },
+  "wallets": {
+   "sha_v140": "886fd1dcbb43980671f8799559bc9876346ef2d0a04bea5bf0efdd484894c97e",
+   "sha_v150": "886fd1dcbb43980671f8799559bc9876346ef2d0a04bea5bf0efdd484894c97e",
+   "rows_v140": 260,
+   "rows_v150": 260,
+   "new_columns": [],
+   "dropped_columns": [],
+   "added": 0,
+   "removed": 0,
+   "changed": 0,
+   "changed_columns": {},
+   "added_by_unit": {},
+   "removed_by_unit": {},
+   "changed_by_unit": {},
+   "all_inside_run14_units": {
+    "added": true,
+    "removed": true,
+    "changed": true
+   }
+  },
+  "contradictions": {
+   "sha_v140": "185996c08c9bc4e9a1479012496a9a59b0e5098cb32f2355a5107d0c7d4786cb",
+   "sha_v150": "14560074deff1ecfadb065e96a1a2dac8cd6781ed73affed7c6fefe93a41adc1",
+   "rows_v140": 5,
+   "rows_v150": 17,
+   "new_columns": [],
+   "dropped_columns": [],
+   "added": 12,
+   "removed": 0,
+   "changed": 0,
+   "changed_columns": {},
+   "added_by_unit": {},
+   "removed_by_unit": {},
+   "changed_by_unit": {},
+   "all_inside_run14_units": {
+    "added": null,
+    "removed": null,
+    "changed": null
+   }
+  },
+  "edges": {
+   "sha_v140": "6b0234fc06d3db007a260476d712b68eaf6ff5267cc59dbc8ef63d6a1f4fd4a6",
+   "sha_v150": "6b0234fc06d3db007a260476d712b68eaf6ff5267cc59dbc8ef63d6a1f4fd4a6",
+   "rows_v140": 416,
+   "rows_v150": 416,
+   "new_columns": [],
+   "dropped_columns": [],
+   "added": 0,
+   "removed": 0,
+   "changed": 0,
+   "changed_columns": {},
+   "added_by_unit": {},
+   "removed_by_unit": {},
+   "changed_by_unit": {},
+   "all_inside_run14_units": {
+    "added": null,
+    "removed": null,
+    "changed": null
+   }
+  },
+  "claim_positions": {
+   "sha_v140": "12f534b8630a734f8df7e1f91cf76488994d4db17e002843dd8bd6f0a7f804ae",
+   "sha_v150": "12f534b8630a734f8df7e1f91cf76488994d4db17e002843dd8bd6f0a7f804ae",
+   "rows_v140": 178,
+   "rows_v150": 178,
+   "new_columns": [],
+   "dropped_columns": [],
+   "added": 0,
+   "removed": 0,
+   "changed": 0,
+   "changed_columns": {},
+   "added_by_unit": {},
+   "removed_by_unit": {},
+   "changed_by_unit": {},
+   "all_inside_run14_units": {
+    "added": null,
+    "removed": null,
+    "changed": null
+   }
+  },
+  "claim_wallet_links": {
+   "sha_v140": "5d25b7fdd15735e594bc2083e04469d63ca6c59db75032080ab1f0816b98845e",
+   "sha_v150": "5d25b7fdd15735e594bc2083e04469d63ca6c59db75032080ab1f0816b98845e",
+   "rows_v140": 58,
+   "rows_v150": 58,
+   "new_columns": [],
+   "dropped_columns": [],
+   "added": 0,
+   "removed": 0,
+   "changed": 0,
+   "changed_columns": {},
+   "added_by_unit": {},
+   "removed_by_unit": {},
+   "changed_by_unit": {},
+   "all_inside_run14_units": {
+    "added": true,
+    "removed": true,
+    "changed": true
+   }
+  },
+  "placebo_markets": {
+   "sha_v140": "8a4d37f574a3b0f99e9f1fc8d74bdb8ebc5f7b92ae0ca6a9e144355ebef1258f",
+   "sha_v150": "457f751b2e1a701cbf09203c12121da6869585c87df93b34bf0201b5e9609c6c",
+   "rows_v140": 4440,
+   "rows_v150": 4440,
+   "new_columns": [],
+   "dropped_columns": [],
+   "added": 0,
+   "removed": 0,
+   "changed": 400,
+   "changed_columns": {
+    "case_tnews_position_day_ratio": 130,
+    "case_tnews_position_precise_ratio": 285,
+    "t_ref_day_utc": 130,
+    "t_ref_precise_utc": 285
+   },
+   "added_by_unit": {},
+   "removed_by_unit": {},
+   "changed_by_unit": {},
+   "all_inside_run14_units": {
+    "added": null,
+    "removed": null,
+    "changed": null
+   }
+  },
+  "twin_markets": {
+   "sha_v140": "e2116872f3b399955cdb0873282d8cba7dc8c571138ec6974ada5728953865cf",
+   "sha_v150": "93242b46b72dcc6f8b236fa3f3a3f63e8654dfa03bf232ada9d37c8e51763fed",
+   "rows_v140": 3333,
+   "rows_v150": 3333,
+   "new_columns": [],
+   "dropped_columns": [],
+   "added": 0,
+   "removed": 0,
+   "changed": 140,
+   "changed_columns": {
+    "case_tnews_position_day_ratio": 105,
+    "case_tnews_position_precise_ratio": 40,
+    "t_ref_day_utc": 105,
+    "t_ref_precise_utc": 40
+   },
+   "added_by_unit": {},
+   "removed_by_unit": {},
+   "changed_by_unit": {},
+   "all_inside_run14_units": {
+    "added": null,
+    "removed": null,
+    "changed": null
+   }
+  },
+  "hard_negatives": {
+   "sha_v140": "de1dcdd0d7dbb006a1bf7b3a46f680bb185c020ea02e67a95ef2775e39e037d9",
+   "sha_v150": "f884099d629cad1ea05514a4159985f3644a974e052977f996bca12d2094cc88",
+   "rows_v140": 11631,
+   "rows_v150": 11675,
+   "new_columns": [],
+   "dropped_columns": [],
+   "added": 46,
+   "removed": 2,
+   "changed": 4,
+   "changed_columns": {
+    "pre_buy_usdc": 4,
+    "vwap_price_usdc_pre": 4
+   },
+   "added_by_unit": {
+    "gemini3-release-2025/day": 46
+   },
+   "removed_by_unit": {
+    "gemini3-release-2025/day": 1,
+    "pope-conclave-2025/precise": 1
+   },
+   "changed_by_unit": {
+    "gemini3-release-2025/day": 1,
+    "pope-conclave-2025/precise": 2,
+    "zachxbt-axiom-2026-02/precise": 1
+   },
+   "all_inside_run14_units": {
+    "added": true,
+    "removed": true,
+    "changed": true
+   }
+  }
+ }
+}

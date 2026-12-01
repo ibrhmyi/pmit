@@ -1,0 +1,197 @@
+{
+ "data/cases.csv": [
+  false,
+  "e863062185e3",
+  "2d7256ae4035"
+ ],
+ "data/cases.parquet": [
+  false,
+  "e1d28480979d",
+  "ae146c9c45d1"
+ ],
+ "data/claim_positions.csv": [
+  true,
+  "5fc9a631a0d5",
+  "5fc9a631a0d5"
+ ],
+ "data/claim_positions.parquet": [
+  true,
+  "12f534b8630a",
+  "12f534b8630a"
+ ],
+ "data/claim_wallet_links.csv": [
+  true,
+  "e03fab291ecd",
+  "e03fab291ecd"
+ ],
+ "data/claim_wallet_links.parquet": [
+  true,
+  "5d25b7fdd157",
+  "5d25b7fdd157"
+ ],
+ "data/claims.csv": [
+  true,
+  "102b582ee633",
+  "102b582ee633"
+ ],
+ "data/claims.parquet": [
+  true,
+  "75288aa3eaf3",
+  "75288aa3eaf3"
+ ],
+ "data/contradictions.csv": [
+  false,
+  "7d187229e0c1",
+  "749ad65e8d56"
+ ],
+ "data/contradictions.parquet": [
+  false,
+  "185996c08c9b",
+  "14560074deff"
+ ],
+ "data/controls.csv": [
+  false,
+  "9d5c11e6816b",
+  "549f1ec45c92"
+ ],
+ "data/controls.parquet": [
+  false,
+  "eeed7168b974",
+  "f720009e4a93"
+ ],
+ "data/edges.csv": [
+  true,
+  "8d2a4f8ccd4a",
+  "8d2a4f8ccd4a"
+ ],
+ "data/edges.parquet": [
+  true,
+  "6b0234fc06d3",
+  "6b0234fc06d3"
+ ],
+ "data/episodes.csv": [
+  false,
+  "2cdb9af10dc1",
+  "f4492c14d927"
+ ],
+ "data/episodes.parquet": [
+  false,
+  "a9ac49835a81",
+  "7f8adcf4049b"
+ ],
+ "data/fills_part001_case_hf_polymarket_v1.parquet": [
+  true,
+  "1a764f4bf310",
+  "1a764f4bf310"
+ ],
+ "data/fills_part002_case_hf_polymarket_v1.parquet": [
+  true,
+  "59ebcca0a521",
+  "59ebcca0a521"
+ ],
+ "data/fills_part003_case_data_api_v2.parquet": [
+  true,
+  "318f270c049d",
+  "318f270c049d"
+ ],
+ "data/fills_part004_placebo_hf_polymarket_v1.parquet": [
+  true,
+  "abf5cb34f897",
+  "abf5cb34f897"
+ ],
+ "data/fills_part005_placebo_hf_polymarket_v1.parquet": [
+  true,
+  "0e152a707b6f",
+  "0e152a707b6f"
+ ],
+ "data/fills_part006_placebo_data_api_v2.parquet": [
+  true,
+  "61dfe6fd4951",
+  "61dfe6fd4951"
+ ],
+ "data/fills_part007_twin_hf_polymarket_v1.parquet": [
+  true,
+  "04d8601283e7",
+  "04d8601283e7"
+ ],
+ "data/fills_part008_twin_data_api_v2.parquet": [
+  true,
+  "33d8070ae090",
+  "33d8070ae090"
+ ],
+ "data/fills_part009_label_other_hf_polymarket_v1.parquet": [
+  true,
+  "a905c4bceeaf",
+  "a905c4bceeaf"
+ ],
+ "data/fills_part010_label_other_data_api_v2.parquet": [
+  true,
+  "8a509a79b687",
+  "8a509a79b687"
+ ],
+ "data/hard_negatives.csv": [
+  false,
+  "371409126f21",
+  "a48785b39ecb"
+ ],
+ "data/hard_negatives.parquet": [
+  false,
+  "de1dcdd0d7db",
+  "f884099d629c"
+ ],
+ "data/market_minutes.parquet": [
+  false,
+  "08e7bb2e8842",
+  "f2a66ffdf588"
+ ],
+ "data/markets.csv": [
+  false,
+  "a6184df936c9",
+  "cc2021b24e6a"
+ ],
+ "data/markets.parquet": [
+  false,
+  "2c343bb74542",
+  "c6eb95e13cee"
+ ],
+ "data/placebo_markets.csv": [
+  false,
+  "f2aff3490ffe",
+  "9aa9bde0592c"
+ ],
+ "data/placebo_markets.parquet": [
+  false,
+  "8a4d37f574a3",
+  "457f751b2e1a"
+ ],
+ "data/positions.parquet": [
+  false,
+  "6759d8d869b0",
+  "8370ef405e62"
+ ],
+ "data/twin_markets.csv": [
+  false,
+  "15ec8a28cacf",
+  "e0e6b3712196"
+ ],
+ "data/twin_markets.parquet": [
+  false,
+  "e2116872f3b3",
+  "93242b46b72d"
+ ],
+ "data/wallets.csv": [
+  true,
+  "01e7788c43aa",
+  "01e7788c43aa"
+ ],
+ "data/wallets.parquet": [
+  true,
+  "886fd1dcbb43",
+  "886fd1dcbb43"
+ ],
+ "data/weak_labels.parquet": [
+  false,
+  "d33be4229b17",
+  "1888a0dfd455"
+ ]
+}
