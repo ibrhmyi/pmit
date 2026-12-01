@@ -1,0 +1,99 @@
+searcher,source_case_id,actor_case_id,disposition,exclude_reason,match_basis,confidence,notes
+A,a-kda-2026-0001,kalshi-mrbeast-2025,mapped,,enforcement_id,high,Matches B kalshi-mrbeast-2025 and v1 kalshi-mrbeast-2025 via Kalshi KDA-2026-0001
+A,a-kda-2026-0002,kalshi-kda-2026-0002,mapped,,enforcement_id,high,Matches B b-kalshi-kda-2026-0002 via KDA-2026-0002; v1 kalshi-candidate-own-race split per R3
+A,a-ke-2026-0003,kalshi-ke-2026-0003,mapped,,enforcement_id,high,Matches B b-kalshi-ke-2026-0003 via KE-2026-0003; v1 kalshi-candidate-own-race split per R3
+A,a-kda-2026-0004,kalshi-kda-2026-0004,mapped,,enforcement_id,high,Matches B b-kalshi-kda-2026-0004 via KDA-2026-0004; v1 kalshi-candidate-own-race split per R3
+A,a-kda-2026-0005,kalshi-kda-2026-0005,mapped,,enforcement_id,high,Matches B b-kalshi-kda-2026-0005 via KDA-2026-0005; v1 kalshi-candidate-own-race split per R3
+A,a-kda-2026-0006,kalshi-sotu-attendance,mapped,,enforcement_id,high,Same actor/event/venue as A a-cftc-docket-26-05 and B kalshi-sotu-attendance / b-cftc-sotu-2026 per R3
+A,a-kda-2026-0007,kalshi-kda-2026-0007,mapped,,enforcement_id,high,Matches B b-kalshi-kda-2026-0007 via KDA-2026-0007; v1 kalshi-candidate-own-race split per R3
+A,a-kda-2026-0008,kalshi-kda-2026-0008,mapped,,enforcement_id,high,Matches B b-kalshi-kda-2026-0008 via KDA-2026-0008; v1 kalshi-candidate-own-race split per R3
+A,a-kda-2026-0009,kalshi-kda-2026-0009,mapped,,enforcement_id,high,Matches B b-kalshi-kda-2026-0009 via KDA-2026-0009; v1 kalshi-candidate-own-race split per R3
+A,a-kda-2026-0011,kalshi-teleprompter-2026,mapped,,enforcement_id,high,Same actor/event/venue as A a-cftc-docket-26-06 and B kalshi-teleprompter-2026 / b-cftc-teleprompter-2026 per R3
+A,a-cftc-sdny-26-cv-3369,maduro-2026-01,mapped,,enforcement_id,high,CFTC civil complaint on same charged service member as DOJ indictment and v1 maduro-2026-01 per R3
+A,a-cftc-sdny-26-cv-4419,google-yis-2025,mapped,,enforcement_id,high,CFTC civil complaint on same charged Google engineer as SDNY criminal complaint and v1 google-yis-2025 per R3
+A,a-cftc-docket-26-05,kalshi-sotu-attendance,mapped,,enforcement_id,high,CFTC consent order Docket 26-05 collapsed with KDA-2026-0006 onto kalshi-sotu-attendance per R3
+A,a-cftc-docket-26-06,kalshi-teleprompter-2026,mapped,,enforcement_id,high,CFTC consent order Docket 26-06 collapsed with KDA-2026-0011 onto kalshi-teleprompter-2026 per R3
+A,a-doj-sdny-soldier-indictment,maduro-2026-01,mapped,,enforcement_id,high,SDNY criminal indictment collapsed with CFTC 26-cv-3369 onto maduro-2026-01 per R3
+A,a-doj-sdny-google-employee-complaint,google-yis-2025,mapped,,enforcement_id,high,SDNY criminal complaint collapsed with CFTC 26-cv-4419 onto google-yis-2025 per R3
+A,a-uk-2024-election-date-former-mp,uk-ge2024-election-date-prosecution,mapped,,url,high,Same Gambling Commission 15-defendant prosecution URL as B b-ukgc-ge2024-charges-2025 and sentencing row per R3
+A,a-uk-2026-chancellor-appointment-bets,uk-chancellor-appointment-2026-07,mapped,,url,high,A-only UK bookmaker pre-announcement bets on July 2026 Chancellor appointment
+A,a-acdc-iran-strike-2025-06-0xoracle,iran-strike-2025-06-0xoracle,mapped,,wallet,high,A-only actor split from v1 us-iran-strike-2025-06 (handle 0xoracle / prefix 0x88e6) per R3
+A,a-acdc-iran-strike-2025-06-skoobidoobnj,iran-strike-2025-06-skoobidoobnj,mapped,,url,high,A-only actor split from v1 us-iran-strike-2025-06 (handle Skoobidoobnj) per R3
+A,a-acdc-ky04-poll-wallet-a,ky04-poll-2026-05-wallet-a,mapped,,url,high,A-only KY-04 primary pre-poll buyer Wallet A from ACDC Briefing 3
+A,a-acdc-ky04-poll-wallet-b,ky04-poll-2026-05-wallet-b,mapped,,url,high,A-only KY-04 primary pre-poll buyer Wallet B from ACDC Briefing 3
+A,a-acdc-kalshi-maine-senate-dropout-2026-07,kalshi-maine-senate-dropout-2026-07,mapped,,url,high,A-only Kalshi July 2026 Maine Senate dropout pre-report buying clusters from ACDC Briefing 3
+A,a-kalshi-fake-pollster-trades-2026,kalshi-fake-pollster-trades-2026,mapped,,url,high,A-only Kalshi fake-pollster trading case reported in ACDC Briefing 4
+A,a-portugal-presidential-2026-surge,portugal-presidential-2026-surge,mapped,,market_date,medium,A-only Polymarket Jan 2026 Portugal presidential pre-result surge from ACDC Briefing 4
+A,a-acdc-dublin-byelection-wash-2026-05,dublin-byelection-wash-2026-05,mapped,,market_date,high,A-only Polymarket May 2026 Dublin by-election paired wash trading from ACDC Briefing 4
+A,a-ethiopia-presidential-wash-2026,ethiopia-election-wash-2026,mapped,,market_date,high,Matches B b-ethiopia-election-wash-2026 ($284M paired wash trading on 2026 Ethiopia election)
+A,a-paris-cdg-sensor-2026-04-06,paris-cdg-sensor-2026-04-06,mapped,,market_date,high,April 6 Paris CDG sensor spike and fresh winning account; matches B b-weather-station-manip-2026 (April 6 portion)
+A,a-paris-cdg-sensor-2026-04-15,paris-cdg-sensor-2026-04-15,mapped,,market_date,high,April 15 Paris CDG sensor spike and distinct established weather trader ($120 NO bet -> $21k); separated per R3
+A,a-acdc-iran-strike-2025-06-0xc0a,iran-strike-2025-06-0xc0a,mapped,,wallet,high,A-only actor split from v1 us-iran-strike-2025-06 (prefix 0xc0a) per R3
+A,a-sdc-nobel-2025-group-abc,nobel-2025-group-abc,mapped,,wallet,high,"NB-2 closed-circuit 3-account group (0x5a8e..., 0x870f..., 0x8f7a...); separated from NB-3 component per R3"
+A,a-sdc-nobel-2025-buyer-d-component,nobel-2025-buyer-d-component,mapped,,wallet,high,NB-3 direct-transfer component led by Buyer D (0x551e...); matches B b-nobel-peace-2025-second-cluster
+A,a-sdc-nobel-2025-dormant-reactivated,nobel-2025-dormant-reactivated,mapped,,wallet,high,Matches B b-nobel-peace-2025-dormant-reactivated on exact wallet 0xa0f16053cded8f2373e1fd986816aec3f75b1f6a
+A,a-sdc-nobel-2025-no-then-yes-buyer,nobel-2025-no-then-yes-buyer,mapped,,wallet,high,A-only cleared hard negative wallet 0x9db778f46b7c9b458045764a67ff4afcae917e1f from NEW_LEADS.md
+A,a-panews-beast-games-s2-0xa1f3,beast-games-s2-0xa1f3,mapped,,wallet,high,Matches B b-beast-games-s2-2026 on exact wallet 0xa1f3cf8ba7410956a2955d5300a9be7ff1dbc07e and KuCoin/PANews URL
+A,a-polymarket-nfl-mvp-whale,polymarket-nfl-mvp-whale,mapped,,url,high,A-only NFL MVP Polymarket whale row
+A,a-kalshi-press-secretary-appointment-2026-10,kalshi-wh-press-sec-2026-10,mapped,,market_date,high,"Matches B b-kalshi-wh-press-sec-2026-10 (Oct 8-9, 2026 Kalshi 1-cent White House press secretary bets)"
+A,a-polymarket-journalist-pressure-2026-03,polymarket-journalist-pressure-2026-03,mapped,,url,high,"A-only March 10, 2026 Polymarket Iran-strike journalist pressure/bribery attempt"
+A,a-kalshi-spotify-artificial-streams,kalshi-spotify-artificial-streams,mapped,,url,high,A-only Kalshi music-market settlement artificial Spotify streaming episode
+A,nobel-peace-2025,nobel-peace-2025,mapped,,wallet,high,v1_link row attaching A-CL0044 (wallet 0xa4305067...) to existing v1 nobel-peace-2025 C7 cluster
+A,election-2024,french-whale-2024,mapped,,title,high,v1_link row holding solely A-CL0047 (cleared 4-account French whale Fredi9999/Theo4/PrincessCaro/Michie); matches B b-french-whale-2024 per R3
+A,nyt-siena-polls-2026,nyt-siena-polls-2026,mapped,,url,high,Matches B nyt-siena-polls-2026 and v1 nyt-siena-polls-2026 via shared ForkLog URL and NYT/Vanderbilt poll trades
+A,ballon-dor-2026,ballon-dor-2026,mapped,,title,high,Matches B ballon-dor-2026 and v1 ballon-dor-2026
+A,spotify-wrapped-2025,spotify-wrapped-2025,mapped,,title,high,Attaches A-CL0053 to existing v1 spotify-wrapped-2025
+B,b-kalshi-kda-2026-0010,kalshi-kda-2026-0010,mapped,,enforcement_id,high,B-only case row for KDA-2026-0010 (kept as non-positive wash_or_self_trading per R5; A excluded in kalshi_file_numbers_A.csv)
+B,b-kalshi-wh-press-sec-2026-10,kalshi-wh-press-sec-2026-10,mapped,,market_date,high,"Matches A a-kalshi-press-secretary-appointment-2026-10 on Oct 8-9, 2026 White House press secretary bets"
+B,b-weather-station-manip-2026,paris-cdg-sensor-2026-04-06,mapped,,market_date,high,B combined April 6 and April 15 CDG spikes (event_date=2026-04-06); mapped to 04-06 primary case while 04-15 is separated per R3
+B,b-beast-games-s2-2026,beast-games-s2-0xa1f3,mapped,,wallet,high,Matches A a-panews-beast-games-s2-0xa1f3 on wallet 0xa1f3cf8ba7410956a2955d5300a9be7ff1dbc07e and KuCoin URL
+B,b-inca-thailand-cambodia-2025-07,inca-thailand-cambodia-2025-07,mapped,,market_date,high,"B-only Polymarket July 26, 2025 Thailand-Cambodia strike ignition wallet"
+B,b-inca-biden-dropout-2024-07,inca-biden-dropout-2024-07,mapped,,url,high,B-only Polymarket July 2024 presidential withdrawal market handle Sankotvpsycho (Inca Digital)
+B,b-inca-dior-director-2025,inca-dior-director-2025,mapped,,url,high,B-only Polymarket 2025 luxury house creative-director appointment wallet (Inca Digital)
+B,b-french-whale-2024,french-whale-2024,mapped,,market_date,high,Matches A election-2024 (A-CL0047) on cleared 4-account 2024 pro-Trump whale; separated from v1 election-2024 per R3
+B,b-ethiopia-election-wash-2026,ethiopia-election-wash-2026,mapped,,market_date,high,Matches A a-ethiopia-presidential-wash-2026 ($284M paired wash trading on 2026 Ethiopia election)
+B,b-ukgc-ge2024-charges-2025,uk-ge2024-election-date-prosecution,mapped,,enforcement_id,high,Collapsed with A a-uk-2024-election-date-former-mp and B b-ukgc-ge2024-sentencing-2026 (15 co-defendants) per R3
+B,b-ukgc-ge2024-sentencing-2026,uk-ge2024-election-date-prosecution,mapped,,enforcement_id,high,Southwark Crown Court sentencing of 3 co-defendants in the same 15-defendant UKGC prosecution per R3
+B,b-betfair-ge2024-surge,betfair-uk-ge2024-surge,mapped,,market_date,high,"Distinct venue (betfair exchange) May 21, 2024 pre-announcement betting surge kept separate from uk_bookmakers prosecution per R3"
+B,b-cftc-foia-biden-pardons-2026-05,biden-pardons,mapped,,market_date,high,CFTC May 2026 FOIA investigation order does not separate an actor from v1 biden-pardons; attached to biden-pardons per R3
+B,b-cftc-foia-iran-contracts-2026-05,bubblemaps-military-cluster,mapped,,market_date,medium,CFTC late-May 2026 FOIA investigation order cites ~$2.4M Iran cluster without separating another actor; attached per R3
+B,b-cftc-foia-google-yis-2026-07,cftc-foia-google-yis-other-traders-2026-07,mapped,,market_date,medium,Read report on WIRED FOIA records states July 2026 CFTC order examines additional traders independent of charged Google engineer; separated per R3
+B,b-kalshi-kda-2026-0002,kalshi-kda-2026-0002,mapped,,enforcement_id,high,Matches A a-kda-2026-0002 via KDA-2026-0002; v1 kalshi-candidate-own-race split per R3
+B,b-kalshi-ke-2026-0003,kalshi-ke-2026-0003,mapped,,enforcement_id,high,Matches A a-ke-2026-0003 via KE-2026-0003; v1 kalshi-candidate-own-race split per R3
+B,b-kalshi-kda-2026-0004,kalshi-kda-2026-0004,mapped,,enforcement_id,high,Matches A a-kda-2026-0004 via KDA-2026-0004; v1 kalshi-candidate-own-race split per R3
+B,b-kalshi-kda-2026-0005,kalshi-kda-2026-0005,mapped,,enforcement_id,high,Matches A a-kda-2026-0005 via KDA-2026-0005; v1 kalshi-candidate-own-race split per R3
+B,b-kalshi-kda-2026-0007,kalshi-kda-2026-0007,mapped,,enforcement_id,high,Matches A a-kda-2026-0007 via KDA-2026-0007; v1 kalshi-candidate-own-race split per R3
+B,b-kalshi-kda-2026-0008,kalshi-kda-2026-0008,mapped,,enforcement_id,high,Matches A a-kda-2026-0008 via KDA-2026-0008; v1 kalshi-candidate-own-race split per R3
+B,b-kalshi-kda-2026-0009,kalshi-kda-2026-0009,mapped,,enforcement_id,high,Matches A a-kda-2026-0009 via KDA-2026-0009; v1 kalshi-candidate-own-race split per R3
+B,b-doj-maduro-2026-01,maduro-2026-01,mapped,,enforcement_id,high,SDNY indictment 26-cr-156 collapsed with CFTC 26-cv-3369 and v1 maduro-2026-01 per R3
+B,b-cftc-maduro-2026-01,maduro-2026-01,mapped,,enforcement_id,high,CFTC complaint 26-cv-3369 collapsed onto maduro-2026-01 per R3
+B,b-cftc-google-yis-2025,google-yis-2025,mapped,,enforcement_id,high,CFTC complaint 26-cv-4419 collapsed onto google-yis-2025 per R3
+B,b-cftc-sotu-2026,kalshi-sotu-attendance,mapped,,enforcement_id,high,CFTC consent order Docket 26-05 collapsed onto kalshi-sotu-attendance per R3
+B,b-cftc-teleprompter-2026,kalshi-teleprompter-2026,mapped,,enforcement_id,high,CFTC consent order Docket 26-06 collapsed onto kalshi-teleprompter-2026 per R3
+B,b-nobel-peace-2025-second-cluster,nobel-2025-buyer-d-component,mapped,,wallet,high,"B combined NB-2 + NB-3 7-account graph ($291,894 led by Buyer D 0x551e...); mapped to Buyer D component while NB-2 closed circuit is separated per R3"
+B,b-nobel-peace-2025-dormant-reactivated,nobel-2025-dormant-reactivated,mapped,,wallet,high,Matches A a-sdc-nobel-2025-dormant-reactivated on exact wallet 0xa0f16053cded8f2373e1fd986816aec3f75b1f6a
+B,b-nvidia-ceo-return-kalshi-2026-11,nvidia-ceo-return-kalshi-2026-11,mapped,,market_date,high,Kalshi venue split from v1 nvidia-ceo-return-2026-11 per R3
+B,ballon-dor-2026,ballon-dor-2026,mapped,,title,high,Matches A ballon-dor-2026 and v1 ballon-dor-2026
+B,bubblemaps-military-cluster,bubblemaps-military-cluster,mapped,,wallet,high,Attaches full 9-proxy Bitquery reconstruction to existing v1 bubblemaps-military-cluster
+B,israel-rising-lion-2025-06,israel-rising-lion-2025-06,mapped,,wallet,high,Attaches Israeli police/court snippets and 5 Inca wallets to existing v1 israel-rising-lion-2025-06
+B,biden-pardons,biden-pardons,mapped,,wallet,high,Attaches Bitquery 5-market breakdown and Kraken exit wallet to existing v1 biden-pardons
+B,nvidia-ceo-return-2026-11,nvidia-ceo-return-2026-11,mapped,,wallet,high,Attaches Public Citizen release and ljhggk wallet claim to existing v1 nvidia-ceo-return-2026-11 (Polymarket)
+B,zachxbt-axiom-2026-02,zachxbt-axiom-2026-02,mapped,,wallet,high,Attaches snippet claims to existing v1 zachxbt-axiom-2026-02
+B,kalshi-mrbeast-2025,kalshi-mrbeast-2025,mapped,,enforcement_id,high,Matches A a-kda-2026-0001 and v1 kalshi-mrbeast-2025 via KDA-2026-0001
+B,kalshi-sotu-attendance,kalshi-sotu-attendance,mapped,,enforcement_id,high,Matches A a-kda-2026-0006 / a-cftc-docket-26-05 via KDA-2026-0006 and CFTC 9276-26
+B,kalshi-teleprompter-2026,kalshi-teleprompter-2026,mapped,,enforcement_id,high,Matches A a-kda-2026-0011 / a-cftc-docket-26-06 via KDA-2026-0011
+B,openai-gpt52-2025-12,openai-gpt52-2025-12,mapped,,title,high,Attaches employer termination confirmation to existing v1 openai-gpt52-2025-12
+B,nyt-siena-polls-2026,nyt-siena-polls-2026,mapped,,url,high,Matches A nyt-siena-polls-2026 and v1 nyt-siena-polls-2026
+B,taylor-swift-engagement,taylor-swift-engagement,mapped,,title,high,Attaches claims to existing v1 taylor-swift-engagement
+B,romania-2024,romania-2024,mapped,,title,high,Attaches post-annulment wash-trading claim to existing v1 romania-2024
+B,kpmg-earnings-2025-26,kpmg-earnings-2025-26,mapped,,url,high,Attaches Bitquery replay and press claim to existing v1 kpmg-earnings-2025-26
+B,coinbase-earnings-mentions,coinbase-earnings-mentions,mapped,,title,high,Attaches speaker DealBook statement to existing v1 coinbase-earnings-mentions
+B,israel-election-2026-10,israel-election-2026-10,mapped,,market_date,high,Attaches Polymarket internal probe report to existing v1 israel-election-2026-10
+B,us-iran-ceasefire-2026-04-07,us-iran-ceasefire-2026-04-07,mapped,,market_date,high,Attaches Senate inquiry snippet to existing v1 us-iran-ceasefire-2026-04-07
+B,maduro-2026-01,maduro-2026-01,mapped,,enforcement_id,high,Collapsed with A/B DOJ and CFTC Maduro rows onto maduro-2026-01 per R3
+B,google-yis-2025,google-yis-2025,mapped,,enforcement_id,high,Collapsed with A/B DOJ and CFTC Google engineer rows onto google-yis-2025 per R3
+B,iran-strike-2024-10,iran-strike-2024-10,mapped,,title,high,Attaches FFIC inventory row to existing v1 iran-strike-2024-10
+B,world-cup-2026-06,world-cup-2026-06,mapped,,title,high,Attaches Portuguese press claim to existing v1 world-cup-2026-06
+B,mstr-btc-sale,mstr-btc-sale,mapped,,title,high,Attaches resolution-dispute lawsuit snippet to existing v1 mstr-btc-sale
+B,tariff-decisions-2026,tariff-decisions-2026,mapped,,title,high,Attaches Fortune snippet to existing v1 tariff-decisions-2026
+B,solidus-multichain,,excluded,AGGREGATE_ONLY,title,high,v1 solidus-multichain is category=aggregate and B-CL0111 is an aggregate report announcement without separated actors; moved to aggregate_disclosures per R3
