@@ -1,23 +1,23 @@
 {
  "seed": 192,
- "n_episodes": 414,
- "n_controls": 6400,
- "n_pre_rows": 1430043,
- "n_excluded_addresses": 12515,
- "episodes_with_same_side_controls": 361,
+ "n_episodes": 413,
+ "n_controls": 6389,
+ "n_pre_rows": 1441583,
+ "n_excluded_addresses": 12522,
+ "episodes_with_same_side_controls": 360,
  "relaxation_counts": {
-  "size_0.25_4x": 255,
+  "size_0.25_4x": 254,
   "window_72h": 37,
   "price_0.10": 35,
   "base": 34
  },
  "n_episodes_without_same_side": 53,
  "n_episodes_relaxed_band": 17,
- "n_episode_rows": 6814,
+ "n_episode_rows": 6802,
  "rows_by_role": {
-  "control_other_side_large_buyer": 3805,
-  "control_same_side": 2595,
-  "suspected": 414
+  "control_other_side_large_buyer": 3795,
+  "control_same_side": 2594,
+  "suspected": 413
  },
  "suspected_episodes_by_case": {
   "us-iran-strike-2026-02-28": 288,
@@ -30,10 +30,10 @@
   "zachxbt-axiom-2026-02": 7,
   "maduro-2026-01": 6,
   "walz-vp-2024": 5,
-  "israel-rising-lion-2025-06": 2,
   "nobel-peace-2025": 2,
   "draftkings-pm-launch": 1,
   "fed-chair-nomination-2026": 1,
+  "israel-rising-lion-2025-06": 1,
   "taylor-swift-engagement": 1,
   "trump-pardon-cz-2025": 1,
   "world-cup-2026-06": 1

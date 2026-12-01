@@ -1,9 +1,9 @@
 {
  "seed": 193,
  "n_episodes": 527,
- "n_controls": 9265,
- "n_pre_rows": 1530428,
- "n_excluded_addresses": 1942,
+ "n_controls": 9261,
+ "n_pre_rows": 1529994,
+ "n_excluded_addresses": 1949,
  "episodes_with_same_side_controls": 483,
  "relaxation_counts": {
   "base": 271,
@@ -13,10 +13,10 @@
  },
  "n_episodes_without_same_side": 44,
  "n_episodes_relaxed_band": 0,
- "n_episode_rows": 9792,
+ "n_episode_rows": 9788,
  "rows_by_role": {
   "control_other_side_large_buyer": 5233,
-  "control_same_side": 4032,
+  "control_same_side": 4028,
   "suspected": 527
  },
  "suspected_episodes_by_case": {
