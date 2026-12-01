@@ -15,7 +15,7 @@ from econ_view import legs_sql  # noqa
 D = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 F = os.path.join(D, "out", "v1", "fills"); OUT = os.path.join(D, "out", "v1")
 NB = 8
-c = duckdb.connect(); c.sql(f"SET memory_limit='5GB'; SET enable_progress_bar=false; SET temp_directory='{sys.argv[1]}'; SET preserve_insertion_order=false; SET threads=3")
+c = duckdb.connect(); c.sql(f"SET memory_limit='10GB'; SET enable_progress_bar=false; SET temp_directory='{sys.argv[1]}'; SET preserve_insertion_order=false; SET threads=2")  # run 14: 10 GB, 2 threads (out of memory at 5 GB, 3 threads)
 M, _ = build_cuts(D)
 c.register("M_df", M[["market_set", "case_id", "condition_id", "t_news_version", "t_cut_ts"]]); c.sql("CREATE TABLE M AS SELECT * FROM M_df")
 c.sql(f"CREATE VIEW legs AS SELECT * FROM {legs_sql([f'{F}/fills_case.parquet', f'{F}/fills_placebo.parquet', f'{F}/fills_twin.parquet'])} WHERE wallet IS NOT NULL AND wallet <> ''")
