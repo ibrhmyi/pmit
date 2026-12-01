@@ -5,6 +5,8 @@ Protocol: `dataset/v2/PROTOCOL_v2.md` and matrix `search/queries_v2.csv`, commit
 Everything here is staging: no v1 file was edited, nothing was merged or uploaded.
 Every label below is an allegation by the named source. No person is named in any data field.
 
+> **Follow-up pass 1 (2026-12-01):** sections 1 to 12 record the sweep as committed at c60d133. Section 13 records the follow-up pass, and its counts supersede the earlier ones where they differ: case and claim totals, conduct types, wallet rows and contradictions.
+
 ## 1. Summary
 
 - **23 new cases** (`dedupe = new_case`). **12** are positive conduct (insider_mnpi). **9** of those 12 were read at page level (E5); **3** are snippet-only (E6, pending page read).
@@ -255,3 +257,150 @@ A-CX004 was withdrawn before commit because it was not a contradiction.
 7. **Names.** Say explicitly that the no-names rule covers actors and private persons. Names of event subjects (a head of state in a market title, a laureate) should be recorded only as the market title prints them, or else replaced by a descriptor. v1 case titles currently carry some of these names.
 8. **Stopping-rule details.** Specify that derived queries count toward their parent in execution order. Specify that "new case" means `dedupe = new_case`, not a new claim on a v1 case. Specify that reserve queries run one at a time, with no batching past a possible stop.
 9. **Network (owner decision, not a data rule).** The 24 pending reads would mostly clear with these hosts allowed: courtlistener.com, news.kalshi.com, gamblingcommission.gov.uk, thelines.com, frontofficesports.com, krdo.com, cryptobriefing.com, arynews.tv, cryptoast.fr, dlnews.com, news.bloomberglaw.com, casino.org, timesofisrael.com, polygonscan.com and dune.com. Running the GitHub clones of the three listed repositories would clear the rest.
+
+## 13. Follow-up pass 1 (2026-12-01, `phase = followup1`)
+
+Scope:
+- Re-test access for every URL in `needs_page_read.csv`.
+- Read what opens, and clone the three listed public repositories as read-only sources.
+- Quote-check the SOTU profit figure.
+- Apply proposals 1 to 8 as staging-only amendments, plus `charge_basis`.
+
+No new search query was run, and the stopping rule was not reopened. All 30 follow-up actions are logged in `log_A.csv` with `phase = followup1` (FU1-A01, FU1-A02, FU1-G01, FU1-R01 to FU1-R25, FU1-M01, FU1-Q01). The 220 earlier rows are marked `phase = sweep`.
+
+### 13.1 Access re-test (`search/access_test_2.csv`, 50 rows)
+
+| channel | opened | refused |
+|---|---|---|
+| curl | 1 (defirate.com) | 20 proxy CONNECT 403; 3 github.com web pages answer 403 ("repository access not enabled for this session") |
+| page reader | 3 (the three GitHub repository pages) | 19 DNS not allowed |
+| git clone | 3 of 3 public repositories | 0 |
+
+The network policy is unchanged. Every news, regulator and Kalshi blog host refused in the sweep is still refused.
+
+### 13.2 Page reads (`needs_page_read.csv`, now 25 rows with `followup1_result`)
+
+| outcome | rows |
+|---|---|
+| resolved by reading | 3 (the three repositories) |
+| page opens, but the item still needs a primary source | 1 (the documentary review of the artificial-streams case) |
+| still blocked, stays pending | 21: the 20 original blocked rows, plus 1 Washington Examiner row (a pending screen row from D12 that had no needs row until now) |
+
+- **ESCFent/InsiderTradingTracker** (first commit 2026-08-09T01:12:27Z) → **new positive case** `a-gh-eurovision-2027-host-burgas` (E5, read).
+  - The repository alleges that one Polymarket account, which had traded only small amounts, bet thousands on Burgas hosting Eurovision 2027.
+  - The account's address (full 40-hex) is in the tracker's code; its handle is a personal name and is withheld.
+  - Gamma API market metadata (not trades) shows Burgas resolved Yes, with `closedTime` 2026-08-13T14:36:48Z. The flag therefore predates resolution by about 4.5 days. The commit date is set by the author and is not an independent timestamp.
+  - The repository holds no amounts or trade times, so the grade is E5, not E4.
+- **x-pertknight/polymarket-vandyke-receipts** → new claim A-CL0055 (**E4**) on the soldier case.
+  - The repository reconciles 17 transactions to the charging documents. The full address equals the v1 wallet.
+  - 13 buys run from 2025-12-27T05:05:41Z to 2026-01-03T02:58:25Z. The first "Maduro out" buy is at 2025-12-31T00:20:15Z.
+  - The redemption comes 4h20m49s after the about 4:21 AM ET announcement. Net is 409,880.95.
+  - Two document transfer figures do not reconcile (98.39 and 393.71).
+  - I read the data files; the repository's code was not run.
+  - This closes two earlier contradictions with new rows: A-CX011 shows the Dec 27 and Dec 30 first-trade dates refer to different contracts, and A-CX012 shows no buy after Jan 2, against the release text "Jan. 26".
+  - The case rows' trade times now carry these exact UTC times.
+- **JohnGarrisonDev/prophetwatch**: an anomaly-alert tool for Kalshi with heuristics only; it names no case. Excluded as `AUTOMATED_ALERT`, which resolves its pending screen row.
+
+The screen file stays append-only. The effective decision (`staging/screen_effective_A.csv`) moved from 6 pending URLs to 4: the poker-finale leak, the reporter's own-exposé bet, the DL News resolution disputes, and the Washington Examiner item.
+
+### 13.3 Quote check, SOTU (CFTC Docket 26-05)
+
+The CFTC order states these figures (the respondent's name is replaced by [Respondent]):
+
+- Summary: "In the early hours of February 25th, [Respondent] exited his No position, making a profit of $14,390.57."
+- Facts: "Later that day, [Respondent] then exited his Yes position, selling all 30,874 contracts and profiting $3,448.43."
+- Facts: "In the early hours of the following day, February 25th, [Respondent] exited his No position and made a total profit of $14,390.57."
+- Sanction: "Orders Respondent to disgorge profits related to his unlawful trading of the SOTU event contract totaling seventeen thousand, five hundred and sixty-nine dollars and ninety-eight cents ($17,569.98)".
+- Kalshi notice KDA-2026-0006: "profiting $17,839.57 in the Target Markets".
+
+What this establishes:
+- **$17,569.98 is the ordered disgorgement, not a stated profit.** The order states two trading profits: 3,448.43 on the Yes exit and 14,390.57 on the No exit. Their sum, 17,839.00, is 0.57 from Kalshi's 17,839.57.
+- The order does not say how 17,569.98 is built. It is 269.02 below the sum of the two stated profits, and no breakdown is given, so none is inferred.
+- **Corrections**, all new rows, with A-CL0006, A-CL0015 and A-CX002 unedited:
+  - claim A-CL0054 (E1), the quotes above;
+  - A-CX009, the amount in A-CL0015 is the disgorgement, not a profit;
+  - A-CX010, the like-for-like comparison 17,839.00 vs 17,839.57, which supersedes the unlike comparison in A-CX002.
+
+### 13.4 Amendments applied (staging only)
+
+`PROTOCOL_v2.md` gains a dated section, "Amendments after searcher A (results-motivated), 2026-12-01" (AM1 to AM10), appended after section 10. Sections 1 to 10 are byte-identical to 4a0ac80, and `queries_v2.csv` is untouched. The section says searcher B runs the 4a0ac80 protocol, and it contains no case results.
+
+`build_staging_A.py` now:
+- writes **`actor_cases_A.csv`**: 41 actor rows from 45 case rows; 4 actors have two files each (SOTU, teleprompter, soldier, Google);
+- uses **`resolution_tampering`**, applied to 4 cases: the two Paris sensor days, the journalist-pressure case and the artificial streams. No read source says the bettor was also the tamperer, so none becomes `outcome_control`;
+- accepts the **`market_participant`** and **`target`** detection values (the artificial-streams case and the journalist-pressure case);
+- uses a **`read_via`** list that includes `curl_wp_api`, and validates wallet `address_read_via` against the same list;
+- accepts **screen `pending`**: it computes the effective decision per URL and fails if a pending URL has no needs row;
+- requires snippet aggregates to have needs rows;
+- requires a `phase` on every log row;
+- adds **`charge_basis`** on 15 of 16 official file rows, quoted. The DOJ Google complaint is blank because it was never read in v2. For the DOJ soldier row, the release was read, not the indictment, and the field says so.
+
+### 13.5 Source concentration of positives
+
+New positive cases (`dedupe = new_case`, positive conduct): 13.
+
+| source family | new positives | share |
+|---|---|---|
+| ACDC (Anti-Corruption Data Collective; 2 of the 8 relayed from the press) | 8 | **62%** (largest) |
+| press (snippet only) | 2 | 15% |
+| UK Gambling Commission (snippet only) | 1 | 8% |
+| PANews | 1 | 8% |
+| GitHub repository | 1 | 8% |
+
+Of the 10 new positives read at page level, 8 come from ACDC (80%). The new positive set therefore rests largely on one analyst organisation's briefings.
+
+All positive actor rows (`actor_cases_A.csv`): 24. These are the 13 new actors plus 11 rows that add official files to v1 actors.
+
+| source family | positive actors | share |
+|---|---|---|
+| Kalshi disciplinary notices | 8 | 33% (tied largest) |
+| ACDC | 8 | 33% (tied largest) |
+| CFTC + DOJ | 2 | 8% |
+| press (snippet) | 2 | 8% |
+| CFTC + Kalshi notice | 1 | 4% |
+| UK Gambling Commission (snippet) | 1 | 4% |
+| PANews | 1 | 4% |
+| GitHub repository | 1 | 4% |
+
+Wallet evidence for every positive. This counts A's wallet rows only; v1 already holds 12 addresses for maduro-2026-01 and 1 for google-yis-2025. Kalshi actors have no on-chain address by design.
+
+| positive (actor) | family | grade / status | wallet in A |
+|---|---|---|---|
+| a-gh-eurovision-2027-host-burgas | GitHub repository | E5 read | **full** |
+| a-panews-beast-games-s2-0xa1f3 | PANews | E5 read | **full** |
+| soldier (CFTC 26-cv-3369 + DOJ) | CFTC + DOJ | E2 read (+E4 claim) | **full** (matches v1) |
+| a-acdc-iran-strike-2025-06-0xoracle | ACDC | E5 read | prefix (0x88e6) |
+| a-acdc-iran-strike-2025-06-0xc0a | ACDC | E5 read | prefix (0xc0a) |
+| Google engineer (CFTC 26-cv-4419 + DOJ) | CFTC + DOJ | E2 read | prefix (funding wallet 0xAf6); v1 holds 1 full |
+| a-acdc-iran-strike-2025-06-skoobidoobnj | ACDC | E5 read | none (handle only) |
+| a-acdc-ky04-poll-wallet-a, a-acdc-ky04-poll-wallet-b | ACDC | E5 read | none |
+| a-acdc-kalshi-maine-senate-dropout-2026-07 | ACDC | E5 read | none (Kalshi) |
+| a-kalshi-fake-pollster-trades-2026 | ACDC | E5 read | none (Kalshi) |
+| a-portugal-presidential-2026-surge | ACDC | E5 read | none |
+| a-kalshi-press-secretary-appointment-2026-10 | press | E6 pending | none (Kalshi) |
+| a-uk-2026-chancellor-appointment-bets | press | E6 pending | none (bookmakers) |
+| a-uk-2024-election-date-former-mp | UK Gambling Commission | E6 pending | none (bookmakers) |
+| 7 Kalshi own-candidacy notices, the YouTube-channel employee notice, the teleprompter operator (notice + CFTC order) | Kalshi / CFTC | E1 read | none (Kalshi) |
+
+Totals: new positives have 2 full, 2 prefix and 9 none. Positive actors have 3 full, 3 prefix and 18 none. Only 3 positives in A carry a full address, and only 1 of those (the soldier) also has an official file.
+
+### 13.6 Before and after
+
+| item | after sweep (c60d133) | after follow-up 1 |
+|---|---|---|
+| case rows / new_case | 44 / 23 | 45 / 24 |
+| new positive cases (read) | 12 (9) | 13 (10) |
+| actor rows (AM1) | not built | 41 (24 positive) |
+| claims | 53 (E1 17, E2 6, E4 5, E5 20, E6 5) | 56 (E1 18, E2 6, E4 6, E5 21, E6 5) |
+| wallet rows (full / prefix; v1 matches) | 17 (12 / 5; 1 full + 1 masked) | 19 (14 / 5; 2 full + 1 masked) |
+| contradictions | 7 | 11 |
+| aggregate disclosures | 16 | 16 |
+| needs_page_read rows (resolved) | 24 (0) | 25 (3) |
+| screen rows; effective pending URLs | 150; 6 | 153; 4 |
+| log rows | 220 | 250 (30 `followup1`) |
+| conduct `oracle_resolution` / `resolution_tampering` | 4 / 0 | 0 / 4 |
+| `charge_basis` filled | (field absent) | 15 |
+
+Still open:
+- 22 needs rows. 21 are blocked by the network policy (hosts as in section 8, plus washingtonexaminer.com), and 1 needs a primary source.
+- The DOJ Google complaint and the soldier indictment themselves remain unread.

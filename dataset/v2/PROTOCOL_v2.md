@@ -123,3 +123,36 @@ A second searcher (B) runs the same matrix blind to searcher A's results. No cas
 ## 10. Environment (from the access test, `search/access_test.csv`, before the sweep)
 
 From this build environment: `cftc.gov`, `justice.gov` (pages without query strings), the `kalshi-public-docs` S3 bucket, `docs.polymarket.com`, the Gamma API, GitHub and Hugging Face APIs, and a few crypto outlets open by `curl`; the page-reader tool also opens some news sites (The Block opened). CourtListener, news.kalshi.com, kalshi.com, polymarket.com, X, SEC, NFA, congress.gov, gov.il, UK regulators, most national press and Bloomberg are refused by the environment's network policy. Sources on refused hosts can only be screened from search-result text and stay `pending_page_read`. This biases graded rows toward CFTC, DOJ, Kalshi notices and the open crypto press.
+
+## Amendments after searcher A (results-motivated), 2026-12-01
+
+Status: staging only. These rules were written after searcher A's sweep, prompted by what that sweep met, so they are **not pre-registered**. They apply to searcher A's staging build and follow-up passes. **Searcher B runs the protocol as committed at 4a0ac80; nothing in this section applies to B's run.** Sections 1 to 10 above are unchanged. As in section 9, no case result is written here; the reasons, with examples, are in `search/report_A.md`.
+
+- **AM1. Actor-level table.** The build writes `staging/actor_cases_A.csv`: one row per `actor_event_venue_key`. Case rows without a key are keyed by their own `case_id`. Each row carries the files it groups, the best grade over them, the union of grades, conduct, positivity, venue, event type, first and last trade times, and wallet counts. Benchmark grouping uses this table, so one trader is never counted once per file.
+- **AM2. `resolution_tampering`.** A new `conduct_type` for interference with what a market resolves on. It covers:
+  - physical interference with a measuring device;
+  - artificial activity in the data used to settle a contract;
+  - threats, pressure or offers aimed at the person or body whose report resolves the market.
+
+  It is kept and is not positive. It is separate from `oracle_resolution`, which stays for votes and disputes inside the resolution mechanism itself. When the read source states that the same actor both interfered and traded, the case is `outcome_control`, with `information_type = outcome_control` (positive). A bet placed near a tampering event, without the source saying it is the same actor, stays `resolution_tampering`.
+- **AM3. `detected_by`.** Two values are added:
+  - `market_participant`: a trader or other participant who spotted the conduct and raised it, including whistleblowers;
+  - `target`: the person or body that was pressured or approached reports it.
+
+  `tip` stays for tips passed to a platform or authority by anyone else.
+- **AM4. Snippet aggregates.** A snippet-only `aggregate_disclosure` row needs a `needs_page_read.csv` row (with `case_key` = `agg_id`), like a snippet claim.
+- **AM5. Screen decision `pending`.** `screen_A.csv` may record `decision = pending` (reason `PAGE_READ_QUEUED` or blank) when the page read is queued.
+  - A pending URL is resolved by appending a new row for the same URL with a follow-up `query_id` and `include` or `exclude`; rows are never rewritten.
+  - The effective decision is the last row for the URL.
+  - A URL stays pending only while its page cannot be read.
+- **AM6. `read_via` vocabulary.** The `read_via` list gains `curl_wp_api` (a WordPress JSON API read by curl). `address_read_via` uses the same list plus `page_reader`. What section 5 calls `curl_raw` is recorded as `curl` (HTML text) or `curl_pdf` (PDF text).
+- **AM7. Names.** The no-names rule covers actors and private persons. The name of an event's subject (a head of state, a nominee, an award winner) may appear only inside a market title exactly as the market prints it; elsewhere a descriptor is used. Titles copied from v1 lose parenthetical names.
+- **AM8. Stopping rule details.**
+  - A derived query counts toward its parent in execution order.
+  - "New case" means a row with `dedupe = new_case`; a new claim on a v1 case does not count.
+  - Reserve queries run one at a time, and the rule is re-checked before the next one starts.
+- **AM9. `charge_basis`.** `cases_A.csv` gains `charge_basis`: the legal label that the regulator, court, prosecutor or exchange applies, quoted from the read official document. That is the statute, regulation or rule cited, with its heading or the charging sentence. It is separate from `conduct_type`, which stays the searcher's classification under section 3. It is blank when no official document was read, and it is never inferred.
+- **AM10. Follow-up passes.**
+  - `log_A.csv` gains `phase` (`sweep` for the original run; `followup1`, and so on, for later passes).
+  - `needs_page_read.csv` gains `followup1_result` and `followup1_utc`.
+  - A follow-up pass reads queued pages and listed sources only. It does not run new search queries and does not reopen the stopping rule.
