@@ -1,0 +1,226 @@
+utc,query_id,source,query,n_hits,n_screened,n_included,n_excluded,notes
+2026-11-30T21:42:00Z,C01,CFTC,cftc.gov/PressRoom/PressReleases listing pages: every release dated 2020-01-01..2026-11-30; full text of each release matched case-insensitively against terms: prediction market|event contract|Polymarket|Kalshi|ForecastEx|Crypto.com|PredictIt|Robinhood|Coinbase|binary option; screen matches by reading,30,12,6,6,1229 releases in window; 30 term matches
+2026-11-30T21:44:00Z,C02,CFTC,cftc.gov/LawRegulation/EnforcementActions index: titles and linked documents 2020-2026 matched against terms: prediction market|event contract|Polymarket|Kalshi|ForecastEx|Crypto.com|PredictIt|Robinhood|Coinbase|binary option,21,41,5,36,506 enforcement rows in window; 21 term matches (16 retail binary-options fraud); repeat (5)
+2026-11-30T21:45:00Z,C03,CFTC,cftc.gov CFTC staff letters list (letters.htm): titles 2020-2026 matched against terms: prediction market|event contract|Polymarket|Kalshi|ForecastEx|Crypto.com|PredictIt|Robinhood|Coinbase|binary option|insider,27,1,1,0,27 staff letter matches (mostly DCM no-action/registration letters)
+2026-11-30T22:20:00Z,C04,CFTC,"cftc.gov speeches, testimony and statements 2025-2026: full text matched against (prediction market|event contract) AND (insider|misappropriat|nonpublic)",4,2,2,0,32 speeches/statements in 2025-2026; 4 term matches
+2026-11-30T22:24:00Z,C05,CFTC,CFTC release 9185-26 (enforcement advisory) and every document it links,2,0,0,0,anchor_read opened via curl_raw + pypdf; repeat (2)
+2026-11-30T22:24:00Z,C06,CFTC,CFTC release 9217-26 and every document it links; docket S.D.N.Y. 26-cv-3369,2,0,0,0,anchor_read opened via curl_raw + pypdf; repeat (2)
+2026-11-30T22:24:00Z,C07,CFTC,CFTC release dated 2026-05-27 on event-contract insider trading (9237-26) and every document it links,2,0,0,0,anchor_read opened via curl_raw + pypdf; repeat (2)
+2026-11-30T22:24:00Z,C08,CFTC,CFTC release dated 2026-07-31 on event-contract manipulation (9276-26) and every document it links,2,0,0,0,anchor_read opened via curl_raw + pypdf; repeat (2)
+2026-11-30T22:24:00Z,C09,CFTC,"CFTC release 9289-26 (2026-08-28, mention markets) and every document it links",2,0,0,0,anchor_read opened via curl_raw + pypdf; repeat (2)
+2026-11-30T18:56:18-03:00,C10,CFTC,"site:cftc.gov ""event contracts"" insider trading",5,2,0,2,
+2026-11-30T18:57:17-03:00,C11,CFTC,"site:cftc.gov ""prediction market"" insider trading",5,3,0,3,repeat (1)
+2026-11-30T18:56:24-03:00,C12,CFTC,site:cftc.gov Polymarket,10,1,0,1,
+2026-11-30T18:56:29-03:00,C13,CFTC,site:cftc.gov Kalshi,11,0,0,0,
+2026-11-30T18:56:32-03:00,C14,CFTC,"site:cftc.gov ""event contract"" misappropriation order",6,1,0,1,
+2026-11-30T18:56:36-03:00,C15,CFTC,CFTC charges insider trading event contracts,9,7,0,7,repeat (2)
+2026-11-30T18:56:39-03:00,C16,CFTC,CFTC settles insider trading prediction market order,6,2,0,2,repeat (3)
+2026-11-30T18:56:43-03:00,C17,CFTC,CFTC enforcement advisory event contracts insider trading 2026,8,1,0,1,repeat (5)
+2026-11-30T18:56:48-03:00,C18,CFTC,"CFTC complaint ""event contracts"" ""nonpublic information"" 2026",7,3,0,3,repeat (4)
+2026-11-30T18:56:53-03:00,C19,CFTC,CFTC Division of Enforcement prediction markets insider trading cases 2026,9,3,0,3,repeat (5)
+2026-11-30T21:48:00Z,D01,DOJ,justice.gov sitemap(s): every press-release URL whose slug contains polymarket|kalshi|prediction-market|event-contract|betting|bets|wager; read each match,,0,0,0,"sitemap.xml opened (171 sub-sitemaps), all 171 sub-sitemaps gated by Akamai bm-verify bot challenge; not bypassed"
+2026-11-30T18:57:20-03:00,D02,DOJ,site:justice.gov Polymarket,4,3,3,0,
+2026-11-30T21:51:00Z,D03,DOJ,site:justice.gov Kalshi,0,0,0,0,0 indexed pages on justice.gov mentioning Kalshi (verified across two attempts)
+2026-11-30T18:57:24-03:00,D04,DOJ,"site:justice.gov ""prediction market""",2,1,0,1,repeat (1)
+2026-11-30T18:58:30-03:00,D05,DOJ,"site:justice.gov ""event contracts"" insider",6,1,0,1,repeat (4)
+2026-11-30T18:58:32-03:00,D06,DOJ,"site:justice.gov usao-sdny ""prediction market""",7,4,1,3,repeat (3)
+2026-11-30T18:57:29-03:00,D07,DOJ,"site:justice.gov ""classified information"" bets ""prediction market""",5,0,0,0,repeat (5)
+2026-11-30T18:57:33-03:00,D08,DOJ,"site:justice.gov ""prediction market"" ""pleaded guilty""",6,3,2,1,repeat (2)
+2026-11-30T18:57:35-03:00,D09,DOJ,"site:justice.gov ""prediction market"" sentenced",4,0,0,0,repeat (4)
+2026-11-30T18:57:39-03:00,D10,DOJ,U.S. Attorney charges prediction market insider trading indictment 2026,11,5,0,5,repeat (6)
+2026-11-30T18:57:42-03:00,D11,DOJ,indicted Polymarket bets nonpublic information,11,4,0,4,repeat (5)
+2026-11-30T18:57:45-03:00,D12,DOJ,arrested Kalshi bets inside information charged,9,6,0,6,repeat (1)
+2026-11-30T18:57:49-03:00,S01,SEC,"site:sec.gov ""prediction market"" insider",6,0,0,0,repeat (1)
+2026-11-30T18:57:51-03:00,S02,SEC,site:sec.gov Polymarket,6,2,0,2,
+2026-11-30T18:57:55-03:00,S03,SEC,"site:sec.gov ""event contract"" litigation release",6,0,0,0,
+2026-11-30T18:57:57-03:00,S04,SEC,SEC charges prediction market insider trading,8,1,0,1,repeat (6)
+2026-11-30T18:58:36-03:00,L01,CourtListener,site:courtlistener.com Polymarket,5,0,0,0,
+2026-11-30T18:58:39-03:00,L02,CourtListener,site:courtlistener.com Kalshi,8,4,0,4,repeat (1)
+2026-11-30T18:58:45-03:00,L03,CourtListener,"site:courtlistener.com ""event contract"" insider",8,0,0,0,repeat (6)
+2026-11-30T18:58:48-03:00,L04,CourtListener,"site:courtlistener.com ""prediction market"" insider trading",1,1,1,0,
+2026-11-30T18:58:50-03:00,L05,CourtListener,"""26-cv-3369""",1,0,0,0,repeat (1)
+2026-11-30T22:26:34Z,L06-1,CourtListener,"site:courtlistener.com ""26-cv-3369""",2,2,0,2,derived from read CFTC/DOJ filings
+2026-11-30T22:26:36Z,L06-2,CourtListener,"""1:26-cv-03369""",3,2,1,1,derived from read CFTC/DOJ filings; repeat (1)
+2026-11-30T22:26:39Z,L06-3,CourtListener,"""26-cr-156""",3,2,0,2,derived from read CFTC/DOJ filings; repeat (1)
+2026-11-30T22:26:42Z,L06-4,CourtListener,"site:courtlistener.com ""26-cr-156""",5,2,2,0,derived from read CFTC/DOJ filings; repeat (2)
+2026-11-30T22:26:45Z,L06-5,CourtListener,"""26-cv-4419""",3,1,0,1,derived from read CFTC/DOJ filings; repeat (1)
+2026-11-30T22:26:48Z,L06-6,CourtListener,"site:courtlistener.com ""26-cv-4419""",5,2,1,1,derived from read CFTC/DOJ filings; repeat (2)
+2026-11-30T22:26:51Z,L06-7,CourtListener,"""1:26-cv-04419""",3,1,1,0,derived from read CFTC/DOJ filings; repeat (2)
+2026-11-30T22:26:53Z,L06-8,CourtListener,"""CFTC Docket No. 26-05""",3,0,0,0,derived from read CFTC/DOJ filings; repeat (3)
+2026-11-30T22:26:56Z,L06-9,CourtListener,"site:courtlistener.com ""CFTC Docket No. 26-05""",1,1,0,1,derived from read CFTC/DOJ filings
+2026-11-30T22:26:58Z,L06-10,CourtListener,"""CFTC Docket No. 26-06""",3,1,0,1,derived from read CFTC/DOJ filings; repeat (2)
+2026-11-30T22:27:00Z,L06-11,CourtListener,"site:courtlistener.com ""CFTC Docket No. 26-06""",1,0,0,0,derived from read CFTC/DOJ filings; repeat (1)
+2026-11-30T18:58:52-03:00,L07,CourtListener,Polymarket insider trading lawsuit complaint filed court,7,4,1,3,repeat (1)
+2026-11-30T18:58:57-03:00,L08,CourtListener,Kalshi insider trading court filing complaint,16,13,0,13,repeat (2)
+2026-11-30T21:47:00Z,K01,Kalshi,kalshi-public-docs S3 bucket: every key under regulatory/ whose name matches disciplin|settlement|KDA|KE-|KE2|enforcement|sanction|violation; read each document; record every file number and gaps,16,16,11,5,6183 regulatory keys (676 under notices/); 16 regex matches; all 11 KDA/KE notices 0001..0011 read via pypdf (0 gaps)
+2026-11-30T19:00:48-03:00,K02,Kalshi,site:news.kalshi.com enforcement,7,4,0,4,repeat (2)
+2026-11-30T19:00:51-03:00,K03,Kalshi,site:news.kalshi.com insider trading,9,2,1,1,repeat (5)
+2026-11-30T19:00:55-03:00,K04,Kalshi,"Kalshi ""notice of disciplinary action""",7,3,0,3,repeat (3)
+2026-11-30T19:00:58-03:00,K05,Kalshi,"Kalshi ""KDA-2026""",4,2,0,2,repeat (1)
+2026-11-30T19:01:02-03:00,K06,Kalshi,"Kalshi ""KE-2025"" OR ""KDA-2025"" disciplinary",6,3,0,3,repeat (3)
+2026-11-30T19:01:05-03:00,K07,Kalshi,Kalshi suspends trader insider trading fine,7,3,0,3,repeat (3)
+2026-11-30T19:01:09-03:00,K08,Kalshi,Kalshi enforcement update insider trading cases 2026,10,4,2,2,repeat (6)
+2026-11-30T19:01:12-03:00,K09,Kalshi,Kalshi surveillance flagged insider trading referred CFTC,10,1,1,0,repeat (6)
+2026-11-30T19:01:38-03:00,K10,Kalshi,"Kalshi ""Rule 5.17"" violation",6,0,0,0,repeat (4)
+2026-11-30T19:01:40-03:00,K11,Kalshi,kalshi.com regulatory notices disciplinary,9,0,0,0,repeat (8)
+2026-11-30T19:01:43-03:00,P01,Polymarket,site:polymarket.com integrity insider,6,0,0,0,repeat (1)
+2026-11-30T19:01:47-03:00,P02,Polymarket,Polymarket US disciplinary notice,7,0,0,0,repeat (1)
+2026-11-30T19:01:50-03:00,P03,Polymarket,Polymarket US rulebook disciplinary action insider,8,1,0,1,repeat (5)
+2026-11-30T19:01:53-03:00,P04,Polymarket,QCEX disciplinary action,4,1,0,1,
+2026-11-30T19:01:56-03:00,P05,Polymarket,Polymarket referred law enforcement insider trading accounts,6,1,0,1,repeat (3)
+2026-11-30T19:01:58-03:00,P06,Polymarket,Polymarket bans account insider trading,4,0,0,0,repeat (3)
+2026-11-30T19:02:01-03:00,P07,Polymarket,Polymarket statement investigating insider trading market,9,0,0,0,repeat (6)
+2026-11-30T19:02:05-03:00,P08,Polymarket,Polymarket market integrity enforcement 2026,8,0,0,0,repeat (4)
+2026-11-30T21:48:30Z,P09,Polymarket,docs.polymarket.com page index (llms.txt): pages matched against insider|integrity|disciplin|enforcement|prohibited; read matches,,0,0,0,DNS resolution failed for docs.polymarket.com in Searcher B environment; not bypassed
+2026-11-30T19:02:29-03:00,V01,Crypto.com,Crypto.com prediction market insider trading disciplinary,9,4,2,2,repeat (2)
+2026-11-30T19:02:32-03:00,V02,Crypto.com,"""Crypto.com Derivatives North America"" disciplinary notice",4,0,0,0,
+2026-11-30T19:02:34-03:00,V03,ForecastEx,ForecastEx disciplinary notice,5,0,0,0,
+2026-11-30T19:02:39-03:00,V04,ForecastEx,Interactive Brokers ForecastTrader insider trading,9,0,0,0,repeat (2)
+2026-11-30T19:02:42-03:00,V05,Robinhood,Robinhood prediction markets insider trading account,5,0,0,0,
+2026-11-30T19:02:46-03:00,V06,Coinbase,Coinbase prediction market insider trading,5,0,0,0,
+2026-11-30T19:02:49-03:00,V07,DraftKings,DraftKings Predictions insider trading,7,2,0,2,
+2026-11-30T19:02:53-03:00,V08,FanDuel,FanDuel Predicts insider trading,6,0,0,0,
+2026-11-30T19:02:57-03:00,V09,PredictIt,PredictIt insider trading,10,1,0,1,repeat (4)
+2026-11-30T19:03:00-03:00,V10,Railbird,Railbird exchange disciplinary,3,0,0,0,
+2026-11-30T19:03:20-03:00,V11,Limitless,Limitless prediction market insider,7,0,0,0,repeat (1)
+2026-11-30T19:03:23-03:00,V12,Myriad,Myriad Markets insider trading,6,0,0,0,repeat (1)
+2026-11-30T19:03:27-03:00,V13,Drift,Drift BET insider trading,10,2,0,2,repeat (2)
+2026-11-30T19:03:29-03:00,V14,Azuro,Azuro prediction market insider,5,0,0,0,
+2026-11-30T19:03:32-03:00,V15,SX Bet,SX Bet insider trading,6,2,0,2,repeat (1)
+2026-11-30T19:03:36-03:00,V16,Augur/Omen,Augur OR Omen prediction market insider trading,10,1,0,1,repeat (1)
+2026-11-30T19:03:40-03:00,V17,CME,CME event contracts insider trading disciplinary,9,0,0,0,repeat (5)
+2026-11-30T19:03:45-03:00,V18,other venues,Underdog OR Novig OR ProphetX prediction insider trading,14,1,0,1,repeat (3)
+2026-11-30T19:03:47-03:00,V19,NFA,site:nfa.futures.org prediction market disciplinary,5,2,0,2,repeat (1)
+2026-11-30T19:03:52-03:00,V20,NFA,NFA disciplinary action event contracts,9,2,0,2,repeat (1)
+2026-11-30T19:04:21-03:00,G01,Congress,senators letter CFTC prediction market insider trading,6,3,0,3,repeat (1)
+2026-11-30T19:04:25-03:00,G02,Congress,House hearing prediction markets insider trading testimony,9,3,0,3,repeat (3)
+2026-11-30T19:04:27-03:00,G03,Congress,site:senate.gov Polymarket insider,5,2,1,1,repeat (3)
+2026-11-30T19:04:30-03:00,G04,Congress,site:house.gov Polymarket insider,7,1,1,0,repeat (4)
+2026-11-30T19:04:34-03:00,G05,Congress,congressional letter Kalshi insider trading,5,3,1,2,repeat (2)
+2026-11-30T19:04:37-03:00,G06,Congress,inspector general prediction market bets government employees,11,8,0,8,
+2026-11-30T19:04:40-03:00,F01,Israel,Israel indictment Polymarket bets classified information,6,5,1,4,
+2026-11-30T19:04:43-03:00,F02,Israel,Israel police arrest Polymarket bets military,5,2,0,2,repeat (2)
+2026-11-30T19:04:46-03:00,F03,Israel,פולימרקט כתב אישום,7,6,2,4,
+2026-11-30T19:04:51-03:00,F04,Israel,פולימרקט הימורים מידע מסווג,13,4,0,4,repeat (5)
+2026-11-30T19:05:18-03:00,F05,Israel,פולימרקט חשד הימור חייל,8,6,1,5,repeat (2)
+2026-11-30T19:05:22-03:00,F06,Israel,"פולימרקט שב""כ משטרה חקירה",6,4,1,3,repeat (2)
+2026-11-30T19:05:27-03:00,F07,Israel,הימורים פולימרקט בחירות חשד מידע פנים,11,3,0,3,repeat (3)
+2026-11-30T19:05:30-03:00,F08,UK,UK Gambling Commission insider political betting charged,6,4,4,0,
+2026-11-30T19:05:33-03:00,F09,UK,election date betting scandal charges Gambling Commission,7,2,2,0,repeat (5)
+2026-11-30T19:05:59-03:00,F10,UK,Betfair insider political market suspicious bets investigation,7,2,2,0,repeat (1)
+2026-11-30T19:06:03-03:00,F11,UK,bookmaker novelty market insider bets investigation Pope OR Eurovision OR award,6,0,0,0,repeat (3)
+2026-11-30T19:06:08-03:00,F12,Spanish-language,Polymarket información privilegiada,10,2,0,2,repeat (4)
+2026-11-30T19:06:13-03:00,F13,Spanish-language,mercado de predicción apuestas información privilegiada investigación,10,4,1,3,repeat (1)
+2026-11-30T19:06:17-03:00,F14,Portuguese-language,Polymarket informação privilegiada,11,3,0,3,repeat (7)
+2026-11-30T19:06:21-03:00,F15,Portuguese-language,mercado de previsão aposta suspeita investigação,13,7,1,6,repeat (4)
+2026-11-30T19:06:24-03:00,F16,other foreign,regulator investigation Polymarket insider bets,10,2,1,1,repeat (7)
+2026-11-30T19:06:27-03:00,F17,other foreign,police arrest prediction market bet leaked information,7,2,0,2,repeat (5)
+2026-11-30T19:06:32-03:00,F18,other foreign,Taiwan OR Korea OR Japan Polymarket insider bet investigation,8,5,0,5,
+2026-11-30T19:06:35-03:00,A01,Bubblemaps,Bubblemaps Polymarket insider wallets,5,4,0,4,
+2026-11-30T19:06:59-03:00,A02,Bubblemaps,"Bubblemaps Kalshi OR ""prediction market"" insider cluster",7,4,2,2,repeat (2)
+2026-11-30T19:07:02-03:00,A03,Lookonchain,Lookonchain Polymarket insider wallet,6,5,2,3,
+2026-11-30T19:07:06-03:00,A04,ZachXBT,ZachXBT Polymarket insider,8,5,0,5,repeat (1)
+2026-11-30T19:07:09-03:00,A05,Polysights,Polysights insider flagged Polymarket,5,2,0,2,repeat (2)
+2026-11-30T19:07:12-03:00,A06,DefiOasis,DefiOasis Polymarket insider,7,1,0,1,repeat (3)
+2026-11-30T19:07:15-03:00,A07,Inca Digital,Inca Digital prediction market insider,5,1,1,0,repeat (1)
+2026-11-30T19:07:18-03:00,A08,X (Bubblemaps),site:x.com bubblemaps polymarket insider,6,4,0,4,repeat (1)
+2026-11-30T19:07:22-03:00,A09,X (Lookonchain),site:x.com lookonchain polymarket insider,6,2,0,2,repeat (4)
+2026-11-30T19:07:24-03:00,A10,X (ZachXBT),site:x.com zachxbt polymarket,4,3,0,3,
+2026-11-30T19:07:26-03:00,A11,X (Polysights),site:x.com polysights insider,3,0,0,0,repeat (2)
+2026-11-30T19:07:54-03:00,A12,X (DefiOasis),site:x.com DefiOasis polymarket,8,0,0,0,repeat (2)
+2026-11-30T19:07:59-03:00,A13,Arkham,Arkham Polymarket insider wallet,3,0,0,0,
+2026-11-30T19:08:04-03:00,A14,Nansen/Dune,Nansen OR Dune Polymarket insider wallets analysis,8,1,0,1,repeat (1)
+2026-11-30T19:08:08-03:00,A15,other analysts,on-chain sleuth Polymarket insider wallet flagged,8,1,0,1,repeat (5)
+2026-11-30T19:08:12-03:00,A16,other analysts,"Polymarket ""fresh wallet"" bet hours before announcement",8,4,0,4,repeat (3)
+2026-11-30T19:08:16-03:00,A17,other analysts,"Polymarket ""new account"" bet before announcement profit insider",8,3,1,2,repeat (5)
+2026-11-30T19:08:19-03:00,A18,other analysts,"Polymarket wallet ""0x"" suspected insider bet",9,2,0,2,repeat (7)
+2026-11-30T19:08:21-03:00,A19,Unusual Whales,Unusual Whales Polymarket insider,6,0,0,0,
+2026-11-30T19:08:24-03:00,A20,other analysts,"PolymarketStory insider OR ""Andrew 10 GWEI"" insider",5,1,0,1,repeat (2)
+2026-11-30T19:08:28-03:00,A21,trackers,Polymarket insider tracker wallets timing,8,1,0,1,repeat (6)
+2026-11-30T21:50:00Z,A22,GitHub,"api.github.com/search/repositories, three queries: ""polymarket insider""; ""prediction market insider""; ""polymarket suspicious wallets""; read README of each new repo with a wallet list",91,7,3,4,91 unique GitHub repos across 3 API queries; cloned wallet-bearing repos; repeat (1)
+2026-11-30T21:50:30Z,A23,Hugging Face,"huggingface.co/api/datasets?search=polymarket insider, and search=prediction market insider",0,0,0,0,0 datasets returned by multi-word HF search=; single-token search=polymarket queued as BX07 in queries_B_extra.csv
+2026-11-30T21:52:00Z,A24,GitHub (v1 lists),"v1 GitHub sources (Vedant-29/polymarket-insider-detection, searadacunha/POLYMARKET-HOME-OF-THE-INSIDERS, ForesightFlow/datasets): commits after the v1 access date; new cases or wallets",3,1,1,0,cloned all 3 v1 repos; searadacunha has post-v1 commits up to 2026-11-30; repeat (2)
+2026-11-30T19:08:54-03:00,A25,other analysts,Chaos Labs OR Solidus Polymarket insider report,11,4,3,1,repeat (3)
+2026-11-30T19:08:59-03:00,A26,other analysts,Kalshi whale insider flagged trader analysis,12,0,0,0,repeat (9)
+2026-11-30T19:09:02-03:00,W01,law firms,"""Herbert Smith Freehills"" OR ""HSF Kramer"" prediction markets insider trading",6,2,0,2,find citations only (LAW_FIRM_SECONDARY); repeat (2)
+2026-11-30T19:09:07-03:00,W02,law firms,DLA Piper prediction markets insider trading enforcement,8,2,0,2,find citations only (LAW_FIRM_SECONDARY); repeat (5)
+2026-11-30T19:09:11-03:00,W03,law firms,Skadden event contracts insider trading CFTC,6,2,0,2,find citations only (LAW_FIRM_SECONDARY); repeat (2)
+2026-11-30T19:09:14-03:00,W04,law firms,Debevoise prediction markets insider trading,7,1,0,1,find citations only (LAW_FIRM_SECONDARY); repeat (4)
+2026-11-30T19:09:18-03:00,W05,law firms,Sidley event contracts insider trading enforcement,5,3,0,3,find citations only (LAW_FIRM_SECONDARY); repeat (1)
+2026-11-30T19:09:23-03:00,W06,law firms,Foley prediction markets insider trading,11,1,0,1,find citations only (LAW_FIRM_SECONDARY); repeat (7)
+2026-11-30T19:09:26-03:00,W07,law firms,Willkie prediction markets insider trading CFTC,5,0,0,0,find citations only (LAW_FIRM_SECONDARY); repeat (4)
+2026-11-30T19:09:29-03:00,W08,law firms,Morrison Foerster prediction markets insider trading,6,1,0,1,find citations only (LAW_FIRM_SECONDARY); repeat (5)
+2026-11-30T19:10:17-03:00,W09,law firms,Lowenstein Sandler prediction markets insider,7,2,0,2,find citations only (LAW_FIRM_SECONDARY); repeat (4)
+2026-11-30T19:10:21-03:00,W10,law firms,Davis Wright Tremaine prediction markets insider trading,6,1,0,1,find citations only (LAW_FIRM_SECONDARY); repeat (4)
+2026-11-30T19:10:25-03:00,W11,law firms,"Katten OR ""Mayer Brown"" event contracts insider trading enforcement",8,0,0,0,find citations only (LAW_FIRM_SECONDARY); repeat (2)
+2026-11-30T19:10:29-03:00,W12,law firms,"""client alert"" prediction markets insider trading enforcement 2026",10,2,0,2,find citations only (LAW_FIRM_SECONDARY); repeat (7)
+2026-11-30T19:10:33-03:00,N01,press,Polymarket insider trading 2024,5,0,0,0,repeat (2)
+2026-11-30T19:10:37-03:00,N02,press,Polymarket insider trading 2025,12,0,0,0,repeat (8)
+2026-11-30T19:10:41-03:00,N03,press,Polymarket insider trading 2026,12,1,0,1,repeat (9)
+2026-11-30T19:10:45-03:00,N04,press,Kalshi insider trading,8,0,0,0,repeat (6)
+2026-11-30T19:10:48-03:00,N05,press,prediction market insider trading charged,8,0,0,0,repeat (7)
+2026-11-30T19:10:51-03:00,N06,press,prediction market insider trading arrested,9,4,0,4,repeat (5)
+2026-11-30T19:11:16-03:00,N07,press,Polymarket insider earnings bets,10,2,1,1,repeat (4)
+2026-11-30T19:11:19-03:00,N08,press,Polymarket insider product launch bets Apple OR OpenAI OR Nvidia OR Tesla OR Google,6,3,1,2,
+2026-11-30T19:11:22-03:00,N09,press,Polymarket insider award winner bets Oscars OR Grammys OR Emmys,4,1,0,1,repeat (1)
+2026-11-30T19:11:27-03:00,N10,press,"Polymarket insider Eurovision OR ""Ballon d'Or"" OR Nobel bets",6,3,2,1,
+2026-11-30T19:11:29-03:00,N11,press,Polymarket insider album OR video release bets,2,2,0,2,
+2026-11-30T19:11:32-03:00,N12,press,prediction market insider reality TV winner bets leaked,6,4,2,2,repeat (1)
+2026-11-30T19:11:36-03:00,N13,press,Polymarket insider Supreme Court ruling bets,9,1,0,1,repeat (7)
+2026-11-30T19:11:39-03:00,N14,press,Polymarket insider court verdict bets,11,1,1,0,repeat (10)
+2026-11-30T19:11:43-03:00,N15,press,Polymarket insider airdrop OR token launch bets,6,0,0,0,
+2026-11-30T19:11:47-03:00,N16,press,Polymarket insider crypto listing OR ETF approval bets,9,2,0,2,repeat (4)
+2026-11-30T19:11:51-03:00,N17,press,prediction market insider NFL draft OR coach hiring bets,11,3,0,3,repeat (6)
+2026-11-30T19:12:22-03:00,N18,press,prediction market insider MVP award OR player trade bets,6,1,0,1,repeat (1)
+2026-11-30T19:12:26-03:00,N19,press,Polymarket insider cabinet nomination bets,12,1,1,0,repeat (7)
+2026-11-30T19:12:29-03:00,N20,press,Polymarket insider pardon OR executive order bets,8,1,0,1,repeat (4)
+2026-11-30T19:12:33-03:00,N21,press,Polymarket insider tariff announcement bets,9,1,1,0,repeat (7)
+2026-11-30T19:12:36-03:00,N22,press,Polymarket insider resignation OR firing bets,7,3,1,2,repeat (4)
+2026-11-30T19:12:40-03:00,N23,press,Polymarket insider military strike OR invasion bets,9,6,0,6,
+2026-11-30T19:12:44-03:00,N24,press,Polymarket insider SpaceX OR rocket launch OR science bets,9,0,0,0,repeat (3)
+2026-11-30T19:12:47-03:00,N25,press,Polymarket mention market insider earnings call,5,2,1,1,repeat (2)
+2026-11-30T19:12:51-03:00,N26,press,Kalshi mention market insider bets,8,0,0,0,repeat (4)
+2026-11-30T19:12:55-03:00,N27,press,"Polymarket insider allegations ""no evidence"" investigation cleared",9,1,0,1,repeat (6)
+2026-11-30T19:12:59-03:00,N28,press,Polymarket whale not insider explained,8,1,0,1,repeat (2)
+2026-11-30T19:15:45-03:00,N29,press,prediction market insider trading November 2026,10,1,1,0,repeat (8)
+2026-11-30T19:15:50-03:00,N30,press,prediction market insider trading October 2026,11,1,0,1,repeat (10)
+2026-11-30T19:15:55-03:00,N31,press,prediction market insider trading September 2026,11,0,0,0,repeat (9)
+2026-11-30T19:15:57-03:00,N32,press,Polymarket employee fired confidential information bets,7,3,0,3,repeat (4)
+2026-11-30T19:16:00-03:00,N33,press,company employee fired betting prediction market confidential information,11,4,1,3,repeat (5)
+2026-11-30T19:16:04-03:00,N34,press,prediction market insider trading government official bets investigation,11,0,0,0,repeat (11)
+2026-11-30T19:16:09-03:00,N35,press,Polymarket suspicious bets before announcement,11,3,1,2,repeat (7)
+2026-11-30T19:16:12-03:00,N36,press,Kalshi suspicious bets before announcement,11,5,3,2,repeat (5)
+2026-11-30T19:16:16-03:00,N37,press,prediction market insider bets leaked information journalist,7,0,0,0,repeat (3)
+2026-11-30T19:16:18-03:00,N38,press,"Polymarket insider ""Time Person of the Year""",2,0,0,0,repeat (2)
+2026-11-30T19:16:21-03:00,N39,press,Polymarket insider Google OR Spotify OR Apple rankings leak,4,0,0,0,
+2026-11-30T19:17:28-03:00,N40,press,Polymarket insider election results bets early,9,4,2,2,repeat (2)
+2026-11-30T19:17:33-03:00,N41,press,betting exchange insider political market suspicious bets,11,1,0,1,repeat (10)
+2026-11-30T19:17:38-03:00,N42,press,prediction market market maker insider trading,9,1,0,1,repeat (7)
+2026-11-30T19:17:43-03:00,N43,press,Polymarket insider company acquisition merger bets,13,1,0,1,repeat (8)
+2026-11-30T19:17:46-03:00,N44,press,Polymarket insider Fed rate decision bets,6,0,0,0,repeat (3)
+2026-11-30T19:17:49-03:00,N45,press,Polymarket insider MrBeast OR YouTube video bets,5,3,0,3,repeat (2)
+2026-11-30T19:17:53-03:00,N46,press,Polymarket insider Netflix OR streaming OR box office bets,6,1,0,1,
+2026-11-30T19:17:56-03:00,N47,press,Kalshi insider sports event contract,10,2,0,2,repeat (3)
+2026-11-30T19:18:00-03:00,N48,press,Polymarket insider bets player injury leaked,7,0,0,0,repeat (6)
+2026-11-30T19:18:05-03:00,N49,press,Polymarket insider manipulation outcome controlled bets,9,0,0,0,repeat (8)
+2026-11-30T19:18:08-03:00,N50,press,Polymarket self-trading OR wash trading accused account,6,3,2,1,
+2026-11-30T19:18:32-03:00,R01,reserve,Polymarket délit d'initié,10,3,0,3,repeat (5)
+2026-11-30T19:18:36-03:00,R02,reserve,Polymarket Insiderhandel,11,0,0,0,repeat (11)
+2026-11-30T19:18:41-03:00,R03,reserve,폴리마켓 내부자 거래,14,0,0,0,repeat (7)
+2026-11-30T19:18:45-03:00,R04,reserve,ポリマーケット インサイダー,13,5,0,5,repeat (6)
+2026-11-30T19:18:50-03:00,R05,reserve,Polymarket içeriden bilgi bahis,8,1,1,0,repeat (6)
+2026-11-30T19:18:56-03:00,R06,reserve,Polymarket insider trading scommesse,12,4,0,4,repeat (7)
+2026-11-30T19:18:59-03:00,R07,reserve,"Polymarket insider bets ""hours before"" 2025",6,1,0,1,repeat (5)
+2026-11-30T19:19:04-03:00,R08,reserve,"Polymarket insider bets ""minutes before""",11,2,0,2,repeat (8)
+2026-11-30T19:19:07-03:00,R09,reserve,Kalshi trader banned,10,3,0,3,repeat (7)
+2026-11-30T19:19:10-03:00,R10,reserve,prediction market insider cleared exonerated,8,0,0,0,repeat (8)
+2026-11-30T19:19:27-03:00,R11,reserve,Polymarket insider esports OR video game release bets,8,1,0,1,repeat (3)
+2026-11-30T19:19:30-03:00,R12,reserve,Polymarket insider Billboard OR music chart bets,6,1,0,1,repeat (2)
+2026-11-30T19:19:34-03:00,R13,reserve,"Polymarket insider ""Apple event"" OR WWDC bets",7,5,0,5,repeat (2)
+2026-11-30T19:19:37-03:00,R14,reserve,Polymarket insider Nobel 2024,7,5,0,5,repeat (1)
+2026-11-30T19:19:42-03:00,R15,reserve,Polymarket suspicious bets 2020 OR 2021 OR 2022,6,2,0,2,repeat (4)
+2026-11-30T19:19:47-03:00,R16,reserve,Polymarket insider announcement bets 2024,14,1,1,0,repeat (11)
+2026-11-30T19:19:51-03:00,R17,reserve,Myriad OR Limitless insider wallet,14,1,0,1,repeat (2)
+2026-11-30T19:19:55-03:00,R18,reserve,prediction market admitted insider bets,6,0,0,0,repeat (6)
+2026-11-30T19:19:58-03:00,R19,reserve,Polymarket whistleblower tip insider bets,9,0,0,0,repeat (7)
+2026-11-30T19:20:03-03:00,R20,reserve,prediction market insider trading research paper case study wallets,9,3,2,1,repeat (5)
