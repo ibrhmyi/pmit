@@ -185,15 +185,18 @@ def main():
 
     # ---- needs_page_read: every snippet claim must have a row ----
     npath = os.path.join(SEARCH, 'needs_page_read.csv')
-    have = {r['claim_id'] for r in csv.DictReader(open(npath, encoding='utf-8')) if r['claim_id']}
-    add = [c for c in claims if c['status'] == 'pending_page_read' and c['claim_id'] not in have]
+    nrows = list(csv.DictReader(open(npath, encoding='utf-8')))
+    have = {r['claim_id'] for r in nrows if r['claim_id']} | {r['case_key'] for r in nrows if r['case_key']}
+    add = [[c['claim_id'], c['case_id'], c['url'], 'read the page; confirm claim text and grade']
+           for c in claims if c['status'] == 'pending_page_read' and c['claim_id'] not in have]
+    add += [['', a['agg_id'], a['url'], 'read the page; confirm the stated figure, period and discloser']
+            for a in load('aggregate') if a['status'] == 'pending_page_read' and a['agg_id'] not in have]
     if add:
         now = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
         with open(npath, 'a', newline='', encoding='utf-8') as f:
-            w = csv.writer(f)
-            for c in add:
-                w.writerow([c['claim_id'], c['case_id'], c['url'], 'read the page; confirm claim text and grade',
-                            'snippet only (row added by build)', now])
+            w = csv.writer(f, lineterminator='\r\n')
+            for row in add:
+                w.writerow(row + ['snippet only (row added by build)', now])
         print(f'needs_page_read.csv: +{len(add)} rows added by build')
 
     # ---- wallets ----
@@ -205,6 +208,8 @@ def main():
         o['address_valid_40hex'] = 'true' if full else 'false'
         o['prefix_only'] = 'false' if full else 'true'
         o['address_read_via'] = WALLET_READ_VIA.get(w['address_read_via'], w['address_read_via'])
+        if w['address_read_via'] == 'curl_raw' and not re.search(r'(\.pdf|/download)$', w['source_url'], re.I):
+            o['address_read_via'] = 'curl'  # raw HTML page read with curl, not a PDF
         if full:
             o['v1_match'] = 'true' if a.split('-')[0].lower() in v1_wallets else 'false'
         else:
