@@ -123,3 +123,40 @@ A second searcher (B) runs the same matrix blind to searcher A's results. No cas
 ## 10. Environment (from the access test, `search/access_test.csv`, before the sweep)
 
 From this build environment: `cftc.gov`, `justice.gov` (pages without query strings), the `kalshi-public-docs` S3 bucket, `docs.polymarket.com`, the Gamma API, GitHub and Hugging Face APIs, and a few crypto outlets open by `curl`; the page-reader tool also opens some news sites (The Block opened). CourtListener, news.kalshi.com, kalshi.com, polymarket.com, X, SEC, NFA, congress.gov, gov.il, UK regulators, most national press and Bloomberg are refused by the environment's network policy. Sources on refused hosts can only be screened from search-result text and stay `pending_page_read`. This biases graded rows toward CFTC, DOJ, Kalshi notices and the open crypto press.
+
+
+## 11. Merge rules (results-motivated: written after both sweeps)
+
+Dated 2026-12-01, committed before merging any staging rows on `claude/pmitc-v2-merge` after both independent sweeps (`claude/pmitc-v2-search` at `c60d133` and `claude/pmitc-v2-search-b` at `1f3545c`) finished. Lines 1–125 above are unchanged.
+
+### 11.1 Adoption of Searcher A proposals 1–8 (`search/report_A.md` §12)
+
+1. **P1 — Actor-level grouping table (`merged/actor_cases.csv`):** The merged release emits one row per `actor_case_id` (`actor x event x venue`), taking the strongest read grade across its constituent enforcement files and claims so downstream benchmarks never double-count an actor across parallel dockets or notices.
+2. **P2 — `resolution_tampering` conduct type:** Physical interference with a resolving sensor or data feed, artificial streaming in settlement data, and threats or bribery directed at a resolving reporter take `conduct_type = resolution_tampering`, separate from governance-vote disputes (`oracle_resolution`). Under R4 below, `resolution_tampering` is positive (`is_positive_conduct = true`) only when the same actor also traded.
+3. **P3 — Extended `detected_by` vocabulary:** Add `market_participant` (a trader or whistleblower who spotted the anomaly) and `target` (the pressured resolution source who reported it) alongside `platform_surveillance`, `regulator`, `onchain_analyst`, `journalist`, `self_disclosure`, `tip`, and `unknown`.
+4. **P4 — Snippet-only aggregates:** Snippet-only `aggregate_disclosure` rows must also have a corresponding pending row in `needs_page_read.csv` until their page is opened.
+5. **P5 — Screen `pending` state:** `pending` is a valid interim screening status for URLs awaiting a page read and resolves to `include` or `exclude` once the page text is opened.
+6. **P6 — Unified `read_via` vocabulary:** Add `curl_wp_api` (WordPress REST JSON read by `curl`) and use the unified `read_via` vocabulary (`curl`, `curl_raw`, `curl_pdf`, `curl_pdf_page_images`, `curl_wp_api`, `git_clone`, `page_reader`, `v1_archived`, `snippet`) across both claims and wallets.
+7. **P7 — Scope of the no-names rule:** The prohibition on personal names in data fields covers alleged actors, defendants, disciplined traders, and private persons (role descriptors only; names may appear only inside source URLs). Public figures who are the subject of a market (for example a head of state or award nominee) may appear only as printed in the public market title or via a role descriptor.
+8. **P8 — Stopping-rule mechanics:** Derived (`-d`) queries count at their parent query's position in execution order; "new case" in the stopping rule means `dedupe = new_case` (not a new claim on an existing v1 case); reserve queries evaluate sequentially without batching past a stopping point.
+
+### 11.2 Legal charge label vs conduct classification
+
+- **`charge_basis`:** Records the regulator's, court's, or exchange's own legal label, quoted verbatim from the official document where available, and kept separate from `conduct_type`.
+
+### 11.3 Adjudication rules (R1–R5)
+
+- **R1 (Positive):** A case is positive (`is_positive = true`) only if at least one claim has `stance` equal to `alleges` or `confirms` (not `neutral` or `context`, and not `disputes`) and `conduct_type` is `insider_mnpi` or `outcome_control` (or `resolution_tampering` when the same actor also traded, per R4 and Proposal 2).
+- **R2 (Grades):**
+  - `E4` applies only if the source itself shows transaction-level evidence (`tx` hashes, or wallet + market + amount + time).
+  - A rule screen or pattern table is `E6`.
+  - A press report of an official document is `E5` until the document itself is read; once read, the claim takes `E1`–`E3` according to the document (`E1` final order, conviction, guilty plea, or exchange disciplinary sanction; `E2` indictment or civil enforcement complaint; `E3` official investigation order, police probe statement, or regulatory/congressional inquiry document). Unopened search-snippet rows stay capped at `E6`.
+- **R3 (Unit):** One `actor_case` per alleged actor (or linked account cluster) x information event x venue:
+  - Enforcement files, disciplinary notices, orders, dockets, and press reports about the same actor, event, and venue are claims under that `actor_case`.
+  - Defendants charged together in one proceeding are one `actor_case` with `n_actors` recording the defendant count.
+  - A split of a v1 case is a new `actor_case` only if the source separates the actors.
+- **R4 (Conduct):**
+  - `outcome_control` is positive;
+  - `manipulation` without MNPI or outcome control is not positive;
+  - `resolution_tampering` is positive only if the same actor also traded.
+- **R5 (`KDA-2026-0010`):** `KDA-2026-0010` (account access / self-trading) is not a positive (`is_positive = false`).
