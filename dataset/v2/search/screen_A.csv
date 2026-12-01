@@ -55,3 +55,12 @@ https://sigma.world/pt-br/news/bruno-henrique-e-acusado-de-manipulacao-de-aposta
 https://cryptobriefing.com/cftc-probes-polymarket-controls-advertising/,F16,include,INC_AGGREGATE,A-AGG10
 https://www.theblock.co/news/business/2026-06-05-south-korean-police-investigates-local-polymarket-users-403777,F18,exclude,NOT_INSIDER_CONDUCT,
 https://cointelegraph.com/news/taiwan-crypto-betting-polymarket-election,F18,exclude,NOT_INSIDER_CONDUCT,
+https://acdatacollective.org/work/profiting-from-war-mysterious-bets-on-polymarket/,A07-d1,include,INC_PATTERN,a-acdc-iran-strike-2025-06-0xoracle;a-acdc-iran-strike-2025-06-skoobidoobnj
+https://acdatacollective.org/wp-content/uploads/2026/10/Gambling-on-Democracy-Briefing-3_Insider-Information-in-Election-Prediction-Markets.pdf,A07-d1,include,INC_PATTERN,a-acdc-ky04-poll-wallet-a;a-acdc-ky04-poll-wallet-b;a-acdc-kalshi-maine-senate-dropout-2026-07;A-AGG11
+https://acdatacollective.org/wp-content/uploads/2026/11/Gambling-on-Democracy-Briefing-4_A-Midterms-Update-and-the-Global-Picture.pdf,A07-d1,include,INC_PATTERN,a-kalshi-fake-pollster-trades-2026;a-portugal-presidential-2026-surge;a-acdc-dublin-byelection-wash-2026-05;a-ethiopia-presidential-wash-2026
+https://acdatacollective.org/wp-content/uploads/2026/11/Gambling-on-Democracy-Briefing-4_A-Midterms-Update-and-the-Global-Picture.pdf#la-mayor,A07-d1,exclude,NOT_INSIDER_CONDUCT,(Kalshi LA mayoral runoff odds support)
+https://acdatacollective.org/wp-content/uploads/2026/11/ACDC_Gambling-on-Democracy-Brief-5_After-the-Midterms.pdf,A07-d1,exclude,KNOWN_V1_NO_NEW_INFO,(NYT unreleased-polling insider = v1 nyt-siena-polls-2026)
+https://decrypt.co/365276/french-weather-agency-alerts-police-to-sensor-interference-after-35k-polymarket-payouts,A07-d1,include,INC_MANIPULATION,a-paris-cdg-sensor-2026-04-06;a-paris-cdg-sensor-2026-04-15
+https://cointelegraph.com/news/suspicion-rises-after-polymarket-traders-win-37k-on-paris-weather-data-glitch,A07-d1,include,INC_MANIPULATION,a-paris-cdg-sensor-2026-04-06
+https://cointelegraph.com/news/bubblemaps-polymarket-cluster-win-military-bets,A01,exclude,KNOWN_V1_NO_NEW_INFO,bubblemaps-military-cluster
+https://acdatacollective.org/wp-content/uploads/2026/08/ACDC-Classifying-Insider-Trading-Risk.pdf,A13,include,INC_ONCHAIN_TX,a-acdc-iran-strike-2025-06-0xoracle;a-acdc-iran-strike-2025-06-0xc0a
