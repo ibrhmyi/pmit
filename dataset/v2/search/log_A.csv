@@ -205,3 +205,17 @@ utc,query_id,source,query,n_hits,n_screened,n_included,n_excluded,notes
 2026-12-01T12:04:56Z,R04,reserve,ポリマーケット インサイダー,9,0,0,0,"reserve JA: KPMG (v1), Bloomberg $143M critique (v1 context), terms-of-service commentary; no new case"
 2026-12-01T12:04:56Z,R05,reserve,Polymarket içeriden bilgi bahis,19,1,0,1,reserve TR: English-language repeats; Maduro (v1); no new case
 2026-12-01T12:04:56Z,R06,reserve,Polymarket insider trading scommesse,18,2,0,2,"reserve IT: Venezuela, Iran strike, ceasefire (v1); no new case"
+2026-12-01T12:06:42Z,R07,reserve,"Polymarket insider bets ""hours before"" 2025",14,3,0,3,"reserve: Maduro, Biden pardons, Google, June-2025 strike longshots (v1 and A ACDC cases); no new case"
+2026-12-01T12:06:42Z,R08,reserve,"Polymarket insider bets ""minutes before""",19,1,0,1,"reserve: Iran strike Feb 2026, Maduro, Bubblemaps cluster (v1); no new case"
+2026-12-01T12:06:42Z,R09,reserve,Kalshi trader banned,21,2,0,2,"reserve: lifetime ban over SOTU attendance trades (v1 / KDA file), MrBeast editor and candidate (v1); FOS item of about 2026-09-04 on two banned traders not readable -> needs_page_read"
+2026-12-01T12:06:42Z,R10,reserve,prediction market insider cleared exonerated,19,1,0,1,reserve: no individual cleared; platform-level DOJ/CFTC closure (excluded at N27); Nobel probe (v1)
+2026-12-01T12:06:42Z,R11,reserve,Polymarket insider esports OR video game release bets,16,0,0,0,reserve: esports/video-game market listings and promotions only; no case
+2026-12-01T12:06:42Z,R12,reserve,Polymarket insider Billboard OR music chart bets,20,1,1,0,reserve: Spotify Wrapped 2025 (v1) - DeFi Rate read (curl) adds account-level profits -> new claim A-CL0053; halftime show (v1); no Billboard case
+2026-12-01T12:06:42Z,R13,reserve,"Polymarket insider ""Apple event"" OR WWDC bets",16,0,0,0,reserve: Apple employee prediction-market policy; WWDC market listings; no case
+2026-12-01T12:06:42Z,R14,reserve,Polymarket insider Nobel 2024,18,1,0,1,reserve: query year 2024 returned the 2025 Nobel Peace Prize probe (v1); no 2024 Nobel case
+2026-12-01T12:06:42Z,R15,reserve,Polymarket suspicious bets 2020 OR 2021 OR 2022,19,2,0,1,"reserve: nothing from 2020-2022; WSJ fake promotional bets (read, PAID_PROMO, not trading conduct); DL News 'outcomes gamed' (refused) -> needs_page_read"
+2026-12-01T12:06:42Z,R16,reserve,Polymarket insider announcement bets 2024,18,1,0,1,"reserve: 2024 election whales (v1), ZachXBT/Axiom, OpenAI, Google (v1); no 2024 announcement case"
+2026-12-01T12:06:42Z,R17,reserve,Myriad OR Limitless insider wallet,18,0,0,0,reserve: no Myriad or Limitless prediction-market insider report (token and unrelated company results only)
+2026-12-01T12:06:42Z,R18,reserve,prediction market admitted insider bets,18,0,0,0,"reserve: Israeli arrests (v1 Israel cases), Kalshi candidates (v1), legal commentary; no admitted-insider case"
+2026-12-01T12:06:42Z,R19,reserve,Polymarket whistleblower tip insider bets,18,1,0,1,reserve: no whistleblower-tip case; Polymarket military referrals to DOJ (v1 aggregate)
+2026-12-01T12:06:42Z,R20,reserve,prediction market insider trading research paper case study wallets,10,1,0,1,"reserve: Mitts-Ofir (v1), ACDC 152 wallets (A-AGG05), ECGI regulatory paper (no case)"
