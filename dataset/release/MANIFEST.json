@@ -34,8 +34,8 @@
   {
    "path": "README.md",
    "rows": null,
-   "bytes": 28234,
-   "sha256": "ef82d1a3af4bd41122a2add5b0b423939489f80a9e1033e3222cff9b28e87c88"
+   "bytes": 30896,
+   "sha256": "233510cc1e91c46b017460ba79b163187814d343683ff03e394438e889562bb0"
   },
   {
    "path": "benchmarks/README.md",
@@ -46,38 +46,38 @@
   {
    "path": "benchmarks/baselines.json",
    "rows": null,
-   "bytes": 586604,
-   "sha256": "8e52cceeeccdddc4bbd5961f5e60618bf54b2a6d2363f40bc43ba3ec0ce19778"
+   "bytes": 915384,
+   "sha256": "8fb93b0113c2857acb7930daae5111776ab04c1c2351c7b748a256270163b310"
   },
   {
    "path": "benchmarks/pmitc_bench.py",
    "rows": null,
-   "bytes": 35225,
-   "sha256": "14060b742a5c618e2379b1cc506f2dff000a8d085cf2f9d47ad58811ff7810a0"
+   "bytes": 36954,
+   "sha256": "85bd0555efc13d2d4504ad47276b97de629fe374dbaa78ec9d7bea4b22e4b0d1"
   },
   {
    "path": "benchmarks/seeds/episodes_seed193.parquet",
-   "rows": 33081,
-   "bytes": 2419148,
-   "sha256": "a0a338d7838112b3add699dcff9aa3ad7be4ba348a6b95cc1749bc67e0ba79e5"
+   "rows": 33065,
+   "bytes": 2486148,
+   "sha256": "78a82bda286e0622373b0b785544e712c4662144f86e42d54a4dcf32b478e0e9"
   },
   {
    "path": "benchmarks/seeds/episodes_seed194.parquet",
-   "rows": 33081,
-   "bytes": 2421253,
-   "sha256": "cc34d94928ab569e268fc7694d3a29c8b333db083c83e2b0814899415062b03d"
+   "rows": 33065,
+   "bytes": 2478528,
+   "sha256": "1aa2e202a4bc4ffe3715e81a3e3776286eaffdfefe3d6e1fc7377b365603afc7"
   },
   {
    "path": "benchmarks/seeds/episodes_seed195.parquet",
-   "rows": 33081,
-   "bytes": 2418789,
-   "sha256": "e4025f28e9dfe42bcf8abfaf99ec51bb66bc7aa4ee1634e4aa05ba2e2d824792"
+   "rows": 33065,
+   "bytes": 2487367,
+   "sha256": "b593e077f24685147e9196cc8f394d6b8554bdbfdd7c909a8184127b0b916251"
   },
   {
    "path": "benchmarks/seeds/episodes_seed196.parquet",
-   "rows": 33081,
-   "bytes": 2418018,
-   "sha256": "85dfcee75a39f96b984e383c03eb1a84afb8178b20cf2acf909d37e0d8e4848d"
+   "rows": 33065,
+   "bytes": 2482637,
+   "sha256": "1265ec29cce0abe56787bc90cdb5df5be307c2cc592f05ef89e0f714a76df251"
   },
   {
    "path": "benchmarks/splits.csv",
@@ -89,13 +89,13 @@
    "path": "data/cases.csv",
    "rows": 66,
    "bytes": 19847,
-   "sha256": "e863062185e376ee1dddc23b96ece76e56e6b5152326592a3d6954db8386482a"
+   "sha256": "2d7256ae4035c59dc921e8572f7c460b467bb5b6d0fc2419387f93e5b9fc24f6"
   },
   {
    "path": "data/cases.parquet",
    "rows": 66,
-   "bytes": 26368,
-   "sha256": "e1d28480979d86b32d2a9e2d22fa0debf687c402350cd27a7ad3f364872e56dc"
+   "bytes": 26358,
+   "sha256": "ae146c9c45d122143af639843d73ac416949b04674b5eb012de98386ce82a61f"
   },
   {
    "path": "data/claim_positions.csv",
@@ -135,27 +135,27 @@
   },
   {
    "path": "data/contradictions.csv",
-   "rows": 5,
-   "bytes": 2038,
-   "sha256": "7d187229e0c1993194858d94497a57ab9868fab1ba0faf2a8984d6aa3875f7d8"
+   "rows": 17,
+   "bytes": 10987,
+   "sha256": "749ad65e8d5676749c6f21be9c52d8d993e1bb357b3ca6ab97e2c7f4a8337985"
   },
   {
    "path": "data/contradictions.parquet",
-   "rows": 5,
-   "bytes": 8861,
-   "sha256": "185996c08c9bc4e9a1479012496a9a59b0e5098cb32f2355a5107d0c7d4786cb"
+   "rows": 17,
+   "bytes": 11516,
+   "sha256": "14560074deff1ecfadb065e96a1a2dac8cd6781ed73affed7c6fefe93a41adc1"
   },
   {
    "path": "data/controls.csv",
-   "rows": 56411,
-   "bytes": 18160686,
-   "sha256": "9d5c11e6816ba3dd3cc01623f771c808c7cf99e51e40d8f6d209731f048517d1"
+   "rows": 56355,
+   "bytes": 18142696,
+   "sha256": "549f1ec45c9266926c6fbbb860fa335945bde475fe0a259c3b92b80772af1c54"
   },
   {
    "path": "data/controls.parquet",
-   "rows": 56411,
-   "bytes": 608324,
-   "sha256": "eeed7168b9740ed24ea6fa353095944369b2e2031adde8776d873ebcfd1f78d8"
+   "rows": 56355,
+   "bytes": 608809,
+   "sha256": "f720009e4a935cb4eaa30dee78b12082ffee5719a767c194f9c740fa8c9450df"
   },
   {
    "path": "data/edges.csv",
@@ -171,15 +171,15 @@
   },
   {
    "path": "data/episodes.csv",
-   "rows": 60175,
-   "bytes": 46389996,
-   "sha256": "2cdb9af10dc1903d474f93dbf811dc426722d9fb7d1d8e302a8a8a6ac4fbb512"
+   "rows": 60115,
+   "bytes": 46944620,
+   "sha256": "f4492c14d927317dd60716dc8467746653499530968479a6d9294487216ea232"
   },
   {
    "path": "data/episodes.parquet",
-   "rows": 60175,
-   "bytes": 3586353,
-   "sha256": "a9ac49835a81ec0e9d8f032d026e2f77847c370ef63ab7d7eb9a829a3e0043c6"
+   "rows": 60115,
+   "bytes": 3687884,
+   "sha256": "7f8adcf4049ba9aa9533ed5f63bfebbf8c02a6575fe35c231f1255caf3d93704"
   },
   {
    "path": "data/fills_part001_case_hf_polymarket_v1.parquet",
@@ -243,63 +243,63 @@
   },
   {
    "path": "data/hard_negatives.csv",
-   "rows": 11631,
-   "bytes": 3574549,
-   "sha256": "371409126f21f559be327414fac88455f3d03a318a815c587de038b927d925c3"
+   "rows": 11675,
+   "bytes": 3588108,
+   "sha256": "a48785b39ecbaffc3a712502535538bbce02c8daf8a9e5f85c5437c814393d67"
   },
   {
    "path": "data/hard_negatives.parquet",
-   "rows": 11631,
-   "bytes": 374698,
-   "sha256": "de1dcdd0d7dbb006a1bf7b3a46f680bb185c020ea02e67a95ef2775e39e037d9"
+   "rows": 11675,
+   "bytes": 374972,
+   "sha256": "f884099d629cad1ea05514a4159985f3644a974e052977f996bca12d2094cc88"
   },
   {
    "path": "data/market_minutes.parquet",
-   "rows": 1823465,
-   "bytes": 33505049,
-   "sha256": "08e7bb2e8842bbd6b94658cea3e42e4d3235a5edb1217b4191e322913c4138de"
+   "rows": 1851027,
+   "bytes": 33761330,
+   "sha256": "f2a66ffdf588f13cd564de2285a2aaf0163a371cb1a3e926d079d2ed36dca9cd"
   },
   {
    "path": "data/markets.csv",
    "rows": 1107,
-   "bytes": 884673,
-   "sha256": "a6184df936c9fdf60ee0a53e09dbac4def291ab1c4360da532fe8a381a314703"
+   "bytes": 892396,
+   "sha256": "cc2021b24e6ad313db9c3e4d82fcbb353b66499f24ba067f32551b229cab9653"
   },
   {
    "path": "data/markets.parquet",
    "rows": 1107,
-   "bytes": 189740,
-   "sha256": "2c343bb745420fe89e2619e029bad9423d86d1a1b6d1538b3422fcf56b35cd09"
+   "bytes": 191282,
+   "sha256": "c6eb95e13cee35cc38a8174b338458896af9817d921c06ab09a3dba78eb53d6d"
   },
   {
    "path": "data/placebo_markets.csv",
    "rows": 4440,
-   "bytes": 2516050,
-   "sha256": "f2aff3490ffebee562c1e754106e03a4f7f52fa65195725a463afb1efaa20be4"
+   "bytes": 2516390,
+   "sha256": "9aa9bde0592c4854c2ddd6a508dddc2144f3f75dc77f04054ee307de7991dc6f"
   },
   {
    "path": "data/placebo_markets.parquet",
    "rows": 4440,
-   "bytes": 731130,
-   "sha256": "8a4d37f574a3b0f99e9f1fc8d74bdb8ebc5f7b92ae0ca6a9e144355ebef1258f"
+   "bytes": 731289,
+   "sha256": "457f751b2e1a701cbf09203c12121da6869585c87df93b34bf0201b5e9609c6c"
   },
   {
    "path": "data/positions.parquet",
-   "rows": 15264694,
-   "bytes": 1599312405,
-   "sha256": "6759d8d869b0666b8f3647d200850675d31087d80f7d42ab61ca0bc8a9b6acb3"
+   "rows": 15323538,
+   "bytes": 1601369890,
+   "sha256": "8370ef405e6256c7674744dcfdab27791482db1abdc9eabfd5363d91d878f266"
   },
   {
    "path": "data/twin_markets.csv",
    "rows": 3333,
-   "bytes": 1706453,
-   "sha256": "15ec8a28cacfb1b4bcaf2fc2ebcb665065f3b316181b2fe14bfd603a60c183f0"
+   "bytes": 1706723,
+   "sha256": "e0e6b371219615d994f4bb6b6d4552e8491e4cb1a821a6449d0901c802dbb902"
   },
   {
    "path": "data/twin_markets.parquet",
    "rows": 3333,
-   "bytes": 512028,
-   "sha256": "e2116872f3b399955cdb0873282d8cba7dc8c571138ec6974ada5728953865cf"
+   "bytes": 512251,
+   "sha256": "93242b46b72dcc6f8b236fa3f3a3f63e8654dfa03bf232ada9d37c8e51763fed"
   },
   {
    "path": "data/wallets.csv",
@@ -316,20 +316,20 @@
   {
    "path": "data/weak_labels.parquet",
    "rows": 2651672,
-   "bytes": 129845851,
-   "sha256": "d33be4229b17289df1700a8168c6f7b304cfffc0fa115f939afd06e7eb884598"
+   "bytes": 129763470,
+   "sha256": "1888a0dfd4556225fd40015ff4e508ac480fea0766ecc313aa82f9f822e5a9c8"
   },
   {
    "path": "dataset-metadata.json",
    "rows": null,
-   "bytes": 207542,
-   "sha256": "5b5c4f89a39143c80484e8d6f84d82358a5d2cf7e3df7d4b9a4a3a59f39965d6"
+   "bytes": 212344,
+   "sha256": "499616021ad38191d58774ead6e702da656495d70f7e46b1c1edf862a1e7be47"
   },
   {
    "path": "docs/CHANGELOG.md",
    "rows": null,
-   "bytes": 20278,
-   "sha256": "b62a4b1a46c0ceb235870800c387376f0d7d5b50202df38a4240e2ca7345c260"
+   "bytes": 23899,
+   "sha256": "a02790eb2bd1c07343b3fc0429990e22095ea0cdccc19e81c174a51f55a6b9cc"
   },
   {
    "path": "docs/CITATION.cff",
@@ -340,8 +340,8 @@
   {
    "path": "docs/CODEBOOK.md",
    "rows": null,
-   "bytes": 48861,
-   "sha256": "ddb05af2238662f52374a1745662293436d1689ecdb4711efa33b2a9a39b9510"
+   "bytes": 49689,
+   "sha256": "8546e150b98d5b34147a0a3a8261d361b07c396aa2f10e12b112ff77dc1692ee"
   },
   {
    "path": "docs/DATASHEET.md",
@@ -382,8 +382,8 @@
   {
    "path": "docs/README.md",
    "rows": null,
-   "bytes": 26787,
-   "sha256": "d21ead0c02778027cd5ed644a9aac9667690660e770ed0da45745c654959bc5a"
+   "bytes": 29449,
+   "sha256": "c9584dde49643f083074449e64eb0e46e50445c95e04696abe8e182977d79d66"
   },
   {
    "path": "docs/REBUILD.md",
@@ -406,20 +406,20 @@
   {
    "path": "notebooks/01_quickstart.ipynb",
    "rows": null,
-   "bytes": 125036,
-   "sha256": "861256ba3a23dae53a8f3a2642dcbd9cd28cee5201743cccc3bcd8468039a758"
+   "bytes": 124008,
+   "sha256": "62995cf9e02ed01749acc49c4ee94595f2bba955bd151f7989cc66bc1c763eea"
   },
   {
    "path": "notebooks/02_case_study.ipynb",
    "rows": null,
    "bytes": 107507,
-   "sha256": "45b013c2e3dde43daf5150b370440552d9a1fd56884aea7b35983daac2932405"
+   "sha256": "5bad7b5bfeb99ed6f4f5d54246ade6a4ecab93b17636e8cfdc7b1a8ca7c8e686"
   },
   {
    "path": "notebooks/03_benchmarks.ipynb",
    "rows": null,
-   "bytes": 70688,
-   "sha256": "88ca5b41938a88750b2d49f521cc7741ba133f15e65878ed4da922acc59ea329"
+   "bytes": 70788,
+   "sha256": "83eb47040819174cc6bad696ce062ba84280181440ba567cde60587502996d9b"
   },
   {
    "path": "requirements.txt",

@@ -15,8 +15,8 @@ One row per case (underlying event). Derived from claims (build/build_cases.py) 
 | `case_id` | string (PK) |  |  | claims | meta | case key |
 | `title` | string |  |  | hand-written | meta | short title; no names of alleged traders |
 | `category` | string |  |  | hand-written | meta | topic category |
-| `platform` | string |  | polymarket, kalshi, both |  | meta | platforms in the case's claims, ';'-joined |
-| `family` | string |  |  |  | meta | families in the case's claims, ';'-joined (PROTOCOL 2) |
+| `platform` | string |  | polymarket, kalshi, multi |  | meta | platforms in the case's claims, ';'-joined (one separator since v1.5.0) |
+| `family` | string |  | informed_trading, public_data_leak, manipulation, negative_control, oracle_manipulation, pre_taped_leak, resolution_event, contested |  | meta | families in the case's claims, ';'-joined (PROTOCOL 2) |
 | `case_grade` | string |  | E1, E2, E3, E4, E5, E6 |  | label | strongest evidence grade among the case's claims |
 | `grades_present` | string |  |  |  | meta | all grades present, ';'-joined |
 | `investigation_outcome` | string |  | sanctioned, charged, cleared_official, cleared_analyst, disputed, under_investigation, unresolved |  | label | PROTOCOL A9.2 |
@@ -140,7 +140,9 @@ One row per (case, market). Ladders are full Gamma events (A6.5). Titles withhel
 | `t_news_precise_utc` | timestamp |  |  |  | label | exact news time (A10); equals t_news_utc where no exact time is sourced |
 | `t_news_precise_precision` | string |  | minute, quarter_hour, hour, window, day_fallback |  | meta | A10.1 |
 | `t_news_precise_source` | string |  |  |  | meta | URL of the event_times row; day_fallback; or rejected_outside_coarse_date (A18) |
-| `t_news_precise_verified` | string |  |  |  | meta | verified flag of the event_times row |
+| `t_news_precise_verified` | string |  | true, pending, superseded_A62, later_A62 |  | meta | verified flag of the event_times row; A62 (v1.5.0) per market: true (confirmed), superseded_A62 (an earlier verified time is the cut), later_A62 (verified time later; cut kept), pending |
+| `t_news_verification_id` | string |  |  |  | meta | A62: row of logs/event_time_verification.csv covering this market's cut; NULL if not covered |
+| `ever_traded` | bool |  |  |  | meta | v1.5.0: the market has at least one fill in the Polymarket-v1 tape or the Data API v2 rows of the release |
 | `title_withheld` | bool |  |  |  | meta | A12.6 |
 | `t_news_market_utc` | timestamp |  |  |  | label | A25: per-market exact cut (precise version): Gamma scheduled start, market deadline inside a coarse case date, or the case time |
 | `t_news_market_day_utc` | timestamp |  |  |  | label | A25: per-market day-level cut (day version) |
@@ -351,6 +353,7 @@ Per (wallet, market, token) episode of documented wallets and their matched cont
 | `account_age_days_at_first_buy` | float64 | days |  |  | pre | days from first Polymarket-v1 fill to first pre-news buy |
 | `n_prior_markets` | int64 |  |  |  | pre | distinct Polymarket-v1 markets before the first buy |
 | `prior_net_long_win_rate` | float64 |  |  |  | pre | win rate on earlier resolved net-long positions |
+| `prior_net_long_win_rate_excl_case` | float64 |  |  |  | pre | A63 (v1.5.0): prior_net_long_win_rate with every PMITC case market removed from the history; the T2 model input |
 | `case_share_of_lifetime_volume` | float64 |  |  |  | post | this market-token's raw Polymarket-v1 USDC / the wallet's lifetime raw Polymarket-v1 USDC (A43: same source, in [0, 1]; lifetime denominator is ex post) |
 | `first_price_usdc` | float64 |  |  |  | pre | first pre-news buy price |
 | `vwap_price_usdc` | float64 |  |  |  | pre | pre-news buy VWAP |
