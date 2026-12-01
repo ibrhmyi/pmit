@@ -135,3 +135,17 @@ https://biz.sbs.co.kr/amp/article/20000303107,R03,exclude,KNOWN_V1_NO_NEW_INFO,u
 https://finance.yahoo.com/news/polymarket-traders-400k-bet-maduros-210940728.html,R05,exclude,KNOWN_V1_NO_NEW_INFO,maduro-2026-01
 https://cryptonews.com/it/news/insider-su-polymarket-alcuni-trader-hanno-piazzato-enormi-scommesse-poco-prima-della-notizia-del-cessate-il-fuoco-in-iran/,R06,exclude,KNOWN_V1_NO_NEW_INFO,us-iran-ceasefire-2026-04-07
 https://sigma.world/it/news/i-trader-di-polymarket-incassano-profitti-in-mezzo-al-caos-in-venezuela/,R06,exclude,KNOWN_V1_NO_NEW_INFO,maduro-2026-01
+https://wjla.com/news/nation-world/a-big-polymarket-bet-on-maduro-capture-raises-questions-about-an-insider-trading-scheme-venezuela-trump-prediction-markets,R07,exclude,KNOWN_V1_NO_NEW_INFO,maduro-2026-01
+https://www.kucoin.com/news/flash/polymarket-users-profit-from-maduro-arrest-prediction-6-days-in-advance,R07,exclude,KNOWN_V1_NO_NEW_INFO,maduro-2026-01
+https://www.npr.org/2026/04/16/nx-s1-5786580/a-polymarket-trader-made-300-000-betting-on-bidens-pardons,R07,exclude,KNOWN_V1_NO_NEW_INFO,biden-pardons
+https://cryptoslate.com/another-shady-polymarket-account-turned-30k-into-400k-moments-before-the-us-captured-maduro/,R08,exclude,KNOWN_V1_NO_NEW_INFO,maduro-2026-01
+https://www.npr.org/2026/08/31/nx-s1-5950432/george-santos-kalshi-ban-prediction,R09,exclude,KNOWN_V1_NO_NEW_INFO,kalshi-sotu-attendance
+https://www.axios.com/2026/02/25/kalshi-insider-trading-suspension,R09,exclude,KNOWN_V1_NO_NEW_INFO,kalshi-mrbeast-2025
+https://www.gamblinginsider.com/news/114492/kalshi-closes-insider-trading-cases-cftc,R10,exclude,KNOWN_V1_NO_NEW_INFO,kalshi-candidate-own-race
+https://defirate.com/news/polymarket-celebrates-spotify-results/,R12,include,INC_EXISTING_NEW_INFO,spotify-wrapped-2025
+https://blockworks.co/news/polymarket-nobel-probe,R14,exclude,KNOWN_V1_NO_NEW_INFO,nobel-peace-2025
+https://decrypt.co/371756/1-9m-in-fake-bets-drove-polymarket-hype-wsj,R15,exclude,PAID_PROMO,
+https://dlnews.com/articles/people-culture/bettors-say-some-polymarket-prediction-outcomes-are-gamed/,R15,pending,,
+https://cointelegraph.com/news/polymarket-bets-zachxbt-insider-trading,R16,exclude,KNOWN_V1_NO_NEW_INFO,zachxbt-axiom-2026-02
+https://www.washingtonexaminer.com/?p=4696784,R19,exclude,KNOWN_V1_NO_NEW_INFO,polymarket-referrals-aggregate
+https://www.ecgi.global/sites/default/files/2026-08/different-markets.pdf,R20,exclude,OPINION_ONLY,
