@@ -1,4 +1,6 @@
-"""PMITC v1.4.0 benchmark tasks. v1.4.0: A55 headline T2 = alleged positions vs same-side controls only (T2s_vs_same, T2w_vs_same,
+"""PMITC v1.5.0 benchmark tasks. v1.5.0: A63 the T2 history input is prior_net_long_win_rate_excl_case (case markets
+removed; the old feature is an A57 column); A64 a fold is evaluable only with >= 5 positives and >= 5 control rows in the cases holding
+both classes (summary_a51 keeps the A51 ranges). v1.4.0: A55 headline T2 = alleged positions vs same-side controls only (T2s_vs_same, T2w_vs_same,
 T2open_vs_same; AUC, AP next to prevalence); A56 seed spread (seeds 192-196, precise); A57 shortcut report; A59 T3 only over all case markets.
 Earlier: v1.3.0 (PROTOCOL A15, A23, A26, A27, A29, A32, A33, A34, A35, A37, A44, A51, A52, A54).
 v1.3.0: A51 a fold is evaluable only with >= 5 positives of its label set in the test part; every fold is reported with n+, summaries use

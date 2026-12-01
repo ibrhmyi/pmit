@@ -1,6 +1,6 @@
 {
  "name": "PMITC",
- "version": "1.4.0",
+ "version": "1.5.0",
  "package": "release",
  "withheld_sources": [],
  "wallets_confirmed_only_by_withheld_sources": [],
@@ -40,8 +40,8 @@
   {
    "path": "benchmarks/README.md",
    "rows": null,
-   "bytes": 11248,
-   "sha256": "27d42648164b5570ac73dbdc0ea72fcfbd23c7299d0aff3689cc2eea3d47961b"
+   "bytes": 11887,
+   "sha256": "16fb1e2fea67c00ae062c6a57da89b9185a5bf4ecd955b9da2878ccc2fb124e9"
   },
   {
    "path": "benchmarks/baselines.json",
@@ -52,8 +52,8 @@
   {
    "path": "benchmarks/pmitc_bench.py",
    "rows": null,
-   "bytes": 36954,
-   "sha256": "85bd0555efc13d2d4504ad47276b97de629fe374dbaa78ec9d7bea4b22e4b0d1"
+   "bytes": 37223,
+   "sha256": "bcb6c1231f9bda107c9b9320ee5f21fe97aaaf2b4f5f340ff53d3045252dd1fc"
   },
   {
    "path": "benchmarks/seeds/episodes_seed193.parquet",
@@ -335,7 +335,7 @@
    "path": "docs/CITATION.cff",
    "rows": null,
    "bytes": 1237,
-   "sha256": "76eb0d8420c80491303638418bf1b3ad9678b9c88fc3e3e9299f6386d54ecdb2"
+   "sha256": "efd368ce7873302d2dba86e12d3089e474bdfa05d56fb729796da5d846045325"
   },
   {
    "path": "docs/CODEBOOK.md",
@@ -347,7 +347,7 @@
    "path": "docs/DATASHEET.md",
    "rows": null,
    "bytes": 5296,
-   "sha256": "737144a32e7f40a7db48a901dcc2547dd7607a47836a678a03f9b22ea0e0b4a3"
+   "sha256": "b61d8251b46c12200e5d22ffbce2d880178573b6edb5b06b6b283b77b33caba4"
   },
   {
    "path": "docs/DATA_PROTECTION.md",
@@ -376,8 +376,8 @@
   {
    "path": "docs/PROTOCOL.md",
    "rows": null,
-   "bytes": 91415,
-   "sha256": "c816f3a6602af69abfc6a3782c3c2049bd2f32d0b2d1af22958926468fbe31c2"
+   "bytes": 100286,
+   "sha256": "d606b90cbf9618195ad61ffa0420cc846881eec601afa9ea1b8c65a2e1992cb9"
   },
   {
    "path": "docs/README.md",
@@ -400,8 +400,8 @@
   {
    "path": "docs/cases_timeline.png",
    "rows": null,
-   "bytes": 128970,
-   "sha256": "53e84e1e29c3b893311796a55dd10d67ab3be8a24db927c2e5ee82b0953f0e87"
+   "bytes": 129362,
+   "sha256": "21788b80a87cf0679b0e715917da2dfe88a3d1209bbd3dc16978f60ff2f9b3e4"
   },
   {
    "path": "notebooks/01_quickstart.ipynb",

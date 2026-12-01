@@ -1,6 +1,6 @@
-# PMITC v1.4.0 benchmark tasks
+# PMITC v1.5.0 benchmark tasks
 
-Rules: PROTOCOL A15, A23, A26, A27, A29, A32, A33, A34-A34.2, A35, A37, A44, A46, A51-A59. Run `python3 pmitc_bench.py` (writes `baselines.json`, seed 192; several hours with gradient-boosting tuning on 4 CPUs) or `python3 pmitc_bench.py --quick`; `notebooks/03_benchmarks.ipynb` shows the results.
+Rules: PROTOCOL A15, A23, A26, A27, A29, A32, A33, A34-A34.2, A35, A37, A44, A46, A51-A59, A63, A64. Run `python3 pmitc_bench.py` (writes `baselines.json`, seed 192; several hours with gradient-boosting tuning on 4 CPUs) or `python3 pmitc_bench.py --quick`; `notebooks/03_benchmarks.ipynb` shows the results.
 
 Labels are allegations by named sources. Positives are sparse and clustered: 74 of the 119 `label_broad` wallets come from two cases (52 Feb-28 2026 Iran strike, 22 KPMG), and 87 are cluster members linked by money flows. Every task therefore runs on three nested label sets (`label_strict` ⊆ `label_standard` ⊆ `label_broad`, A20) and every metric is reported per fold, per case and case-weighted. **Training and evaluation labels (A26):** every model is trained on `label_standard` (the main training label; `label_broad` for its own column) and scored on the label set of the column; `label_strict` is evaluation-only and is never used to fit or tune. In an evaluation on a smaller set, documented wallets outside the set are dropped from the test rows (neither positive nor negative). `label_strict` requires a buy before the market's precise news time; `wallets.strict_no_prenews` marks the wallets that meet the rest of the rule without one.
 
@@ -11,6 +11,10 @@ Labels are allegations by named sources. Positives are sparse and clustered: 74 
 **Economic view (A34-A34.2):** T1 candidates are directional pre-news positions (`is_directional_position`): sells of tokens never held are read as buys of the other token, and full sets are netted out. Episodes and controls follow the same rule.
 
 **Evaluable folds (A51):** a fold is evaluable for a label set only if its test part holds at least 5 positives of that set (alleged positions; for T3, case markets with an alleged position). Every fold is reported with its value, `n_test_positives` and `evaluable`; `loco_min`, `loco_max`, `n_loco_folds` (evaluable) and any mean use evaluable folds only (`n_loco_folds_all` counts all).
+
+**Evaluable folds from v1.5.0 (A64):** a fold is evaluable only if the test cases that hold both classes contain at least 5 positives and at least 5 control rows (after the A44 dedup). `summary` uses A64-evaluable folds; `summary_a51` keeps the A51 ranges; folds that fail A64 are listed with their values under `below_threshold_folds_a64`.
+
+**T2 history input from v1.5.0 (A63):** the T2 models use `prior_net_long_win_rate_excl_case` (the prior net-long win rate with every PMITC case market removed). The old `prior_net_long_win_rate` stays in `episodes` and is reported as the A57 column `with_old_prior_net_long_win_rate`.
 
 **No time split for the alleged-position tasks (A54):** the A15/A37 time split had no alleged positive in its test groups, so it is not computed for them; it is kept for the wallet-level secondary results and for T3/T3b over all matched case markets.
 

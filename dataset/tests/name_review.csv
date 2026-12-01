@@ -462,3 +462,6 @@ World Leader Out Edition No,wallets.notes,"institution, place, event or ordinary
 World Today News,claims.source_name,outlet or publication,allowed: not a person alleged in PMITC,run 7 (hand review),2026-11-26
 Yahoo Finance,claims.source_name,outlet or publication,allowed: not a person alleged in PMITC,run 7 (hand review),2026-11-26
 Young Thug,markets.question,"market subject: public figure, entity or phrase in a public Polymarket market title",allowed: not a person alleged in PMITC,run 7 (hand review),2026-11-26
+Talking Points Memo,contradictions.evidence,news outlet (source of an A62 verification time),allowed: not a person alleged in PMITC,run 14 (hand review),2026-12-01
+Truth Social,contradictions.evidence,social platform (source of an A62 verification time),allowed: not a person alleged in PMITC,run 14 (hand review),2026-12-01
+Vatican News,contradictions.evidence,news outlet (source of an A62 verification time),allowed: not a person alleged in PMITC,run 14 (hand review),2026-12-01

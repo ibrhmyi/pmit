@@ -137,3 +137,8 @@ P2, P3, P4, as listed in PROTOCOL.md.
 4. The four `later` groups (V07, V11, V15, V16) keep cuts that are earlier than the verified report. This is conservative; confirm that no move is wanted.
 5. Under A64 the headline T2 ranges rest on 2 folds (bubblemaps, zachxbt) for T2s_vs_same and T2w_vs_same.
 6. The wallet-age drift: freeze the Gamma profile look-ups (a dated snapshot) in v2.0?
+
+## Gates (2026-12-01)
+- `release`: 131 passed. `release_safe`: 129 passed, 2 skipped (Data API fill parts withheld by design). `upload/hf`: 131 passed.
+- `upload/kaggle` (flat copy) and `upload/zenodo/pmitc-v1.5.0.zip`: every file matches the MANIFEST SHA-256 (`upload_copies.py`, 0 mismatches). Nothing was uploaded.
+- Fixed during the gates: three outlet/platform names from the A62 contradictions rows were added to `tests/name_review.csv` (hand review: not persons); a `__pycache__` left by executing the benchmark notebook was removed; stale `1.4.0` strings in the MANIFEST, CITATION, DATASHEET, figure title, benchmark README and zip name were updated, and `release/docs/PROTOCOL.md` was synced with PROTOCOL.md (A61-A64).
