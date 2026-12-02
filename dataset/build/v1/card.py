@@ -18,7 +18,7 @@ lsc = {s: int(wallets[wallets[s]].case_id.nunique()) for s in ls}
 exact = markets.groupby("case_id").t_news_precise_precision.first()
 n_exact = int((exact != "day_fallback").sum())
 fmt = lambda x: "n/a" if x is None else f"{x:.3f}"
-VERSION, LAST_A = "1.5.1", "A65"
+VERSION, LAST_A = "2.0.0", "A70"
 
 
 HEAD = ["T1s", "T2s_vs_same", "T2w_vs_same", "T2open_vs_same"]  # A55
@@ -161,7 +161,7 @@ for task in HEAD:
             head_rows.append(f"| {task} | {metric} | {model} | {cell(task, 'label_standard', model)} | {cell(task, 'label_standard', model, key='summary_a51')} | "
                              f"{a57_cell(task, 'label_standard', model, 'prior_net_long_win_rate_excl_case')} | "
                              f"{a57_cell(task, 'label_standard', model, 'old_prior_net_long_win_rate', kind='with') if task != 'T1s' else '= headline (not an input)'} | "
-                             f"{a57_cell(task, 'label_standard', model, 'share_on_this_ladder_market')} | {ap} | {cell(task, 'label_strict', model)} | {cell(task, 'label_broad', model)} |")
+                             f"{a57_cell(task, 'label_standard', model, 'share_on_this_ladder_market')} | {a57_cell(task, 'label_standard', model, 'ladder_rank')} | {ap} | {cell(task, 'label_strict', model)} | {cell(task, 'label_broad', model)} |")
 seed_rows = []
 for task in HEAD[1:] + ["T2s_same_side", "T2s"]:
     for model in ["logistic_regression", "gate1_rule", "account_age_heuristic"]:
@@ -179,6 +179,26 @@ yaml_cfg = []
 for t in TABLES:
     files = "data/fills_part*.parquet" if t == "fills" else f"data/{t}.parquet"
     yaml_cfg.append(f"- config_name: {t}\n  data_files: \"{files}\"" + ("\n  default: true" if t == "cases" else ""))
+# ---------------- v2.0 (A66-A70)
+sys.path.insert(0, os.path.join(D, "build", "v2"))
+import card_v2  # noqa: E402
+V2 = card_v2.sections(D, REL)
+_lb = wallets[wallets.label_broad].groupby("case_id").size().sort_values(ascending=False)
+TOP2 = int(_lb.head(2).sum())
+_nt = tw[tw.twin_id.isna()]
+NOTWIN = ", ".join(f"{k} {v}" for k, v in _nt.relaxation.value_counts().items())
+_mk_new = markets[markets.found_via == "v2_market_map"] if "found_via" in markets.columns else markets.iloc[0:0]
+_tape_end = pd.Timestamp("2026-04-28 11:00:40", tz="UTC")
+_post = _mk_new[(_mk_new.resolved_utc.fillna(_mk_new.deadline_utc) > _tape_end)] if len(_mk_new) else _mk_new
+A53GAP = int(_post.condition_id.isin(set(_nt.case_condition_id)).sum()) if len(_post) else 0
+_bp = B["precise"]["label_standard"]
+P2_ROWS = "\n".join(f"| {t}_restricted | {cell(t + '_restricted', 'label_standard', 'logistic_regression')} | {cell(t, 'label_standard', 'logistic_regression')} | {_bp[t + '_restricted'].get('a52', {}).get('kept', 'n/a')} of {_bp[t + '_restricted'].get('a52', {}).get('episodes_in_label_set', 'n/a')} |"
+                     for t in HEAD[1:] if t + "_restricted" in _bp)
+_T3P = B["precise"]["all_case_markets"]
+P3B = _T3P.get("P3_market_type_flag", {})
+P3_TXT = (f"T3 market-type check (A70 P3): the same procedure separates twins from placebo markets with logistic regression up to {fmt(P3B.get('twin_vs_placebo_lr_loco_max'))} "
+          f"(case vs twin up to {fmt(P3B.get('case_vs_twin_lr_loco_max'))}; case vs placebo {cell('T3', '', 'logistic_regression', res=_T3P['T3_case_vs_placebo_P3']) if 'T3_case_vs_placebo_P3' in _T3P else 'n/a'}); "
+          + ("**twin vs placebo reaches within 0.05 of case vs twin, so T3 largely measures market type, not informed flow.**" if P3B.get("flag") else "twin vs placebo stays more than 0.05 below case vs twin.")) if P3B else ""
 guide = "\n".join(f"| `{t}` | {n(t if t != 'fills' else 'fills_part'):,} | {TABLES[t]['desc']} |" for t in TABLES)
 grade = cases.case_grade.value_counts().sort_index().to_dict(); outc = cases.investigation_outcome.value_counts().to_dict()
 card = f"""---
@@ -198,7 +218,7 @@ PMITC is a source-traced register of **publicly documented, suspected** informed
 
 ![Cases on a timeline by evidence grade](docs/cases_timeline.png)
 
-> **Read first.** (1) Labels are allegations; only E1 is adjudicated, and E1 is mostly Kalshi discipline without public wallets. (2) Positives are few and clustered: {ls['label_strict']} wallets in `label_strict`, {ls['label_broad']} in `label_broad`, and two cases hold 74 of the {ls['label_broad']} broad positives. (3) The collection over-represents fresh wallets making large, cheap, well-timed bets on viral markets; do not estimate prevalence from it.
+> **Read first.** (1) Labels are allegations; only E1 is adjudicated, and E1 is mostly Kalshi discipline without public wallets. (2) Positives are few and clustered: {ls['label_strict']} wallets in `label_strict`, {ls['label_broad']} in `label_broad`, and two cases hold {TOP2} of the {ls['label_broad']} broad positives. (3) The collection over-represents fresh wallets making large, cheap, well-timed bets on viral markets; do not estimate prevalence from it.
 
 ## Quick start
 
@@ -246,8 +266,8 @@ Leave-one-group-out over connected case groups (A37) with at least 3 `label_stan
 
 **Headline tasks.** **T1s** ranks pre-news buyers within the size band of the market's positives (A27). **T2s_vs_same, T2w_vs_same, T2open_vs_same** (A55) compare alleged positions with *same-side* controls only (age-matched, win-rate-matched and open designs); other-side controls are excluded because their price separates them from alleged positions almost perfectly. The A57 columns repeat each `label_standard` cell without a shortcut feature, and with the old `prior_net_long_win_rate` in place of the A63 feature; `share_on_this_ladder_market` is not a model input of any task (it is 1 for every control by construction), and T1s uses neither feature.
 
-| Task | Metric | Model | label_standard (A64) | label_standard (A51) | without prior_net_long_win_rate_excl_case (A57) | with old prior_net_long_win_rate (A63) | without share_on_this_ladder_market (A57) | AP (prevalence), label_standard | label_strict (eval only) | label_broad |
-|---|---|---|---|---|---|---|---|---|---|---|
+| Task | Metric | Model | label_standard (A64) | label_standard (A51) | without prior_net_long_win_rate_excl_case (A57) | with old prior_net_long_win_rate (A63) | without share_on_this_ladder_market (A57) | without ladder_rank (A70 P3) | AP (prevalence), label_standard | label_strict (eval only) | label_broad |
+|---|---|---|---|---|---|---|---|---|---|---|---|
 {chr(10).join(head_rows)}
 
 n+ and n- per fold (alleged positives and control rows, or for T1s other candidates, in the fold's cases that hold both classes, which the case-weighted metric uses; A64 needs at least {MINP} of each):
@@ -265,15 +285,31 @@ n+ and n- per fold (alleged positives and control rows, or for T1s other candida
 |---|---|---|---|---|---|
 {chr(10).join(sec_rows)}
 
+**P2 (A70, secondary): headline tasks restricted to alleged episodes with at least one same-side control** (logistic regression, `label_standard`, A64 ranges):
+
+| Task | Restricted (A64) | Headline (A64) | Alleged episodes kept |
+|---|---|---|---|
+{P2_ROWS}
+
+{P3_TXT}
+
 T3 (case vs twin markets) is reported only over all matched case markets (A59): {T3A['n_case_markets']} case markets vs {T3A['n_comparison_markets']} twins, logistic regression {cell('T3', '', 'logistic_regression', res=T3A)}, time split {fmt(T3A['summary']['logistic_regression']['time_split'])}. T3b is dropped. Full per-fold results, the leakage lists and known shortcuts are in `benchmarks/README.md` and `benchmarks/baselines.json`.
 
 ## Coverage
 
 - Cases by grade: {", ".join(f"{k} {v}" for k, v in grade.items())}. Investigation outcome: {", ".join(f"{k} {v}" for k, v in outc.items())}.
 - Claims: {len(claims)} ({int((claims.verified == 'true').sum())} verified by reading the source page, {int((claims.verified == 'pending').sum())} pending).
-- Twin markets: {int(tw.twin_id.notna().sum()):,} for {TW_CM} case markets ({int((~markets.ever_traded).sum())} of {len(markets)} case-market rows never traded, `markets.ever_traded`; A46: chosen from the full Polymarket-v1 catalog with the A38 question-type and subject rules; plus A53: {len(TW53)} twins for {TW53.case_condition_id.nunique()} case markets after the tape end, categories from the Gamma tag map `data/gamma_tag_map.csv`, fills from the Data API; 141 case markets have no twins because they never traded: no fills and zero Gamma volume, 76 inside the tape period and 65 after it; A58 checked them against the dated snapshot); placebo markets: {int(pl.placebo_id.notna().sum()):,}.
+- Twin markets: {int(tw.twin_id.notna().sum()):,} for {TW_CM} case markets ({int((~markets.ever_traded).sum())} of {len(markets)} case-market rows never traded, `markets.ever_traded`; A46: chosen from the full Polymarket-v1 catalog with the A38 question-type and subject rules; plus A53: {len(TW53)} twins for {TW53.case_condition_id.nunique()} case markets after the tape end, categories from the Gamma tag map `data/gamma_tag_map.csv`, fills from the Data API; case-market rows without a twin, by reason: {NOTWIN}; A58 checked the zero-volume rows against the dated snapshot; v2.0 (note to A66): twins for the new case markets were selected incrementally with every v1 twin kept, 9 v1 twins that are now case markets were removed, and {A53GAP} post-tape new case-market rows have no twin because the dated Gamma closed-events snapshot A53 needs was not available); placebo markets: {int(pl.placebo_id.notna().sum()):,}.
 - Claim timing (A42, A49): {len(ea)} claims were published before their alleged market resolved (`ex_ante`); the alleged side won in {int((eaw.alleged_side_won == True).sum())} of {len(eaw)}. Only {len(ea_full)} of them are dated a full day before the resolution ({int((ea_full.alleged_side_won == True).sum())} won); the others are dated on the resolution day (`claim_day_contains_resolution`). The March 31 ceasefire flag (CL0031) is the clearest ex-ante claim, and its market resolved No.
-- Trades: Polymarket-v1 (Hugging Face, 746 M fills to 2026-04-28) and the Polymarket Data API v2 after that. Kalshi trades and accounts are not public here.
+- Trades: Polymarket-v1 (Hugging Face, 746 M fills to 2026-04-28) and the Polymarket Data API v2 after that. Kalshi: public market-level trades only (`kalshi_market_minutes`), no accounts or trader identifiers (A68).
+
+{V2["coverage"]}
+
+{V2["sources"]}
+
+{V2["venues"]}
+
+{V2["conduct"]}
 
 ## Limitations
 
@@ -288,6 +324,10 @@ T3 (case vs twin markets) is reported only over all matched case markets (A59): 
 - Under A51 (v1.4.0) a fold counted with at least {MINP} positives whatever its number of controls; in T2s_vs_same and T2w_vs_same the {" and ".join(f"`{g}`" for g in _SMALL)} folds hold only {", ".join(str(_NC_S.get(g, 0)) for g in _SMALL)} same-side controls. A64 (v1.5.0) drops such folds from the ranges; their values are still listed (`below_threshold_folds_a64`).
 - Positions are economic and net of full sets (A34-A34.2): a SELL of a token the wallet did not hold is read as a BUY of the other token, and a held Yes + No pair counts as no direction. The raw fills are unchanged and the raw view stays comparable (`raw_view_prenews_buy`, `econ_inferred_buy_usdc_pre`). Merges cannot be inferred from fills, so some full sets come from buys of both tokens. In this view {n_std_dir} of {ls['label_standard']} `label_standard` wallets have a directional pre-news position in their case. The share of directional pre-news positions that exist only in the economic view is {ec('case')} in case markets, {ec('twin')} in twins and {ec('placebo')} in placebos (precise cut; the same for non-market-makers): the re-reading is market mechanics, not a case-market signal.
 - `is_market_maker` is a reporting flag with a simple rule (both tokens traded in most active minutes); it also flags some large one-way buyers (see the run-11 report).
+
+{V2["placeholders"]}
+
+{V2["limits"]}
 
 ## Ethics, data protection and removal
 
