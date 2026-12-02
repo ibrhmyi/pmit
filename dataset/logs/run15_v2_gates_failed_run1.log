@@ -1,0 +1,182 @@
+..................................F..............................F...... [ 48%]
+...F....................FF..........F................F.................F [ 97%]
+F...                                                                     [100%]
+=================================== FAILURES ===================================
+__________ test_allowed_values_and_no_empty_strings[claim_positions] ___________
+
+t = 'claim_positions'
+
+    @pytest.mark.parametrize("t", SINGLE)
+    def test_allowed_values_and_no_empty_strings(t):
+        """Checked column by column in DuckDB (positions has ~18 M rows; pandas would not fit the memory limit)."""
+        src = f"read_parquet('{files_of(t)[0]}')"
+        for c in TABLES[t]["cols"]:
+            if c["dtype"] != "string":
+                continue
+            n = c["name"]
+            assert duckdb.sql(f"SELECT count(*) FROM {src} WHERE {n} = ''").fetchall()[0][0] == 0, (t, n, "empty string instead of NULL")
+            # v1.5.0: cases.platform and cases.family join the gate (';'-joined tokens); v1.5.1 (A65): claims.platform joins too;
+            # claims.family keeps its source text (claims are not edited)
+            if c["allowed"] and not (t != "cases" and n == "family") and not (t not in ("cases", "claims") and n == "platform"):
+                vals = [r[0] for r in duckdb.sql(f"SELECT DISTINCT {n} FROM {src} WHERE {n} IS NOT NULL").fetchall()]
+                vals = {tok for v in vals for tok in (v.split(";") if n in ("label_family", "platform", "family") else [v])}
+                bad = vals - set(c["allowed"].split(";"))
+>               assert not bad, (t, n, bad)
+E               AssertionError: ('claim_positions', 'mapping_basis', {'v2_claim_text_acdc_fig11_fordow_market', 'v2_claim_text_arbitrum_airdrop_by_mar...o_10_odds_on_us_strike', 'v2_claim_text_bet_on_fordow_destruction', 'v2_claim_text_bet_on_us_strike_on_iran_sat', ...})
+E               assert not {'v2_claim_text_acdc_fig11_fordow_market', 'v2_claim_text_arbitrum_airdrop_by_march_31', 'v2_claim_text_axiom_accused_...to_10_odds_on_us_strike', 'v2_claim_text_bet_on_fordow_destruction', 'v2_claim_text_bet_on_us_strike_on_iran_sat', ...}
+
+tests/test_release.py:64: AssertionError
+______________________ test_name_surname_pattern_reviewed ______________________
+
+    def test_name_surname_pattern_reviewed():
+        """Regex 'Name Surname' hits must all be in tests/name_review.csv (reviewed by hand: public figures, outlets, places)."""
+        rev = pd.read_csv(os.path.join(D, "tests", "name_review.csv"), dtype=str)
+        ok = set(rev.phrase)
+        pat = re.compile(r"\b[A-Z][a-z]+(?: [A-Z][a-z]+)+\b")
+        new = set()
+        for t, cols in FREE.items():
+            df = load(t)
+            for c in cols:
+                for v in df[c].dropna():
+                    new |= {m for m in pat.findall(v) if m not in ok}
+>       assert not new, sorted(new)
+E       AssertionError: ['Bilateral Meetings', 'Donald Trump', 'Next Youtube Video', 'Union Address', 'United States', 'United States Senate', ...]
+E       assert not {'Bilateral Meetings', 'Donald Trump', 'Next Youtube Video', 'Union Address', 'United States', 'United States Senate', ...}
+
+tests/test_release.py:187: AssertionError
+___________________ test_hard_negatives_are_never_positives ____________________
+
+    def test_hard_negatives_are_never_positives():
+        p = load("positions", ["hard_negative", "is_documented", "coordinated_rule_fired"])
+        assert not (p.hard_negative & (p.is_documented | p.coordinated_rule_fired)).any()
+>       w = load("wallets"); assert not (w.hard_negative & w.label_broad).any()
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       assert not np.True_
+E        +  where np.True_ = any()
+E        +    where any = (0      False\n1      False\n2      False\n3      False\n4      False\n       ...  \n303    False\n304     True\n305    False\n306    False\n307    False\nName: hard_negative, Length: 308, dtype: boolean & 0       True\n1      False\n2       True\n3       True\n4       True\n       ...  \n303    False\n304    False\n305     True\n306     True\n307     True\nName: label_broad, Length: 308, dtype: boolean).any
+E        +      where 0      False\n1      False\n2      False\n3      False\n4      False\n       ...  \n303    False\n304     True\n305    False\n306    False\n307    False\nName: hard_negative, Length: 308, dtype: boolean =                                          wallet  ...                                              notes\n0    0xee50a31...e6bd838cbcb50ced302bd0257cc3635289a3e0  ...            actor_case=iran-strike-2025-06-0xoracle\n\n[308 rows x 25 columns].hard_negative
+E        +      and   0       True\n1      False\n2       True\n3       True\n4       True\n       ...  \n303    False\n304    False\n305     True\n306     True\n307     True\nName: label_broad, Length: 308, dtype: boolean =                                          wallet  ...                                              notes\n0    0xee50a31...e6bd838cbcb50ced302bd0257cc3635289a3e0  ...            actor_case=iran-strike-2025-06-0xoracle\n\n[308 rows x 25 columns].label_broad
+
+tests/test_release.py:271: AssertionError
+_______________ test_numeric_columns_carry_units[kalshi_markets] _______________
+
+t = 'kalshi_markets'
+
+    @pytest.mark.parametrize("t", list(TABLES))
+    def test_numeric_columns_carry_units(t):
+        """A24: numeric amount, size, price, time or duration columns name their unit; counts start with n_."""
+        bad = [c["name"] for c in TABLES[t]["cols"] if c["dtype"] in ("int64", "float64") and not c["name"].startswith("n_") and not UNIT.search(c["name"])
+               and not c["name"].startswith(("f2_", "gate1_", "f5_"))]
+>       assert not bad, (t, bad)
+E       AssertionError: ('kalshi_markets', ['volume_contracts'])
+E       assert not ['volume_contracts']
+
+tests/test_release.py:305: AssertionError
+___________ test_numeric_columns_carry_units[kalshi_market_minutes] ____________
+
+t = 'kalshi_market_minutes'
+
+    @pytest.mark.parametrize("t", list(TABLES))
+    def test_numeric_columns_carry_units(t):
+        """A24: numeric amount, size, price, time or duration columns name their unit; counts start with n_."""
+        bad = [c["name"] for c in TABLES[t]["cols"] if c["dtype"] in ("int64", "float64") and not c["name"].startswith("n_") and not UNIT.search(c["name"])
+               and not c["name"].startswith(("f2_", "gate1_", "f5_"))]
+>       assert not bad, (t, bad)
+E       AssertionError: ('kalshi_market_minutes', ['volume_contracts', 'open_yes', 'high_yes', 'low_yes', 'close_yes', 'vwap_yes'])
+E       assert not ['volume_contracts', 'open_yes', 'high_yes', 'low_yes', 'close_yes', 'vwap_yes']
+
+tests/test_release.py:305: AssertionError
+__________________________ test_econ_view_consistent ___________________________
+
+    def test_econ_view_consistent():
+        """A34: econ columns equal the raw ones except on inferred legs, which are raw SELLs re-read as BUYs of the other token at 1 - p."""
+        q = f"read_parquet('{R}/fills_part*.parquet')"
+        bad = duckdb.sql(f"""SELECT count(*) FROM {q} WHERE (NOT econ_inferred AND NOT econ_partial AND (econ_side <> wallet_side OR econ_asset_id <> asset_id OR abs(econ_size_usdc - usdc) > 1e-6))
+                              OR (econ_partial AND (wallet_side <> 'SELL' OR econ_side <> 'SELL' OR econ_inferred OR NOT (econ_excess_shares > 0 AND econ_excess_shares < shares)
+                                  OR econ_excess_asset_id = asset_id OR abs(econ_excess_size_usdc - econ_excess_shares * (1 - price_usdc)) > 1e-6
+                                  OR abs(econ_size_usdc - (shares - econ_excess_shares) * price_usdc) > 1e-6))
+                              OR (econ_inferred AND (wallet_side <> 'SELL' OR econ_side <> 'BUY' OR econ_asset_id = asset_id
+                                  OR abs(econ_price_usdc - (1 - price_usdc)) > 1e-9 OR abs(econ_size_usdc - shares * (1 - price_usdc)) > 1e-6))""").fetchall()[0][0]
+        assert bad == 0
+        p = load("positions", ["buy_usdc_pre", "econ_inferred_buy_usdc_pre", "raw_view_prenews_buy"])
+        assert (p.econ_inferred_buy_usdc_pre <= p.buy_usdc_pre + 1e-6).all()
+>       assert p[~p.raw_view_prenews_buy].econ_inferred_buy_usdc_pre.gt(0).all()  # econ-only positions come from inferred legs
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       assert np.False_
+E        +  where np.False_ = all()
+E        +    where all = 2           True\n6           True\n7           True\n9           True\n13          True\n            ... \n16994645    True... True\n16994659    True\n16994662    True\n16994665    True\nName: econ_inferred_buy_usdc_pre, Length: 5971422, dtype: bool.all
+E        +      where 2           True\n6           True\n7           True\n9           True\n13          True\n            ... \n16994645    True... True\n16994659    True\n16994662    True\n16994665    True\nName: econ_inferred_buy_usdc_pre, Length: 5971422, dtype: bool = gt(0)
+E        +        where gt = 2           985.999998\n6           150.139999\n7            74.999998\n9           359.999998\n13            0.099999\n   ....820000\n16994662      1.999992\n16994665     25.000000\nName: econ_inferred_buy_usdc_pre, Length: 5971422, dtype: float64.gt
+E        +          where 2           985.999998\n6           150.139999\n7            74.999998\n9           359.999998\n13            0.099999\n   ....820000\n16994662      1.999992\n16994665     25.000000\nName: econ_inferred_buy_usdc_pre, Length: 5971422, dtype: float64 =           buy_usdc_pre  econ_inferred_buy_usdc_pre  raw_view_prenews_buy\n2           985.999998                  985.9...             False\n16994665     25.000000                   25.000000                 False\n\n[5971422 rows x 3 columns].econ_inferred_buy_usdc_pre
+
+tests/test_release.py:423: AssertionError
+_________ test_no_withheld_names_in_any_string_column[contradictions] __________
+
+t = 'contradictions'
+
+    @pytest.mark.parametrize("t", list(TABLES))
+    def test_no_withheld_names_in_any_string_column(t):
+        """A39: every string column of every table (categories, slugs, questions, notes; URLs, ids and addresses excluded) passes the name list."""
+        src = f"read_parquet('{R}/fills_part*.parquet')" if t == "fills" else f"read_parquet('{files_of(t)[0]}')"
+        hits = []
+        for c in TABLES[t]["cols"]:
+            if c["dtype"] != "string" or STRING_SKIP.search(c["name"]):
+                continue
+            for (v,) in duckdb.sql(f"SELECT DISTINCT {c['name']} FROM {src} WHERE {c['name']} IS NOT NULL").fetchall():
+                if any(hashlib.sha256(g.encode()).hexdigest() in NAMES for g in ngrams(v)):
+                    hits.append((c["name"], v[:60]))
+>       assert not hits, hits[:10]
+E       AssertionError: [('evidence_file', 'https://kalshi-public-docs.s3.amazonaws.com/regulatory/notic'), ('evidence_file', 'https://kalshi-public-docs.s3.amazonaws.com/regulatory/notic')]
+E       assert not [('evidence_file', 'https://kalshi-public-docs.s3.amazonaws.com/regulatory/notic'), ('evidence_file', 'https://kalshi-public-docs.s3.amazonaws.com/regulatory/notic')]
+
+tests/test_release.py:492: AssertionError
+______________________ test_a58_existing_twins_unchanged _______________________
+
+    def test_a58_existing_twins_unchanged():
+        """A58: the 2,791 twins of v1.3.0 are unchanged (logs/twins_v1.3.0.csv)."""
+        o = pd.read_csv(os.path.join(D, "logs", "twins_v1.3.0.csv"), dtype=str, keep_default_na=False)
+        t = load("twin_markets"); t = t[t.twin_id.notna()]
+        k = ["twin_id", "case_id", "case_condition_id", "twin_condition_id"]
+>       assert len(o) == 2791 and set(map(tuple, o[k].values)) <= set(map(tuple, t[k].astype(str).values))
+E       AssertionError: assert (2791 == 2791 and {('TW00001', ...ff4457'), ...} <= {('TW00001', ...ff4457'), ...}
+E        +  where 2791 = len(                    case_id  ...    category_source\n0     arbitrum-airdrop-2023  ...      polymarket_v1\n1     arbitrum...world-cup-2026-06  ...  gamma_tag_map_A53\n2790      world-cup-2026-06  ...  gamma_tag_map_A53\n\n[2791 rows x 25 columns])
+E         
+E         Extra items in the left set:
+E         ('TW00902', 'google-yis-2025', '0xe6579dbe57c1a39bb0c95f5c174c24a5d980acd86ebf1fd73bc18c11951f377b', '0x7196a064c43cdd26ec98d58f1dd2c0afe8f19c11c89f98a325b43961fc4af7b4')
+E         ('TW01872', 'super-bowl-halftime-2026', '0xdbc97663a9a7e9968cdbf0c472bffe7892a78afb2467dbf17d4efe77dd41c0c1', '0xc2ab085158dccb90eeb313d6b66a783cadf84d30076c1c4eaa34d264c10d86bb')
+E         ('TW01556', 'super-bowl-halftime-2026', '0x10d7c3d9bc010359670db65f20bbd85ee0f18daa4e99cfa64ac2529ad954f06b', '0xbc89027eccae3befe4494043e3edff907362fe3b98484ffec6720988f3726335')
+E         ('TW01712', 'super-b...
+E         
+E         ...Full output truncated (6 lines hidden), use '-vv' to show)
+
+tests/test_release.py:625: AssertionError
+____________________ test_a59_t3_only_over_all_case_markets ____________________
+
+    def test_a59_t3_only_over_all_case_markets():
+        """A59: no per-label-set T3, no T3b; T3 only over all matched case markets."""
+        B = _bench()
+        for v in ["precise", "day"]:
+            for s_ in B["label_sets"]:
+                assert "T3" not in B[v][s_] and "T3b" not in B[v][s_], (v, s_)
+>           assert set(B[v]["all_case_markets"]) == {"T3"}, v
+E           AssertionError: precise
+E           assert {'P3_market_t...s_placebo_P3'} == {'T3'}
+E             
+E             Extra items in the left set:
+E             'T3_twin_vs_placebo_P3'
+E             'P3_market_type_flag'
+E             'T3_case_vs_placebo_P3'
+E             Use -v to get more diff
+
+tests/test_release.py:634: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_release.py::test_allowed_values_and_no_empty_strings[claim_positions]
+FAILED tests/test_release.py::test_name_surname_pattern_reviewed - AssertionE...
+FAILED tests/test_release.py::test_hard_negatives_are_never_positives - asser...
+FAILED tests/test_release.py::test_numeric_columns_carry_units[kalshi_markets]
+FAILED tests/test_release.py::test_numeric_columns_carry_units[kalshi_market_minutes]
+FAILED tests/test_release.py::test_econ_view_consistent - assert np.False_
+FAILED tests/test_release.py::test_no_withheld_names_in_any_string_column[contradictions]
+FAILED tests/test_release.py::test_a58_existing_twins_unchanged - AssertionEr...
+FAILED tests/test_release.py::test_a59_t3_only_over_all_case_markets - Assert...
+9 failed, 139 passed in 43.88s
