@@ -2,7 +2,7 @@
 seed 192) and positions twice from identical inputs and compares: 0 row differences on keys and every float within
 |a - b| <= 1e-9 * max(1, |a|, |b|) (A56 reading). Writes logs/p4_determinism_v2.json; exit 1 on failure (blocks the release).
 Run 1 is the build's own output (out/v1/*.parquet); run 2 is rebuilt into a copy and compared, then run 1 is restored.
-Usage: python3 build/v2/p4_determinism.py <hf_pass_work_dir> <tmp_dir> [--skip-positions] [--designs precise/standard,day/open] [--dry-run]
+Usage: python3 build/v2/p4_determinism.py <hf_pass_work_dir> <tmp_dir> [--skip-positions] [--skip-weak-labels] [--designs precise/standard,day/open] [--dry-run]
   (--designs limits the check; --dry-run writes logs/p4_determinism_v2_dryrun.json)"""
 import json, os, shutil, subprocess, sys
 import duckdb, pandas as pd
@@ -79,7 +79,16 @@ if "--skip-positions" not in sys.argv:
     out["positions"] = cmp(os.path.join(SAVE, "positions.parquet"), os.path.join(V1, "positions.parquet"), "positions")
     shutil.copy(os.path.join(SAVE, "positions.parquet"), os.path.join(V1, "positions.parquet"))
     print("positions", out["positions"]["pass"], flush=True)
-out["pass"] = all(r["pass"] for x in out["designs"].values() for r in x.values()) and out.get("positions", {"pass": True})["pass"]
+if "--skip-weak-labels" not in sys.argv:  # A70 P4(d): weak_labels (pass output out/weak_labels.parquet) built twice
+    W0 = os.path.join(D, "out", "weak_labels.parquet")
+    shutil.copy(W0, os.path.join(SAVE, "weak_labels.parquet"))
+    subprocess.run([sys.executable, os.path.join(D, "build", "weak_labels.py"), WORK], check=True, stdout=subprocess.DEVNULL)
+    KEYS["weak_labels"] = ["address"]
+    out["weak_labels"] = cmp(os.path.join(SAVE, "weak_labels.parquet"), W0, "weak_labels")
+    out["weak_labels"]["bytes_identical"] = open(os.path.join(SAVE, "weak_labels.parquet"), "rb").read() == open(W0, "rb").read()
+    shutil.copy(os.path.join(SAVE, "weak_labels.parquet"), W0)
+    print("weak_labels", out["weak_labels"]["pass"], flush=True)
+out["pass"] = all(r["pass"] for x in out["designs"].values() for r in x.values()) and out.get("positions", {"pass": True})["pass"] and out.get("weak_labels", {"pass": True})["pass"]
 json.dump(out, open(os.path.join(D, "logs", "p4_determinism_v2_dryrun.json" if "--dry-run" in sys.argv else "p4_determinism_v2.json"), "w"), indent=1, default=str)
 print("P4 determinism", "PASS" if out["pass"] else "FAIL")
 sys.exit(0 if out["pass"] else 1)

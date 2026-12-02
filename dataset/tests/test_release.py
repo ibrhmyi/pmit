@@ -94,6 +94,37 @@ def test_foreign_keys():
     lk = load("claim_wallet_links"); assert set(lk.claim_id) <= set(load("claims").claim_id) and set(zip(lk.wallet, lk.case_id)) <= wk
     assert set(load("cases").case_id) == cases and set(mk.case_id) <= cases
     assert set(load("contradictions").claim_id) <= set(load("claims").claim_id)
+    if "kalshi_markets" in TABLES:  # v2.0 (A66, A68)
+        km = load("kalshi_markets"); assert set(km.case_id) <= cases
+        kmm = load("kalshi_market_minutes"); assert set(zip(kmm.case_id, kmm.ticker)) <= set(zip(km.case_id, km.ticker))
+        ag = load("aggregate_disclosures"); assert set(ag.related_case_id.dropna()) <= cases
+        cs = load("cases"); assert set(cs.split_from_case_id.dropna()) <= cases
+
+
+def test_v2_kalshi_market_level_only():
+    """A68: no trader or account identifier column in the Kalshi tables; Yes prices in [0, 1]; Kalshi markets never in wallet-level tables."""
+    if "kalshi_markets" not in TABLES:
+        pytest.skip("v1 schema")
+    bad = re.compile(r"(trader|account|user|member|owner|customer|participant|counterparty|kyc|email|wallet)", re.I)
+    for t in ["kalshi_markets", "kalshi_market_minutes"]:
+        assert not [c["name"] for c in TABLES[t]["cols"] if bad.search(c["name"])], t
+    m = load("kalshi_market_minutes")
+    for c in ["open_yes", "high_yes", "low_yes", "close_yes", "vwap_yes"]:
+        assert m[c].dropna().between(0, 1).all(), c
+    tick = set(load("kalshi_markets").ticker)
+    assert not tick & set(load("markets").condition_id)
+
+
+def test_v2_labels_only_in_positive_cases():
+    """A66: only is_positive cases carry positive labels; non_positive_case wallets are never labels or controls."""
+    cs = load("cases")
+    if "is_positive" not in cs.columns:
+        pytest.skip("v1 schema")
+    nonpos = set(cs[cs.is_positive == False].case_id)  # noqa: E712
+    w = load("wallets")
+    assert not w[w.case_id.isin(nonpos) & (w.label_broad | w.label_standard | w.label_strict)].shape[0]
+    npw = set(w[w.polarity == "non_positive_case"].wallet)
+    assert not (set(load("controls").wallet) & npw)
 
 
 def test_every_wallet_in_fills_or_flagged():
@@ -125,7 +156,7 @@ NAMES = {x.strip() for x in open(os.path.join(D, "tests", "name_hashes.txt")) if
 def ngrams(v, k=3):
     w = re.findall(r"[a-z]+", v.lower())
     return {" ".join(w[i:i + n]) for n in range(1, k + 1) for i in range(len(w) - n + 1)}
-FREE = {"cases": ["title", "status_note"], "claims": ["subject", "claim_text", "source_name", "notes"], "wallets": ["handle", "notes", "source"],
+FREE = {"aggregate_disclosures": ["statement", "discloser_or_source", "notes"], "kalshi_markets": ["title"], "cases": ["title", "status_note", "charge_basis"], "claims": ["subject", "claim_text", "source_name", "notes"], "wallets": ["handle", "notes", "source"],
         "markets": ["question", "reason"], "contradictions": ["evidence", "claimed_value", "observed_value"], "edges": ["source"]}
 
 
