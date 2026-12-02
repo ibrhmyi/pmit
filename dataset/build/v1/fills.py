@@ -105,9 +105,24 @@ print("placebo", c.sql(f"SELECT count(*) FROM '{OUT}/fills_placebo.parquet'").fe
 # twin markets (A22): Polymarket-v1 pass over the twins only (layer B9 of build/hf_pass_v9.py)
 TW_API = f" UNION ALL SELECT * FROM read_parquet('{API}/t_*.parquet')" if glob.glob(os.path.join(API, "t_*.parquet")) else ""  # A53
 c.sql("SET threads=1; SET memory_limit='11GB'")  # run 14: 1 thread, 11 GB (OOM at 2 threads, 9 GB). A53: the twin sort with the Data API union needs less parallelism to fit the memory limit
-c.sql(f"""COPY (SELECT 'twin' market_set, {sel} FROM ({LEG.format(src="read_parquet('" + WORK + "/B9/*.parquet', union_by_name=true)")}{TW_API})
-          WHERE condition_id IN (SELECT v FROM tm) AND condition_id NOT IN (SELECT v FROM cm)
-          ORDER BY condition_id, ts, leg_id) TO '{OUT}/fills_twin.parquet' (FORMAT parquet, COMPRESSION zstd, ROW_GROUP_SIZE 500000)""")
+# v2.0: the twin set grew (A66 incremental twins) and the single sort ran out of memory; the COPY runs in 16 condition_id ranges (first hex
+# digit), each sorted the same way, and the ranges are appended in order, so the row order equals the single ORDER BY (row groups may differ)
+_parts = []
+for _h in "0123456789abcdef":
+    _pp = os.path.join(TMPD, f"fills_twin_{_h}.parquet"); _parts.append(_pp)
+    c.sql(f"""COPY (SELECT 'twin' market_set, {sel} FROM ({LEG.format(src="read_parquet('" + WORK + "/B9/*.parquet', union_by_name=true)")}{TW_API})
+              WHERE condition_id IN (SELECT v FROM tm) AND condition_id NOT IN (SELECT v FROM cm) AND starts_with(condition_id, '0x{_h}')
+              ORDER BY condition_id, ts, leg_id) TO '{_pp}' (FORMAT parquet, COMPRESSION zstd, ROW_GROUP_SIZE 500000)""")
+_w = None
+for _pp in _parts:
+    _pf = pq.ParquetFile(_pp)
+    for _b in _pf.iter_batches(batch_size=500_000):
+        _t = pa.Table.from_batches([_b])
+        if _w is None:
+            _w = pq.ParquetWriter(os.path.join(OUT, "fills_twin.parquet"), _t.schema, compression="zstd")
+        _w.write_table(_t, row_group_size=500_000)
+    os.remove(_pp)
+_w.close()
 print("twin", c.sql(f"SELECT count(*) FROM '{OUT}/fills_twin.parquet'").fetchall(), flush=True)
 # labelled wallets elsewhere: HF A legs (wallets in the pass list) + API wallet activity
 c.sql("SET threads=2; SET memory_limit='9GB'")
