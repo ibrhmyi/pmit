@@ -77,6 +77,8 @@ if SNAP:
     _s = pd.read_csv(SNAP, dtype=str, keep_default_na=False)
     PCD = dict(zip(_s.address, _s.created_at)); need_missing = [a for a in need if a not in PCD]
     print("A69 snapshot:", len(PCD), "addresses;", len(need_missing), "needed addresses not in it (treated as not_fetched)", flush=True)
+    if os.environ.get("PMITC_GAMMA_LIST_ONLY"):  # A69 step 1: write the addresses to fetch once (build/v2/gamma_snapshot.py --fetch), then stop
+        open(os.environ["PMITC_GAMMA_LIST_ONLY"], "a").write("".join(a + "\n" for a in need_missing)); sys.exit(0)
     PCD.update({a: "" for a in need_missing})
 todo = [a for a in need if a not in PCD]
 if todo:

@@ -33,7 +33,11 @@ CACHE = os.path.join(D, "logs", "gamma_raw", "profiles_created_run7.csv")
 cache = {r[0]: r[1] for r in csv.reader(open(CACHE))}; cache.pop("address", None)
 if os.environ.get("PMITC_GAMMA_SNAPSHOT"):  # A69: frozen snapshot only; missing addresses are not_fetched, never looked up
     _s = pd.read_csv(os.environ["PMITC_GAMMA_SNAPSHOT"], dtype=str, keep_default_na=False)
-    cache = dict(zip(_s.address, _s.created_at)); cache.update({a: "" for a in set(P.wallet) - set(cache)})
+    _miss = sorted(set(P.wallet) - set(_s.address))
+    if os.environ.get("PMITC_GAMMA_LIST_ONLY"):  # A69 step 1: list, then stop
+        open(os.environ["PMITC_GAMMA_LIST_ONLY"], "a").write("".join(a + "\n" for a in _miss)); sys.exit(0)
+    print("A69 snapshot:", len(_s), "addresses;", len(_miss), "needed addresses not in it (treated as not_fetched)", flush=True)
+    cache = dict(zip(_s.address, _s.created_at)); cache.update({a: "" for a in _miss})
 need = sorted(set(P.wallet) - set(cache))
 print("after pre-filter", len(P), "wallets", P.wallet.nunique(), "to look up", len(need), flush=True)
 

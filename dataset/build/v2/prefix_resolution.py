@@ -36,8 +36,10 @@ def parse(p):
 
 rows, res = [], []
 con = None if DRY else duckdb.connect()
+TS = "ts_unix"
 if con is not None:
     con.sql("SET memory_limit='4GB'; SET threads=2")
+    TS = "ts" if "ts" in [d[0] for d in con.sql(f"DESCRIBE SELECT * FROM read_parquet('{FG}')").fetchall()] else "ts_unix"  # build fills (ts) or release fills (ts_unix)
 for r in px.itertuples():
     pre, suf = parse(r.wallet)
     cids = sorted({c.lower() for c in mm[mm.actor_case_id == r.actor_case_id].condition_id if c} |
@@ -57,10 +59,10 @@ for r in px.itertuples():
         q = f"""SELECT DISTINCT f.wallet FROM read_parquet('{FG}') f WHERE f.condition_id IN ({','.join("'" + c + "'" for c in cids)})
                 AND starts_with(f.wallet, '0x{pre}') {f"AND ends_with(f.wallet, '{suf}')" if suf else ""}
                 {f"AND lower(f.outcome_label) = '{side.lower()}'" if side else ""}
-                {f"AND f.ts_unix >= epoch(TIMESTAMPTZ '{win0}')" if win0 else ""}
-                {f"AND f.ts_unix < epoch(TIMESTAMPTZ '{win1}')" if win1 else ""}"""
+                {f"AND f.{TS} >= epoch(TIMESTAMPTZ '{win0}')" if win0 else ""}
+                {f"AND f.{TS} < epoch(TIMESTAMPTZ '{win1}')" if win1 else ""}"""
         if not win1:  # A67: default window = market's first fill up to its precise cut
-            q += " AND f.ts_unix < coalesce((SELECT epoch(min(t)) FROM (VALUES " + ",".join(
+            q += " AND f.{TS} < coalesce((SELECT epoch(min(t)) FROM (VALUES " + ",".join(
                 f"('{c}', TIMESTAMPTZ '{cut[c]}')" for c in cids if cut.get(c)) + ") v(c, t) WHERE v.c = f.condition_id), 9e18)" if any(cut.get(c) for c in cids) else ""
         cand = [x[0] for x in con.sql(q).fetchall()]
         out["n_candidates"] = len(cand)

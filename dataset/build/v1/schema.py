@@ -16,8 +16,8 @@ def col(name, dtype, desc, unit="", allowed="", source="", leak="meta", pk=False
 TABLES = {}
 TABLES["cases"] = dict(desc="One row per case (underlying event). Derived from claims (build/build_cases.py) plus market and wallet counts.", cols=[
     col("case_id", S, "case key", pk=True, source="claims"), col("title", S, "short title; no names of alleged traders", source="hand-written"),
-    col("category", S, "topic category", source="hand-written"), col("platform", S, "platforms in the case's claims, ';'-joined (one separator since v1.5.0)", allowed="polymarket;kalshi;multi"),
-    col("family", S, "families in the case's claims, ';'-joined (PROTOCOL 2)", allowed="informed_trading;public_data_leak;manipulation;negative_control;oracle_manipulation;pre_taped_leak;resolution_event;contested"), col("case_grade", S, "strongest evidence grade among the case's claims", allowed=GR, leak="label"),
+    col("category", S, "topic category", source="hand-written"), col("platform", S, "platforms in the case's claims, ';'-joined (one separator since v1.5.0; v2 venue tokens, A66)", allowed="polymarket;kalshi;multi;betfair;betfair_exchange;uk_bookmakers;uk_bookmakers_and_exchanges"),
+    col("family", S, "families in the case's claims, ';'-joined (PROTOCOL 2; v2 families, A66)", allowed="informed_trading;public_data_leak;manipulation;negative_control;oracle_manipulation;pre_taped_leak;resolution_event;contested;wash_or_self_trading;outcome_control;reference_data_tampering;oracle_resolution;resolution_pressure;resolution_tampering"), col("case_grade", S, "strongest evidence grade among the case's claims", allowed=GR, leak="label"),
     col("grades_present", S, "all grades present, ';'-joined"), col("investigation_outcome", S, "PROTOCOL A9.2", allowed="sanctioned;charged;cleared_official;cleared_analyst;disputed;under_investigation;unresolved", leak="label"),
     col("event_occurred_utc", T, "A44: earliest documented occurrence of the event (= the case-level t_news_utc)", leak="label"),
     col("market_deadline_utc", T, "A44: deadline of the case's alleged market (claim_positions), the earliest if several; NULL without a mapped market"),
@@ -32,13 +32,23 @@ TABLES["cases"] = dict(desc="One row per case (underlying event). Derived from c
     col("benchmark_group_id", S, "A37: connected group of cases sharing a market or Gamma event (splits and folds assign whole groups)"),
     col("n_claims_ex_ante", I, "A42: claims made before their alleged market resolved", leak="label"),
     col("ex_ante_win_rate", FL, "A42: share of ex-ante claims whose alleged side won (NULL without ex-ante claims)", leak="post"),
-    col("status_note", S, "free note")])
+    col("status_note", S, "free note"),
+    col("actor_case_id", S, "A66: v2 actor_case (one alleged actor x information event x venue) this row is or enriches; NULL for v1 cases with no v2 actor_case"),
+    col("venue", S, "A66: venue of the actor_case (v1 cases without one: their single platform)", allowed="polymarket;kalshi;betfair;uk_bookmakers"),
+    col("venue_tier", S, "A66: venue tier", allowed="crypto_prediction_market;regulated_event_contract;betting_exchange"),
+    col("event_type", S, "A66: information-event type", allowed="award_leak;corporate_disclosure;crypto_project;entertainment;military_geopolitics;other;political_decision;political_election;sports_adjacent;weather_science"),
+    col("conduct_type", S, "A66: conduct as classified by the v2 merge (R1-R5), separate from charge_basis", allowed="insider_mnpi;manipulation;oracle_resolution;outcome_control;public_data_leak;resolution_tampering;unclear;wash_or_self_trading", leak="label"),
+    col("charge_basis", S, "A66: the regulator's, court's or exchange's own legal label, quoted where available (not a conduct finding)", leak="label"),
+    col("source_family", S, "A66: family of the case's primary source", allowed="exchange_disciplinary;investigative_press;onchain_analyst;regulator_prosecutor;watchdog_ngo"),
+    col("is_positive", B, "A66: only true cases can carry positive labels; false = non-positive register (cleared, wash/self trading, manipulation without MNPI or outcome control, undecided)", leak="label"),
+    col("split_from_case_id", S, "A66: for a v1_split_actor_case, the v1 case it was split from (the v1 row is kept)"),
+    col("v2_dedupe", S, "A66: existing_v1_actor_case, new_actor_case or v1_split_actor_case; NULL for v1 cases without a v2 actor_case", allowed="existing_v1_actor_case;new_actor_case;v1_split_actor_case")])
 TABLES["claims"] = dict(desc="One row per claim: one statement by one source at one time (PROTOCOL 2, 6). Claims are never edited; contradictions go to contradictions.", cols=[
-    col("claim_id", S, "CLnnnn, stable", pk=True), col("case_id", S, "case (FK cases)"), col("platform", S, "platforms named by the claim, ';'-joined (one separator since v1.5.1, A65)", allowed="polymarket;kalshi;multi"),
+    col("claim_id", S, "CLnnnn, stable", pk=True), col("case_id", S, "case (FK cases)"), col("platform", S, "platforms named by the claim, ';'-joined (one separator since v1.5.1, A65; v2 venue tokens, A66)", allowed="polymarket;kalshi;multi;betfair;betfair_exchange;uk_bookmakers;uk_bookmakers_and_exchanges"),
     col("family", S, "family (PROTOCOL 2)"), col("subject_type", S, "what the claim points at", allowed="address;handle;account;cluster;market;aggregate;notice"),
     col("subject", S, "subject as the source gives it (prefixes kept as prefixes); notice or release ID for official notices; never a personal name"),
     col("claim_text", S, "our paraphrase, under 30 words"), col("evidence_grade", S, "PROTOCOL 5 (A12.1 for employer findings)", allowed=GR, leak="label"),
-    col("stance", S, "PROTOCOL A9.1", allowed="alleges;disputes;clears;context"), col("verified", S, "A6.1: true = page text read and supports the claim", allowed="true;pending;false"),
+    col("stance", S, "PROTOCOL A9.1 (v2 adds confirms and neutral)", allowed="alleges;confirms;disputes;clears;context;neutral"), col("verified", S, "A6.1: true = page text read and supports the claim", allowed="true;pending;false"),
     col("run", I, "collection run that added the row (A6.2)"), col("amount_claimed_usd", FL, "amount the source states", unit="USD"),
     col("n_accounts_claimed", I, "accounts the source names"), col("event_date", S, "event date as written (A6.3)"), col("claim_date", S, "claim date as written (A6.3)"),
     col("source_class", S, "PROTOCOL 3", allowed="S1;S2;S3;S4;S5"), col("source_name", S, "outlet or author ('X via Y')"),
@@ -48,14 +58,16 @@ TABLES["claims"] = dict(desc="One row per claim: one statement by one source at 
     col("claim_timing", S, "A42: ex_ante if claim_date is before the earliest resolution of the claim's alleged markets (claim_positions), else ex_post; NULL without a mapped market", allowed="ex_ante;ex_post", leak="label"),
     col("claim_day_contains_resolution", B, "A49: the first resolution of the claim's alleged markets falls inside the claim's UTC day (a same-day 'ex_ante' claim may describe the event after the fact); NULL where claim_timing is NULL", leak="label"),
     col("alleged_side_won", B, "A42: the alleged side won in every mapped market (NULL without a mapped market or if one is unresolved)", leak="post"),
-    col("duplicate_of", S, "A44: claim this one repeats (same source and wallets); NULL otherwise")])
+    col("duplicate_of", S, "A44: claim this one repeats (same source and wallets); NULL otherwise"),
+    col("origin", S, "A66: v1 or v2_merge_<commit> (the frozen v2 metadata the row came from)"),
+    col("read_level", S, "A66: v2 claims: page, page_v1 or snippet (snippet = screening only, graded no higher than E6); NULL for v1 claims", allowed="page;page_v1;snippet")])
 TABLES["wallets"] = dict(desc="One row per (wallet, case) label. Labels are allegations by the named source, not findings.", cols=[
     col("wallet", S, "Polymarket proxy (or owner key) address, lower-case 0x + 40 hex", pk=True), col("case_id", S, "case (FK cases)", pk=True),
     col("handle", S, "public username or label as the source gives it"), col("role", S, "trader, owner_key, ..."),
     col("label_tier", S, "L2 official-case wallet, L3 analyst full address / resolved handle, L4 cluster member, L4_coordinated (A13 rule), A ambiguous, NC negative control, M manipulation"),
-    col("polarity", S, "label polarity", allowed="suspected;ambiguous;negative_control;manipulation;context;candidate", leak="label"),
+    col("polarity", S, "label polarity (A66: non_positive_case = wallet of an is_positive = false case; never a positive, never a control)", allowed="suspected;ambiguous;negative_control;manipulation;context;candidate;non_positive_case", leak="label"),
     col("trade_confirmed", B, "A12.5: >= 1 fill in a market of its case (from fills)", leak="label"),
-    col("label_family", S, "A19: manipulation for manipulation rows, else the family of the case's claims", allowed="informed_trading;public_data_leak;manipulation;negative_control;oracle_manipulation;pre_taped_leak;resolution_event;contested;multi_account", leak="label"),
+    col("label_family", S, "A19: manipulation for manipulation rows, else the family of the case's claims", allowed="informed_trading;public_data_leak;manipulation;negative_control;oracle_manipulation;pre_taped_leak;resolution_event;contested;wash_or_self_trading;outcome_control;reference_data_tampering;oracle_resolution;resolution_pressure;resolution_tampering;multi_account", leak="label"),
     col("is_documented", B, "polarity = suspected and trade_confirmed and label_family = informed_trading (default positive label, A19)", leak="label"),
     col("doc_grade", S, "strongest grade among the case's claims about accounts, addresses, handles or clusters (not aggregates or markets)", allowed=GR, leak="label"),
     col("wallet_grade", S, "A20: strongest grade among the claims that name this wallet (data/claim_wallet_links.csv); NULL = link_only", allowed=GR, leak="label"),
@@ -292,3 +304,26 @@ for _t, _m in RENAME.items():
     for _c in TABLES[_t]["cols"]:
         if _c["name"] in _m:
             _c["source_name"] = _c["name"]; _c["name"] = _m[_c["name"]]
+
+# ---------------- v2.0 tables (A66, A68)
+TABLES["aggregate_disclosures"] = dict(desc="A66: one row per aggregate statement (counts of investigations, referrals, screens, advisories); never a case and never a label.", cols=[
+    col("agg_id", S, "merged aggregate id (M-AGGnnn)", pk=True), col("source_agg_ids", S, "searcher ids merged into this row, ';'-joined"),
+    col("venue", S, "venue(s) as the source names them"), col("discloser_or_source", S, "who made the statement (organisation, via outlet)"),
+    col("disclosure_type", S, "kind of statement", allowed="aggregate_disclosure;platform_aggregate;screen_study;enforcement_advisory;regulator_speech;congressional_inquiry;regulator_research"),
+    col("statement", S, "paraphrase of the statement, no personal names"), col("metric_or_n", S, "the number or metric stated, as written"),
+    col("period", S, "period the statement covers, as written"), col("claim_date", S, "date of the statement as written"), col("url", S, "source URL"),
+    col("read_level", S, "page or snippet (snippet = screening only)", allowed="page;snippet"), col("read_via", S, "how the page was read"),
+    col("status", S, "read state", allowed="read;verified;pending_page_read"), col("related_case_id", S, "v1 case the statement relates to, if any"),
+    col("notes", S, "free notes")])
+TABLES["kalshi_markets"] = dict(desc="A68: one row per (case, Kalshi market) with public market metadata (no authentication, no trader identifiers); market-level tasks only, never wallet-level.", cols=[
+    col("case_id", S, "case (FK cases)", pk=True), col("ticker", S, "Kalshi market ticker", pk=True), col("series_ticker", S, "Kalshi series ticker"),
+    col("event_ticker", S, "Kalshi event ticker"), col("title", S, "market title (A39 name test applied)"), col("status", S, "market status at pull", allowed="finalized;closed;settled;active"),
+    col("open_time_utc", T, "market open time"), col("close_time_utc", T, "market close time", leak="post"), col("volume_contracts", FL, "lifetime volume", unit="contracts", leak="post"),
+    col("n_trades_pulled", I, "public trades pulled for the minute bars"), col("n_minute_bars", I, "rows in kalshi_market_minutes"),
+    col("api_endpoint", S, "public endpoint used"), col("notes", S, "free notes")])
+TABLES["kalshi_market_minutes"] = dict(desc="A68: one row per (case, Kalshi market, UTC minute) with at least one public trade: counts, volume and Yes-price bars. No trader identifiers exist in the source.", cols=[
+    col("case_id", S, "case (FK cases)", pk=True), col("ticker", S, "Kalshi market ticker", pk=True), col("minute_utc", T, "UTC minute (start)", pk=True),
+    col("series_ticker", S, "Kalshi series ticker"), col("n_trades", I, "public trades in the minute"), col("volume_contracts", FL, "contracts traded", unit="contracts"),
+    col("notional_usd", FL, "notional traded", unit="USD"), col("open_yes", FL, "first Yes price", unit="USD per contract (0-1)"), col("high_yes", FL, "highest Yes price", unit="USD per contract (0-1)"),
+    col("low_yes", FL, "lowest Yes price", unit="USD per contract (0-1)"), col("close_yes", FL, "last Yes price", unit="USD per contract (0-1)"),
+    col("vwap_yes", FL, "volume-weighted Yes price", unit="USD per contract (0-1)"), col("data_source", S, "public endpoint the bars were built from")])

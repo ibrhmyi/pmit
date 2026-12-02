@@ -21,12 +21,14 @@ D = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 IN = sys.argv[1]
 OUT = os.path.join(D, "out", "v2", "tables"); os.makedirs(OUT, exist_ok=True)
 rd = lambda p: pd.read_csv(p, dtype=str, keep_default_na=False)
+import io, subprocess
+v1 = lambda f: pd.read_csv(io.StringIO(subprocess.check_output(["git", "-C", os.path.dirname(D), "show", f"68f654c:dataset/data/{f}"], text=True)), dtype=str, keep_default_na=False)  # v1.5.1 tables
 NEW = ["actor_case_id", "venue", "venue_tier", "event_type", "conduct_type", "charge_basis", "source_family"]
 issues, rep = [], {}
 
 ac = rd(os.path.join(IN, "actor_cases.csv"))
 assert ac.actor_case_id.is_unique, "actor_case_id not unique"
-v1c = rd(os.path.join(D, "data", "cases.csv"))
+v1c = v1("cases.csv")
 v1_ids = set(v1c.case_id)
 
 # --- cases
@@ -73,17 +75,24 @@ rep["cases"] = dict(v1=len(v1c), existing_enriched=len(ex), new=int((nw.dedupe_v
                     v1_cases_without_actor_case=int((cases.actor_case_id == "").sum()))
 
 # --- claims
-v1cl = rd(os.path.join(D, "data", "claims.csv"))
+v1cl = v1("claims.csv")
 cl2 = rd(os.path.join(IN, "claims.csv"))
 assert cl2.claim_id.is_unique and not (set(cl2.claim_id) & set(v1cl.claim_id))
 is_dup = (cl2.v1_claim_id != "") | (cl2.dedupe == "duplicate")
 bad_v1 = sorted(set(cl2.v1_claim_id) - {""} - set(v1cl.claim_id))
 if bad_v1:
     issues.append(dict(table="claims", issue="v1_claim_id not in v1 claims", values=bad_v1))
-unk = sorted(set(cl2.actor_case_id) - set(case_of_actor))
+mm_ = rd(os.path.join(IN, "merge_match.csv"))
+agg_src = set(mm_[mm_.disposition.str.contains("AGGREGATE", case=False) | mm_.exclude_reason.str.contains("AGGREGATE", case=False)].source_case_id)
+orph = cl2[cl2.actor_case_id == ""]
+rep["claims_excluded_aggregate_only"] = [dict(claim_id=r.claim_id, source_case_id=r.source_case_id, aggregate_only=r.source_case_id in agg_src,
+                                              reason="AGGREGATE_ONLY: no actor_case; the statement is in aggregate_disclosures (owner decision 2026-12-02)") for r in orph.itertuples()]
+if len(orph[~orph.source_case_id.isin(agg_src)]):
+    issues.append(dict(table="claims", issue="claims with no actor_case that are not AGGREGATE_ONLY", values=list(orph[~orph.source_case_id.isin(agg_src)].claim_id)))
+unk = sorted(set(cl2.actor_case_id) - set(case_of_actor) - {""})
 if unk:
     issues.append(dict(table="claims", issue="actor_case_id not in actor_cases", values=unk))
-add = cl2[~is_dup].copy()
+add = cl2[~is_dup & (cl2.actor_case_id != "")].copy()
 add["case_id"] = add.actor_case_id.map(case_of_actor)
 add = a65.apply(add, os.path.join(D, "out", "v2", "a65_vocabulary_log_v2.csv"))
 add.to_csv(os.path.join(OUT, "claims_v2_appended.csv"), index=False)
@@ -101,7 +110,7 @@ w2 = w2.assign(actor_case_id=w2.actor_case_id.str.split(";")).explode("actor_cas
 w2["case_id"] = w2.actor_case_id.map(case_of_actor)
 w2["is_positive_case"] = w2.actor_case_id.map(ac.set_index("actor_case_id").is_positive)
 full = w2[w2.is_full].assign(wallet=lambda d: d.wallet.str.lower())
-v1w = rd(os.path.join(D, "data", "wallet_labels.csv"))
+v1w = v1("wallet_labels.csv")
 already = set(zip(v1w.address.str.lower(), v1w.case_id))
 full["in_v1_same_case"] = [(a, k) in already for a, k in zip(full.wallet, full.case_id)]
 full.to_csv(os.path.join(OUT, "wallets_v2_full.csv"), index=False)

@@ -48,6 +48,16 @@ mk["created"] = ts(mk.created_utc); mk["end"] = ts(mk.resolved_utc).fillna(ts(mk
 mk["vol"] = pd.to_numeric(mk.volume_hf_usdc.replace("", None), errors="coerce")
 mk = mk.sort_values(["case_id", "condition_id"]).reset_index(drop=True)
 rng = np.random.default_rng(SEED); used = set(); out = []; n = 0
+INC = os.environ.get("PMITC_INCREMENTAL") == "1"  # note to A66: keep existing rows (A46/A53/A58), select only for new (case, market) rows
+if INC:
+    OLD = pd.read_csv(os.path.join(D, "data", "twin_markets.csv"), dtype=str, keep_default_na=False)
+    conflict = OLD[OLD.twin_condition_id.str.lower().isin(case_cids)]
+    OLD = OLD[~OLD.twin_condition_id.str.lower().isin(case_cids)]
+    done = set(zip(OLD.case_id, OLD.case_condition_id.str.lower())) | set(zip(conflict.case_id, conflict.case_condition_id.str.lower()))
+    used = set(OLD.twin_condition_id) - {""}
+    n = max([int(x[2:]) for x in list(OLD.twin_id) + list(conflict.twin_id) if x] or [0])
+    mk = mk[[(a, b.lower()) not in done for a, b in zip(mk.case_id, mk.condition_id)]].reset_index(drop=True)
+    print("incremental: kept", len(OLD), "rows; removed (now case markets)", len(conflict), "; new case-market rows", len(mk))
 for r in mk.itertuples():
     base = dict(case_id=r.case_id, case_condition_id=r.condition_id)
     if r.condition_id not in ci.index or pd.isna(ci.loc[r.condition_id, "category_refined"]):
@@ -87,6 +97,12 @@ for r in mk.itertuples():
 T = pd.DataFrame(out)
 for col in [x for x in T.columns if x.endswith("_utc")]:
     T[col] = pd.to_datetime(T[col], utc=True).dt.strftime("%Y-%m-%dT%H:%M:%SZ")
+if INC:
+    T["category_source"] = np.where(T.get("twin_id", pd.Series(index=T.index)).notna(), "polymarket_v1", "")
+    for col in [x for x in T.columns if x not in OLD.columns]:
+        OLD[col] = ""
+    T = pd.concat([OLD, T.astype(object).where(T.notna(), "").astype(str)[[c for c in OLD.columns if c in T.columns]]], ignore_index=True)[OLD.columns]
+    conflict.to_csv(os.path.join(D, "logs", "v2_twins_removed_now_case.csv"), index=False)
 T.to_csv(os.path.join(D, "data", "twin_markets.csv"), index=False)
 m = T[T.twin_id.notna()]
 print("twins", len(m), "case markets matched", m.case_condition_id.nunique(), T.relaxation.value_counts().to_dict())

@@ -57,6 +57,16 @@ mk.loc[mk.in_hf != "True", "vol"] = pd.to_numeric(mk.volume_gamma.replace("", No
 mk = mk.sort_values(["case_id", "condition_id"]).reset_index(drop=True)
 rng = np.random.default_rng(SEED)
 used = set(); out = []; pid = 0
+INC = os.environ.get("PMITC_INCREMENTAL") == "1"  # note to A66: keep existing rows, select only for (case, market) rows without one
+if INC:
+    OLD = pd.read_csv(os.path.join(D, "data", "placebo_markets.csv"), dtype=str, keep_default_na=False)
+    conflict = OLD[OLD.placebo_condition_id.str.lower().isin(case_cids)]
+    OLD = OLD[~OLD.placebo_condition_id.str.lower().isin(case_cids)]
+    done = set(zip(OLD.case_id, OLD.case_condition_id.str.lower()))
+    used = set(OLD.placebo_condition_id) - {""}
+    pid = max([int(x[2:]) for x in OLD.placebo_id if x] or [0])
+    mk = mk[[(a, b.lower()) not in done for a, b in zip(mk.case_id, mk.condition_id)]].reset_index(drop=True)
+    print("incremental: kept", len(OLD), "rows; removed (now case markets)", len(conflict), "; new case-market rows", len(mk))
 for r in mk.itertuples():
     base = dict(case_id=r.case_id, case_condition_id=r.condition_id.lower(), case_volume=r.vol, case_volume_basis=r.volume_basis)
     if pd.isna(r.vol) or r.vol <= 0 or pd.isna(r.created) or pd.isna(r.end):
@@ -94,6 +104,11 @@ for r in mk.itertuples():
 P = pd.DataFrame(out)
 for col in [x for x in P.columns if x.endswith("_utc")]:
     P[col] = pd.to_datetime(P[col], utc=True).dt.strftime("%Y-%m-%dT%H:%M:%SZ")
+if INC:
+    for col in [x for x in P.columns if x not in OLD.columns]:
+        OLD[col] = ""
+    P = pd.concat([OLD, P.astype(object).where(P.notna(), "").astype(str)[[c for c in OLD.columns if c in P.columns]]], ignore_index=True)[OLD.columns]
+    conflict.to_csv(os.path.join(D, "logs", "v2_placebo_removed_now_case.csv"), index=False)
 P.to_csv(os.path.join(D, "data", "placebo_markets.csv"), index=False)
 m = P[P.placebo_id.notna()]
 print("case-market rows", len(mk), "matched rows", m.case_condition_id.nunique(), "placebos", len(m))
