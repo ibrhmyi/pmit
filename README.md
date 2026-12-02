@@ -47,7 +47,7 @@ Not used: Dome API (shut down April 2026); on-chain/Dune (no API key in this ses
 - Full logs: `log/process_log.md`; results: `data/results/comparison_summary.md`, `data/results/maduro_blind_validation.md`.
 
 ## v1 (2026-11-11): wallet-market suspicion screen + follow-on test
-Rules frozen first: `rules/frozen_v1.md` (git commit `f39e644`). Labels from public reporting: `data/labels/documented_wallets.csv`.
+Rules frozen first: `rules/frozen_v1.md` (git commit `3b8e8f4`). Labels from public reporting: `data/labels/documented_wallets.csv`.
 | Step | Script | Output |
 |---|---|---|
 | Fills (maker+taker) and wallet profiles | `src/v1_01_fetch.py trades` / `wallets` | `data/clean/v1_fills_*.csv`, `v1_wallet_stats.csv`, `v1_wallet_windows.csv` |
