@@ -31,6 +31,9 @@ P["first_fill_v1"] = P.wallet.map(first)
 P = P[P.first_fill_v1.isna() | (P.first_fill_v1 >= P.first_buy_ts - AGE)]
 CACHE = os.path.join(D, "logs", "gamma_raw", "profiles_created_run7.csv")
 cache = {r[0]: r[1] for r in csv.reader(open(CACHE))}; cache.pop("address", None)
+if os.environ.get("PMITC_GAMMA_SNAPSHOT"):  # A69: frozen snapshot only; missing addresses are not_fetched, never looked up
+    _s = pd.read_csv(os.environ["PMITC_GAMMA_SNAPSHOT"], dtype=str, keep_default_na=False)
+    cache = dict(zip(_s.address, _s.created_at)); cache.update({a: "" for a in set(P.wallet) - set(cache)})
 need = sorted(set(P.wallet) - set(cache))
 print("after pre-filter", len(P), "wallets", P.wallet.nunique(), "to look up", len(need), flush=True)
 

@@ -52,7 +52,7 @@ c.sql(f"""COPY (SELECT i.wallet address, i.n_markets, i.n_fills, round(i.buy_usd
           CASE WHEN a.orca THEN 'Orca' WHEN a.n_longshots > 0 THEN 'longshot_wallet' ELSE '' END acdc_class,
           coalesce(a.military_orca, false) acdc_military_orca, round(i.realised_pnl, 2) realised_pnl, i.inca_flag,
           'E6' evidence_grade, 'hf_polymarket_v1 to 2026-04-28' data_scope
-          FROM inca i LEFT JOIN acdc a USING (wallet)) TO '{OUT}/weak_labels.parquet' (FORMAT parquet, COMPRESSION zstd)""")
+          FROM inca i LEFT JOIN acdc a USING (wallet) ORDER BY i.wallet /* A70 P4(c): fixed row order */) TO '{OUT}/weak_labels.parquet' (FORMAT parquet, COMPRESSION zstd)""")
 
 ours = dict(longshot_bets=c.sql("SELECT count(*) FROM ls").fetchall()[0][0],
             wallets=c.sql("SELECT count(*) FROM acdc").fetchall()[0][0],

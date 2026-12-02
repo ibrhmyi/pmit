@@ -1,0 +1,72 @@
+{
+ "cases": {
+  "v1": 66,
+  "existing_enriched": 27,
+  "new": 26,
+  "split": 19,
+  "total": 111,
+  "positive_actor_cases": 56,
+  "non_positive_actor_cases": 16,
+  "v1_cases_without_actor_case": 39
+ },
+ "claims": {
+  "v1": 124,
+  "v2_input": 193,
+  "v2_duplicates_of_v1": 36,
+  "appended": 157,
+  "total": 281,
+  "platform_tokens": [
+   "betfair",
+   "betfair_exchange",
+   "kalshi",
+   "polymarket",
+   "uk_bookmakers",
+   "uk_bookmakers_and_exchanges"
+  ]
+ },
+ "wallets": {
+  "v2_rows": 61,
+  "full_rows_after_fk_split": 54,
+  "full_distinct": 54,
+  "full_new_wallet_case_pairs": 47,
+  "full_in_positive_cases": 44,
+  "full_in_non_positive_cases": 10,
+  "prefix_rows_after_fk_split": 7
+ },
+ "contradictions": {
+  "v2_appended": 20
+ },
+ "aggregate_disclosures": {
+  "rows": 37,
+  "by_venue": {
+   "polymarket": 8,
+   "Polymarket": 7,
+   "Kalshi": 6,
+   "multi": 3,
+   "kalshi": 3,
+   "hyperliquid;crypto_com;predictit": 3,
+   "kalshi;polymarket_us": 2,
+   "Kalshi;Polymarket": 1,
+   "Kalshi;Polymarket;Hyperliquid": 1,
+   "UK bookmakers/Betfair": 1,
+   "polymarket;kalshi": 1,
+   "kalshi;polymarket": 1
+  }
+ },
+ "optional_inputs": {
+  "market_map_v2.csv": true,
+  "claim_positions_v2.csv": true,
+  "event_times_v2.csv": true,
+  "kalshi_markets_v2.csv": true,
+  "kalshi_market_minutes_v2.parquet": true
+ },
+ "issues": [
+  {
+   "table": "claims",
+   "issue": "actor_case_id not in actor_cases",
+   "values": [
+    ""
+   ]
+  }
+ ]
+}

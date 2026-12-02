@@ -100,7 +100,7 @@ if MODE == "winrate_matched":  # A33: prior win-rate band, computed as episodes.
     for bkt in range(NB):
         c.sql(f"CREATE OR REPLACE TABLE qb AS SELECT * FROM q WHERE hash(wallet) % {NB} = {bkt}")
         c.sql(f"""CREATE OR REPLACE TABLE pm AS
-            WITH p AS (SELECT wallet, condition_id, asset_id, min(first_ts) fts, sum(buy_shares) bs, sum(sell_shares) ss
+            WITH p AS (SELECT wallet, condition_id, asset_id, min(first_ts) fts, sum(round(buy_shares, 9)::DECIMAL(38, 9))::DOUBLE bs, sum(round(sell_shares, 9)::DECIMAL(38, 9))::DOUBLE ss  /* A70 P4(a): exact, order-free */
                        FROM read_parquet('{WORK}/P/*.parquet') WHERE hash(wallet) % {NB} = {bkt} AND wallet IN (SELECT DISTINCT wallet FROM qb) GROUP BY 1, 2, 3),
                  r AS (SELECT asset_id, condition_id, min(outcome_label) ol, min(winning_outcome_label) wl, min(resolution_status) st  -- A50: deterministic
                        FROM '{OUT0}/hf_market_catalog.parquet' GROUP BY 1, 2)
@@ -205,7 +205,8 @@ F = c.sql("""
     sum(shares) FILTER (WHERE wallet_side='BUY' AND ts < t_news) pre_buy_shares,
     sum(shares) FILTER (WHERE wallet_side='SELL' AND ts < t_news) pre_sell_shares,
     max(ts) FILTER (WHERE wallet_side='BUY' AND ts < t_news) last_buy_ts,
-    regr_slope(usdc, price) FILTER (WHERE wallet_side='BUY' AND ts < t_news) size_price_slope,
+    CASE WHEN count(DISTINCT price) FILTER (WHERE wallet_side='BUY' AND ts < t_news) >= 2 AND var_pop(price) FILTER (WHERE wallet_side='BUY' AND ts < t_news) > 1e-12
+         THEN covar_pop(usdc, price) FILTER (WHERE wallet_side='BUY' AND ts < t_news) / var_pop(price) FILTER (WHERE wallet_side='BUY' AND ts < t_news) END size_price_slope,  -- A70 P4(b): OLS slope, NULL when ill-conditioned
     any_value(t_news) t_news, any_value(resolved_ts) resolved_ts,
     -- post
     sum(shares) FILTER (WHERE wallet_side='SELL' AND (resolved_ts IS NULL OR ts < resolved_ts)) sold_shares_before_resolution_post,
@@ -238,7 +239,7 @@ wl = c.sql(f"SELECT address wallet, first_fill_utc, n_markets lifetime_markets, 
 X = X.merge(wl, on="wallet", how="left")
 X["account_age_days_at_first_buy"] = (X["first_buy_ts_f"] - secs(X["first_fill_utc"])) / 86400
 c.execute("CREATE OR REPLACE TABLE case_cids(v VARCHAR)"); c.executemany("INSERT INTO case_cids VALUES (?)", [(x,) for x in sorted(set(mk.condition_id.str.lower()))])
-hist = c.sql(f"""WITH p AS (SELECT wallet, condition_id, asset_id, min(first_ts) fts, sum(buy_shares) bs, sum(sell_shares) ss
+hist = c.sql(f"""WITH p AS (SELECT wallet, condition_id, asset_id, min(first_ts) fts, sum(round(buy_shares, 9)::DECIMAL(38, 9))::DOUBLE bs, sum(round(sell_shares, 9)::DECIMAL(38, 9))::DOUBLE ss  /* A70 P4(a): exact, order-free */
                   FROM read_parquet('{WORK}/P/*.parquet') WHERE wallet IN (SELECT DISTINCT wallet FROM er) GROUP BY 1, 2, 3),
                  r AS (SELECT asset_id, condition_id, min(outcome_label) ol, min(winning_outcome_label) wl, min(resolution_status) st  -- A50: deterministic
                        FROM '{OUT0}/hf_market_catalog.parquet' GROUP BY 1, 2)

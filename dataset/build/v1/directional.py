@@ -38,7 +38,7 @@ for b in range(NB):
                                                   ROWS UNBOUNDED PRECEDING) cum, X.btot, X.dshares
                       FROM LB JOIN X USING ({K}) WHERE LB.asset_id = X.directional_asset_id AND LB.wallet_side = 'BUY' AND X.dshares > 1e-6),
              C AS (SELECT {K}, sum(price * greatest(least(cum, btot) - greatest(cum - shares, btot - dshares), 0)) cost FROM LOTS GROUP BY ALL),
-             E AS (SELECT LB.market_set, LB.case_id, LB.condition_id, LB.t_news_version, LB.wallet, min(LB.ts) fts, arg_min(LB.price, LB.ts) fprice,
+             E AS (SELECT LB.market_set, LB.case_id, LB.condition_id, LB.t_news_version, LB.wallet, min(LB.ts) fts, arg_min(LB.price, (LB.ts, LB.leg_id)) fprice  /* A70 P4(c) */,
                           sum(LB.usdc) / nullif(sum(LB.shares), 0) vwap, any_value(LB.t_cut_ts) tcut
                    FROM LB JOIN X USING ({K}) WHERE LB.asset_id = X.directional_asset_id AND LB.wallet_side = 'BUY' AND X.dshares > 1e-6 GROUP BY ALL)  -- A34.3
         SELECT X.market_set, X.case_id, X.condition_id, X.t_news_version, X.wallet, X.directional_asset_id,

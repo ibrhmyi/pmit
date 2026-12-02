@@ -72,6 +72,12 @@ lst = os.path.join(TMPD, "coord_profiles.txt"); open(lst, "w").write("\n".join(n
 print("profile lookups", len(need), flush=True)
 PC = os.path.join(RAW, "profiles_created_run7.csv")  # run-7 lookups keep only address and createdAt (raw profiles not committed)
 PCD = {r[0]: r[1] for r in pd.read_csv(PC, dtype=str, keep_default_na=False).values} if os.path.exists(PC) else {}
+SNAP = os.environ.get("PMITC_GAMMA_SNAPSHOT")  # A69: read only the frozen snapshot; never look up during the build
+if SNAP:
+    _s = pd.read_csv(SNAP, dtype=str, keep_default_na=False)
+    PCD = dict(zip(_s.address, _s.created_at)); need_missing = [a for a in need if a not in PCD]
+    print("A69 snapshot:", len(PCD), "addresses;", len(need_missing), "needed addresses not in it (treated as not_fetched)", flush=True)
+    PCD.update({a: "" for a in need_missing})
 todo = [a for a in need if a not in PCD]
 if todo:
     open(lst, "w").write("\n".join(todo)); subprocess.run([sys.executable, os.path.join(D, "build", "pull_profiles.py"), lst], check=True)

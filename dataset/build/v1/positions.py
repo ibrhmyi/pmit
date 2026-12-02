@@ -29,11 +29,11 @@ if os.environ.get("PMITC_POS_BUCKET"):
     print("bucket", _b, "of", _nb, "cut rows", len(M), flush=True)
 c.register("M_df", M.drop(columns=["t_cut", "resolved_utc"])); c.sql("CREATE TABLE M AS SELECT * FROM M_df")
 LSRC = legs_sql([f"{F}/fills_case.parquet", f"{F}/fills_placebo.parquet", f"{F}/fills_twin.parquet"])
-c.sql(f"""CREATE VIEW legs AS SELECT market_set, condition_id, asset_id, outcome_label, ts, price, usdc, shares, wallet, wallet_role, wallet_side, source, econ_inferred
+c.sql(f"""CREATE VIEW legs AS SELECT market_set, condition_id, asset_id, outcome_label, ts, price, usdc, shares, wallet, wallet_role, wallet_side, source, econ_inferred, leg_id
           FROM {LSRC} WHERE wallet IS NOT NULL AND wallet <> ''""")
 c.sql("""CREATE VIEW L AS SELECT m.market_set, m.case_id, m.condition_id, m.t_news_version, m.t_cut_ts, m.yes_label, m.event_id,
                  m.is_shortest_sufficient, m.winning_outcome, l.asset_id, l.outcome_label, l.ts, l.price, l.usdc, l.shares, l.wallet,
-                 l.wallet_role, l.wallet_side, l.source, l.econ_inferred,
+                 l.wallet_role, l.wallet_side, l.source, l.econ_inferred, l.leg_id,  -- A70 P4(c)
                  CASE WHEN (l.outcome_label = m.yes_label) = (l.wallet_side = 'BUY') THEN 1 ELSE -1 END yes_dir
           FROM legs l JOIN M m ON m.condition_id = l.condition_id AND m.market_set = l.market_set""")
 print("legs view ready", flush=True)
@@ -47,7 +47,7 @@ c.sql(f"""CREATE TABLE P AS SELECT {K}, asset_id, any_value(outcome_label) outco
    sum(shares) FILTER (WHERE wallet_side='BUY' AND ts < t_cut_ts) buy_shares_pre,
    min(ts) FILTER (WHERE wallet_side='BUY' AND ts < t_cut_ts) first_buy_ts,
    max(ts) FILTER (WHERE wallet_side='BUY' AND ts < t_cut_ts) last_buy_ts,
-   arg_min(price, ts) FILTER (WHERE wallet_side='BUY' AND ts < t_cut_ts) first_buy_price,
+   arg_min(price, (ts, leg_id)) FILTER (WHERE wallet_side='BUY' AND ts < t_cut_ts) first_buy_price,  -- A70 P4(c): ties by leg_id
    max(price) FILTER (WHERE wallet_side='BUY' AND ts < t_cut_ts) max_buy_price,
    median(usdc) FILTER (WHERE wallet_side='BUY' AND ts < t_cut_ts) median_buy_fill_usdc,
    coalesce(sum(usdc) FILTER (WHERE wallet_side='SELL' AND ts < t_cut_ts), 0) sell_usdc_pre,

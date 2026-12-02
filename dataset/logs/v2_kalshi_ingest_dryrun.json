@@ -1,0 +1,90 @@
+{
+ "inputs": {
+  "markets": true,
+  "minutes": true
+ },
+ "checks": {
+  "rows_without_ticker": [
+   {
+    "actor_case_id": "kalshi-kda-2026-0005",
+    "series_ticker": "",
+    "ticker": "",
+    "event_ticker": "",
+    "title": "",
+    "status": "unavailable_historical",
+    "open_time_utc": "",
+    "close_time_utc": "",
+    "volume_contracts": "",
+    "n_trades_pulled": "0",
+    "n_minute_bars": "0",
+    "notes": "MN-02 Republican primary series not present in Kalshi public /trade-api/v2/series catalog (17,277 series queried)"
+   },
+   {
+    "actor_case_id": "kalshi-fake-pollster-trades-2026",
+    "series_ticker": "",
+    "ticker": "",
+    "event_ticker": "",
+    "title": "",
+    "status": "markets_unspecified_in_source",
+    "open_time_utc": "",
+    "close_time_utc": "",
+    "volume_contracts": "",
+    "n_trades_pulled": "0",
+    "n_minute_bars": "0",
+    "notes": "Source article (A-CL0031) does not identify specific Kalshi contract tickers traded by the pollster"
+   }
+  ],
+  "markets_rows": 42,
+  "markets_key": [
+   "actor_case_id",
+   "ticker"
+  ],
+  "markets_key_unique": true,
+  "minutes_rows": 48677,
+  "minutes_key": [
+   "actor_case_id",
+   "ticker",
+   "minute_utc"
+  ],
+  "minutes_key_unique": true,
+  "minutes_markets_not_in_markets": [],
+  "trader_identifier_columns": [],
+  "markets_without_minutes": [
+   "KXTRUMPMENTION-26MAR17-OIL",
+   "KXTRUMPMENTION-26MAR17-SAIN",
+   "KXTRUMPMENTION-26MAR17-SAVE",
+   "KXTRUMPMENTION-26MAR17-TARI",
+   "KXTRUMPMENTION-26MAR17-WIND"
+  ],
+  "price_ranges": {
+   "open_yes": [
+    0.001,
+    0.999
+   ],
+   "high_yes": [
+    0.001,
+    0.999
+   ],
+   "low_yes": [
+    0.001,
+    0.999
+   ],
+   "close_yes": [
+    0.001,
+    0.999
+   ],
+   "vwap_yes": [
+    0.001,
+    0.999
+   ]
+  },
+  "prices_outside_0_1": {
+   "open_yes": 0,
+   "high_yes": 0,
+   "low_yes": 0,
+   "close_yes": 0,
+   "vwap_yes": 0
+  }
+ },
+ "status": "ok"
+}

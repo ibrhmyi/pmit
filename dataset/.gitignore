@@ -14,3 +14,4 @@ release/data/tmp_*.parquet
 release/data/*.cast_tmp
 # dated API snapshots (A53 note; listed with SHA-256 in logs/*_snapshot_*.csv)
 out/snapshots/
+out/v2/
