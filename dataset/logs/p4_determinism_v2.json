@@ -185,7 +185,7 @@
   "key_rows_only_run1": 0,
   "key_rows_only_run2": 0,
   "column_diffs": {
-   "flag_f5": 2,
+   "flag_f3": 2,
    "gate1_score": 2
   },
   "pass": false
