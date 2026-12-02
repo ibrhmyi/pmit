@@ -1,4 +1,4 @@
-case_id,ticker,minute_utc,series_ticker,n_trades,volume_contracts,notional_usd,open_yes,high_yes,low_yes,close_yes,vwap_yes,data_source
+case_id,ticker,minute_utc,series_ticker,n_trades,n_contracts_traded,notional_usd,open_yes_price_usd,high_yes_price_usd,low_yes_price_usd,close_yes_price_usd,vwap_yes_price_usd,data_source
 kalshi-kda-2026-0002,KXGOVCA-26-CBIA,2025-08-04T23:18:00Z,KXGOVCA,2,231.0,9.33,0.03,0.05,0.03,0.05,0.0404,kalshi_historical_trades
 kalshi-kda-2026-0002,KXGOVCA-26-CBIA,2025-08-08T20:26:00Z,KXGOVCA,3,199.0,9.36,0.06,0.06,0.04,0.04,0.047,kalshi_historical_trades
 kalshi-kda-2026-0002,KXGOVCA-26-CBIA,2025-09-08T21:54:00Z,KXGOVCA,1,100.0,1.0,0.01,0.01,0.01,0.01,0.01,kalshi_historical_trades

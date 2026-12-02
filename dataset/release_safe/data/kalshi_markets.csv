@@ -1,4 +1,4 @@
-case_id,ticker,series_ticker,event_ticker,title,status,open_time_utc,close_time_utc,volume_contracts,n_trades_pulled,n_minute_bars,api_endpoint,notes
+case_id,ticker,series_ticker,event_ticker,title,status,open_time_utc,close_time_utc,n_contracts,n_trades_pulled,n_minute_bars,api_endpoint,notes
 kalshi-kda-2026-0002,KXGOVCA-26-CBIA,KXGOVCA,KXGOVCA-26,Who will win the governorship in California?,finalized,2025-05-16T14:00:00Z,2026-06-09T23:53:16Z,5294671.75,10562,4841,historical/markets,"Public Kalshi API (historical/markets); zero auth, zero trader IDs"
 kalshi-kda-2026-0002,KXGOVCA-26-SHIL,KXGOVCA,KXGOVCA-26,Who will win the governorship in California?,finalized,2025-05-16T14:00:00Z,2026-11-04T04:07:23Z,31432631.84,12000,2840,markets,"Public Kalshi API (markets); zero auth, zero trader IDs"
 kalshi-kda-2026-0002,KXGOVCA-26-XBEC,KXGOVCA,KXGOVCA-26,Who will win the governorship in California?,finalized,2025-05-16T14:00:00Z,2026-11-04T04:07:23Z,9356448.72,7311,2654,markets,"Public Kalshi API (markets); zero auth, zero trader IDs"
