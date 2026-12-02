@@ -7,6 +7,7 @@ import json, os, sys
 import pandas as pd
 
 D = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+sys.dont_write_bytecode = True  # never leave __pycache__ in the package (gate R3)
 BD = os.path.join(D, "release", "benchmarks"); sys.path.insert(0, BD); sys.argv = ["x"]
 import pmitc_bench as pb  # noqa: E402
 B = json.load(open(os.path.join(BD, "baselines.json"))); data = os.path.join(D, "release", "data")

@@ -328,8 +328,8 @@
   {
    "path": "docs/CHANGELOG.md",
    "rows": null,
-   "bytes": 26060,
-   "sha256": "5558e25338e5bbc1181230d1bdaff20e055c33d7796f2125545e950ea0172f56"
+   "bytes": 26424,
+   "sha256": "fb13f9ed48483dff17c8268ba22857215e9f8dc9ed8a2410b6f131b09dd18b26"
   },
   {
    "path": "docs/CITATION.cff",

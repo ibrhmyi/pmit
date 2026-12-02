@@ -1,0 +1,90 @@
+{
+ "excluded_unreliable_identical": true,
+ "T1s/label_standard": {
+  "n_rows_eval": [
+   12383,
+   12383
+  ],
+  "n_pos_eval": [
+   140,
+   140
+  ],
+  "univariate_auc_identical": true,
+  "models": {
+   "gate1_rule": {
+    "rebuilt": [
+     0.2165,
+     0.8438
+    ],
+    "shipped": [
+     0.2165,
+     0.8438
+    ]
+   },
+   "account_age_heuristic": {
+    "rebuilt": [
+     0.0885,
+     0.6958
+    ],
+    "shipped": [
+     0.0885,
+     0.6958
+    ]
+   },
+   "logistic_regression": {
+    "rebuilt": [
+     0.3132,
+     0.7292
+    ],
+    "shipped": [
+     0.3132,
+     0.7292
+    ]
+   }
+  }
+ },
+ "T1s/label_strict": {
+  "n_rows_eval": [
+   3450,
+   3450
+  ],
+  "n_pos_eval": [
+   21,
+   21
+  ],
+  "univariate_auc_identical": true,
+  "models": {
+   "gate1_rule": {
+    "rebuilt": [
+     0.09,
+     0.5235
+    ],
+    "shipped": [
+     0.09,
+     0.5235
+    ]
+   },
+   "account_age_heuristic": {
+    "rebuilt": [
+     0.0429,
+     0.1076
+    ],
+    "shipped": [
+     0.0429,
+     0.1076
+    ]
+   },
+   "logistic_regression": {
+    "rebuilt": [
+     0.1398,
+     0.644
+    ],
+    "shipped": [
+     0.1398,
+     0.644
+    ]
+   }
+  }
+ },
+ "pass": true
+}

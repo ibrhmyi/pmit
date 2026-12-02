@@ -7,7 +7,7 @@ From the lead's v1.5.0 audit (`logs/review_v15.md`). A65 and the documentation f
 - Card: the sentence on unreliable markets no longer prints an empty "part of" list when no case is partly removed.
 - `logs/event_time_verification.csv` gains an `audit_note` column with the lead's later full-page confirmations of V04, V05 and V06 and the X Snowflake-ID decode of V13 (13:41:04.579 UTC); verdicts and cuts are unchanged.
 - Version strings 1.5.1 (MANIFEST, CITATION, DATASHEET, card, benchmark README, upload copies); the zip is `pmitc-v1.5.1.zip`. The notebooks, the timeline figure and `pmitc_bench.py` are unchanged from v1.5.0 and keep their v1.5.0 titles.
-- Rebuild check of the gitignored large files (fill parts, positions, weak labels) from the pinned tape: in progress; results in `logs/run15_report.md`.
+- Rebuild in a fresh environment from the pinned tape and the dated Data API snapshot: all 10 fill parts and every small table are byte-identical to v1.5.0; `positions` and `weak_labels` have the same row counts but new SHA-256 (`weak_labels` is written without an ORDER BY; `positions` values differ in cells not used by any benchmark number that was rechecked, see `logs/run15_report.md`). Every positions-derived `baselines.json` number that needs no tuning is reproduced exactly (`logs/v151_content_check.json`).
 
 ## v1.5.0 (2026-12-01, run 14): correctness patch, amendments A61-A64
 Every amendment was dated and committed before it was computed with; A63 and A64 are results-motivated and labelled so in PROTOCOL.md.
