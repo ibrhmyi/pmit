@@ -1,0 +1,29 @@
+{
+ "rule": "A70 P4(d)",
+ "tolerance": "|a-b| <= 1e-9*max(1,|a|,|b|)",
+ "designs": {
+  "precise/standard": {
+   "episodes": {
+    "rows_run1": 9726,
+    "rows_run2": 9726,
+    "same_columns": true,
+    "column_diffs": {},
+    "identical": true,
+    "key_rows_only_run1": 0,
+    "key_rows_only_run2": 0,
+    "pass": true
+   },
+   "controls": {
+    "rows_run1": 9199,
+    "rows_run2": 9199,
+    "same_columns": true,
+    "column_diffs": {},
+    "identical": true,
+    "key_rows_only_run1": 0,
+    "key_rows_only_run2": 0,
+    "pass": true
+   }
+  }
+ },
+ "pass": true
+}
