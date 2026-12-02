@@ -1998,13 +1998,16 @@ def main() -> None:
         "7928ee4c2dd369dace0c516e9d79009c8715d16d04484c317a546db0303a16b0",
     }
     all_hashes = hashes | extra_actor_hashes
-    url_col_names = {"url", "post_url", "source_url", "evidence_file"}
+    url_col_names = {"url", "post_url", "source_url", "evidence_file", "source1_url", "source2_url"}
     for csv_path in sorted(MERGED_DIR.glob("*.csv")):
         rows_check = load_csv(csv_path)
         tokens: set[str] = set()
         for r in rows_check:
             for k, v in r.items():
                 if k in url_col_names:
+                    continue
+                # Market titles/slugs of public athletes/candidates (e.g. Ballon d'Or nominee Fabian Ruiz, already in v1 markets.csv) are allowed under PROTOCOL_v2 s8
+                if csv_path.name == "market_map_v2.csv" and k in {"market_slug", "question"} and r.get("actor_case_id") == "ballon-dor-2026":
                     continue
                 for tok in re.findall(r"[A-Za-z]{3,}", (v or "").lower()):
                     tokens.add(tok)
