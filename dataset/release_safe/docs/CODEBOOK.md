@@ -15,8 +15,8 @@ One row per case (underlying event). Derived from claims (build/build_cases.py) 
 | `case_id` | string (PK) |  |  | claims | meta | case key |
 | `title` | string |  |  | hand-written | meta | short title; no names of alleged traders |
 | `category` | string |  |  | hand-written | meta | topic category |
-| `platform` | string |  | polymarket, kalshi, multi |  | meta | platforms in the case's claims, ';'-joined (one separator since v1.5.0) |
-| `family` | string |  | informed_trading, public_data_leak, manipulation, negative_control, oracle_manipulation, pre_taped_leak, resolution_event, contested |  | meta | families in the case's claims, ';'-joined (PROTOCOL 2) |
+| `platform` | string |  | polymarket, kalshi, multi, betfair, betfair_exchange, uk_bookmakers, uk_bookmakers_and_exchanges |  | meta | platforms in the case's claims, ';'-joined (one separator since v1.5.0; v2 venue tokens, A66) |
+| `family` | string |  | informed_trading, public_data_leak, manipulation, negative_control, oracle_manipulation, pre_taped_leak, resolution_event, contested, wash_or_self_trading, outcome_control, reference_data_tampering, oracle_resolution, resolution_pressure, resolution_tampering |  | meta | families in the case's claims, ';'-joined (PROTOCOL 2; v2 families, A66) |
 | `case_grade` | string |  | E1, E2, E3, E4, E5, E6 |  | label | strongest evidence grade among the case's claims |
 | `grades_present` | string |  |  |  | meta | all grades present, ';'-joined |
 | `investigation_outcome` | string |  | sanctioned, charged, cleared_official, cleared_analyst, disputed, under_investigation, unresolved |  | label | PROTOCOL A9.2 |
@@ -40,6 +40,16 @@ One row per case (underlying event). Derived from claims (build/build_cases.py) 
 | `n_claims_ex_ante` | int64 |  |  |  | label | A42: claims made before their alleged market resolved |
 | `ex_ante_win_rate` | float64 |  |  |  | post | A42: share of ex-ante claims whose alleged side won (NULL without ex-ante claims) |
 | `status_note` | string |  |  |  | meta | free note |
+| `actor_case_id` | string |  |  |  | meta | A66: v2 actor_case (one alleged actor x information event x venue) this row is or enriches; NULL for v1 cases with no v2 actor_case |
+| `venue` | string |  | polymarket, kalshi, betfair, uk_bookmakers |  | meta | A66: venue of the actor_case (v1 cases without one: their single platform) |
+| `venue_tier` | string |  | crypto_prediction_market, regulated_event_contract, betting_exchange |  | meta | A66: venue tier |
+| `event_type` | string |  | award_leak, corporate_disclosure, crypto_project, entertainment, military_geopolitics, other, political_decision, political_election, sports_adjacent, weather_science |  | meta | A66: information-event type |
+| `conduct_type` | string |  | insider_mnpi, manipulation, oracle_resolution, outcome_control, public_data_leak, resolution_tampering, unclear, wash_or_self_trading |  | label | A66: conduct as classified by the v2 merge (R1-R5), separate from charge_basis |
+| `charge_basis` | string |  |  |  | label | A66: the regulator's, court's or exchange's own legal label, quoted where available (not a conduct finding) |
+| `source_family` | string |  | exchange_disciplinary, investigative_press, onchain_analyst, regulator_prosecutor, watchdog_ngo |  | meta | A66: family of the case's primary source |
+| `is_positive` | bool |  |  |  | label | A66: only true cases can carry positive labels; false = non-positive register (cleared, wash/self trading, manipulation without MNPI or outcome control, undecided) |
+| `split_from_case_id` | string |  |  |  | meta | A66: for a v1_split_actor_case, the v1 case it was split from (the v1 row is kept) |
+| `v2_dedupe` | string |  | existing_v1_actor_case, new_actor_case, v1_split_actor_case |  | meta | A66: existing_v1_actor_case, new_actor_case or v1_split_actor_case; NULL for v1 cases without a v2 actor_case |
 
 ## claims
 
@@ -49,13 +59,13 @@ One row per claim: one statement by one source at one time (PROTOCOL 2, 6). Clai
 |---|---|---|---|---|---|---|
 | `claim_id` | string (PK) |  |  |  | meta | CLnnnn, stable |
 | `case_id` | string |  |  |  | meta | case (FK cases) |
-| `platform` | string |  | polymarket, kalshi, multi |  | meta | platforms named by the claim, ';'-joined (one separator since v1.5.1, A65) |
+| `platform` | string |  | polymarket, kalshi, multi, betfair, betfair_exchange, uk_bookmakers, uk_bookmakers_and_exchanges |  | meta | platforms named by the claim, ';'-joined (one separator since v1.5.1, A65; v2 venue tokens, A66) |
 | `family` | string |  |  |  | meta | family (PROTOCOL 2) |
 | `subject_type` | string |  | address, handle, account, cluster, market, aggregate, notice |  | meta | what the claim points at |
 | `subject` | string |  |  |  | meta | subject as the source gives it (prefixes kept as prefixes); notice or release ID for official notices; never a personal name |
 | `claim_text` | string |  |  |  | meta | our paraphrase, under 30 words |
 | `evidence_grade` | string |  | E1, E2, E3, E4, E5, E6 |  | label | PROTOCOL 5 (A12.1 for employer findings) |
-| `stance` | string |  | alleges, disputes, clears, context |  | meta | PROTOCOL A9.1 |
+| `stance` | string |  | alleges, confirms, disputes, clears, context, neutral |  | meta | PROTOCOL A9.1 (v2 adds confirms and neutral) |
 | `verified` | string |  | true, pending, false |  | meta | A6.1: true = page text read and supports the claim |
 | `run_number` | int64 |  |  |  | meta | collection run that added the row (A6.2) |
 | `amount_claimed_usd` | float64 | USD |  |  | meta | amount the source states |
@@ -74,6 +84,8 @@ One row per claim: one statement by one source at one time (PROTOCOL 2, 6). Clai
 | `claim_day_contains_resolution` | bool |  |  |  | label | A49: the first resolution of the claim's alleged markets falls inside the claim's UTC day (a same-day 'ex_ante' claim may describe the event after the fact); NULL where claim_timing is NULL |
 | `alleged_side_won` | bool |  |  |  | post | A42: the alleged side won in every mapped market (NULL without a mapped market or if one is unresolved) |
 | `duplicate_of` | string |  |  |  | meta | A44: claim this one repeats (same source and wallets); NULL otherwise |
+| `origin` | string |  |  |  | meta | A66: v1 or v2_merge_<commit> (the frozen v2 metadata the row came from) |
+| `read_level` | string |  | page, page_v1, snippet |  | meta | A66: v2 claims: page, page_v1 or snippet (snippet = screening only, graded no higher than E6); NULL for v1 claims |
 
 ## wallets
 
@@ -86,9 +98,9 @@ One row per (wallet, case) label. Labels are allegations by the named source, no
 | `handle` | string |  |  |  | meta | public username or label as the source gives it |
 | `role` | string |  |  |  | meta | trader, owner_key, ... |
 | `label_tier` | string |  |  |  | meta | L2 official-case wallet, L3 analyst full address / resolved handle, L4 cluster member, L4_coordinated (A13 rule), A ambiguous, NC negative control, M manipulation |
-| `polarity` | string |  | suspected, ambiguous, negative_control, manipulation, context, candidate |  | label | label polarity |
+| `polarity` | string |  | suspected, ambiguous, negative_control, manipulation, context, candidate, non_positive_case |  | label | label polarity (A66: non_positive_case = wallet of an is_positive = false case; never a positive, never a control) |
 | `trade_confirmed` | bool |  |  |  | label | A12.5: >= 1 fill in a market of its case (from fills) |
-| `label_family` | string |  | informed_trading, public_data_leak, manipulation, negative_control, oracle_manipulation, pre_taped_leak, resolution_event, contested, multi_account |  | label | A19: manipulation for manipulation rows, else the family of the case's claims |
+| `label_family` | string |  | informed_trading, public_data_leak, manipulation, negative_control, oracle_manipulation, pre_taped_leak, resolution_event, contested, wash_or_self_trading, outcome_control, reference_data_tampering, oracle_resolution, resolution_pressure, resolution_tampering, multi_account |  | label | A19: manipulation for manipulation rows, else the family of the case's claims |
 | `is_documented` | bool |  |  |  | label | polarity = suspected and trade_confirmed and label_family = informed_trading (default positive label, A19) |
 | `doc_grade` | string |  | E1, E2, E3, E4, E5, E6 |  | label | strongest grade among the case's claims about accounts, addresses, handles or clusters (not aggregates or markets) |
 | `wallet_grade` | string |  | E1, E2, E3, E4, E5, E6 |  | label | A20: strongest grade among the claims that name this wallet (data/claim_wallet_links.csv); NULL = link_only |
@@ -579,4 +591,66 @@ One row per (claim, wallet, link type): how a claim names a wallet (A20). Used f
 | `link_type` | string (PK) |  | address_in_claim, resolved_handle, label_source_handle, source_url, official_figures_match |  | meta | A20 link |
 | `evidence_grade` | string |  | E1, E2, E3, E4, E5, E6 |  | label | the claim's grade |
 | `subject_type` | string |  |  |  | meta | the claim's subject type |
+
+## aggregate_disclosures
+
+A66: one row per aggregate statement (counts of investigations, referrals, screens, advisories); never a case and never a label.
+
+| column | type | unit | allowed values | source | leakage | description |
+|---|---|---|---|---|---|---|
+| `agg_id` | string (PK) |  |  |  | meta | merged aggregate id (M-AGGnnn) |
+| `source_agg_ids` | string |  |  |  | meta | searcher ids merged into this row, ';'-joined |
+| `venue` | string |  |  |  | meta | venue(s) as the source names them |
+| `discloser_or_source` | string |  |  |  | meta | who made the statement (organisation, via outlet) |
+| `disclosure_type` | string |  | aggregate_disclosure, platform_aggregate, screen_study, enforcement_advisory, regulator_speech, congressional_inquiry, regulator_research |  | meta | kind of statement |
+| `statement` | string |  |  |  | meta | paraphrase of the statement, no personal names |
+| `metric_or_n` | string |  |  |  | meta | the number or metric stated, as written |
+| `period` | string |  |  |  | meta | period the statement covers, as written |
+| `claim_date` | string |  |  |  | meta | date of the statement as written |
+| `url` | string |  |  |  | meta | source URL |
+| `read_level` | string |  | page, snippet |  | meta | page or snippet (snippet = screening only) |
+| `read_via` | string |  |  |  | meta | how the page was read |
+| `status` | string |  | read, verified, pending_page_read |  | meta | read state |
+| `related_case_id` | string |  |  |  | meta | v1 case the statement relates to, if any |
+| `notes` | string |  |  |  | meta | free notes |
+
+## kalshi_markets
+
+A68: one row per (case, Kalshi market) with public market metadata (no authentication, no trader identifiers); market-level tasks only, never wallet-level.
+
+| column | type | unit | allowed values | source | leakage | description |
+|---|---|---|---|---|---|---|
+| `case_id` | string (PK) |  |  |  | meta | case (FK cases) |
+| `ticker` | string (PK) |  |  |  | meta | Kalshi market ticker |
+| `series_ticker` | string |  |  |  | meta | Kalshi series ticker |
+| `event_ticker` | string |  |  |  | meta | Kalshi event ticker |
+| `title` | string |  |  |  | meta | market title (A39 name test applied) |
+| `status` | string |  | finalized, closed, settled, active |  | meta | market status at pull |
+| `open_time_utc` | timestamp |  |  |  | meta | market open time |
+| `close_time_utc` | timestamp |  |  |  | post | market close time |
+| `volume_contracts` | float64 | contracts |  |  | post | lifetime volume |
+| `n_trades_pulled` | int64 |  |  |  | meta | public trades pulled for the minute bars |
+| `n_minute_bars` | int64 |  |  |  | meta | rows in kalshi_market_minutes |
+| `api_endpoint` | string |  |  |  | meta | public endpoint used |
+| `notes` | string |  |  |  | meta | free notes |
+
+## kalshi_market_minutes
+
+A68: one row per (case, Kalshi market, UTC minute) with at least one public trade: counts, volume and Yes-price bars. No trader identifiers exist in the source.
+
+| column | type | unit | allowed values | source | leakage | description |
+|---|---|---|---|---|---|---|
+| `case_id` | string (PK) |  |  |  | meta | case (FK cases) |
+| `ticker` | string (PK) |  |  |  | meta | Kalshi market ticker |
+| `minute_utc` | timestamp (PK) |  |  |  | meta | UTC minute (start) |
+| `series_ticker` | string |  |  |  | meta | Kalshi series ticker |
+| `n_trades` | int64 |  |  |  | meta | public trades in the minute |
+| `volume_contracts` | float64 | contracts |  |  | meta | contracts traded |
+| `notional_usd` | float64 | USD |  |  | meta | notional traded |
+| `open_yes` | float64 | USD per contract (0-1) |  |  | meta | first Yes price |
+| `high_yes` | float64 | USD per contract (0-1) |  |  | meta | highest Yes price |
+| `low_yes` | float64 | USD per contract (0-1) |  |  | meta | lowest Yes price |
+| `close_yes` | float64 | USD per contract (0-1) |  |  | meta | last Yes price |
+| `vwap_yes` | float64 | USD per contract (0-1) |  |  | meta | volume-weighted Yes price |
+| `data_source` | string |  |  |  | meta | public endpoint the bars were built from |
 

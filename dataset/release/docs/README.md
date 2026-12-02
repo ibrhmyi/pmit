@@ -59,113 +59,115 @@ Every column has a type, unit, allowed values, source and leakage note in `docs/
 
 Every time-dependent table exists for two cut times (`t_news_version`): `day` and `precise`. Cuts are **per market** (A25): a Gamma scheduled start (matches, earnings releases), a market deadline inside a coarse case date, or else the case time; the case-level `t_news_utc` (00:00 UTC of the earliest documented day) and `t_news_precise_utc` (a sourced minute- or hour-level time, A10, inside the coarse date, A18) are kept. 33 of 60 market-bearing cases have an exact time; the rest fall back to the day. A scheduled start is used only if it is before the market's close (A30). Since v1.5.0 a coarse case date never sets the day cut of a market with a sourced exact time: the day cut is the day of the precise cut (A61; it moved the 26 Gemini 3 markets from 2025-11-01 to 2025-11-18). Every pending exact time that sets a reliable cut was checked against the cited source and at least one independent source (A62, `logs/event_time_verification.csv`, read as search-result text); where the fact a market resolves on was reported earlier, the cut moved earlier (72 market rows), and `markets.t_news_precise_verified` and `t_news_verification_id` record the verdict.
 
-**`t_news_reliable` (A29, A29.1).** A market whose cut came from the deadline rule (a coarse case date and nothing better for that market) has no trustworthy cut: `t_news_reliable = false` (the deadline time is kept as `markets.t_news_deadline_rule_utc`). Sourced exact times and checked scheduled starts are reliable; markets that fall back to the case date keep `true` (their cut is the start of the documented period, earlier than the news). **Default analyses and every benchmark use `t_news_reliable = true` only.** This removes 355 of 1107 markets: whole cases `ballon-dor-2026`, `biden-pardons`, `draftkings-pm-launch`, `fed-chair-nomination-2026`, `ftx-sbf`, `mstr-btc-sale`, `openai-browser-2025-10`, `romania-2024`, `spotify-wrapped-2025`, `trump-pardon-cz-2025`, `tweet-count-self-2026-03`; no case is removed only in part. Of the documented wallets with a pre-news position it keeps 19 of 19 strict, 109 of 111 standard and 112 of 117 broad.
+**`t_news_reliable` (A29, A29.1).** A market whose cut came from the deadline rule (a coarse case date and nothing better for that market) has no trustworthy cut: `t_news_reliable = false` (the deadline time is kept as `markets.t_news_deadline_rule_utc`). Sourced exact times and checked scheduled starts are reliable; markets that fall back to the case date keep `true` (their cut is the start of the documented period, earlier than the news). **Default analyses and every benchmark use `t_news_reliable = true` only.** This removes 356 of 1287 markets: whole cases `ballon-dor-2026`, `biden-pardons`, `draftkings-pm-launch`, `fed-chair-nomination-2026`, `ftx-sbf`, `inca-dior-director-2025`, `mstr-btc-sale`, `openai-browser-2025-10`, `romania-2024`, `spotify-wrapped-2025`, `trump-pardon-cz-2025`, `tweet-count-self-2026-03`; no case is removed only in part. Of the documented wallets with a pre-news position it keeps 28 of 30 strict, 121 of 124 standard and 142 of 149 broad.
 
 ## Benchmarks (PROTOCOL A23, A26, A27, A29, A32-A35, A37, A51, A54-A57, A59, A63, A64; `benchmarks/`)
 
 Leave-one-group-out over connected case groups (A37) with at least 3 `label_standard` wallets. Positives are alleged positions (A35): the target is `label_<set> & is_alleged_position`. Only `t_news_reliable = true` markets (A29) and directional pre-news positions in the economic view (A34). Precise news times; controls from seed 192 (A56); models train on `label_standard` (`label_broad` for its own column) and the `label_strict` column scores the same models on strict positives. A fold counts only if its test group holds at least 5 positives **and** at least 5 control rows (after the A44 dedup), both counted in the test cases that hold both classes (A64; before v1.5.0, A51 counted positives only); every cell is the range over evaluable folds, "(evaluable of all folds)", because no label set has 6 evaluable folds (A32). The A51 range is shown next to the A64 range; folds below either threshold are listed with their values in `baselines.json` (`below_threshold_folds_a64`). The T2 tasks use `prior_net_long_win_rate_excl_case` (A63: the prior win rate with every PMITC case market removed from the history; a feature may not use outcomes of labelled markets) instead of `prior_net_long_win_rate`. There is no time split for these tasks (A54).
 
-**A63 missingness (read before using `prior_net_long_win_rate_excl_case`).** Of the 166 `label_standard` alleged precise episodes (T2s_vs_same rows, reliable cuts), **130 (78.3%) have `NULL` `prior_net_long_win_rate_excl_case`**: 38 had no prior net-long history at all, and 92 of the 128 with prior history lose all of it once PMITC case markets are excluded. Only 36 positives (21.7%) have a value, against 1,446 of 2,743 (52.7%) same-side control rows of the age-matched design (471 of 748, 63.0%, among the controls of these 166 positives). Cases whose positives are all `NULL`: `zachxbt-axiom-2026-02` 11/11, `nobel-peace-2025` 8/8. Per benchmark fold (A37 group; positives `NULL`/all; their same-side control rows `NULL`/all, before the A44 dedup): `bubblemaps-military-cluster` 102/135, 247/707; `zachxbt-axiom-2026-02` 11/11, 27/29; `nobel-peace-2025` 8/8, 0/0; `israel-rising-lion-2025-06` 5/6, 3/10; `maduro-2026-01` 4/5, 0/1; `cftc-foia-google-yis-other-traders-2026-07` 0/1, 0/1. The univariate AUC in `baselines.json` (`univariate_auc`, 0.7304 in T2s_vs_same) is computed on non-null rows only, i.e. on 36 positives; `logistic_regression` median-imputes the missing values and `gradient_boosting_tuned` routes them to a learned missing-value branch, so in both models a missing value is itself informative and its rate differs between classes. Treat this feature as mostly missing for positives.
+**A63 missingness (read before using `prior_net_long_win_rate_excl_case`).** Of the 166 `label_standard` alleged precise episodes (T2s_vs_same rows, reliable cuts), **130 (78.3%) have `NULL` `prior_net_long_win_rate_excl_case`**: 38 had no prior net-long history at all, and 92 of the 128 with prior history lose all of it once PMITC case markets are excluded. Only 36 positives (21.7%) have a value, against 1,446 of 2,743 (52.7%) same-side control rows of the age-matched design (471 of 748, 63.0%, among the controls of these 166 positives). Cases whose positives are all `NULL`: `zachxbt-axiom-2026-02` 11/11, `nobel-peace-2025` 8/8. Per benchmark fold (A37 group; positives `NULL`/all; their same-side control rows `NULL`/all, before the A44 dedup): `bubblemaps-military-cluster` 102/135, 247/707; `zachxbt-axiom-2026-02` 11/11, 27/29; `nobel-peace-2025` 8/8, 0/0; `israel-rising-lion-2025-06` 5/6, 3/10; `maduro-2026-01` 4/5, 0/1; `cftc-foia-google-yis-other-traders-2026-07` 0/1, 0/1. The univariate AUC in `baselines.json` (`univariate_auc`, 0.824 in T2s_vs_same) is computed on non-null rows only, i.e. on 36 positives; `logistic_regression` median-imputes the missing values and `gradient_boosting_tuned` routes them to a learned missing-value branch, so in both models a missing value is itself informative and its rate differs between classes. Treat this feature as mostly missing for positives.
 
-**Two groups carry every headline result: `bubblemaps-military-cluster` and `zachxbt-axiom-2026-02` hold 124 of the 140 `label_standard` alleged positives (114 in `bubblemaps-military-cluster` alone: `bubblemaps-military-cluster`, `khamenei-removal-2026`, `us-iran-ceasefire-2026-03`, `us-iran-ceasefire-2026-04-07`, `us-iran-strike-2026-02-28`) and are the only evaluable `label_strict` folds, while the other A51-evaluable `label_standard` folds (`maduro-2026-01` n+=5, `nobel-peace-2025` n+=8) had 1 and 0 same-side controls respectively in T2s_vs_same and 1 and 0 in T2w_vs_same (A64 excludes folds with fewer than 5), so these numbers are not evidence of a general detector.**
+**Two groups carry every headline result: `bubblemaps-military-cluster` and `zachxbt-axiom-2026-02` hold 146 of the 166 `label_standard` alleged positives (135 in `bubblemaps-military-cluster` alone: `bubblemaps-military-cluster`, `khamenei-removal-2026`, `us-iran-ceasefire-2026-03`, `us-iran-ceasefire-2026-04-07`, `us-iran-strike-2026-02-28`) and are the only evaluable `label_strict` folds, while the other A51-evaluable `label_standard` folds (`israel-rising-lion-2025-06` n+=6, `maduro-2026-01` n+=5) had 9 and 1 same-side controls respectively in T2s_vs_same and 7 and 1 in T2w_vs_same (A64 excludes folds with fewer than 5), so these numbers are not evidence of a general detector.**
 
 **Headline tasks.** **T1s** ranks pre-news buyers within the size band of the market's positives (A27). **T2s_vs_same, T2w_vs_same, T2open_vs_same** (A55) compare alleged positions with *same-side* controls only (age-matched, win-rate-matched and open designs); other-side controls are excluded because their price separates them from alleged positions almost perfectly. The A57 columns repeat each `label_standard` cell without a shortcut feature, and with the old `prior_net_long_win_rate` in place of the A63 feature; `share_on_this_ladder_market` is not a model input of any task (it is 1 for every control by construction), and T1s uses neither feature.
 
 | Task | Metric | Model | label_standard (A64) | label_standard (A51) | without prior_net_long_win_rate_excl_case (A57) | with old prior_net_long_win_rate (A63) | without share_on_this_ladder_market (A57) | without ladder_rank (A70 P3) | AP (prevalence), label_standard | label_strict (eval only) | label_broad |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| T1s | AP | prevalence | 0.020-0.148 (4 of 4) | 0.020-0.148 (4 of 4) | = headline (not an input) | = headline (not an input) | = headline (not an input) | n/a |  | 0.004-0.027 (2 of 3) | 0.020-0.148 (4 of 4) |
-| T1s | AP | gate1_rule | 0.216-0.844 (4 of 4) | 0.216-0.844 (4 of 4) | = headline (not an input) | = headline (not an input) | = headline (not an input) | n/a |  | 0.090-0.523 (2 of 3) | 0.216-0.844 (4 of 4) |
-| T1s | AP | account_age_heuristic | 0.088-0.696 (4 of 4) | 0.088-0.696 (4 of 4) | = headline (not an input) | = headline (not an input) | = headline (not an input) | n/a |  | 0.043-0.108 (2 of 3) | 0.088-0.696 (4 of 4) |
-| T1s | AP | logistic_regression | 0.313-0.729 (4 of 4) | 0.313-0.729 (4 of 4) | = headline (not an input) | = headline (not an input) | = headline (not an input) | n/a |  | 0.140-0.644 (2 of 3) | 0.320-0.725 (4 of 4) |
-| T1s | AP | gradient_boosting_tuned | 0.166-0.938 (4 of 4) | 0.166-0.938 (4 of 4) | = headline (not an input) | = headline (not an input) | = headline (not an input) | n/a |  | 0.191-0.488 (2 of 3) | 0.178-0.885 (4 of 4) |
-| T2s_vs_same | AUC | prevalence | 0.500-0.500 (2 of 4) | 0.500-0.500 (4 of 4) | 0.500-0.500 (2 of 4) | 0.500-0.500 (2 of 4) | = headline (not an input) | n/a | 0.468-0.476 (prev. 0.468-0.476) | 0.500-0.500 (2 of 2) | 0.500-0.500 (2 of 4) |
-| T2s_vs_same | AUC | gate1_rule | 0.666-0.673 (2 of 4) | 0.250-1.000 (4 of 4) | 0.666-0.673 (2 of 4) | 0.666-0.673 (2 of 4) | = headline (not an input) | n/a | 0.640-0.740 (prev. 0.468-0.476) | 0.727-0.864 (2 of 2) | 0.666-0.673 (2 of 4) |
-| T2s_vs_same | AUC | account_age_heuristic | 0.532-0.565 (2 of 4) | 0.438-0.600 (4 of 4) | 0.532-0.565 (2 of 4) | 0.532-0.565 (2 of 4) | = headline (not an input) | n/a | 0.498-0.563 (prev. 0.468-0.476) | 0.401-0.525 (2 of 2) | 0.532-0.565 (2 of 4) |
-| T2s_vs_same | AUC | logistic_regression | 0.644-0.891 (2 of 4) | 0.312-1.000 (4 of 4) | 0.526-0.900 (2 of 4) | 0.811-0.955 (2 of 4) | = headline (not an input) | n/a | 0.561-0.916 (prev. 0.468-0.476) | 0.756-0.879 (2 of 2) | 0.597-0.900 (2 of 4) |
-| T2s_vs_same | AUC | gradient_boosting_tuned | 0.647-0.873 (2 of 4) | 0.000-1.000 (4 of 4) | 0.647-0.918 (2 of 4) | 0.647-0.955 (2 of 4) | = headline (not an input) | n/a | 0.620-0.774 (prev. 0.468-0.476) | 0.310-0.869 (2 of 2) | 0.655-0.864 (2 of 4) |
-| T2w_vs_same | AUC | prevalence | 0.500-0.500 (2 of 4) | 0.500-0.500 (4 of 4) | 0.500-0.500 (2 of 4) | 0.500-0.500 (2 of 4) | = headline (not an input) | n/a | 0.500-0.572 (prev. 0.500-0.572) | 0.500-0.500 (2 of 2) | 0.500-0.500 (2 of 4) |
-| T2w_vs_same | AUC | gate1_rule | 0.664-0.700 (2 of 4) | 0.250-1.000 (4 of 4) | 0.664-0.700 (2 of 4) | 0.664-0.700 (2 of 4) | = headline (not an input) | n/a | 0.747-0.770 (prev. 0.500-0.572) | 0.756-0.762 (2 of 2) | 0.664-0.700 (2 of 4) |
-| T2w_vs_same | AUC | account_age_heuristic | 0.426-0.450 (2 of 4) | 0.426-1.000 (4 of 4) | 0.426-0.450 (2 of 4) | 0.426-0.450 (2 of 4) | = headline (not an input) | n/a | 0.476-0.650 (prev. 0.500-0.572) | 0.444-0.827 (2 of 2) | 0.426-0.450 (2 of 4) |
-| T2w_vs_same | AUC | logistic_regression | 0.636-0.920 (2 of 4) | 0.312-0.920 (4 of 4) | 0.636-0.920 (2 of 4) | 0.741-0.920 (2 of 4) | = headline (not an input) | n/a | 0.655-0.937 (prev. 0.500-0.572) | 0.482-0.911 (2 of 2) | 0.651-0.920 (2 of 4) |
-| T2w_vs_same | AUC | gradient_boosting_tuned | 0.811-0.950 (2 of 4) | 0.000-0.950 (4 of 4) | 0.811-0.920 (2 of 4) | 0.811-0.950 (2 of 4) | = headline (not an input) | n/a | 0.737-0.956 (prev. 0.500-0.572) | 0.580-0.944 (2 of 2) | 0.790-0.900 (2 of 4) |
-| T2open_vs_same | AUC | prevalence | 0.500-0.500 (4 of 4) | 0.500-0.500 (4 of 4) | 0.500-0.500 (4 of 4) | 0.500-0.500 (4 of 4) | = headline (not an input) | n/a | 0.176-0.333 (prev. 0.176-0.333) | 0.500-0.500 (2 of 2) | 0.500-0.500 (4 of 4) |
-| T2open_vs_same | AUC | gate1_rule | 0.788-0.938 (4 of 4) | 0.788-0.938 (4 of 4) | 0.788-0.938 (4 of 4) | 0.788-0.938 (4 of 4) | = headline (not an input) | n/a | 0.482-0.810 (prev. 0.176-0.333) | 0.844-0.868 (2 of 2) | 0.788-0.938 (4 of 4) |
-| T2open_vs_same | AUC | account_age_heuristic | 0.742-0.953 (4 of 4) | 0.742-0.953 (4 of 4) | 0.742-0.953 (4 of 4) | 0.742-0.953 (4 of 4) | = headline (not an input) | n/a | 0.363-0.903 (prev. 0.176-0.333) | 0.714-0.872 (2 of 2) | 0.742-0.953 (4 of 4) |
-| T2open_vs_same | AUC | logistic_regression | 0.548-0.900 (4 of 4) | 0.548-0.900 (4 of 4) | 0.520-0.885 (4 of 4) | 0.630-0.940 (4 of 4) | = headline (not an input) | n/a | 0.332-0.754 (prev. 0.176-0.333) | 0.784-0.910 (2 of 2) | 0.559-0.900 (4 of 4) |
-| T2open_vs_same | AUC | gradient_boosting_tuned | 0.733-0.900 (4 of 4) | 0.733-0.900 (4 of 4) | 0.733-0.882 (4 of 4) | 0.761-1.000 (4 of 4) | = headline (not an input) | n/a | 0.358-0.843 (prev. 0.176-0.333) | 0.763-0.917 (2 of 2) | 0.753-0.879 (4 of 4) |
+| T1s | AP | prevalence | 0.022-0.148 (5 of 5) | 0.022-0.148 (5 of 5) | = headline (not an input) | = headline (not an input) | = headline (not an input) | = headline (not an input) |  | 0.010-0.027 (2 of 5) | 0.022-0.148 (5 of 5) |
+| T1s | AP | gate1_rule | 0.197-0.844 (5 of 5) | 0.197-0.844 (5 of 5) | = headline (not an input) | = headline (not an input) | = headline (not an input) | = headline (not an input) |  | 0.167-0.537 (2 of 5) | 0.197-0.844 (5 of 5) |
+| T1s | AP | account_age_heuristic | 0.085-0.696 (5 of 5) | 0.085-0.696 (5 of 5) | = headline (not an input) | = headline (not an input) | = headline (not an input) | = headline (not an input) |  | 0.082-0.109 (2 of 5) | 0.085-0.696 (5 of 5) |
+| T1s | AP | logistic_regression | 0.299-0.771 (5 of 5) | 0.299-0.771 (5 of 5) | = headline (not an input) | = headline (not an input) | = headline (not an input) | = headline (not an input) |  | 0.296-0.632 (2 of 5) | 0.333-0.750 (5 of 5) |
+| T1s | AP | gradient_boosting_tuned | 0.167-0.840 (5 of 5) | 0.167-0.840 (5 of 5) | = headline (not an input) | = headline (not an input) | = headline (not an input) | = headline (not an input) |  | 0.185-0.464 (2 of 5) | 0.255-0.975 (5 of 5) |
+| T2s_vs_same | AUC | prevalence | 0.500-0.500 (3 of 4) | 0.500-0.500 (4 of 4) | 0.500-0.500 (3 of 4) | 0.500-0.500 (3 of 4) | = headline (not an input) | 0.500-0.500 (3 of 4) | 0.354-0.500 (prev. 0.354-0.500) | 0.500-0.500 (2 of 3) | 0.500-0.500 (3 of 4) |
+| T2s_vs_same | AUC | gate1_rule | 0.667-0.710 (3 of 4) | 0.667-1.000 (4 of 4) | 0.667-0.710 (3 of 4) | 0.667-0.710 (3 of 4) | = headline (not an input) | 0.667-0.710 (3 of 4) | 0.572-0.780 (prev. 0.354-0.500) | 0.721-0.727 (2 of 3) | 0.667-0.710 (3 of 4) |
+| T2s_vs_same | AUC | account_age_heuristic | 0.579-0.676 (3 of 4) | 0.579-0.676 (4 of 4) | 0.579-0.676 (3 of 4) | 0.579-0.676 (3 of 4) | = headline (not an input) | 0.579-0.676 (3 of 4) | 0.466-0.550 (prev. 0.354-0.500) | 0.566-0.691 (2 of 3) | 0.579-0.676 (3 of 4) |
+| T2s_vs_same | AUC | logistic_regression | 0.702-0.917 (3 of 4) | 0.702-1.000 (4 of 4) | 0.685-0.926 (3 of 4) | 0.741-0.984 (3 of 4) | = headline (not an input) | 0.783-0.917 (3 of 4) | 0.585-0.927 (prev. 0.354-0.500) | 0.670-0.929 (2 of 3) | 0.694-0.901 (3 of 4) |
+| T2s_vs_same | AUC | gradient_boosting_tuned | 0.746-0.975 (3 of 4) | 0.746-1.000 (4 of 4) | 0.746-0.942 (3 of 4) | 0.746-0.959 (3 of 4) | = headline (not an input) | 0.746-0.975 (3 of 4) | 0.576-0.975 (prev. 0.354-0.500) | 0.766-0.980 (2 of 3) | 0.759-0.971 (3 of 4) |
+| T2w_vs_same | AUC | prevalence | 0.500-0.500 (3 of 4) | 0.500-0.500 (4 of 4) | 0.500-0.500 (3 of 4) | 0.500-0.500 (3 of 4) | = headline (not an input) | 0.500-0.500 (3 of 4) | 0.462-0.524 (prev. 0.462-0.524) | 0.500-0.500 (2 of 3) | 0.500-0.500 (3 of 4) |
+| T2w_vs_same | AUC | gate1_rule | 0.619-0.758 (3 of 4) | 0.619-1.000 (4 of 4) | 0.619-0.758 (3 of 4) | 0.619-0.758 (3 of 4) | = headline (not an input) | 0.619-0.758 (3 of 4) | 0.732-0.807 (prev. 0.462-0.524) | 0.756-0.762 (2 of 3) | 0.619-0.758 (3 of 4) |
+| T2w_vs_same | AUC | account_age_heuristic | 0.455-0.642 (3 of 4) | 0.455-1.000 (4 of 4) | 0.455-0.642 (3 of 4) | 0.455-0.642 (3 of 4) | = headline (not an input) | 0.455-0.642 (3 of 4) | 0.502-0.648 (prev. 0.462-0.524) | 0.444-0.729 (2 of 3) | 0.455-0.642 (3 of 4) |
+| T2w_vs_same | AUC | logistic_regression | 0.645-0.918 (3 of 4) | 0.645-1.000 (4 of 4) | 0.674-0.927 (3 of 4) | 0.727-0.927 (3 of 4) | = headline (not an input) | 0.689-0.918 (3 of 4) | 0.654-0.934 (prev. 0.462-0.524) | 0.624-0.922 (2 of 3) | 0.676-0.909 (3 of 4) |
+| T2w_vs_same | AUC | gradient_boosting_tuned | 0.714-0.946 (3 of 4) | 0.714-1.000 (4 of 4) | 0.747-0.927 (3 of 4) | 0.691-0.964 (3 of 4) | = headline (not an input) | 0.747-0.927 (3 of 4) | 0.718-0.953 (prev. 0.462-0.524) | 0.742-0.933 (2 of 3) | 0.738-0.964 (3 of 4) |
+| T2open_vs_same | AUC | prevalence | 0.500-0.500 (5 of 5) | 0.500-0.500 (5 of 5) | 0.500-0.500 (5 of 5) | 0.500-0.500 (5 of 5) | = headline (not an input) | 0.500-0.500 (5 of 5) | 0.188-0.333 (prev. 0.188-0.333) | 0.500-0.500 (2 of 3) | 0.500-0.500 (5 of 5) |
+| T2open_vs_same | AUC | gate1_rule | 0.746-1.000 (5 of 5) | 0.746-1.000 (5 of 5) | 0.746-1.000 (5 of 5) | 0.746-1.000 (5 of 5) | = headline (not an input) | 0.746-1.000 (5 of 5) | 0.395-1.000 (prev. 0.188-0.333) | 0.738-0.859 (2 of 3) | 0.746-1.000 (5 of 5) |
+| T2open_vs_same | AUC | account_age_heuristic | 0.704-1.000 (5 of 5) | 0.704-1.000 (5 of 5) | 0.704-1.000 (5 of 5) | 0.704-1.000 (5 of 5) | = headline (not an input) | 0.704-1.000 (5 of 5) | 0.289-1.000 (prev. 0.188-0.333) | 0.727-0.844 (2 of 3) | 0.704-1.000 (5 of 5) |
+| T2open_vs_same | AUC | logistic_regression | 0.581-0.844 (5 of 5) | 0.581-0.844 (5 of 5) | 0.571-0.836 (5 of 5) | 0.638-0.940 (5 of 5) | = headline (not an input) | 0.660-0.844 (5 of 5) | 0.299-0.726 (prev. 0.188-0.333) | 0.629-0.900 (2 of 3) | 0.600-0.868 (5 of 5) |
+| T2open_vs_same | AUC | gradient_boosting_tuned | 0.729-1.000 (5 of 5) | 0.729-1.000 (5 of 5) | 0.769-0.941 (5 of 5) | 0.746-1.000 (5 of 5) | = headline (not an input) | 0.729-0.971 (5 of 5) | 0.391-1.000 (prev. 0.188-0.333) | 0.747-0.907 (2 of 3) | 0.814-0.941 (5 of 5) |
 
 n+ and n- per fold (alleged positives and control rows, or for T1s other candidates, in the fold's cases that hold both classes, which the case-weighted metric uses; A64 needs at least 5 of each):
-- T1s, label_standard: `bubblemaps-military-cluster` n+=114, n-=11579; `maduro-2026-01` n+=5, n-=193; `nobel-peace-2025` n+=8, n-=46; `zachxbt-axiom-2026-02` n+=10, n-=322 (4 A64-evaluable, 4 A51-evaluable)
-- T1s, label_strict: `bubblemaps-military-cluster` n+=8, n-=2988; `maduro-2026-01` n+=1, n-=16 (not evaluable); `zachxbt-axiom-2026-02` n+=9, n-=322 (2 A64-evaluable, 2 A51-evaluable)
-- T1s, label_broad: `bubblemaps-military-cluster` n+=114, n-=11579; `maduro-2026-01` n+=5, n-=193; `nobel-peace-2025` n+=8, n-=46; `zachxbt-axiom-2026-02` n+=10, n-=322 (4 A64-evaluable, 4 A51-evaluable)
-- T2s_vs_same, label_standard: `bubblemaps-military-cluster` n+=114, n-=162; `maduro-2026-01` n+=5, n-=1 (A51 only); `nobel-peace-2025` n+=8, n-=2 (A51 only); `zachxbt-axiom-2026-02` n+=10, n-=11 (2 A64-evaluable, 4 A51-evaluable)
-- T2s_vs_same, label_strict: `bubblemaps-military-cluster` n+=8, n-=42; `zachxbt-axiom-2026-02` n+=9, n-=11 (2 A64-evaluable, 2 A51-evaluable)
-- T2s_vs_same, label_broad: `bubblemaps-military-cluster` n+=114, n-=162; `maduro-2026-01` n+=5, n-=1 (A51 only); `nobel-peace-2025` n+=8, n-=2 (A51 only); `zachxbt-axiom-2026-02` n+=10, n-=11 (2 A64-evaluable, 4 A51-evaluable)
-- T2w_vs_same, label_standard: `bubblemaps-military-cluster` n+=114, n-=100; `maduro-2026-01` n+=5, n-=1 (A51 only); `nobel-peace-2025` n+=8, n-=2 (A51 only); `zachxbt-axiom-2026-02` n+=10, n-=10 (2 A64-evaluable, 4 A51-evaluable)
-- T2w_vs_same, label_strict: `bubblemaps-military-cluster` n+=7, n-=24; `zachxbt-axiom-2026-02` n+=9, n-=10 (2 A64-evaluable, 2 A51-evaluable)
-- T2w_vs_same, label_broad: `bubblemaps-military-cluster` n+=114, n-=100; `maduro-2026-01` n+=5, n-=1 (A51 only); `nobel-peace-2025` n+=8, n-=2 (A51 only); `zachxbt-axiom-2026-02` n+=10, n-=10 (2 A64-evaluable, 4 A51-evaluable)
-- T2open_vs_same, label_standard: `bubblemaps-military-cluster` n+=114, n-=383; `maduro-2026-01` n+=5, n-=10; `nobel-peace-2025` n+=8, n-=24; `zachxbt-axiom-2026-02` n+=10, n-=34 (4 A64-evaluable, 4 A51-evaluable)
-- T2open_vs_same, label_strict: `bubblemaps-military-cluster` n+=8, n-=73; `zachxbt-axiom-2026-02` n+=9, n-=32 (2 A64-evaluable, 2 A51-evaluable)
-- T2open_vs_same, label_broad: `bubblemaps-military-cluster` n+=114, n-=383; `maduro-2026-01` n+=5, n-=10; `nobel-peace-2025` n+=8, n-=24; `zachxbt-axiom-2026-02` n+=10, n-=34 (4 A64-evaluable, 4 A51-evaluable)
+- T1s, label_standard: `bubblemaps-military-cluster` n+=135, n-=13735; `israel-rising-lion-2025-06` n+=6, n-=165; `maduro-2026-01` n+=5, n-=193; `nobel-peace-2025` n+=8, n-=46; `zachxbt-axiom-2026-02` n+=11, n-=321 (5 A64-evaluable, 5 A51-evaluable)
+- T1s, label_strict: `bubblemaps-military-cluster` n+=34, n-=5642; `israel-rising-lion-2025-06` n+=2, n-=93 (not evaluable); `maduro-2026-01` n+=1, n-=16 (not evaluable); `nobel-peace-2025` n+=1, n-=11 (not evaluable); `zachxbt-axiom-2026-02` n+=9, n-=321 (2 A64-evaluable, 2 A51-evaluable)
+- T1s, label_broad: `bubblemaps-military-cluster` n+=135, n-=13735; `israel-rising-lion-2025-06` n+=6, n-=165; `maduro-2026-01` n+=5, n-=193; `nobel-peace-2025` n+=8, n-=46; `zachxbt-axiom-2026-02` n+=11, n-=321 (5 A64-evaluable, 5 A51-evaluable)
+- T2s_vs_same, label_standard: `bubblemaps-military-cluster` n+=135, n-=198; `israel-rising-lion-2025-06` n+=6, n-=9; `maduro-2026-01` n+=5, n-=1 (A51 only); `zachxbt-axiom-2026-02` n+=11, n-=11 (3 A64-evaluable, 4 A51-evaluable)
+- T2s_vs_same, label_strict: `bubblemaps-military-cluster` n+=34, n-=81; `israel-rising-lion-2025-06` n+=2, n-=3 (not evaluable); `zachxbt-axiom-2026-02` n+=9, n-=11 (2 A64-evaluable, 2 A51-evaluable)
+- T2s_vs_same, label_broad: `bubblemaps-military-cluster` n+=135, n-=198; `israel-rising-lion-2025-06` n+=6, n-=9; `maduro-2026-01` n+=5, n-=1 (A51 only); `zachxbt-axiom-2026-02` n+=11, n-=11 (3 A64-evaluable, 4 A51-evaluable)
+- T2w_vs_same, label_standard: `bubblemaps-military-cluster` n+=135, n-=112; `israel-rising-lion-2025-06` n+=6, n-=7; `maduro-2026-01` n+=5, n-=1 (A51 only); `zachxbt-axiom-2026-02` n+=11, n-=10 (3 A64-evaluable, 4 A51-evaluable)
+- T2w_vs_same, label_strict: `bubblemaps-military-cluster` n+=34, n-=39; `israel-rising-lion-2025-06` n+=2, n-=2 (not evaluable); `zachxbt-axiom-2026-02` n+=9, n-=10 (2 A64-evaluable, 2 A51-evaluable)
+- T2w_vs_same, label_broad: `bubblemaps-military-cluster` n+=135, n-=112; `israel-rising-lion-2025-06` n+=6, n-=7; `maduro-2026-01` n+=5, n-=1 (A51 only); `zachxbt-axiom-2026-02` n+=11, n-=10 (3 A64-evaluable, 4 A51-evaluable)
+- T2open_vs_same, label_standard: `bubblemaps-military-cluster` n+=135, n-=475; `israel-rising-lion-2025-06` n+=6, n-=24; `maduro-2026-01` n+=5, n-=10; `nobel-peace-2025` n+=8, n-=17; `zachxbt-axiom-2026-02` n+=11, n-=35 (5 A64-evaluable, 5 A51-evaluable)
+- T2open_vs_same, label_strict: `bubblemaps-military-cluster` n+=34, n-=190; `israel-rising-lion-2025-06` n+=2, n-=7 (not evaluable); `zachxbt-axiom-2026-02` n+=9, n-=30 (2 A64-evaluable, 2 A51-evaluable)
+- T2open_vs_same, label_broad: `bubblemaps-military-cluster` n+=135, n-=475; `israel-rising-lion-2025-06` n+=6, n-=24; `maduro-2026-01` n+=5, n-=10; `nobel-peace-2025` n+=8, n-=17; `zachxbt-axiom-2026-02` n+=11, n-=35 (5 A64-evaluable, 5 A51-evaluable)
 
 **Seed spread (A56; controls drawn with seeds 192-196; precise, `label_standard`).** Mean [min, max] over the seeds of the lower and upper ends of each cell's range:
 
 | Task | Model | Range low end | Range high end | Seeds |
 |---|---|---|---|---|
-| T2s_vs_same | logistic_regression | 0.651 [0.644, 0.659] | 0.898 [0.883, 0.917] | 5 |
-| T2s_vs_same | gate1_rule | 0.668 [0.664, 0.673] | 0.696 [0.673, 0.708] | 5 |
-| T2s_vs_same | account_age_heuristic | 0.554 [0.532, 0.562] | 0.564 [0.562, 0.565] | 5 |
-| T2w_vs_same | logistic_regression | 0.637 [0.631, 0.642] | 0.920 [0.920, 0.920] | 5 |
-| T2w_vs_same | gate1_rule | 0.664 [0.664, 0.666] | 0.700 [0.700, 0.700] | 5 |
-| T2w_vs_same | account_age_heuristic | 0.427 [0.426, 0.429] | 0.450 [0.450, 0.450] | 5 |
-| T2open_vs_same | logistic_regression | 0.545 [0.533, 0.555] | 0.893 [0.877, 0.903] | 5 |
-| T2open_vs_same | gate1_rule | 0.782 [0.776, 0.788] | 0.940 [0.938, 0.942] | 5 |
-| T2open_vs_same | account_age_heuristic | 0.750 [0.742, 0.755] | 0.955 [0.953, 0.957] | 5 |
-| T2s_same_side | logistic_regression | 0.725 [0.713, 0.736] | 0.778 [0.777, 0.780] | 5 |
-| T2s_same_side | gate1_rule | 0.748 [0.736, 0.758] | 0.818 [0.817, 0.819] | 5 |
-| T2s_same_side | account_age_heuristic | 0.589 [0.588, 0.590] | 0.604 [0.591, 0.609] | 5 |
-| T2s | logistic_regression | 0.371 [0.365, 0.385] | 1.000 [1.000, 1.000] | 5 |
-| T2s | gate1_rule | 0.755 [0.749, 0.757] | 0.994 [0.994, 0.994] | 5 |
-| T2s | account_age_heuristic | 0.566 [0.559, 0.569] | 0.644 [0.643, 0.644] | 5 |
+| T2s_vs_same | logistic_regression | 0.689 [0.681, 0.702] | 0.899 [0.888, 0.917] | 5 |
+| T2s_vs_same | gate1_rule | 0.667 [0.667, 0.667] | 0.728 [0.710, 0.734] | 5 |
+| T2s_vs_same | account_age_heuristic | 0.565 [0.559, 0.579] | 0.676 [0.676, 0.676] | 5 |
+| T2w_vs_same | logistic_regression | 0.646 [0.645, 0.647] | 0.922 [0.918, 0.927] | 5 |
+| T2w_vs_same | gate1_rule | 0.619 [0.619, 0.619] | 0.755 [0.753, 0.758] | 5 |
+| T2w_vs_same | account_age_heuristic | 0.455 [0.455, 0.455] | 0.640 [0.639, 0.642] | 5 |
+| T2open_vs_same | logistic_regression | 0.578 [0.573, 0.581] | 0.860 [0.844, 0.879] | 5 |
+| T2open_vs_same | gate1_rule | 0.745 [0.742, 0.750] | 1.000 [1.000, 1.000] | 5 |
+| T2open_vs_same | account_age_heuristic | 0.710 [0.701, 0.719] | 1.000 [1.000, 1.000] | 5 |
+| T2s_same_side | logistic_regression | 0.804 [0.790, 0.828] | 0.932 [0.929, 0.938] | 5 |
+| T2s_same_side | gate1_rule | 0.775 [0.775, 0.775] | 0.835 [0.828, 0.839] | 5 |
+| T2s_same_side | account_age_heuristic | 0.596 [0.596, 0.596] | 0.636 [0.635, 0.637] | 5 |
+| T2s | logistic_regression | 0.333 [0.325, 0.362] | 1.000 [1.000, 1.000] | 5 |
+| T2s | gate1_rule | 0.781 [0.775, 0.782] | 0.994 [0.994, 0.994] | 5 |
+| T2s | account_age_heuristic | 0.564 [0.562, 0.568] | 0.662 [0.662, 0.662] | 5 |
 
 **Secondary tasks** (no gradient boosting): the A52 tasks (alleged episodes with a same-side control, compared with same-side and other-side controls), the A27/A33 tasks on all alleged episodes, T1 and T2.
 
 | Task | Metric | Model | label_standard | label_strict | label_broad |
 |---|---|---|---|---|---|
-| T2s_same_side | AUC | gate1_rule | 0.736-0.818 (2 of 4) | 0.736-0.868 (2 of 2) | 0.736-0.818 (2 of 4) |
-| T2s_same_side | AUC | account_age_heuristic | 0.589-0.591 (2 of 4) | 0.471-0.591 (2 of 2) | 0.589-0.591 (2 of 4) |
-| T2s_same_side | AUC | logistic_regression | 0.736-0.777 (2 of 4) | 0.728-0.736 (2 of 2) | 0.736-0.809 (2 of 4) |
-| T2w_same_side | AUC | gate1_rule | 0.740-0.862 (2 of 4) | 0.740-0.778 (2 of 2) | 0.740-0.862 (2 of 4) |
-| T2w_same_side | AUC | account_age_heuristic | 0.525-0.725 (2 of 4) | 0.525-0.764 (2 of 2) | 0.525-0.725 (2 of 4) |
-| T2w_same_side | AUC | logistic_regression | 0.710-0.803 (2 of 4) | 0.556-0.710 (2 of 2) | 0.710-0.843 (2 of 4) |
-| T2open_same_side | AUC | gate1_rule | 0.827-0.926 (3 of 4) | 0.854-0.901 (2 of 2) | 0.827-0.926 (3 of 4) |
-| T2open_same_side | AUC | account_age_heuristic | 0.784-0.950 (3 of 4) | 0.760-0.875 (2 of 2) | 0.784-0.950 (3 of 4) |
-| T2open_same_side | AUC | logistic_regression | 0.596-0.851 (3 of 4) | 0.822-0.839 (2 of 2) | 0.588-0.849 (3 of 4) |
-| T2s | AUC | gate1_rule | 0.749-0.994 (4 of 4) | 0.799-0.868 (2 of 3) | 0.749-0.994 (4 of 4) |
-| T2s | AUC | account_age_heuristic | 0.559-0.644 (4 of 4) | 0.471-0.559 (2 of 3) | 0.559-0.644 (4 of 4) |
-| T2s | AUC | logistic_regression | 0.375-1.000 (4 of 4) | 0.754-0.850 (2 of 3) | 0.365-1.000 (4 of 4) |
-| T2w | AUC | gate1_rule | 0.769-1.000 (4 of 4) | 0.815-0.889 (2 of 3) | 0.769-1.000 (4 of 4) |
-| T2w | AUC | account_age_heuristic | 0.464-0.700 (4 of 4) | 0.432-0.459 (2 of 3) | 0.464-0.700 (4 of 4) |
-| T2w | AUC | logistic_regression | 0.358-1.000 (4 of 4) | 0.812-0.856 (2 of 3) | 0.358-0.990 (4 of 4) |
-| T2open | AUC | gate1_rule | 0.820-0.972 (4 of 4) | 0.854-0.885 (2 of 3) | 0.820-0.972 (4 of 4) |
-| T2open | AUC | account_age_heuristic | 0.777-0.977 (4 of 4) | 0.760-0.857 (2 of 3) | 0.777-0.977 (4 of 4) |
-| T2open | AUC | logistic_regression | 0.599-0.907 (4 of 4) | 0.829-0.834 (2 of 3) | 0.588-0.902 (4 of 4) |
-| T1 | AP | gate1_rule | 0.052-0.830 (4 of 4) | 0.005-0.518 (2 of 3) | 0.052-0.830 (4 of 4) |
-| T1 | AP | account_age_heuristic | 0.002-0.058 (4 of 4) | 0.000-0.032 (2 of 3) | 0.002-0.058 (4 of 4) |
-| T1 | AP | logistic_regression | 0.174-0.875 (4 of 4) | 0.095-0.682 (2 of 3) | 0.181-0.877 (4 of 4) |
-| T2 | AUC | gate1_rule | 0.836-0.990 (4 of 4) | 0.859-0.911 (2 of 3) | 0.836-0.990 (4 of 4) |
-| T2 | AUC | account_age_heuristic | 0.789-0.980 (4 of 4) | 0.789-0.862 (2 of 3) | 0.789-0.980 (4 of 4) |
-| T2 | AUC | logistic_regression | 0.588-0.954 (4 of 4) | 0.815-0.858 (2 of 3) | 0.592-0.954 (4 of 4) |
+| T2s_same_side | AUC | gate1_rule | 0.775-0.828 (3 of 4) | 0.736-0.807 (2 of 3) | 0.775-0.828 (3 of 4) |
+| T2s_same_side | AUC | account_age_heuristic | 0.596-0.636 (3 of 4) | 0.614-0.681 (2 of 3) | 0.596-0.636 (3 of 4) |
+| T2s_same_side | AUC | logistic_regression | 0.828-0.933 (3 of 4) | 0.736-0.808 (2 of 3) | 0.828-0.954 (3 of 4) |
+| T2w_same_side | AUC | gate1_rule | 0.839-0.859 (2 of 4) | 0.740-0.836 (2 of 3) | 0.839-0.859 (2 of 4) |
+| T2w_same_side | AUC | account_age_heuristic | 0.518-0.695 (2 of 4) | 0.525-0.743 (2 of 3) | 0.518-0.695 (2 of 4) |
+| T2w_same_side | AUC | logistic_regression | 0.804-0.861 (2 of 4) | 0.700-0.825 (2 of 3) | 0.798-0.876 (2 of 4) |
+| T2open_same_side | AUC | gate1_rule | 0.759-0.963 (4 of 5) | 0.774-0.897 (2 of 3) | 0.759-0.963 (4 of 5) |
+| T2open_same_side | AUC | account_age_heuristic | 0.761-0.978 (4 of 5) | 0.785-0.860 (2 of 3) | 0.761-0.978 (4 of 5) |
+| T2open_same_side | AUC | logistic_regression | 0.537-0.847 (4 of 5) | 0.729-0.845 (2 of 3) | 0.624-0.850 (4 of 5) |
+| T2s | AUC | gate1_rule | 0.775-0.994 (5 of 5) | 0.799-0.825 (2 of 5) | 0.775-0.994 (5 of 5) |
+| T2s | AUC | account_age_heuristic | 0.568-0.662 (5 of 5) | 0.574-0.669 (2 of 5) | 0.568-0.662 (5 of 5) |
+| T2s | AUC | logistic_regression | 0.325-1.000 (5 of 5) | 0.774-0.828 (2 of 5) | 0.312-1.000 (5 of 5) |
+| T2w | AUC | gate1_rule | 0.798-1.000 (5 of 5) | 0.815-0.854 (2 of 5) | 0.798-1.000 (5 of 5) |
+| T2w | AUC | account_age_heuristic | 0.467-0.700 (5 of 5) | 0.459-0.699 (2 of 5) | 0.467-0.700 (5 of 5) |
+| T2w | AUC | logistic_regression | 0.317-1.000 (5 of 5) | 0.778-0.837 (2 of 5) | 0.317-1.000 (5 of 5) |
+| T2open | AUC | gate1_rule | 0.780-0.972 (5 of 5) | 0.774-0.880 (2 of 5) | 0.780-0.972 (5 of 5) |
+| T2open | AUC | account_age_heuristic | 0.755-0.979 (5 of 5) | 0.785-0.841 (2 of 5) | 0.755-0.979 (5 of 5) |
+| T2open | AUC | logistic_regression | 0.602-0.963 (5 of 5) | 0.695-0.863 (2 of 5) | 0.681-0.967 (5 of 5) |
+| T1 | AP | gate1_rule | 0.060-0.830 (5 of 5) | 0.060-0.532 (2 of 5) | 0.060-0.830 (5 of 5) |
+| T1 | AP | account_age_heuristic | 0.002-0.058 (5 of 5) | 0.001-0.032 (2 of 5) | 0.002-0.058 (5 of 5) |
+| T1 | AP | logistic_regression | 0.213-0.911 (5 of 5) | 0.227-0.683 (2 of 5) | 0.210-0.920 (5 of 5) |
+| T2 | AUC | gate1_rule | 0.795-0.990 (5 of 5) | 0.783-0.911 (2 of 5) | 0.795-0.990 (5 of 5) |
+| T2 | AUC | account_age_heuristic | 0.767-0.980 (5 of 5) | 0.802-0.862 (2 of 5) | 0.767-0.980 (5 of 5) |
+| T2 | AUC | logistic_regression | 0.569-1.000 (5 of 5) | 0.736-0.879 (2 of 5) | 0.593-1.000 (5 of 5) |
 
 **P2 (A70, secondary): headline tasks restricted to alleged episodes with at least one same-side control** (logistic regression, `label_standard`, A64 ranges):
 
 | Task | Restricted (A64) | Headline (A64) | Alleged episodes kept |
 |---|---|---|---|
+| T2s_vs_same_restricted | 0.600-0.814 (3 of 4) | 0.702-0.917 (3 of 4) | 139 of 166 |
+| T2w_vs_same_restricted | 0.717-0.756 (2 of 4) | 0.645-0.918 (3 of 4) | 131 of 166 |
+| T2open_vs_same_restricted | 0.550-0.834 (4 of 5) | 0.581-0.844 (5 of 5) | 158 of 166 |
 
+T3 market-type check (A70 P3): the same procedure separates twins from placebo markets with logistic regression up to 0.838 (case vs twin up to 0.987; case vs placebo 0.332-0.817 (6 of 7)); twin vs placebo stays more than 0.05 below case vs twin.
 
-
-
-T3 (case vs twin markets) is reported only over all matched case markets (A59): 484 case markets vs 2292 twins, logistic regression 0.500-0.980 (5 of 6), time split 0.825. T3b is dropped. Full per-fold results, the leakage lists and known shortcuts are in `benchmarks/README.md` and `benchmarks/baselines.json`.
+T3 (case vs twin markets) is reported only over all matched case markets (A59): 640 case markets vs 3049 twins, logistic regression 0.475-0.987 (5 of 7), time split 0.628. T3b is dropped. Full per-fold results, the leakage lists and known shortcuts are in `benchmarks/README.md` and `benchmarks/baselines.json`.
 
 ## Coverage
 
@@ -235,7 +237,7 @@ Wallet-level tables (fills, positions, episodes, controls, labels on addresses) 
 - 60 claims are pending (pages blocked or unread); the blind second-extractor check (A4) is pending.
 - Rule outputs (coordinated-buyer rule, Gate 1, ACDC, Inca) are screens with known false-positive rates, not labels.
 - In the strict Maduro fold (one positive), results rest on a single wallet; under A51 that fold is not evaluable (its value is still listed in `baselines.json`).
-- Under A51 (v1.4.0) a fold counted with at least 5 positives whatever its number of controls; in T2s_vs_same and T2w_vs_same the `maduro-2026-01` and `nobel-peace-2025` folds hold only 1, 0 same-side controls. A64 (v1.5.0) drops such folds from the ranges; their values are still listed (`below_threshold_folds_a64`).
+- Under A51 (v1.4.0) a fold counted with at least 5 positives whatever its number of controls; in T2s_vs_same and T2w_vs_same the `israel-rising-lion-2025-06` and `maduro-2026-01` folds hold only 9, 1 same-side controls. A64 (v1.5.0) drops such folds from the ranges; their values are still listed (`below_threshold_folds_a64`).
 - Positions are economic and net of full sets (A34-A34.2): a SELL of a token the wallet did not hold is read as a BUY of the other token, and a held Yes + No pair counts as no direction. The raw fills are unchanged and the raw view stays comparable (`raw_view_prenews_buy`, `econ_inferred_buy_usdc_pre`). Merges cannot be inferred from fills, so some full sets come from buys of both tokens. In this view 124 of 125 `label_standard` wallets have a directional pre-news position in their case. The share of directional pre-news positions that exist only in the economic view is 35% in case markets, 39% in twins and 51% in placebos (precise cut; the same for non-market-makers): the re-reading is market mechanics, not a case-market signal.
 - `is_market_maker` is a reporting flag with a simple rule (both tokens traded in most active minutes); it also flags some large one-way buyers (see the run-11 report).
 

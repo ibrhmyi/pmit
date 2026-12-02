@@ -1,4 +1,4 @@
-# Datasheet: Prediction-Market Informed-Trading Casebook (PMITC), v1.5.1
+# Datasheet: Prediction-Market Informed-Trading Casebook (PMITC), v2.0.0
 
 Headings follow Gebru et al. (2021), *Datasheets for Datasets*. Collection rules: `PROTOCOL.md` v1.0 with amendments A1 to A24. Columns: `CODEBOOK.md`. Run history: `dataset/logs/run2_report.md` to `run7_report.md` in the repository.
 
@@ -9,6 +9,7 @@ Headings follow Gebru et al. (2021), *Datasheets for Datasets*. Collection rules
 - **Funding.** None.
 
 ## Composition
+- **v2.0.0 (A66-A70).** Cases are actor-cases (one alleged actor x information event x venue) where the v2 merge defines them (`cases.actor_case_id`); venues Polymarket, Kalshi, Betfair and UK bookmakers (`cases.venue`, `venue_tier`); only `cases.is_positive` cases carry labels; aggregate statements are in `aggregate_disclosures`; Kalshi markets have public market-level data only (`kalshi_markets`, `kalshi_market_minutes`, no trader identifiers). Coverage is a capture-recapture lower bound (README, Coverage).
 - **Instances:** claims, cases, wallet labels, case markets, placebo markets, fills (wallet legs), all-buyer positions, episodes, controls, rule labels, minute paths, contradictions, money links. Counts are in `README.md` and `MANIFEST.json`.
 - **Label sets (A20):** `label_strict` (linked to an E1-E3 claim or named in an E4 claim), `label_standard` (case grade E1-E4, includes cluster members), `label_broad` (E1-E5). Counts in the dataset card.
 - **Hard negatives (A21) and twin markets (A22):** look-alike negatives and same-category comparison markets that appear in no claim.
