@@ -126,7 +126,7 @@ From this build environment: `cftc.gov`, `justice.gov` (pages without query stri
 
 ## Amendments after searcher A (results-motivated), 2026-12-01
 
-Status: staging only. These rules were written after searcher A's sweep, prompted by what that sweep met, so they are **not pre-registered**. They apply to searcher A's staging build and follow-up passes. **Searcher B runs the protocol as committed at 4a0ac80; nothing in this section applies to B's run.** Sections 1 to 10 above are unchanged. As in section 9, no case result is written here; the reasons, with examples, are in `search/report_A.md`.
+Status: staging only. These rules were written after searcher A's sweep, prompted by what that sweep met, so they are **not pre-registered**. They apply to searcher A's staging build and follow-up passes. **Searcher B runs the protocol as committed at b314059; nothing in this section applies to B's run.** Sections 1 to 10 above are unchanged. As in section 9, no case result is written here; the reasons, with examples, are in `search/report_A.md`.
 
 - **AM1. Actor-level table.** The build writes `staging/actor_cases_A.csv`: one row per `actor_event_venue_key`. Case rows without a key are keyed by their own `case_id`. Each row carries the files it groups, the best grade over them, the union of grades, conduct, positivity, venue, event type, first and last trade times, and wallet counts. Benchmark grouping uses this table, so one trader is never counted once per file.
 - **AM2. `resolution_tampering`.** A new `conduct_type` for interference with what a market resolves on. It covers:

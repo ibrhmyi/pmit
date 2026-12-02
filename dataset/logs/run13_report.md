@@ -1,6 +1,6 @@
 # Run 13 report: PMITC v1.4.0 (2026-11-30)
 
-Branch `claude/pmitc-v1`, from c8d4a1a (v1.3.0). Pre-registered amendments A55-A60 (PROTOCOL, committed before use; motivated by the v1.3.0 diagnostics in the reviewer's audit of run 12). One rebuild and one benchmark run; no rule was changed after results were seen. Not uploaded, not tagged.
+Branch `claude/pmitc-v1`, from 7d07f20 (v1.3.0). Pre-registered amendments A55-A60 (PROTOCOL, committed before use; motivated by the v1.3.0 diagnostics in the reviewer's audit of run 12). One rebuild and one benchmark run; no rule was changed after results were seen. Not uploaded, not tagged.
 
 ## 1. Before/after: v1.3.0 vs v1.4.0 (headline cells)
 
@@ -208,7 +208,7 @@ Controls were drawn five times. Each entry gives the low and high ends of the ev
   - The net-long test became `buy_shares - sell_shares > 1e-6`.
   - First price breaks timestamp ties by `leg_id`.
   - Floats are compared relatively.
-- **The follow-up note to A56 (committed 5bdff0f) records that the 1e-6 tolerance is a small feature-definition change, not determinism only.** A wallet that fully exited a market now counts as not net long even when its float sums differ by rounding. This touches the A33 win-rate band and `prior_net_long_win_rate`. Measured against v1.3.0: the 964 suspected episode rows are the same, `prior_net_long_win_rate` changed in 12 of them (at most 0.0019) and in 192 `labelled_other_position` cells (at most 0.022), and no other numeric feature of a suspected episode changed beyond 1e-9 relative.
+- **The follow-up note to A56 (committed ac8450f) records that the 1e-6 tolerance is a small feature-definition change, not determinism only.** A wallet that fully exited a market now counts as not net long even when its float sums differ by rounding. This touches the A33 win-rate band and `prior_net_long_win_rate`. Measured against v1.3.0: the 964 suspected episode rows are the same, `prior_net_long_win_rate` changed in 12 of them (at most 0.0019) and in 192 `labelled_other_position` cells (at most 0.022), and no other numeric feature of a suspected episode changed beyond 1e-9 relative.
 - **Rebuild deltas:** controls 56,399 -> 56,411 rows; episodes 60,163 -> 60,175 (+9 other-side, +3 same-side control rows).
 
 ## 5. Twin coverage (A58)
@@ -216,7 +216,7 @@ Controls were drawn five times. Each entry gives the low and high ends of the ev
 - **A58 added 0 twins.** The 141 case-market rows without twins all have zero volume, and none has a fill in the tape or the Data API: these markets never traded.
   - (a) 65 post-tape rows: 62 are in the dated Gamma snapshot, all with volume 0; 3 are absent from it. Their relaxation is now `not_matched_zero_volume_snapshot_A58`.
   - (b) 76 pre-tape rows missing from the tape: the tag map gave each a category (`gamma_tag_map_A58`), but all have zero Gamma volume, so A22 does not match them (`not_matched_zero_volume_or_dates`).
-- **Tag map:** 6 tags were added (committed alone, 1b84c5c): "New Pope" and "ZachXBT" mapped; "Best of 2025", "Catholocism", "conclave" and "papal" unmapped.
+- **Tag map:** 6 tags were added (committed alone, f3db222): "New Pope" and "ZachXBT" mapped; "Best of 2025", "Catholocism", "conclave" and "papal" unmapped.
 - **Correction of v1.3.0.** The run-12 report and the v1.3.0 notes said the 65 rows were "cached before the markets traded". That was wrong: they never traded. The CHANGELOG and the card now say so.
 - **The existing 2,791 twins are unchanged** (gate `test_a58_existing_twins_unchanged` against `logs/twins_v1.3.0.csv`). Twins total 2,791 for 525 case markets.
 

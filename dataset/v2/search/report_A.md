@@ -1,11 +1,11 @@
 # PMITC v2.0, searcher A: report
 
-Branch `claude/pmitc-v2-search` (from `claude/pmitc-v1` at 5c76506). Run date 2026-11-30 to 2026-12-01 UTC.
-Protocol: `dataset/v2/PROTOCOL_v2.md` and matrix `search/queries_v2.csv`, committed before the first search (4a0ac80).
+Branch `claude/pmitc-v2-search` (from `claude/pmitc-v1` at 6fadc45). Run date 2026-11-30 to 2026-12-01 UTC.
+Protocol: `dataset/v2/PROTOCOL_v2.md` and matrix `search/queries_v2.csv`, committed before the first search (b314059).
 Everything here is staging: no v1 file was edited, nothing was merged or uploaded.
 Every label below is an allegation by the named source. No person is named in any data field.
 
-> **Follow-up pass 1 (2026-12-01):** sections 1 to 12 record the sweep as committed at c60d133. Section 13 records the follow-up pass, and its counts supersede the earlier ones where they differ: case and claim totals, conduct types, wallet rows and contradictions.
+> **Follow-up pass 1 (2026-12-01):** sections 1 to 12 record the sweep as committed at a1cf045. Section 13 records the follow-up pass, and its counts supersede the earlier ones where they differ: case and claim totals, conduct types, wallet rows and contradictions.
 
 ## 1. Summary
 
@@ -323,7 +323,7 @@ What this establishes:
 
 ### 13.4 Amendments applied (staging only)
 
-`PROTOCOL_v2.md` gains a dated section, "Amendments after searcher A (results-motivated), 2026-12-01" (AM1 to AM10), appended after section 10. Sections 1 to 10 are byte-identical to 4a0ac80, and `queries_v2.csv` is untouched. The section says searcher B runs the 4a0ac80 protocol, and it contains no case results.
+`PROTOCOL_v2.md` gains a dated section, "Amendments after searcher A (results-motivated), 2026-12-01" (AM1 to AM10), appended after section 10. Sections 1 to 10 are byte-identical to b314059, and `queries_v2.csv` is untouched. The section says searcher B runs the b314059 protocol, and it contains no case results.
 
 `build_staging_A.py` now:
 - writes **`actor_cases_A.csv`**: 41 actor rows from 45 case rows; 4 actors have two files each (SOTU, teleprompter, soldier, Google);
@@ -386,7 +386,7 @@ Totals: new positives have 2 full, 2 prefix and 9 none. Positive actors have 3 f
 
 ### 13.6 Before and after
 
-| item | after sweep (c60d133) | after follow-up 1 |
+| item | after sweep (a1cf045) | after follow-up 1 |
 |---|---|---|
 | case rows / new_case | 44 / 23 | 45 / 24 |
 | new positive cases (read) | 12 (9) | 13 (10) |

@@ -1,4 +1,4 @@
-"""Run-13 report tables: v1.3.0 (logs/baselines_v1.3.0.json, = c8d4a1a release/benchmarks/baselines.json) vs v1.4.0
+"""Run-13 report tables: v1.3.0 (logs/baselines_v1.3.0.json, = 7d07f20 release/benchmarks/baselines.json) vs v1.4.0
 (release/benchmarks/baselines.json), precise cut, evaluable folds only (A51) in both. Then the A56 seed spread, the A57 deltas and n+ per fold.
 Writes logs/run13_tables.md. Usage: python3 build/v1/run13_tables.py"""
 import json, os

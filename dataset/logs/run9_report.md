@@ -1,6 +1,6 @@
 # Run 9 report (2026-11-27): PMITC v1.1, the public release
 
-Run 9 turned v1.0.1 into the public release v1.1.0: three nested label sets, hard negatives, same-category twin markets, leave-one-case-out benchmarks, a cleaned schema, data-protection and contribution documents, a dataset card and upload copies. Rules first: amendments A20 to A24 were committed in `d27bdff` before any computation they govern. No claim was edited (one claim changed its `verified` status after its page was read, as the protocol allows). Nothing was uploaded. Package: the full `release/` (Polymarket terms checked by the owner); `release_safe/` is still built as an option.
+Run 9 turned v1.0.1 into the public release v1.1.0: three nested label sets, hard negatives, same-category twin markets, leave-one-case-out benchmarks, a cleaned schema, data-protection and contribution documents, a dataset card and upload copies. Rules first: amendments A20 to A24 were committed in `8e91d97` before any computation they govern. No claim was edited (one claim changed its `verified` status after its page was read, as the protocol allows). Nothing was uploaded. Package: the full `release/` (Polymarket terms checked by the owner); `release_safe/` is still built as an option.
 
 ## Amendments
 
