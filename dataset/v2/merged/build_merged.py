@@ -46,11 +46,16 @@ MERGE_DUPLICATES = {
 }
 # 12.1(4): A cases first created in a follow-up pass: found_by only, never sweep/Chapman
 A_FOLLOWUP_CASES = {"a-gh-eurovision-2027-host-burgas"}
-# 12.2: adjudication rows applying the snippet-only rule (ADJ-047..049)
-SNIPPET_ONLY_EXPECTED = {
-    "inca-thailand-cambodia-2025-07",
-    "inca-biden-dropout-2024-07",
-    "inca-dior-director-2025",
+# 12.2: adjudication rows applying the snippet-only rule (ADJ-047..049); cleared in Step 2 after
+# plain HTTP GET opened the 30-page Inca Digital Beehiiv PDF (M-CL0014..0016, ADJ-050..052).
+SNIPPET_ONLY_EXPECTED: set[str] = set()
+STEP2_NEW_CASES = {
+    "arbitrum-airdrop-2023",
+    "iran-strike-2025-06-bobo6667",
+    "inca-us-iran-strike-saturday-2025-06",
+    "inca-lord-miles-fast-2025",
+    "inca-hbo-satoshi-2024",
+    "inca-israel-nuclear-2024",
 }
 
 
@@ -429,6 +434,241 @@ def main() -> None:
             "dedupe": "new_case", "discovery_phase": "step3_pending_read",
             "merge_note": "Primary WIRED FOIA article read in Step 2/3; separates additional actors per R3",
         },
+        # Step 2 pending page-read resolutions (2026-12-01, plain HTTP GET / curl_pdf)
+        {
+            "claim_id": "M-CL0014", "actor_case_id": "inca-thailand-cambodia-2025-07",
+            "source_case_id": "b-inca-thailand-cambodia-2025-07", "origin_searcher": "merge_step2",
+            "platform": "polymarket", "family": "informed_trading", "subject_type": "address",
+            "subject": "0xb9c3596aab8456e41d16823dfea9496b90a88763 (0x1guy)",
+            "claim_text": "Inca Digital report s3.3 classifies Polymarket wallet 0xb9c3596aab8456e41d16823dfea9496b90a88763 (0x1guy) as a High-confidence insider on 'Thailand strikes Cambodia by Friday?' (July 24-25, 2025): created and traded same day (4h gap), single market, 0.4 entry price, $142,042 realized profit with zero losses.",
+            "evidence_grade": "E5", "adjudicated_grade": "E5", "stance": "alleges", "verified": "true",
+            "run_number": "v2_step2", "amount_claimed_usd": "142042", "n_accounts_claimed": "1",
+            "event_date": "2025-07-24/2025-07-25", "claim_date": "2025-11", "source_class": "S4",
+            "source_name": "Inca Digital (Insider Detection on Polymarket PDF)",
+            "url": "https://app.beehiiv.com/downloads/eyJfcmFpbHMiOnsibWVzc2FnZSI6IkltRmpPV0kzTUdVMExXWmhOekV0TkdGbE55MWlNalJpTFRnNE56RTJZak0yTVdVeFppST0iLCJleHAiOm51bGwsInB1ciI6ImRvd25sb2FkYWJsZS9kb3dubG9hZCJ9fQ--9c81407a59a35b49c8dd90b1c8b904a8b4a4f9c7a75ae1b8499c6143c33412e8",
+            "accessed_date": "2026-12-01", "extractor": "working_agent_1",
+            "notes": "Resolves NPR-036 / B-CL0067 via full 30-page PDF read; E5 under R2 (wallet, market, profit, 4h creation gap, no exact tx hashes or timestamps); ADJ-050 upgrades case to is_positive=true",
+            "claim_timing": "ex_post", "alleged_side_won": "True", "read_level": "page",
+            "read_via": "curl_pdf", "status": "read", "grade_if_confirmed": "E5",
+            "dedupe": "new_case", "discovery_phase": "step2_pending_read",
+            "merge_note": "Resolves NPR-036; upgrades inca-thailand-cambodia-2025-07 from snippet E6 to verified E5 positive",
+        },
+        {
+            "claim_id": "M-CL0015", "actor_case_id": "inca-biden-dropout-2024-07",
+            "source_case_id": "b-inca-biden-dropout-2024-07", "origin_searcher": "merge_step2",
+            "platform": "polymarket", "family": "informed_trading", "subject_type": "address",
+            "subject": "0x4e720fa6944318e13691eab2ad02581bde391b0a (Sankotvpsycho)",
+            "claim_text": "Inca Digital report s3.5 classifies Polymarket wallet 0x4e720fa6944318e13691eab2ad02581bde391b0a (Sankotvpsycho) as a High-confidence insider on 'Will Biden drop out on July 21?': wallet created a few hours before first/only meaningful position, entered at ~0.11 on resolution day, realized $39,420.05 profit.",
+            "evidence_grade": "E5", "adjudicated_grade": "E5", "stance": "alleges", "verified": "true",
+            "run_number": "v2_step2", "amount_claimed_usd": "39420.05", "n_accounts_claimed": "1",
+            "event_date": "2024-07-21", "claim_date": "2025-11", "source_class": "S4",
+            "source_name": "Inca Digital (Insider Detection on Polymarket PDF)",
+            "url": "https://app.beehiiv.com/downloads/eyJfcmFpbHMiOnsibWVzc2FnZSI6IkltRmpPV0kzTUdVMExXWmhOekV0TkdGbE55MWlNalJpTFRnNE56RTJZak0yTVdVeFppST0iLCJleHAiOm51bGwsInB1ciI6ImRvd25sb2FkYWJsZS9kb3dubG9hZCJ9fQ--9c81407a59a35b49c8dd90b1c8b904a8b4a4f9c7a75ae1b8499c6143c33412e8",
+            "accessed_date": "2026-12-01", "extractor": "working_agent_1",
+            "notes": "Resolves NPR-037 / B-CL0068 via full 30-page PDF read; E5 under R2; ADJ-051 upgrades case to is_positive=true",
+            "claim_timing": "ex_post", "alleged_side_won": "True", "read_level": "page",
+            "read_via": "curl_pdf", "status": "read", "grade_if_confirmed": "E5",
+            "dedupe": "new_case", "discovery_phase": "step2_pending_read",
+            "merge_note": "Resolves NPR-037; upgrades inca-biden-dropout-2024-07 from snippet E6 to verified E5 positive",
+        },
+        {
+            "claim_id": "M-CL0016", "actor_case_id": "inca-dior-director-2025",
+            "source_case_id": "b-inca-dior-director-2025", "origin_searcher": "merge_step2",
+            "platform": "polymarket", "family": "informed_trading", "subject_type": "address",
+            "subject": "0x5bcaf7dd280df0fb5c4db4cfec54defa7e59e7a1 (Stossssssi)",
+            "claim_text": "Inca Digital report s3.6 classifies Polymarket wallet 0x5bcaf7dd280df0fb5c4db4cfec54defa7e59e7a1 (Stossssssi) as a High-confidence insider on 'Jonathan Anderson joins Dior creative director before February?': traded only this market, entered 17h after wallet creation at 0.57 (18 days pre-resolution), realized $34,429.94 profit with zero losses.",
+            "evidence_grade": "E5", "adjudicated_grade": "E5", "stance": "alleges", "verified": "true",
+            "run_number": "v2_step2", "amount_claimed_usd": "34429.94", "n_accounts_claimed": "1",
+            "event_date": "2025-01", "claim_date": "2025-11", "source_class": "S4",
+            "source_name": "Inca Digital (Insider Detection on Polymarket PDF)",
+            "url": "https://app.beehiiv.com/downloads/eyJfcmFpbHMiOnsibWVzc2FnZSI6IkltRmpPV0kzTUdVMExXWmhOekV0TkdGbE55MWlNalJpTFRnNE56RTJZak0yTVdVeFppST0iLCJleHAiOm51bGwsInB1ciI6ImRvd25sb2FkYWJsZS9kb3dubG9hZCJ9fQ--9c81407a59a35b49c8dd90b1c8b904a8b4a4f9c7a75ae1b8499c6143c33412e8",
+            "accessed_date": "2026-12-01", "extractor": "working_agent_1",
+            "notes": "Resolves NPR-038 / B-CL0069 via full 30-page PDF read; E5 under R2; ADJ-052 upgrades case to is_positive=true",
+            "claim_timing": "ex_post", "alleged_side_won": "True", "read_level": "page",
+            "read_via": "curl_pdf", "status": "read", "grade_if_confirmed": "E5",
+            "dedupe": "new_case", "discovery_phase": "step2_pending_read",
+            "merge_note": "Resolves NPR-038; upgrades inca-dior-director-2025 from snippet E6 to verified E5 positive",
+        },
+        {
+            "claim_id": "M-CL0017", "actor_case_id": "iran-strike-2025-06-0xc0a",
+            "source_case_id": "a-iran-strike-2025-06-0xc0a", "origin_searcher": "merge_step2",
+            "platform": "polymarket", "family": "informed_trading", "subject_type": "address",
+            "subject": "0xc0a005750061e6b5c5699c395a09fd238116ac10",
+            "claim_text": "Inca Digital report s3.4 classifies full Polymarket wallet 0xc0a005750061e6b5c5699c395a09fd238116ac10 as a High-confidence insider on 'US military action against Iran before July?': earned $83,656.63 on that market and ~$229,820 total profit exclusively across US/Israel-Iran military strike markets with zero losses.",
+            "evidence_grade": "E5", "adjudicated_grade": "E5", "stance": "alleges", "verified": "true",
+            "run_number": "v2_step2", "amount_claimed_usd": "229820", "n_accounts_claimed": "1",
+            "event_date": "2025-06-21", "claim_date": "2025-11", "source_class": "S4",
+            "source_name": "Inca Digital (Insider Detection on Polymarket PDF)",
+            "url": "https://app.beehiiv.com/downloads/eyJfcmFpbHMiOnsibWVzc2FnZSI6IkltRmpPV0kzTUdVMExXWmhOekV0TkdGbE55MWlNalJpTFRnNE56RTJZak0yTVdVeFppST0iLCJleHAiOm51bGwsInB1ciI6ImRvd25sb2FkYWJsZS9kb3dubG9hZCJ9fQ--9c81407a59a35b49c8dd90b1c8b904a8b4a4f9c7a75ae1b8499c6143c33412e8",
+            "accessed_date": "2026-12-01", "extractor": "working_agent_1",
+            "notes": "Resolves ACDC prefix 0xc0a to full 40-hex Polygon address 0xc0a005750061e6b5c5699c395a09fd238116ac10; $229,820 total profit matches ACDC $229,810 within $10 rounding",
+            "claim_timing": "ex_post", "alleged_side_won": "True", "read_level": "page",
+            "read_via": "curl_pdf", "status": "read", "grade_if_confirmed": "E5",
+            "dedupe": "new_claim_existing_case", "discovery_phase": "step2_pending_read",
+            "merge_note": "Extracted from opened Inca PDF (NPR-036..038); resolves prefix 0xc0a to full 40-hex wallet",
+        },
+        {
+            "claim_id": "M-CL0018", "actor_case_id": "openai-browser-2025-10",
+            "source_case_id": "openai-browser-2025-10", "origin_searcher": "merge_step2",
+            "platform": "polymarket", "family": "informed_trading", "subject_type": "address",
+            "subject": "0x7868856f93438c59a0b052161098a27768a65fc0 (tigerlionzebra)",
+            "claim_text": "Inca Digital report s3.7 classifies Polymarket wallet 0x7868856f93438c59a0b052161098a27768a65fc0 (tigerlionzebra) as a High-confidence insider on 'OpenAI browser by October 31?': created 5h before entering at 0.39 avg price, realized $28,067 profit (92% of lifetime PnL; traded only 3 OpenAI markets).",
+            "evidence_grade": "E5", "adjudicated_grade": "E5", "stance": "alleges", "verified": "true",
+            "run_number": "v2_step2", "amount_claimed_usd": "28067", "n_accounts_claimed": "1",
+            "event_date": "2025-10-21", "claim_date": "2025-11", "source_class": "S4",
+            "source_name": "Inca Digital (Insider Detection on Polymarket PDF)",
+            "url": "https://app.beehiiv.com/downloads/eyJfcmFpbHMiOnsibWVzc2FnZSI6IkltRmpPV0kzTUdVMExXWmhOekV0TkdGbE55MWlNalJpTFRnNE56RTJZak0yTVdVeFppST0iLCJleHAiOm51bGwsInB1ciI6ImRvd25sb2FkYWJsZS9kb3dubG9hZCJ9fQ--9c81407a59a35b49c8dd90b1c8b904a8b4a4f9c7a75ae1b8499c6143c33412e8",
+            "accessed_date": "2026-12-01", "extractor": "working_agent_1",
+            "notes": "Extracted from opened Inca PDF (NPR-036..038); adds first full 40-hex wallet to existing v1 case openai-browser-2025-10",
+            "claim_timing": "ex_post", "alleged_side_won": "True", "read_level": "page",
+            "read_via": "curl_pdf", "status": "read", "grade_if_confirmed": "E5",
+            "dedupe": "new_claim_existing_case", "discovery_phase": "step2_pending_read",
+            "merge_note": "Adds full 40-hex wallet tigerlionzebra to v1 openai-browser-2025-10",
+        },
+        {
+            "claim_id": "M-CL0019", "actor_case_id": "israel-rising-lion-2025-06",
+            "source_case_id": "israel-rising-lion-2025-06", "origin_searcher": "merge_step2",
+            "platform": "polymarket", "family": "informed_trading", "subject_type": "cluster",
+            "subject": "5 High-confidence wallets on 'Israel military action against Iran by Friday?'",
+            "claim_text": "Inca Digital report s3.1 names 5 High-confidence insider wallets on 'Israel military action against Iran by Friday?' (June 11-13, 2025): 9TungSahur ($36,790.56), PorcoRosso ($85,120.83), ricosuave666 ($128,736.79), DonkeyDonkey999 ($34,996.87), and truthlord ($52,329.69), totaling $337,974.74 realized profit.",
+            "evidence_grade": "E5", "adjudicated_grade": "E5", "stance": "alleges", "verified": "true",
+            "run_number": "v2_step2", "amount_claimed_usd": "337974.74", "n_accounts_claimed": "5",
+            "event_date": "2025-06-13", "claim_date": "2025-11", "source_class": "S4",
+            "source_name": "Inca Digital (Insider Detection on Polymarket PDF)",
+            "url": "https://app.beehiiv.com/downloads/eyJfcmFpbHMiOnsibWVzc2FnZSI6IkltRmpPV0kzTUdVMExXWmhOekV0TkdGbE55MWlNalJpTFRnNE56RTJZak0yTVdVeFppST0iLCJleHAiOm51bGwsInB1ciI6ImRvd25sb2FkYWJsZS9kb3dubG9hZCJ9fQ--9c81407a59a35b49c8dd90b1c8b904a8b4a4f9c7a75ae1b8499c6143c33412e8",
+            "accessed_date": "2026-12-01", "extractor": "working_agent_1",
+            "notes": "Primary Inca Digital PDF confirmation of the 5 wallets previously sourced via searadacunha repo",
+            "claim_timing": "ex_post", "alleged_side_won": "True", "read_level": "page",
+            "read_via": "curl_pdf", "status": "read", "grade_if_confirmed": "E5",
+            "dedupe": "new_claim_existing_case", "discovery_phase": "step2_pending_read",
+            "merge_note": "Primary PDF confirmation for israel-rising-lion-2025-06",
+        },
+        {
+            "claim_id": "M-CL0020", "actor_case_id": "us-iran-ceasefire-2026-04-07",
+            "source_case_id": "tariff-decisions-2026", "origin_searcher": "merge_step2",
+            "platform": "polymarket", "family": "informed_trading", "subject_type": "market",
+            "subject": "April 5-8, 2026 Polymarket Iran war and ceasefire markets",
+            "claim_text": "Fortune/AP article (April 23, 2026) cites Dune data showing 413 million bets risking over $100 million on Iran war and ceasefire markets from April 5-8, 2026 amid presidential social-media posts and notes bipartisan insider-trading criticism without naming specific alleged insider traders.",
+            "evidence_grade": "E5", "adjudicated_grade": "E5", "stance": "context", "verified": "true",
+            "run_number": "v2_step2", "amount_claimed_usd": "100000000", "n_accounts_claimed": "",
+            "event_date": "2026-04-07", "claim_date": "2026-04-23", "source_class": "S3",
+            "source_name": "Fortune / Associated Press",
+            "url": "https://fortune.com/2026/04/23/413-million-bets-with-over-100-million-at-stake-the-latest-polymarket-insider-trading-trump-controversy/",
+            "accessed_date": "2026-12-01", "extractor": "working_agent_1",
+            "notes": "Resolves NPR-052 / B-CL0110; full read shows article covers April 5-8 Iran war/ceasefire volume, not tariff decisions (contradiction M-CX003 logged)",
+            "claim_timing": "ex_post", "read_level": "page",
+            "read_via": "curl_raw", "status": "read", "grade_if_confirmed": "E5",
+            "dedupe": "new_claim_existing_case", "discovery_phase": "step2_pending_read",
+            "merge_note": "Resolves NPR-052; corrects B-CL0110 snippet mis-linkage to tariff-decisions-2026",
+        },
+        {
+            "claim_id": "M-CL0021", "actor_case_id": "arbitrum-airdrop-2023",
+            "source_case_id": "arbitrum-airdrop-2023", "origin_searcher": "merge_step2",
+            "platform": "polymarket", "family": "informed_trading", "subject_type": "cluster",
+            "subject": "4 High-confidence wallets on 'Arbitrum airdrop by March 31st?'",
+            "claim_text": "Inca Digital report s3.2 classifies 4 wallets (ralphie ralphe $98,345.65, ggggg321 $76,148.26, 248u821 $71,519.73, Clive $70,319.19; total $316,332.83) as High-confidence insiders on 'Arbitrum airdrop by March 31st?' (March 2023): each traded within ~4h of wallet creation, 100% PnL from this single market, zero losses.",
+            "evidence_grade": "E5", "adjudicated_grade": "E5", "stance": "alleges", "verified": "true",
+            "run_number": "v2_step2", "amount_claimed_usd": "316332.83", "n_accounts_claimed": "4",
+            "event_date": "2023-03-16", "claim_date": "2025-11", "source_class": "S4",
+            "source_name": "Inca Digital (Insider Detection on Polymarket PDF)",
+            "url": "https://app.beehiiv.com/downloads/eyJfcmFpbHMiOnsibWVzc2FnZSI6IkltRmpPV0kzTUdVMExXWmhOekV0TkdGbE55MWlNalJpTFRnNE56RTJZak0yTVdVeFppST0iLCJleHAiOm51bGwsInB1ciI6ImRvd25sb2FkYWJsZS9kb3dubG9hZCJ9fQ--9c81407a59a35b49c8dd90b1c8b904a8b4a4f9c7a75ae1b8499c6143c33412e8",
+            "accessed_date": "2026-12-01", "extractor": "working_agent_1",
+            "notes": "Extracted from opened Inca PDF (NPR-036..038); enriches existing v1 case arbitrum-airdrop-2023 with 4 full 40-hex wallets",
+            "claim_timing": "ex_post", "alleged_side_won": "True", "read_level": "page",
+            "read_via": "curl_pdf", "status": "read", "grade_if_confirmed": "E5",
+            "dedupe": "new_claim_existing_case", "discovery_phase": "step2_pending_read",
+            "merge_note": "Extracted from opened Inca PDF; enriches v1 arbitrum-airdrop-2023 with 4 full wallets (not a matrix-sweep row)",
+        },
+        {
+            "claim_id": "M-CL0022", "actor_case_id": "iran-strike-2025-06-bobo6667",
+            "source_case_id": "m-iran-strike-2025-06-bobo6667", "origin_searcher": "merge_step2",
+            "platform": "polymarket", "family": "informed_trading", "subject_type": "address",
+            "subject": "0xf60c363aa876992518ad3ce96756f6c19ae985c0 (Bobo6667)",
+            "claim_text": "Inca Digital report s3.4 classifies Polymarket wallet 0xf60c363aa876992518ad3ce96756f6c19ae985c0 (Bobo6667) as a High-confidence insider on 'US military action against Iran before July?': earned $36,604.36 on that market and $72,952 total exclusively on Iran strike markets, entering ~10 days pre-resolution at 0.44-0.50 with effectively zero losses.",
+            "evidence_grade": "E5", "adjudicated_grade": "E5", "stance": "alleges", "verified": "true",
+            "run_number": "v2_step2", "amount_claimed_usd": "72952", "n_accounts_claimed": "1",
+            "event_date": "2025-06-21", "claim_date": "2025-11", "source_class": "S4",
+            "source_name": "Inca Digital (Insider Detection on Polymarket PDF)",
+            "url": "https://app.beehiiv.com/downloads/eyJfcmFpbHMiOnsibWVzc2FnZSI6IkltRmpPV0kzTUdVMExXWmhOekV0TkdGbE55MWlNalJpTFRnNE56RTJZak0yTVdVeFppST0iLCJleHAiOm51bGwsInB1ciI6ImRvd25sb2FkYWJsZS9kb3dubG9hZCJ9fQ--9c81407a59a35b49c8dd90b1c8b904a8b4a4f9c7a75ae1b8499c6143c33412e8",
+            "accessed_date": "2026-12-01", "extractor": "working_agent_1",
+            "notes": "Extracted from opened Inca PDF (NPR-036..038); split from v1 us-iran-strike-2025-06 alongside 0xc0a",
+            "claim_timing": "ex_post", "alleged_side_won": "True", "read_level": "page",
+            "read_via": "curl_pdf", "status": "read", "grade_if_confirmed": "E5",
+            "dedupe": "new_case", "discovery_phase": "step2_pending_read",
+            "merge_note": "Extracted from opened Inca PDF (not a matrix-sweep row)",
+        },
+        {
+            "claim_id": "M-CL0023", "actor_case_id": "inca-us-iran-strike-saturday-2025-06",
+            "source_case_id": "m-inca-us-iran-strike-saturday-2025-06", "origin_searcher": "merge_step2",
+            "platform": "polymarket", "family": "informed_trading", "subject_type": "cluster",
+            "subject": "4 Medium-confidence wallets on 'US military action against Iran by Saturday?'",
+            "claim_text": "Inca Digital report s3.9 classifies 4 wallets (Kingyossi $80,222.68, Lol123555 $40,824.18, Metalfaced $34,691.15, 0x146d2e94... $34,694.13; total $190,432.14) as Medium-confidence insiders on 'US military action against Iran by Saturday?' (June 19-21, 2025), entering at 0.1-0.4 days before resolution.",
+            "evidence_grade": "E5", "adjudicated_grade": "E5", "stance": "alleges", "verified": "true",
+            "run_number": "v2_step2", "amount_claimed_usd": "190432.14", "n_accounts_claimed": "4",
+            "event_date": "2025-06-21", "claim_date": "2025-11", "source_class": "S4",
+            "source_name": "Inca Digital (Insider Detection on Polymarket PDF)",
+            "url": "https://app.beehiiv.com/downloads/eyJfcmFpbHMiOnsibWVzc2FnZSI6IkltRmpPV0kzTUdVMExXWmhOekV0TkdGbE55MWlNalJpTFRnNE56RTJZak0yTVdVeFppST0iLCJleHAiOm51bGwsInB1ciI6ImRvd25sb2FkYWJsZS9kb3dubG9hZCJ9fQ--9c81407a59a35b49c8dd90b1c8b904a8b4a4f9c7a75ae1b8499c6143c33412e8",
+            "accessed_date": "2026-12-01", "extractor": "working_agent_1",
+            "notes": "Extracted from opened Inca PDF (NPR-036..038); Kingyossi (0xfe6e...) also appears in v1 us-iran-ceasefire-2026-04-07",
+            "claim_timing": "ex_post", "alleged_side_won": "True", "read_level": "page",
+            "read_via": "curl_pdf", "status": "read", "grade_if_confirmed": "E5",
+            "dedupe": "new_case", "discovery_phase": "step2_pending_read",
+            "merge_note": "Extracted from opened Inca PDF (not a matrix-sweep row)",
+        },
+        {
+            "claim_id": "M-CL0024", "actor_case_id": "inca-lord-miles-fast-2025",
+            "source_case_id": "m-inca-lord-miles-fast-2025", "origin_searcher": "merge_step2",
+            "platform": "polymarket", "family": "informed_trading", "subject_type": "cluster",
+            "subject": "4 wallets on 'Lord Miles completes 40-day water fast in the desert?'",
+            "claim_text": "Inca Digital report s3.8 classifies 4 wallets (MONEYMONEYPLS $60,564.04 High, kroko7 $37,329.02 High, cantswim $36,023.84 High, WagerWOLF99 $42,833.92 Medium; total $176,750.82) as insiders on 'Lord Miles completes 40-day water fast in the desert?' (2025), deriving 99-100% of lifetime PnL from this single market.",
+            "evidence_grade": "E5", "adjudicated_grade": "E5", "stance": "alleges", "verified": "true",
+            "run_number": "v2_step2", "amount_claimed_usd": "176750.82", "n_accounts_claimed": "4",
+            "event_date": "2025-09", "claim_date": "2025-11", "source_class": "S4",
+            "source_name": "Inca Digital (Insider Detection on Polymarket PDF)",
+            "url": "https://app.beehiiv.com/downloads/eyJfcmFpbHMiOnsibWVzc2FnZSI6IkltRmpPV0kzTUdVMExXWmhOekV0TkdGbE55MWlNalJpTFRnNE56RTJZak0yTVdVeFppST0iLCJleHAiOm51bGwsInB1ciI6ImRvd25sb2FkYWJsZS9kb3dubG9hZCJ9fQ--9c81407a59a35b49c8dd90b1c8b904a8b4a4f9c7a75ae1b8499c6143c33412e8",
+            "accessed_date": "2026-12-01", "extractor": "working_agent_1",
+            "notes": "Extracted from opened Inca PDF (NPR-036..038)",
+            "claim_timing": "ex_post", "alleged_side_won": "True", "read_level": "page",
+            "read_via": "curl_pdf", "status": "read", "grade_if_confirmed": "E5",
+            "dedupe": "new_case", "discovery_phase": "step2_pending_read",
+            "merge_note": "Extracted from opened Inca PDF (not a matrix-sweep row)",
+        },
+        {
+            "claim_id": "M-CL0025", "actor_case_id": "inca-hbo-satoshi-2024",
+            "source_case_id": "m-inca-hbo-satoshi-2024", "origin_searcher": "merge_step2",
+            "platform": "polymarket", "family": "informed_trading", "subject_type": "address",
+            "subject": "0x166a5ffcf823ff7c26588c59ae25ba015f3ba007 (weareallsatoshi)",
+            "claim_text": "Inca Digital report s3.10 classifies Polymarket wallet 0x166a5ffcf823ff7c26588c59ae25ba015f3ba007 (weareallsatoshi) as a Medium-confidence insider on 'Will the HBO documentary identify someone else as Satoshi?' (Oct 2024): entered 4h after wallet creation at 0.54 on 'other', realized $34,429.94 with zero losses.",
+            "evidence_grade": "E5", "adjudicated_grade": "E5", "stance": "alleges", "verified": "true",
+            "run_number": "v2_step2", "amount_claimed_usd": "34429.94", "n_accounts_claimed": "1",
+            "event_date": "2024-10-08", "claim_date": "2025-11", "source_class": "S4",
+            "source_name": "Inca Digital (Insider Detection on Polymarket PDF)",
+            "url": "https://app.beehiiv.com/downloads/eyJfcmFpbHMiOnsibWVzc2FnZSI6IkltRmpPV0kzTUdVMExXWmhOekV0TkdGbE55MWlNalJpTFRnNE56RTJZak0yTVdVeFppST0iLCJleHAiOm51bGwsInB1ciI6ImRvd25sb2FkYWJsZS9kb3dubG9hZCJ9fQ--9c81407a59a35b49c8dd90b1c8b904a8b4a4f9c7a75ae1b8499c6143c33412e8",
+            "accessed_date": "2026-12-01", "extractor": "working_agent_1",
+            "notes": "Extracted from opened Inca PDF (NPR-036..038); note Inca text acknowledges 'other' also leaves room for a speculative guess; identical $34,429.94 figure to s3.6 Stossssssi noted as possible PDF typo",
+            "claim_timing": "ex_post", "alleged_side_won": "True", "read_level": "page",
+            "read_via": "curl_pdf", "status": "read", "grade_if_confirmed": "E5",
+            "dedupe": "new_case", "discovery_phase": "step2_pending_read",
+            "merge_note": "Extracted from opened Inca PDF (not a matrix-sweep row)",
+        },
+        {
+            "claim_id": "M-CL0026", "actor_case_id": "inca-israel-nuclear-2024",
+            "source_case_id": "m-inca-israel-nuclear-2024", "origin_searcher": "merge_step2",
+            "platform": "polymarket", "family": "informed_trading", "subject_type": "address",
+            "subject": "0x04cb7aaa5aaf1c0592e831bcca9ed592bf9bc26f (SweetNovember)",
+            "claim_text": "Inca Digital report s3.11 classifies Polymarket wallet 0x04cb7aaa5aaf1c0592e831bcca9ed592bf9bc26f (SweetNovember) as a Medium-confidence insider on 'Israel strike on Iranian nuclear facility in 2024?': single market, entered 6h after market launch in early Oct 2024 at 0.35, realized $31,438.32 profit with no meaningful losses.",
+            "evidence_grade": "E5", "adjudicated_grade": "E5", "stance": "alleges", "verified": "true",
+            "run_number": "v2_step2", "amount_claimed_usd": "31438.32", "n_accounts_claimed": "1",
+            "event_date": "2024-11", "claim_date": "2025-11", "source_class": "S4",
+            "source_name": "Inca Digital (Insider Detection on Polymarket PDF)",
+            "url": "https://app.beehiiv.com/downloads/eyJfcmFpbHMiOnsibWVzc2FnZSI6IkltRmpPV0kzTUdVMExXWmhOekV0TkdGbE55MWlNalJpTFRnNE56RTJZak0yTVdVeFppST0iLCJleHAiOm51bGwsInB1ciI6ImRvd25sb2FkYWJsZS9kb3dubG9hZCJ9fQ--9c81407a59a35b49c8dd90b1c8b904a8b4a4f9c7a75ae1b8499c6143c33412e8",
+            "accessed_date": "2026-12-01", "extractor": "working_agent_1",
+            "notes": "Extracted from opened Inca PDF (NPR-036..038)",
+            "claim_timing": "ex_post", "alleged_side_won": "True", "read_level": "page",
+            "read_via": "curl_pdf", "status": "read", "grade_if_confirmed": "E5",
+            "dedupe": "new_case", "discovery_phase": "step2_pending_read",
+            "merge_note": "Extracted from opened Inca PDF (not a matrix-sweep row)",
+        },
     ]
 
     for sc in step3_claims:
@@ -496,6 +736,44 @@ def main() -> None:
             "source_searcher": "merge_step3",
             "notes": "Reconciled to 15 trade txs and 2 redemptions in x-pertknight on-chain receipts repository",
         },
+        # Step 2 full 40-hex wallets extracted directly from opened Inca Digital PDF (NPR-036..038, curl_pdf)
+        *[
+            {
+                "wallet": w_addr,
+                "full_or_prefix": "full",
+                "actor_case_id": w_ac,
+                "url": "https://app.beehiiv.com/downloads/eyJfcmFpbHMiOnsibWVzc2FnZSI6IkltRmpPV0kzTUdVMExXWmhOekV0TkdGbE55MWlNalJpTFRnNE56RTJZak0yTVdVeFppST0iLCJleHAiOm51bGwsInB1ciI6ImRvd25sb2FkYWJsZS9kb3dubG9hZCJ9fQ--9c81407a59a35b49c8dd90b1c8b904a8b4a4f9c7a75ae1b8499c6143c33412e8",
+                "read_via": "curl_pdf",
+                "wallet_role": "trader_proxy",
+                "handle": w_handle,
+                "market_slug": w_mkt,
+                "condition_id": "",
+                "source_searcher": "merge_step2",
+                "notes": w_note,
+            }
+            for w_addr, w_ac, w_handle, w_mkt, w_note in [
+                ("0xb9c3596aab8456e41d16823dfea9496b90a88763", "inca-thailand-cambodia-2025-07", "0x1guy", "thailand-strikes-cambodia-by-friday", "Inca Digital PDF s3.3 High confidence; $142,042 realized profit; 4h wallet-to-trade gap"),
+                ("0x4e720fa6944318e13691eab2ad02581bde391b0a", "inca-biden-dropout-2024-07", "Sankotvpsycho", "will-biden-drop-out-on-july-21", "Inca Digital PDF s3.5 High confidence; $39,420.05 realized profit; ~0.11 entry on resolution day"),
+                ("0x5bcaf7dd280df0fb5c4db4cfec54defa7e59e7a1", "inca-dior-director-2025", "Stossssssi", "jonathan-anderson-joins-dior-creative-director-before-february", "Inca Digital PDF s3.6 High confidence; $34,429.94 realized profit; 17h wallet-to-trade gap"),
+                ("0xc0a005750061e6b5c5699c395a09fd238116ac10", "iran-strike-2025-06-0xc0a", "0xc0a005750061e6b5c5699c395a09fd238116ac10", "us-military-action-against-iran-before-july", "Inca Digital PDF s3.4 High confidence; resolves ACDC prefix 0xc0a to full 40-hex; $83,656.63 market / ~$229,820 total profit"),
+                ("0xf60c363aa876992518ad3ce96756f6c19ae985c0", "iran-strike-2025-06-bobo6667", "Bobo6667", "us-military-action-against-iran-before-july", "Inca Digital PDF s3.4 High confidence; $36,604.36 market / $72,952 total profit"),
+                ("0x7868856f93438c59a0b052161098a27768a65fc0", "openai-browser-2025-10", "tigerlionzebra", "openai-browser-by-october-31", "Inca Digital PDF s3.7 High confidence; $28,067 realized profit; 5h wallet-to-trade gap"),
+                ("0x89f756113e5fc5eda3d2d480e960f71bff71caa9", "arbitrum-airdrop-2023", "ralphie ralphe", "arbitrum-airdrop-by-march-31st", "Inca Digital PDF s3.2 High confidence; $98,345.65 realized profit; ~4h wallet-to-trade gap"),
+                ("0x21f81c4afc60ef0f09f5434f4277488080481a31", "arbitrum-airdrop-2023", "ggggg321", "arbitrum-airdrop-by-march-31st", "Inca Digital PDF s3.2 High confidence; $76,148.26 realized profit; ~4h wallet-to-trade gap"),
+                ("0xb31e1a83202546b296ef6688092eb996e07ad8d9", "arbitrum-airdrop-2023", "248u821", "arbitrum-airdrop-by-march-31st", "Inca Digital PDF s3.2 High confidence; $71,519.73 realized profit; ~4h wallet-to-trade gap"),
+                ("0x654ef47ae85b29ad48320e03d78aba3ec873d977", "arbitrum-airdrop-2023", "Clive", "arbitrum-airdrop-by-march-31st", "Inca Digital PDF s3.2 High confidence; $70,319.19 realized profit; ~4h wallet-to-trade gap"),
+                ("0x3de18b0d551ed1d455b5724494eff3c73070563f", "inca-lord-miles-fast-2025", "MONEYMONEYPLS", "lord-miles-completes-40-day-water-fast-in-the-desert", "Inca Digital PDF s3.8 High confidence; $60,564.04 realized profit"),
+                ("0x5ffc2251a9294f81bc5347680e62fe822b47f487", "inca-lord-miles-fast-2025", "kroko7", "lord-miles-completes-40-day-water-fast-in-the-desert", "Inca Digital PDF s3.8 High confidence; $37,329.02 realized profit"),
+                ("0xceb129f8159375f9076c427921a03c5d6786089e", "inca-lord-miles-fast-2025", "cantswim", "lord-miles-completes-40-day-water-fast-in-the-desert", "Inca Digital PDF s3.8 High confidence; $36,023.84 realized profit"),
+                ("0x5b942e310d2f96a630cfb9318f15990875a062cf", "inca-lord-miles-fast-2025", "WagerWOLF99", "lord-miles-completes-40-day-water-fast-in-the-desert", "Inca Digital PDF s3.8 Medium confidence; $42,833.92 realized profit"),
+                ("0xfe6eee00d36717359578ddb4d6e091d56bc9074e", "inca-us-iran-strike-saturday-2025-06", "Kingyossi", "us-military-action-against-iran-by-saturday", "Inca Digital PDF s3.9 Medium confidence; $80,222.68 realized profit (also in v1 us-iran-ceasefire-2026-04-07)"),
+                ("0x53af93e7fb9a9d731821848ba19e7a0cbedf629f", "inca-us-iran-strike-saturday-2025-06", "Lol123555", "us-military-action-against-iran-by-saturday", "Inca Digital PDF s3.9 Medium confidence; $40,824.18 realized profit"),
+                ("0xd7ecbb3d87032c4901f42b4836a9f5f6fa58f444", "inca-us-iran-strike-saturday-2025-06", "Metalfaced", "us-military-action-against-iran-by-saturday", "Inca Digital PDF s3.9 Medium confidence; $34,691.15 realized profit"),
+                ("0x146d2e945e427d219ab4f1d779d77ff5b3409307", "inca-us-iran-strike-saturday-2025-06", "0x146d2E945e427d219aB4f1d779D77Ff5B3409307-1750251652381", "us-military-action-against-iran-by-saturday", "Inca Digital PDF s3.9 Medium confidence; $34,694.13 realized profit"),
+                ("0x166a5ffcf823ff7c26588c59ae25ba015f3ba007", "inca-hbo-satoshi-2024", "weareallsatoshi", "will-the-hbo-documentary-identify-someone-else-as-satoshi", "Inca Digital PDF s3.10 Medium confidence; $34,429.94 realized profit"),
+                ("0x04cb7aaa5aaf1c0592e831bcca9ed592bf9bc26f", "inca-israel-nuclear-2024", "SweetNovember", "israel-strike-on-iranian-nuclear-facility-in-2024", "Inca Digital PDF s3.11 Medium confidence; $31,438.32 realized profit"),
+            ]
+        ],
     ]
 
     raw_wallet_entries: list[dict[str, str]] = []
@@ -949,28 +1227,28 @@ def main() -> None:
             "", "Cleared hard negative (handles Fredi9999, Theo4, PrincessCaro, Michie; $28M-$30M conviction bets)"
         ),
         "inca-thailand-cambodia-2025-07": (
-            "Thailand-Cambodia military strike market on Polymarket, July 2025", 1,
+            "Thailand-Cambodia military strike market on Polymarket, July 2025 (handle 0x1guy)", 1,
             "polymarket", "crypto_prediction_market", "military_geopolitics", "military_operation",
             "insider_mnpi", "",
             "onchain_analyst", "Inca Digital;searadacunha", "onchain_analyst",
-            "new_actor_case", "", "2025-07-26", "6175", "stake",
-            "", "Adjudicated E6 under R2 (rule-screen table + pending Inca PDF snippet)"
+            "new_actor_case", "", "2025-07-24/2025-07-25", "142042", "profit",
+            "", "Verified in Step 2 via full Inca Digital PDF s3.3 (NPR-036, M-CL0014, ADJ-050): full wallet 0xb9c3... (0x1guy), $142,042 realized profit; upgraded E6 -> E5 positive"
         ),
         "inca-biden-dropout-2024-07": (
             "2024 US presidential withdrawal market on Polymarket: handle Sankotvpsycho", 1,
             "polymarket", "crypto_prediction_market", "political_decision", "campaign_internal",
             "insider_mnpi", "",
             "onchain_analyst", "Inca Digital", "onchain_analyst",
-            "new_actor_case", "", "2024-07-21", "", "",
-            "", "Snippet-only E6 pending read of Inca Digital report PDF"
+            "new_actor_case", "", "2024-07-21", "39420.05", "profit",
+            "", "Verified in Step 2 via full Inca Digital PDF s3.5 (NPR-037, M-CL0015, ADJ-051): full wallet 0x4e72... (Sankotvpsycho), $39,420.05 realized profit; upgraded E6 -> E5 positive"
         ),
         "inca-dior-director-2025": (
-            "Luxury fashion house creative-director appointment market on Polymarket, 2025", 1,
+            "Luxury fashion house creative-director appointment market on Polymarket (handle Stossssssi)", 1,
             "polymarket", "crypto_prediction_market", "corporate_disclosure", "corporate_appointment",
             "insider_mnpi", "",
             "onchain_analyst", "Inca Digital", "onchain_analyst",
-            "new_actor_case", "", "2025-06", "", "",
-            "", "Snippet-only E6 pending read of Inca Digital report PDF"
+            "new_actor_case", "", "2025-01", "34429.94", "profit",
+            "", "Verified in Step 2 via full Inca Digital PDF s3.6 (NPR-038, M-CL0016, ADJ-052): full wallet 0x5bca... (Stossssssi), $34,429.94 realized profit; upgraded E6 -> E5 positive"
         ),
         "biden-pardons": (
             "Biden preventive pardon markets on Polymarket (2 proxies + May 2026 CFTC FOIA order)", 1,
@@ -1155,15 +1433,64 @@ def main() -> None:
             "insider_mnpi", "",
             "onchain_analyst", "Unusual Whales;UC Strategies", "onchain_analyst",
             "existing_v1_actor_case", "openai-browser-2025-10", "2025-10-21", "309486", "stake",
-            "", "Existing v1 E5 case enriched in Step 3 via UC Strategies read (NPR-010)"
+            "", "Existing v1 E5 case enriched in Step 3 via UC Strategies read (NPR-010) and in Step 2 via Inca Digital PDF s3.7 (full wallet tigerlionzebra 0x7868...)"
+        ),
+        # Step 2 newly resolved cases from opened Inca Digital PDF (excluded from sweep overlap)
+        "arbitrum-airdrop-2023": (
+            "Arbitrum token launch and airdrop timing market on Polymarket, March 2023 (4 Inca wallets)", 4,
+            "polymarket", "crypto_prediction_market", "crypto_project", "corporate_product_content",
+            "insider_mnpi", "",
+            "onchain_analyst", "Inca Digital", "onchain_analyst",
+            "existing_v1_actor_case", "arbitrum-airdrop-2023", "2023-03-16", "316332.83", "profit",
+            "", "Existing v1 E5 case enriched in Step 2 via opened Inca Digital PDF s3.2 with 4 full 40-hex High-confidence wallets"
+        ),
+        "iran-strike-2025-06-bobo6667": (
+            "US military action against Iran before July 2025: Polymarket account Bobo6667", 1,
+            "polymarket", "crypto_prediction_market", "military_geopolitics", "classified_military",
+            "insider_mnpi", "",
+            "onchain_analyst", "Inca Digital", "onchain_analyst",
+            "v1_split_actor_case", "us-iran-strike-2025-06", "2025-06-21", "72952", "profit",
+            "", "Extracted in Step 2 from opened Inca Digital PDF s3.4; $36,604.36 on US-Iran before July / $72,952 total profit (not in matrix sweep)"
+        ),
+        "inca-us-iran-strike-saturday-2025-06": (
+            "US military action against Iran by Saturday (June 2025): 4 Inca Medium-confidence wallets", 4,
+            "polymarket", "crypto_prediction_market", "military_geopolitics", "classified_military",
+            "insider_mnpi", "",
+            "onchain_analyst", "Inca Digital", "onchain_analyst",
+            "v1_split_actor_case", "us-iran-strike-2025-06", "2025-06-21", "190432.14", "profit",
+            "", "Extracted in Step 2 from opened Inca Digital PDF s3.9; 4 full wallets incl. Kingyossi (also in v1 us-iran-ceasefire-2026-04-07; not in matrix sweep)"
+        ),
+        "inca-lord-miles-fast-2025": (
+            "Lord Miles 40-day desert water fast market on Polymarket, 2025 (4 Inca wallets)", 4,
+            "polymarket", "crypto_prediction_market", "entertainment", "pre_taped_outcome",
+            "insider_mnpi", "",
+            "onchain_analyst", "Inca Digital", "onchain_analyst",
+            "new_actor_case", "", "2025-09", "176750.82", "profit",
+            "", "Extracted in Step 2 from opened Inca Digital PDF s3.8; 3 High + 1 Medium confidence wallets (not in matrix sweep)"
+        ),
+        "inca-hbo-satoshi-2024": (
+            "HBO Satoshi documentary identification market on Polymarket, Oct 2024 (handle weareallsatoshi)", 1,
+            "polymarket", "crypto_prediction_market", "entertainment", "pre_taped_outcome",
+            "insider_mnpi", "",
+            "onchain_analyst", "Inca Digital", "onchain_analyst",
+            "new_actor_case", "", "2024-10-08", "34429.94", "profit",
+            "", "Extracted in Step 2 from opened Inca Digital PDF s3.10; Medium confidence (not in matrix sweep)"
+        ),
+        "inca-israel-nuclear-2024": (
+            "Israel strike on Iranian nuclear facility in 2024 market on Polymarket (handle SweetNovember)", 1,
+            "polymarket", "crypto_prediction_market", "military_geopolitics", "classified_military",
+            "insider_mnpi", "",
+            "onchain_analyst", "Inca Digital", "onchain_analyst",
+            "new_actor_case", "", "2024-11", "31438.32", "profit",
+            "", "Extracted in Step 2 from opened Inca Digital PDF s3.11; Medium confidence (not in matrix sweep)"
         ),
     }
 
-    # Verify all 63 mapped actor_case_ids from merge_match.csv + 3 Step-3 actor_case_ids == 66
+    # Verify all 64 mapped actor_case_ids from merge_match.csv + 2 Step-3 + 6 Step-2 == 72
     mapped_ids = {m["actor_case_id"] for m in merge_match if m["disposition"] == "mapped"}
     assert len(mapped_ids) == 64, len(mapped_ids)  # 63 sweep/extra + eurovision via A follow-up 1 (12.1(2))
     assert mapped_ids.issubset(SPECS.keys()), mapped_ids - SPECS.keys()
-    assert len(SPECS) == 66, len(SPECS)
+    assert len(SPECS) == 72, len(SPECS)
 
     actor_cols = [
         "actor_case_id", "title", "n_actors", "venue", "venue_tier",
@@ -1308,6 +1635,8 @@ def main() -> None:
             found_by = "A_only"
         elif in_b_any:
             found_by = "B_only"
+        elif ac_id in STEP2_NEW_CASES:
+            found_by = "merge_step2_read"
         else:
             found_by = "merge_step3"
 
@@ -1385,6 +1714,12 @@ def main() -> None:
         "https://natlawreview.com/article/gambling-insider-trading-and-legal-fight-over-prediction-markets": ("page", "curl_raw", "verified", "Opened via curl in Step 3"),
         "https://www.gamblingcommission.gov.uk/news/article/gambling-commission-charges-15-with-general-election-betting-offences": ("page", "curl_raw", "verified", "Opened via curl in B sweep and Step 3"),
         "https://arynews.tv/kalshi-faces-increased-scrutiny-over-trades": ("page", "curl_raw", "verified", "Opened via curl in Step 3 (Reuters May 16, 2026: >400 suspicious trades flagged since start of 2026)"),
+        # Step 2 newly opened aggregate URLs (2026-12-01)
+        "https://news.kalshi.com/p/kalshi-market-integrity-updates-risk-scoring-employment-verification-whistleblower": ("page", "curl_raw", "verified", "Opened via curl in Step 2 (NPR-019: Jun 9 2026 Kalshi Q1 stats: 150+ probes, 100+ blocked, 20+ referrals, 5 disciplinary actions)"),
+        "https://cryptobriefing.com/cftc-probes-polymarket-controls-advertising/": ("page", "curl_raw", "verified", "Opened via curl in Step 2 (NPR-024: Oct 27 2026 CFTC probe into Polymarket controls/advertising + >=3 insider probes since May 2026)"),
+        "https://news.kalshi.com/p/kalshi-market-integrity-committee-q3-report-martha-stewart": ("page", "curl_raw", "verified", "Opened via curl in Step 2 (NPR-054: Nov 17 2026 Q3 Market Integrity Committee report; >50 Q2-Q3 referrals to law enforcement)"),
+        "https://fortune.com/2025/11/07/polymarket-wash-trading-inflated-prediction-markets-columbia-research/": ("page", "curl_raw", "verified", "Opened via curl in Step 2 (NPR-057: Nov 7 2025 Columbia Business School Polymarket wash-trading study)"),
+        "https://fortune.com/crypto/2024/10/30/polymarket-trump-election-crypto-wash-trading-researchers/": ("page", "curl_raw", "verified", "Opened via curl in Step 2 (NPR-058: Oct 30 2024 Chaos Labs ~1/3 volume & Inca Digital wash-trading analyses)"),
     }
 
     agg_by_url: dict[str, dict[str, str]] = {}
@@ -1429,6 +1764,11 @@ def main() -> None:
             if not cur["v1_case_id"] and rb["v1_case_id"]:
                 cur["v1_case_id"] = rb["v1_case_id"]
         else:
+            rl, rv, st = rb["read_level"], normalize_read_via(rb["read_via"]), rb["status"]
+            note = f"discovery_phase={rb['discovery_phase']}"
+            if u in step3_opened_agg_urls:
+                rl, rv, st, extra_n = step3_opened_agg_urls[u]
+                note = f"{note}; {extra_n}".strip("; ")
             entry = {
                 "source_agg_ids": rb["disclosure_id"],
                 "venue": rb["venue"],
@@ -1439,11 +1779,11 @@ def main() -> None:
                 "period": rb["period_covered"],
                 "claim_date": rb["claim_date"],
                 "url": rb["url"].strip(),
-                "read_level": rb["read_level"],
-                "read_via": normalize_read_via(rb["read_via"]),
-                "status": rb["status"],
+                "read_level": rl,
+                "read_via": rv,
+                "status": st,
                 "v1_case_id": rb["v1_case_id"],
-                "notes": f"discovery_phase={rb['discovery_phase']}",
+                "notes": note,
             }
             agg_by_url[u] = entry
             agg_list.append(entry)
@@ -1464,6 +1804,23 @@ def main() -> None:
         "status": "pending_page_read",
         "v1_case_id": "solidus-multichain",
         "notes": "Reclassified from B54 solidus-multichain per PROTOCOL_v2 Section 2 and R3",
+    })
+    # Step 2 Inca Digital PDF aggregate screen summary (39 insiders / 488 filtered traders)
+    agg_list.append({
+        "source_agg_ids": "NPR-036..038",
+        "venue": "polymarket",
+        "discloser_or_source": "Inca Digital",
+        "disclosure_type": "screen_study",
+        "statement": "Inca Digital 'Insider Detection on Polymarket' screened 488 traders (<=10 markets, >=$30,000 realized profit as of Nov 1, 2025) and classified 39 as insider traders across 12 top DCI markets.",
+        "metric_or_n": "39 insiders / 488 screened",
+        "period": "to 2025-11-01",
+        "claim_date": "2025-11",
+        "url": "https://app.beehiiv.com/downloads/eyJfcmFpbHMiOnsibWVzc2FnZSI6IkltRmpPV0kzTUdVMExXWmhOekV0TkdGbE55MWlNalJpTFRnNE56RTJZak0yTVdVeFppST0iLCJleHAiOm51bGwsInB1ciI6ImRvd25sb2FkYWJsZS9kb3dubG9hZCJ9fQ--9c81407a59a35b49c8dd90b1c8b904a8b4a4f9c7a75ae1b8499c6143c33412e8",
+        "read_level": "page",
+        "read_via": "curl_pdf",
+        "status": "verified",
+        "v1_case_id": "inca-digital-39",
+        "notes": "Opened via curl_pdf in Step 2; 24 full 40-hex wallets profiled in detail across s3.1-3.11 (p.7 table sums 39+448=487 vs 488 on p.2/p.5, logged in M-CX004)",
     })
 
     for i, arow in enumerate(agg_list, 1):
@@ -1539,6 +1896,32 @@ def main() -> None:
             "evidence_file": "https://arynews.tv/kalshi-faces-increased-scrutiny-over-trades",
             "phase": "v2_merge",
             "found_utc": "2026-12-01T12:45:00Z",
+        },
+        {
+            "contradiction_id": "M-CX003",
+            "claim_id": "B-CL0110",
+            "actor_case_id": "tariff-decisions-2026",
+            "source_case_id": "tariff-decisions-2026",
+            "field": "subject / case linkage",
+            "claimed_value": "Linked in B-CL0110 snippet to tariff-decisions-2026",
+            "observed_value": "Full Fortune/AP Apr 23 2026 article covers 413M bets / >$100M staked on April 5-8 Iran war and ceasefire markets (no tariff market or specific insider allegation)",
+            "evidence": "Step 2 direct curl read of NPR-052 Fortune/AP article (M-CL0020 logged as context on us-iran-ceasefire-2026-04-07).",
+            "evidence_file": "https://fortune.com/2026/04/23/413-million-bets-with-over-100-million-at-stake-the-latest-polymarket-insider-trading-trump-controversy/",
+            "phase": "v2_step2",
+            "found_utc": "2026-12-02T01:30:00Z",
+        },
+        {
+            "contradiction_id": "M-CX004",
+            "claim_id": "M-CL0015",
+            "actor_case_id": "inca-biden-dropout-2024-07",
+            "source_case_id": "b-inca-biden-dropout-2024-07",
+            "field": "internal PDF text discrepancies",
+            "claimed_value": "Inca PDF p.17 Market rules states 'July 18, 2024'; p.2/p.5 state 488 traders; p.26 s3.10 states $34,429.94 profit",
+            "observed_value": "Title/body say 'July 21, 2024' (actual Biden withdrawal date); p.7 table sums 39+448=487; $34,429.94 is identical to s3.6 Stossssssi profit on p.18",
+            "evidence": "Direct pypdf text extraction of 30-page Inca Digital Beehiiv PDF (NPR-036..038).",
+            "evidence_file": "https://app.beehiiv.com/downloads/eyJfcmFpbHMiOnsibWVzc2FnZSI6IkltRmpPV0kzTUdVMExXWmhOekV0TkdGbE55MWlNalJpTFRnNE56RTJZak0yTVdVeFppST0iLCJleHAiOm51bGwsInB1ciI6ImRvd25sb2FkYWJsZS9kb3dubG9hZCJ9fQ--9c81407a59a35b49c8dd90b1c8b904a8b4a4f9c7a75ae1b8499c6143c33412e8",
+            "phase": "v2_step2",
+            "found_utc": "2026-12-02T01:30:00Z",
         },
     ])
 
