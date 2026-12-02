@@ -56,7 +56,7 @@ O = pd.DataFrame(out); O.to_csv(os.path.join(D, "logs", "amount_checks.csv"), in
 cx_all = rd("data/contradictions.csv")
 prev = {r.claim_id: r.contradiction_id for r in cx_all[cx_all.phase == "run7_amount_check"].itertuples()}  # keep stable ids
 cx = cx_all[cx_all.phase != "run7_amount_check"]
-n = max(int(x[2:]) for x in cx_all.contradiction_id)
+n = max(int(x[2:]) for x in cx_all.contradiction_id if re.fullmatch(r"CX\d+", x))  # v2 ids (A-CX..., M-CX...) are not numbered here
 new = []
 for r in O[O.over_10pct].itertuples():
     if r.claim_id in prev:
