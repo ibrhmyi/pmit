@@ -4,8 +4,8 @@ Version 2.0-B, written and committed 2026-11-30 before the first search query of
 
 ## 1. Blindness and branch isolation
 
-- Branch `claude/pmitc-v2-search-b` was branched directly from Searcher A's pre-registration commit `4a0ac8099dcef52570627e1d50934da10812ba24` (containing `PROTOCOL_v2.md` and `search/queries_v2.csv`, before any search query ran).
-- Searcher B does **not** fetch or read `origin/claude/pmitc-v2-search` after `4a0ac80`, and never reads `search/access_test.csv` or any `*_A.*` file.
+- Branch `claude/pmitc-v2-search-b` was branched directly from Searcher A's pre-registration commit `b31405909972e1a3465cd3be7fde4dd2b8d761ec` (containing `PROTOCOL_v2.md` and `search/queries_v2.csv`, before any search query ran).
+- Searcher B does **not** fetch or read `origin/claude/pmitc-v2-search` after `b314059`, and never reads `search/access_test.csv` or any `*_A.*` file.
 - Searcher B writes exclusively under `dataset/v2/` using `*_B.*` filenames (`search/access_test_B.csv`, `search/needs_page_read_B.csv`, `search/intake_after_freeze_B.csv`, `search/log_B.csv`, `search/screen_B.csv`, `search/queries_B_extra.csv`, `search/log_B_extra.csv`, `search/screen_B_extra.csv`, `search/report_B.md`, and `staging/*_B.csv`) so there is zero file overlap with Searcher A.
 - All definitions, unit rules, conduct categories, venue tiers, window (`2020-01-01` to `2026-11-30`), reading/grading rules, inclusion/exclusion codes (with `DUPLICATE_B` for within-run syndicated copies), naming/ethics rules, and stopping rule in `dataset/v2/PROTOCOL_v2.md` and `dataset/PROTOCOL.md` govern Searcher B unchanged. Claim IDs take prefix `B-CL0001...` and new case keys take prefix `b-...`.
 

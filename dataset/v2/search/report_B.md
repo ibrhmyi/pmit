@@ -1,7 +1,7 @@
 # PMITC v2.0 Search Report — Searcher B
 
 **Date:** 2026-11-30  
-**Branch:** `claude/pmitc-v2-search-b` (branched from pre-search commit `4a0ac80` before any query ran; zero reads from Searcher A outputs)  
+**Branch:** `claude/pmitc-v2-search-b` (branched from pre-search commit `b314059` before any query ran; zero reads from Searcher A outputs)  
 **Freeze Window:** `2020-01-01` to `2026-11-30` (`intake_after_freeze_B.csv`: 0 rows)
 
 ---
