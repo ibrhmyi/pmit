@@ -63,9 +63,9 @@ def cmp_duck(p1, p2, k):
     con = duckdb.connect(); con.sql("SET memory_limit='8GB'; SET threads=2; SET preserve_insertion_order=false")
     cols = [(r[0], r[1]) for r in con.sql(f"DESCRIBE SELECT * FROM read_parquet('{p1}')").fetchall()]
     on = " AND ".join(f"a.{c} IS NOT DISTINCT FROM b.{c}" for c in k)
-    r = dict(rows_run1=con.sql(f"SELECT count(*) FROM '{p1}'").fetchone()[0], rows_run2=con.sql(f"SELECT count(*) FROM '{p2}'").fetchone()[0])
-    r["key_rows_only_run1"] = con.sql(f"SELECT count(*) FROM '{p1}' a ANTI JOIN '{p2}' b ON {on}").fetchone()[0]
-    r["key_rows_only_run2"] = con.sql(f"SELECT count(*) FROM '{p2}' a ANTI JOIN '{p1}' b ON {on}").fetchone()[0]
+    r = dict(rows_run1=con.sql(f"SELECT count(*) FROM '{p1}'").fetchall()[0][0], rows_run2=con.sql(f"SELECT count(*) FROM '{p2}'").fetchall()[0][0])
+    r["key_rows_only_run1"] = con.sql(f"SELECT count(*) FROM '{p1}' a ANTI JOIN '{p2}' b ON {on}").fetchall()[0][0]
+    r["key_rows_only_run2"] = con.sql(f"SELECT count(*) FROM '{p2}' a ANTI JOIN '{p1}' b ON {on}").fetchall()[0][0]
     exprs = []
     for c, t in cols:
         if c in k:
@@ -80,8 +80,8 @@ def cmp_duck(p1, p2, k):
     return r
 
 
-if "--resume-large" in sys.argv:  # the designs already passed in a previous run (logs/p4_determinism_v2_designs.json); compare positions / weak_labels only
-    out = json.load(open(os.path.join(D, "logs", "p4_determinism_v2_designs.json")))
+if "--resume-large" in sys.argv:  # the designs already passed in a previous run (logs/p4_determinism_v2_partial.json); compare positions / weak_labels only
+    out = json.load(open(os.path.join(D, "logs", "p4_determinism_v2_partial.json")))
     SEL = {"__none__"}
 for v in ["precise", "day"]:
     for d in DES:
