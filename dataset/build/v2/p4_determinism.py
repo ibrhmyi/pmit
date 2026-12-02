@@ -58,6 +58,31 @@ def cmp(p1, p2, kind):
 SEL = None
 if "--designs" in sys.argv:
     SEL = set(sys.argv[sys.argv.index("--designs") + 1].split(","))
+def cmp_duck(p1, p2, k):
+    """Large tables (positions, 17 M rows): keyed full outer join in DuckDB; floats within 1e-9 relative, other columns exactly."""
+    con = duckdb.connect(); con.sql("SET memory_limit='8GB'; SET threads=2; SET preserve_insertion_order=false")
+    cols = [(r[0], r[1]) for r in con.sql(f"DESCRIBE SELECT * FROM read_parquet('{p1}')").fetchall()]
+    on = " AND ".join(f"a.{c} IS NOT DISTINCT FROM b.{c}" for c in k)
+    r = dict(rows_run1=con.sql(f"SELECT count(*) FROM '{p1}'").fetchone()[0], rows_run2=con.sql(f"SELECT count(*) FROM '{p2}'").fetchone()[0])
+    r["key_rows_only_run1"] = con.sql(f"SELECT count(*) FROM '{p1}' a ANTI JOIN '{p2}' b ON {on}").fetchone()[0]
+    r["key_rows_only_run2"] = con.sql(f"SELECT count(*) FROM '{p2}' a ANTI JOIN '{p1}' b ON {on}").fetchone()[0]
+    exprs = []
+    for c, t in cols:
+        if c in k:
+            continue
+        if t in ("DOUBLE", "FLOAT"):
+            exprs.append(f"count(*) FILTER (WHERE NOT ((a.{c} IS NULL AND b.{c} IS NULL) OR (isnan(a.{c}) AND isnan(b.{c})) OR abs(a.{c} - b.{c}) <= 1e-9 * greatest(1, abs(a.{c}), abs(b.{c})))) AS {c}")
+        else:
+            exprs.append(f"count(*) FILTER (WHERE a.{c} IS DISTINCT FROM b.{c}) AS {c}")
+    res = con.sql(f"SELECT {', '.join(exprs)} FROM '{p1}' a JOIN '{p2}' b ON {on}").df().iloc[0]
+    r["column_diffs"] = {c: int(v) for c, v in res.items() if v}
+    r["pass"] = r["rows_run1"] == r["rows_run2"] and not r["key_rows_only_run1"] and not r["key_rows_only_run2"] and not r["column_diffs"]
+    return r
+
+
+if "--resume-large" in sys.argv:  # the designs already passed in a previous run (logs/p4_determinism_v2_designs.json); compare positions / weak_labels only
+    out = json.load(open(os.path.join(D, "logs", "p4_determinism_v2_designs.json")))
+    SEL = {"__none__"}
 for v in ["precise", "day"]:
     for d in DES:
         if SEL and f"{v}/{d}" not in SEL:
@@ -72,11 +97,14 @@ for v in ["precise", "day"]:
         for f in files:  # restore run 1 (the build's output)
             shutil.copy(os.path.join(SAVE, f), os.path.join(V1, f))
         out["designs"][f"{v}/{d}"] = res
+        json.dump(out, open(os.path.join(D, "logs", "p4_determinism_v2_partial.json"), "w"), indent=1, default=str)  # survives a later OOM
         print(v, d, {k: r["pass"] for k, r in res.items()}, flush=True)
 if "--skip-positions" not in sys.argv:
-    shutil.copy(os.path.join(V1, "positions.parquet"), os.path.join(SAVE, "positions.parquet"))
-    subprocess.run([sys.executable, os.path.join(B1, "positions_buckets.py"), WORK, os.path.join(TMP, "p4pos"), "6"], check=True, stdout=subprocess.DEVNULL)
-    out["positions"] = cmp(os.path.join(SAVE, "positions.parquet"), os.path.join(V1, "positions.parquet"), "positions")
+    if "--resume-large" not in sys.argv:
+        shutil.copy(os.path.join(V1, "positions.parquet"), os.path.join(SAVE, "positions.parquet"))
+    if "--resume-large" not in sys.argv or not os.environ.get("PMITC_P4_RUN2_DONE"):
+        subprocess.run([sys.executable, os.path.join(B1, "positions_buckets.py"), WORK, os.path.join(TMP, "p4pos"), "6"], check=True, stdout=subprocess.DEVNULL)
+    out["positions"] = cmp_duck(os.path.join(SAVE, "positions.parquet"), os.path.join(V1, "positions.parquet"), KEYS["positions"])
     shutil.copy(os.path.join(SAVE, "positions.parquet"), os.path.join(V1, "positions.parquet"))
     print("positions", out["positions"]["pass"], flush=True)
 if "--skip-weak-labels" not in sys.argv:  # A70 P4(d): weak_labels (pass output out/weak_labels.parquet) built twice
