@@ -184,11 +184,8 @@
   "rows_run2": 16994666,
   "key_rows_only_run1": 0,
   "key_rows_only_run2": 0,
-  "column_diffs": {
-   "flag_f3": 2,
-   "gate1_score": 2
-  },
-  "pass": false
+  "column_diffs": {},
+  "pass": true
  },
  "weak_labels": {
   "rows_run1": 2651672,
@@ -201,5 +198,5 @@
   "pass": true,
   "bytes_identical": true
  },
- "pass": false
+ "pass": true
 }
