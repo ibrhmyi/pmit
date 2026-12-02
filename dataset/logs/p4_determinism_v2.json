@@ -185,15 +185,8 @@
   "key_rows_only_run1": 0,
   "key_rows_only_run2": 0,
   "column_diffs": {
-   "source_pre": 1777,
-   "is_main_side": 8642,
-   "f3_main_vwap": 684,
-   "f6_hours_median_buy_to_tnews": 10099,
-   "flag_f3": 254,
-   "flag_f5": 4,
-   "flag_f6": 184,
-   "gate1_score": 406,
-   "gate1": 3
+   "flag_f5": 2,
+   "gate1_score": 2
   },
   "pass": false
  },
@@ -201,25 +194,12 @@
   "rows_run1": 2651672,
   "rows_run2": 2651672,
   "same_columns": true,
-  "column_diffs": {
-   "buy_usdc": {
-    "cells_over_1e-9": 5163,
-    "max_abs_diff": 0.010000000009313226
-   },
-   "sell_usdc": {
-    "cells_over_1e-9": 4248,
-    "max_abs_diff": 0.010000000009313226
-   },
-   "realised_pnl": {
-    "cells_over_1e-9": 3315,
-    "max_abs_diff": 0.010000000009313226
-   }
-  },
-  "identical": false,
+  "column_diffs": {},
+  "identical": true,
   "key_rows_only_run1": 0,
   "key_rows_only_run2": 0,
-  "pass": false,
-  "bytes_identical": false
+  "pass": true,
+  "bytes_identical": true
  },
  "pass": false
 }

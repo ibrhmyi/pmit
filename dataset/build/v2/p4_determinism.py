@@ -100,7 +100,7 @@ for v in ["precise", "day"]:
         json.dump(out, open(os.path.join(D, "logs", "p4_determinism_v2_partial.json"), "w"), indent=1, default=str)  # survives a later OOM
         print(v, d, {k: r["pass"] for k, r in res.items()}, flush=True)
 if "--skip-positions" not in sys.argv:
-    if "--resume-large" not in sys.argv:
+    if not os.environ.get("PMITC_P4_RUN2_DONE"):  # run 1 = the build's positions (saved before run 2 overwrites it)
         shutil.copy(os.path.join(V1, "positions.parquet"), os.path.join(SAVE, "positions.parquet"))
     if "--resume-large" not in sys.argv or not os.environ.get("PMITC_P4_RUN2_DONE"):
         subprocess.run([sys.executable, os.path.join(B1, "positions_buckets.py"), WORK, os.path.join(TMP, "p4pos"), "6"], check=True, stdout=subprocess.DEVNULL)

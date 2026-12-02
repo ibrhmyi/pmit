@@ -70,7 +70,7 @@ c.sql(f"""CREATE TABLE WM AS SELECT {K}, any_value(t_cut_ts) t_cut_ts,
    min(ts) FILTER (WHERE ts < t_cut_ts) first_fill_in_market_ts,
    sum(usdc) FILTER (WHERE ts < t_cut_ts) market_usdc_pre,
    sum(usdc) FILTER (WHERE wallet_side='BUY' AND ts < t_cut_ts) market_buy_usdc_pre,
-   abs(sum(yes_dir * usdc) FILTER (WHERE ts < t_cut_ts)) / nullif(sum(usdc) FILTER (WHERE ts < t_cut_ts), 0) f5_conviction
+   (abs(sum(yes_dir * round(usdc, 6)::DECIMAL(38, 6)) FILTER (WHERE ts < t_cut_ts)) / nullif(sum(round(usdc, 6)::DECIMAL(38, 6)) FILTER (WHERE ts < t_cut_ts), 0))::DOUBLE f5_conviction  -- second note to A70 P4: exact sums
   FROM L GROUP BY {K} HAVING count(*) FILTER (WHERE wallet_side='BUY' AND ts < t_cut_ts) > 0""")
 c.sql(f"""CREATE TABLE MAIN AS SELECT {K}, arg_max(asset_id, (round(buy_usdc_pre, 6), asset_id)) main_asset, max(buy_usdc_pre) main_buy_usdc FROM P GROUP BY {K}  /* note to A70 P4: tie-break */""")
 c.sql(f"""CREATE TABLE MEDT AS WITH b AS (
