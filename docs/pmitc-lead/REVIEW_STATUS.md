@@ -76,10 +76,20 @@ The owner moved project leadership to a new autonomous agent. Its prompt is save
   4. **`report_merge.md` fixes:** Lead Chapman with the new+v1-split positive lower-bound row; fix §3.5 prose (`investigative_press` 5/27 not 6/27).
 - **Detection-yield reality check:** Of 34 full wallets in `merged/wallets.csv`, 10 are non-positive Nobel clusters, 9 are already in v1, and **15 are genuinely new full wallets on positive cases** (13 enrich existing v1 cases; only **2** are on brand-new positive cases: `beast-games-s2-0xa1f3` and `eurovision-2027-host-city-0xe9bc`), plus 5 new prefixes.
 
+## Lead audits of v1.5.1, Agent 1 v2 freeze, and Agent 2 scaffold (2026-12-02 10:25 ART)
+- **Git tags pushed to `origin`:** `v1.4.0` (`c391520`), `v1.5.0` (`6b13903`), `v1.5.1` (`68f654c`).
+- **`v1.5.1` (`claude/pmitc-v1` @ `68f654c`): PASS.** `A65` applied (`CL0061` -> `kalshi;polymarket`, `a65_vocabulary_log.csv` logged, `claims.platform` gated); A63 missingness (`116/140` = `82.9%` `NaN`) disclosed in `release/README.md` and `benchmarks/README.md`; dangling `part of .` fixed; V04/V05/V06/V13 full-page confirmations logged; `10/10` fill parts SHA-256 identical to `v1.4.0` and `v1.5.0`; `131/131` gates pass (`129+2` on `release_safe`); `verify_upload.py` SHA-256 100% pass (only Kaggle username placeholder left for owner).
+- **Agent 1 v2 metadata freeze (`claude/pmitc-v2-merge` @ `f741311`): PASS — FROZEN.**
+  - `23/23` `FREEZE_MANIFEST_V2_META.json` SHA-256s match on disk; `0` privacy/name hits across all CSVs incl. `blind_check_v2/form.csv`; `0` orphan FKs (`0xeeb17` split); `0` snippet claims > `E6`; `0` snippet-only positives.
+  - All 4 prior merge audit defects fixed (`41f077a` ingested, SOTU `ADJ-017` -> `$17,839.00` profit, `A-CX009`/`A-CX010` preserved, Chapman leads with new+v1-split positive lower bound).
+  - Step 2 opened `10/42` pending URLs cleanly including the full 30-page Inca Digital PDF (`NPR-036..038`, `curl_pdf`), upgrading the 3 Inca cases to `E5` (`ADJ-050..052`), extracting `+20` full 40-hex wallets + 5 additional Inca cases, and logging Inca's internal `$34,429.94` PDF discrepancy in `M-CX004`.
+  - Totals: `72` `actor_cases` (`56` positive: `32` new/split + `24` existing v1), `193` claims, `61` wallets (`54` full + `7` prefixes), `422` mapped Polymarket markets (`366` blind `claim_positions_v2`, `25` 2-source `event_times_v2`), `60` outside-list coverage items (`53/55` = `96.4%` in-scope), `40`-row zero-leak v2 blind-check kit, `44` Kalshi markets + `48,677` 1-min public bars (`0` trader IDs). Chapman new+split positive lower bound = **`31.45`** (Chao 95% CI `[27.57, 44.92]`; pre-Inca-PDF sensitivity `25.73`).
+- **Agent 2 v2 scaffold (`claude/pmitc-v2-build` @ `5b45486`): PASS — PHASE B LAUNCHED.** `A66`–`A70` pre-registered; dry runs pass against `f741311` (`23/23` SHA match, Kalshi clean, `20,750` Gamma profiles consolidated, P4 determinism smoke test `0` cells outside `1e-9`). Phase B now running on Claude Cloud (excluding `AGGREGATE_ONLY` `B-CL0111` from `claims.parquet`).
+
 ## Next lead actions
-1. Apply `v1.5.1` docs + `claims.platform` vocabulary patch on `claude/pmitc-v1` (re-run gates + verify MANIFEST).
-2. Apply v2 merge corrections on `claude/pmitc-v2-merge` (pull `41f077a`, overturn `ADJ-017` + 3 Inca E6 rows, fix `0xeeb17` FK, rewrite `report_merge.md`).
-3. Parallelise Step 3 (clear the 42 pending page reads) and Step 4/5 (map v2 cases & the 15 new full wallets + 5 prefixes into the Polymarket tape).
+1. Monitor `origin/claude/pmitc-v2-build` automatically until Agent 2 finishes Phase B (B.2–B.5).
+2. Run independent Parquet/CSV audit of `v2.0.0` (every count, name scrub, A67 prefix resolution, Kalshi tables, P4 determinism, A63/A64 benchmarks, honest card), push `review_v20.md`, and prepare final owner upload commands.
+3. Once owner returns human blind-check scores and `moneygraph.py` outputs, patch Wilson 95% CI error rate + money-graph counts into the card before public upload.
 
 ## Before publishing (owner)
 - The human blind check (`logs/blind_check_sample.csv`: 18 claims + 36 claim_positions rows): the bottleneck.
