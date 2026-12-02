@@ -1,0 +1,182 @@
+{
+ "rule": "A70 P4(d)",
+ "tolerance": "|a-b| <= 1e-9*max(1,|a|,|b|)",
+ "designs": {
+  "precise/standard": {
+   "episodes": {
+    "rows_run1": 10544,
+    "rows_run2": 10544,
+    "same_columns": true,
+    "column_diffs": {},
+    "identical": true,
+    "key_rows_only_run1": 0,
+    "key_rows_only_run2": 0,
+    "pass": true
+   },
+   "controls": {
+    "rows_run1": 9967,
+    "rows_run2": 9967,
+    "same_columns": true,
+    "column_diffs": {},
+    "identical": true,
+    "key_rows_only_run1": 0,
+    "key_rows_only_run2": 0,
+    "pass": true
+   }
+  },
+  "precise/age_matched": {
+   "episodes": {
+    "rows_run1": 8596,
+    "rows_run2": 8596,
+    "same_columns": true,
+    "column_diffs": {},
+    "identical": true,
+    "key_rows_only_run1": 0,
+    "key_rows_only_run2": 0,
+    "pass": true
+   },
+   "controls": {
+    "rows_run1": 8019,
+    "rows_run2": 8019,
+    "same_columns": true,
+    "column_diffs": {},
+    "identical": true,
+    "key_rows_only_run1": 0,
+    "key_rows_only_run2": 0,
+    "pass": true
+   }
+  },
+  "precise/winrate_matched": {
+   "episodes": {
+    "rows_run1": 6034,
+    "rows_run2": 6034,
+    "same_columns": true,
+    "column_diffs": {},
+    "identical": true,
+    "key_rows_only_run1": 0,
+    "key_rows_only_run2": 0,
+    "pass": true
+   },
+   "controls": {
+    "rows_run1": 5457,
+    "rows_run2": 5457,
+    "same_columns": true,
+    "column_diffs": {},
+    "identical": true,
+    "key_rows_only_run1": 0,
+    "key_rows_only_run2": 0,
+    "pass": true
+   }
+  },
+  "precise/open": {
+   "episodes": {
+    "rows_run1": 10643,
+    "rows_run2": 10643,
+    "same_columns": true,
+    "column_diffs": {},
+    "identical": true,
+    "key_rows_only_run1": 0,
+    "key_rows_only_run2": 0,
+    "pass": true
+   },
+   "controls": {
+    "rows_run1": 10066,
+    "rows_run2": 10066,
+    "same_columns": true,
+    "column_diffs": {},
+    "identical": true,
+    "key_rows_only_run1": 0,
+    "key_rows_only_run2": 0,
+    "pass": true
+   }
+  },
+  "day/standard": {
+   "episodes": {
+    "rows_run1": 8451,
+    "rows_run2": 8451,
+    "same_columns": true,
+    "column_diffs": {},
+    "identical": true,
+    "key_rows_only_run1": 0,
+    "key_rows_only_run2": 0,
+    "pass": true
+   },
+   "controls": {
+    "rows_run1": 7999,
+    "rows_run2": 7999,
+    "same_columns": true,
+    "column_diffs": {},
+    "identical": true,
+    "key_rows_only_run1": 0,
+    "key_rows_only_run2": 0,
+    "pass": true
+   }
+  },
+  "day/age_matched": {
+   "episodes": {
+    "rows_run1": 7264,
+    "rows_run2": 7264,
+    "same_columns": true,
+    "column_diffs": {},
+    "identical": true,
+    "key_rows_only_run1": 0,
+    "key_rows_only_run2": 0,
+    "pass": true
+   },
+   "controls": {
+    "rows_run1": 6812,
+    "rows_run2": 6812,
+    "same_columns": true,
+    "column_diffs": {},
+    "identical": true,
+    "key_rows_only_run1": 0,
+    "key_rows_only_run2": 0,
+    "pass": true
+   }
+  },
+  "day/winrate_matched": {
+   "episodes": {
+    "rows_run1": 4923,
+    "rows_run2": 4923,
+    "same_columns": true,
+    "column_diffs": {},
+    "identical": true,
+    "key_rows_only_run1": 0,
+    "key_rows_only_run2": 0,
+    "pass": true
+   },
+   "controls": {
+    "rows_run1": 4471,
+    "rows_run2": 4471,
+    "same_columns": true,
+    "column_diffs": {},
+    "identical": true,
+    "key_rows_only_run1": 0,
+    "key_rows_only_run2": 0,
+    "pass": true
+   }
+  },
+  "day/open": {
+   "episodes": {
+    "rows_run1": 8508,
+    "rows_run2": 8508,
+    "same_columns": true,
+    "column_diffs": {},
+    "identical": true,
+    "key_rows_only_run1": 0,
+    "key_rows_only_run2": 0,
+    "pass": true
+   },
+   "controls": {
+    "rows_run1": 8056,
+    "rows_run2": 8056,
+    "same_columns": true,
+    "column_diffs": {},
+    "identical": true,
+    "key_rows_only_run1": 0,
+    "key_rows_only_run2": 0,
+    "pass": true
+   }
+  }
+ }
+}
