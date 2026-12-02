@@ -79,9 +79,10 @@ Wallet-level tables (fills, positions, episodes, controls, labels on addresses) 
 {crows}"""
     # --- placeholders and limits
     bc = os.path.join(D, "logs", "blind_check_sample.csv")
-    n15 = len(pd.read_csv(bc)) if os.path.exists(bc) else 0
+    import csv
+    n15 = sum(1 for _ in csv.reader(open(bc, newline=""))) - 1 if os.path.exists(bc) else 0
     kit = os.path.join(IN, "blind_check_v2", "form.csv")
-    n20 = len(pd.read_csv(kit)) if os.path.exists(kit) else 0
+    n20 = sum(1 for _ in csv.reader(open(kit, newline=""))) - 1 if os.path.exists(kit) else 0
     out["placeholders"] = f"""## Human verification (pending; placeholders)
 
 | Check | Items | Status | Extraction error rate | Wilson 95% CI |
