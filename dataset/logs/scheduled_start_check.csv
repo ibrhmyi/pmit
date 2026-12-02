@@ -1,4 +1,6 @@
 case_id,condition_id,scheduled_start_utc,close_utc,close_source,hours_start_to_close,decision,disagreement
+inca-lord-miles-fast-2025,0xd189af84a1c6c02b579796a1eb08af597232d33455c42d9c0f5c98eccb4292cb,2025-09-18T17:00:00Z,2025-09-29T21:17:19Z,gamma_closedTime,268.29,scheduled_start,False
+inca-thailand-cambodia-2025-07,0x35bc1bf05846a2d4a72ff03f1c93b8f41ec6a45241a2292ddbb2c919dd7a68f3,2025-07-26T23:00:00Z,2025-07-31T02:13:07Z,gamma_closedTime,99.22,scheduled_start,False
 iran-strike-2024-10,0xc1b6d7128a66a72fe6d0799e2179135cc903ef3b9f7cc0db6ece551fb6a66597,2024-10-01T16:47:00Z,2024-10-01T19:01:34Z,gamma_closedTime,2.24,scheduled_start,False
 kpmg-earnings-2025-26,0x0abd05861bb16fabd78044f6d583055e05722e2bbacdf50bdb5e86cbae2d6cb5,2025-11-24T22:00:00Z,2025-11-25T09:58:59Z,gamma_closedTime,11.98,scheduled_start,False
 kpmg-earnings-2025-26,0x0dcd63b033ab12c017c52d948353dfcdab4d238fd4b7d7d597ec1c703b4772be,2026-01-07T22:00:00Z,2026-01-07T23:45:59Z,gamma_closedTime,1.77,scheduled_start,False
