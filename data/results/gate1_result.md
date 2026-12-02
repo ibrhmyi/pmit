@@ -1,6 +1,6 @@
 # Gate 1 result
 
-Frozen test: `rules/frozen_gate1.md` (freeze commit b7b8d636d90834ba14803eedf23c5b03c97e2ce4 2026-11-25T21:58:30+00:00). Input hashes checked: match. Run by `src/gate1_run.py`, once.
+Frozen test: `rules/frozen_gate1.md` (freeze commit 6ca110bbad9f1ee76ba70ed1f64b92ec4bc9f9d3 2026-11-25T21:58:30+00:00). Input hashes checked: match. Run by `src/gate1_run.py`, once.
 
 ## Primary
 

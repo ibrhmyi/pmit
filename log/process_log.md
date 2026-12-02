@@ -110,8 +110,8 @@ more than equally large trades by established wallets? BTC controls are dropped 
 - Thresholds were written to `rules/frozen_v1.md` and committed to git **before** any v1 feature was computed and before validation.
 
 ### 2026-11-11 - v1 order of operations (for audit)
-1. `rules/frozen_v1.md` written and committed (`f39e644`, FROZEN_UTC 2026-11-11T00:31:36Z) before any v1 feature existed.
-2. `data/labels/documented_wallets.csv` built from public reporting and matched to wallets by the frozen handle/prefix rule; committed (`add4bcd`) before scoring.
+1. `rules/frozen_v1.md` written and committed (`3b8e8f4`, FROZEN_UTC 2026-11-11T00:31:36Z) before any v1 feature existed.
+2. `data/labels/documented_wallets.csv` built from public reporting and matched to wallets by the frozen handle/prefix rule; committed (`bc2cb1e`) before scoring.
 3. Data fetched, then Layer 1, Layer 2, figures, summary. No threshold was changed after step 1.
 
 ### 2026-11-11 - v1 problems, decisions, data gaps
@@ -323,7 +323,7 @@ more than equally large trades by established wallets? BTC controls are dropped 
 - **Stated.** The 165 v2 markets' outcomes were used in the v2 model work (2026-11-18). A secondary row separates them from the markets new in v3.
 
 ### 2026-11-25 - Gate 1 run (once, as frozen)
-- **Run.** `src/gate1_run.py` was run once after the freeze commit b7b8d63 was pushed. Input hashes matched. No code, parameter or data was changed after the outcomes were loaded.
+- **Run.** `src/gate1_run.py` was run once after the freeze commit 6ca110b was pushed. Input hashes matched. No code, parameter or data was changed after the outcomes were loaded.
 - **Primary result: NULL.** 443 events, 556 markets, 2,083 episodes. Event-level mean excess -0.008, 95% CI -0.038 to +0.023, t-test p = 0.61. Alert sides do not win more often than the price right after the alert implies, at an MDE of about 0.04 to 0.05.
 - **Stated plainly.** At the episode level the alert side won 0.231 vs a mean p_a of 0.206 (+0.025). Weighting each event equally gives -0.008. The frozen estimator is the event one; the episode-level gap is driven by events with many episodes and is not the test.
 - **Secondary (decide nothing).** Every CI includes zero: market unit, series unit, 24 h-before-T_dec, the three variants, every category and both periods. Markets new in v3 (out of sample): -0.021 (CI -0.055 to +0.014). v2's 165 markets: +0.034 (CI -0.022 to +0.093); these were seen in the v2 work. Calibration bands 0.2-0.4 show +0.05; descriptive only.
@@ -349,7 +349,7 @@ more than equally large trades by established wallets? BTC controls are dropped 
 - **Stated.** These signals were proposed after the Gate 1 NULL on the same markets.
 
 ### 2026-11-26 - Gate 2 run (once, as frozen)
-- **Run.** `src/gate2_run.py` ran once after freeze commit 48fa175 was pushed. Hashes matched. Nothing was changed after outcomes were loaded.
+- **Run.** `src/gate2_run.py` ran once after freeze commit 8bcf6f4 was pushed. Hashes matched. Nothing was changed after outcomes were loaded.
 - **Signal A (price-insensitive accumulation): NULL.** 242 events, 286 markets, 537 episodes. Mean excess -0.005; 97.5% interval -0.064 to +0.054. Won 0.300 vs mean p_a 0.292.
 - **Signal B (deadline choice): NULL.** 110 events, 124 markets, 645 episodes. Mean excess -0.009; 97.5% interval -0.091 to +0.079. Won 0.191 vs mean p_a 0.218.
 - **Robustness (decides nothing).** No interval excludes zero:

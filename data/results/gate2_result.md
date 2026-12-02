@@ -1,6 +1,6 @@
 # Gate 2 result
 
-Frozen test: `rules/frozen_gate2.md` (freeze commit 48fa175ed2e2dcee7cd3e9d5485e1e6613f7ebc5 2026-11-26T03:29:07+00:00). Input hashes: match. Run once by `src/gate2_run.py`. Excess = outcome - p_a, before fees and spread. Unit = Gamma event, equal weight. Intervals: two-sided 97.5% bootstrap (10,000 resamples, seed 192), Bonferroni for two signals.
+Frozen test: `rules/frozen_gate2.md` (freeze commit 8bcf6f4f19787554d2a67b8ee7470fa0479ae6d3 2026-11-26T03:29:07+00:00). Input hashes: match. Run once by `src/gate2_run.py`. Excess = outcome - p_a, before fees and spread. Unit = Gamma event, equal weight. Intervals: two-sided 97.5% bootstrap (10,000 resamples, seed 192), Bonferroni for two signals.
 
 ## 1. Verdict
 
