@@ -55,16 +55,31 @@ Script: `docs/pmitc-lead/audit_release.py` (recomputes from release parquet). Re
 - Next: merge + adjudication prompt given (branch claude/pmitc-v2-merge; rules R1-R5 + charge_basis, results-motivated); then wallet mapping in the tape after run 14; pending reads (A 24, B 33) in B's environment; X sweep via owner's browser.
 
 ## Handover to a new lead agent (2026-12-01 21:30 ART)
-The owner moved project leadership to a new autonomous agent. Its prompt is saved as docs/pmitc-lead/LEAD_AGENT_PROMPT.md. State at handover:
-- pmitc-v1 @ 6b13903 = v1.5.0 built, gates pass, NOT audited.
-- pmitc-v2-search @ 41f077a (A follow-up done); pmitc-v2-search-b @ 1f3545c.
-- pmitc-v2-merge @ c855c0c: Gemini merge with 66 actor_cases, 50 positives, 44 of 46 adjudications self-decided by former searcher B. NOT audited.
-- pmitc-release-prep @ d3321ff: owner kits ready.
-- The portfolio page patch was delivered (owner applies it).
+The owner moved project leadership to a new autonomous agent. Its prompt is saved as docs/pmitc-lead/LEAD_AGENT_PROMPT.md.
 
-## Next reviewer job
-1. When run 14 is pushed: rerun the audit script; check the 12-time verification table against the sources (spot-check pope and Rising Lion yourself); check that only the declared tables changed (hashes); verify every report number; A63 diagnostic; A64 table.
-2. Then v2.0: get the owner's scope decisions (plan section 4), then write the pre-registration prompt (PROTOCOL v2.0 + query matrix) for two blind searcher sessions.
+## Lead audit of v1.5.0 (2026-12-01 21:45 ART, `claude/pmitc-v1` @ `6b13903`, log: `dataset/logs/review_v15.md` @ `f63ee57`)
+- **Verdict:** CONDITIONAL PASS. Data tables and pre-registered fixes (A61–A64) are sound; 1 card-honesty gap + minor docs/vocabulary defects require a quick `v1.5.1` patch before public upload.
+- **Verified:** All 7 handoff checks pass (364/364 reliable non-day_fallback markets have `day_cut == floor_day(precise_cut)`, all 26 Gemini 3 day cuts `2025-11-18`); exact 72 market rows moved earlier (pope 29, ZachXBT 40, Israel 3); 10/10 fill parts and 5 unedited core tables SHA-256 identical to v1.4.0 (`c391520`); known answers exact (`436,759.61` shares / `$32,538.34` Maduro; `$10,650.04` AlphaRaccoon); 99/99 local gates pass (32 failures are gitignored large parquets); all 4 `earlier` groups (V04, V05, V06, V13) independently verified from full pages (`omnesmag`, `americamagazine`, `vaticannews`, `ewtnnews`, `interaksyon`, `npr`) + X snowflake decode (`2026-02-26T13:41:04.579Z`).
+- **Defects to fix in `v1.5.1`:**
+  1. **Card omits A63 missingness:** 116 of 140 (82.9%) `label_standard` alleged precise episodes have `NaN` `prior_net_long_win_rate_excl_case` (84 of 108 with prior history lose all history; 10/10 ZachXBT and 8/8 Nobel are `NaN`; univariate AUC `0.7304` uses the 24 non-null positives only; LR median-imputes the rest). Must be stated plainly in `release/README.md` and `release/benchmarks/README.md`.
+  2. Dangling `; part of .` on `release/README.md` line 104 (0 partial unreliable cases).
+  3. `claims.platform` still has 1 `kalshi+polymarket` (`CL0061`): normalise via dated vocabulary amendment and gate `claims.platform`.
+  4. Minor `run14_report.md` count slips: 47 source rows in `event_time_verification.csv` (report says 46); V01–V17 table counts distinct `condition_id`s (274) while prose counts market rows (358); 2 A48-shared rows remain `t_news_precise_verified = pending` (harmless, day-fallback cut).
+
+## Lead audit of v2 merge (2026-12-01 21:48 ART, `claude/pmitc-v2-merge` @ `c855c0c`, log: `dataset/logs/review_v2_merge.md` @ `0ac1897`)
+- **Verdict:** DO NOT BUILD ON `c855c0c` AS-IS — fix 3 substantive defects in a merge correction pass first.
+- **Pass:** 0 withheld actor/private-person names across all 8 `merged/*.csv` files; 43 of 46 adjudication rows (`ADJ-001`–`ADJ-046`) confirmed under R1–R5 + P2 + `charge_basis` (Nobel clusters -> non-positive, Beast Games -> E5, UK GE2024 -> 1 case `n_actors=15`, Thailand-Cambodia -> E6).
+- **Defects to fix before Step 3 (pending reads) & Step 5 (wallet tape mapping):**
+  1. **Stale Searcher A snapshot (`c60d133` instead of `41f077a`):** Missing `A-CL0054`–`A-CL0056` and `A-CX009`–`A-CX012`. SOTU (`kalshi-sotu-attendance`) wrongly sets `amount_usd = 17569.98, amount_type = profit` (CFTC *disgorgement*, not profit; CFTC stated profits are `$3,448.43` Yes + `$14,390.57` No = `$17,839.00` vs Kalshi `$17,839.57`) and leaves `ADJ-017` `undecided`. Overturn `ADJ-017` and merge `41f077a`.
+  2. **3 unread snippet-only Inca `E6` rows marked `is_positive = True`:** `inca-thailand-cambodia-2025-07`, `inca-biden-dropout-2024-07`, `inca-dior-director-2025` have zero page-read `alleges`/`confirms` claims (`app.beehiiv.com` HTTP 403 snippets only + `neutral` rule-screen table). Overturn to `is_positive = false` (`pending_page_read`) until read; confirmed positives become **47 total / 24 new+v1-split** (Chapman new+split positive lower bound **25.73** [23.56, 34.48] vs 31.45 with unread snippets).
+  3. **FK bug in `merged/wallets.csv`:** `0xeeb17` has semicolon-joined `actor_case_id`, breaking joins and wallet counts; split into 2 rows.
+  4. **`report_merge.md` fixes:** Lead Chapman with the new+v1-split positive lower-bound row; fix §3.5 prose (`investigative_press` 5/27 not 6/27).
+- **Detection-yield reality check:** Of 34 full wallets in `merged/wallets.csv`, 10 are non-positive Nobel clusters, 9 are already in v1, and **15 are genuinely new full wallets on positive cases** (13 enrich existing v1 cases; only **2** are on brand-new positive cases: `beast-games-s2-0xa1f3` and `eurovision-2027-host-city-0xe9bc`), plus 5 new prefixes.
+
+## Next lead actions
+1. Apply `v1.5.1` docs + `claims.platform` vocabulary patch on `claude/pmitc-v1` (re-run gates + verify MANIFEST).
+2. Apply v2 merge corrections on `claude/pmitc-v2-merge` (pull `41f077a`, overturn `ADJ-017` + 3 Inca E6 rows, fix `0xeeb17` FK, rewrite `report_merge.md`).
+3. Parallelise Step 3 (clear the 42 pending page reads) and Step 4/5 (map v2 cases & the 15 new full wallets + 5 prefixes into the Polymarket tape).
 
 ## Before publishing (owner)
 - The human blind check (`logs/blind_check_sample.csv`: 18 claims + 36 claim_positions rows): the bottleneck.
