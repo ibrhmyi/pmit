@@ -49,7 +49,7 @@ One row per claim: one statement by one source at one time (PROTOCOL 2, 6). Clai
 |---|---|---|---|---|---|---|
 | `claim_id` | string (PK) |  |  |  | meta | CLnnnn, stable |
 | `case_id` | string |  |  |  | meta | case (FK cases) |
-| `platform` | string |  | polymarket, kalshi, both |  | meta | platform |
+| `platform` | string |  | polymarket, kalshi, multi |  | meta | platforms named by the claim, ';'-joined (one separator since v1.5.1, A65) |
 | `family` | string |  |  |  | meta | family (PROTOCOL 2) |
 | `subject_type` | string |  | address, handle, account, cluster, market, aggregate, notice |  | meta | what the claim points at |
 | `subject` | string |  |  |  | meta | subject as the source gives it (prefixes kept as prefixes); notice or release ID for official notices; never a personal name |

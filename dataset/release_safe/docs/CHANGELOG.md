@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.5.1 (2026-12-02, run 15): documentation and vocabulary patch, amendment A65
+From the lead's v1.5.0 audit (`logs/review_v15.md`). A65 and the documentation fixes were dated and committed in PROTOCOL.md before they were applied; none is results-motivated. No cut, label, feature, fill or benchmark result changed.
+- **A65: one separator in `claims.platform`.** The one raw value `kalshi+polymarket` (`CL0061`, `survivor-50-2026`) is released as `kalshi;polymarket`; the raw value is logged in `logs/a65_vocabulary_log.csv` (the extraction record `data/claims.csv` is not edited). `claims.platform` joins the allowed-values gate with the `cases.platform` vocabulary (`polymarket`, `kalshi`, `multi`; the unused declared value `both` is dropped).
+- **A63 missingness disclosed.** The card and `benchmarks/README.md` now state that 116 of the 140 `label_standard` alleged precise episodes (82.9%) have `NULL` `prior_net_long_win_rate_excl_case` (84 of the 108 with prior history lose all of it once case markets are excluded; all 10 ZachXBT and all 8 Nobel positives are `NULL`), against 52.1% non-null among same-side age-matched controls; that `univariate_auc` (0.7304) uses the 24 non-null positives only; and that logistic regression median-imputes the rest. Per-fold counts are computed by `build/v1/card.py` from `episodes.parquet`. The `benchmarks/README.md` shortcut note on `prior_net_long_win_rate` is updated for A63.
+- Card: the sentence on unreliable markets no longer prints an empty "part of" list when no case is partly removed.
+- `logs/event_time_verification.csv` gains an `audit_note` column with the lead's later full-page confirmations of V04, V05 and V06 and the X Snowflake-ID decode of V13 (13:41:04.579 UTC); verdicts and cuts are unchanged.
+- Version strings 1.5.1 (MANIFEST, CITATION, DATASHEET, card, benchmark README, upload copies); the zip is `pmitc-v1.5.1.zip`. The notebooks, the timeline figure and `pmitc_bench.py` are unchanged from v1.5.0 and keep their v1.5.0 titles.
+- Rebuild check of the gitignored large files (fill parts, positions, weak labels) from the pinned tape: in progress; results in `logs/run15_report.md`.
+
 ## v1.5.0 (2026-12-01, run 14): correctness patch, amendments A61-A64
 Every amendment was dated and committed before it was computed with; A63 and A64 are results-motivated and labelled so in PROTOCOL.md.
 - **A61: day cut from the precise cut.** Where a market's precise time is not a day fallback, `t_news_market_day_utc` is the UTC day of the precise cut; a coarse case date no longer sets the day cut of a reliable market. Changes the day cut of the 26 `gemini3-release-2025` markets (2025-11-01 -> 2025-11-18). New gate `test_a61_day_cut_is_day_of_precise_cut`.
