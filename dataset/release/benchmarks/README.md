@@ -1,4 +1,4 @@
-# PMITC v1.5.1 benchmark tasks
+# PMITC v2.0.0 benchmark tasks
 
 Rules: PROTOCOL A15, A23, A26, A27, A29, A32, A33, A34-A34.2, A35, A37, A44, A46, A51-A59, A63, A64. Run `python3 pmitc_bench.py` (writes `baselines.json`, seed 192; several hours with gradient-boosting tuning on 4 CPUs) or `python3 pmitc_bench.py --quick`; `notebooks/03_benchmarks.ipynb` shows the results.
 

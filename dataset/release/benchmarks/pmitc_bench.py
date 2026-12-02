@@ -1,4 +1,5 @@
-"""PMITC v1.5.0 benchmark tasks. v1.5.0: A63 the T2 history input is prior_net_long_win_rate_excl_case (case markets
+"""PMITC v2.0.0 benchmark tasks. v2.0.0 (A70): P2 T2*_vs_same_restricted (secondary), P3 A57 without ladder_rank, wallet-level headline T2
+(mapping effect), T3 case-vs-placebo and twin-vs-placebo with the market-type flag. v1.5.0: A63 the T2 history input is prior_net_long_win_rate_excl_case (case markets
 removed; the old feature is an A57 column); A64 a fold is evaluable only with >= 5 positives and >= 5 control rows in the cases holding
 both classes (summary_a51 keeps the A51 ranges). v1.4.0: A55 headline T2 = alleged positions vs same-side controls only (T2s_vs_same, T2w_vs_same,
 T2open_vs_same; AUC, AP next to prevalence); A56 seed spread (seeds 192-196, precise); A57 shortcut report; A59 T3 only over all case markets.
@@ -457,9 +458,9 @@ if __name__ == "__main__":
     ap.add_argument("--quick", action="store_true", help="no gradient-boosting tuning, smaller negative samples (for the notebook)")
     a = ap.parse_args()
     splits = pd.read_csv(os.path.join(here, "splits.csv"))[["case_id", "split", "group_id"]]
-    out = dict(seed=SEED, protocol="A15, A23, A26, A27, A29, A32-A35, A37, A44, A51, A52, A54, A55, A56, A57, A59, A63, A64", positives="alleged positions (A35); wallet_level = secondary",
+    out = dict(seed=SEED, protocol="A15, A23, A26, A27, A29, A32-A35, A37, A44, A51, A52, A54, A55, A56, A57, A59, A63, A64, A70", positives="alleged positions (A35); wallet_level = secondary",
                label_sets=SETS, training_label="label_standard (label_broad for the broad run); label_strict evaluation-only (A26)",
-               headline_tasks=["T1s"] + list(HEAD_T2), secondary_tasks=["T2s_same_side", "T2w_same_side", "T2open_same_side", "T2s", "T2w", "T2open", "T1", "T2", "all_case_markets.T3"],
+               headline_tasks=["T1s"] + list(HEAD_T2), secondary_tasks=["T2s_vs_same_restricted", "T2w_vs_same_restricted", "T2open_vs_same_restricted", "all_case_markets.T3_case_vs_placebo_P3", "all_case_markets.T3_twin_vs_placebo_P3", "T2s_same_side", "T2w_same_side", "T2open_same_side", "T2s", "T2w", "T2open", "T1", "T2", "all_case_markets.T3"],
                min_test_positives=MIN_POS, min_test_negatives_a64=MIN_NEG, time_split="A54: not computed for the alleged-position tasks; kept for wallet_level and all_case_markets",
                seeds=dict(shipped=192, spread=[192] + sorted(SEED_FILES), version="precise", models=["logistic_regression", "gate1_rule", "account_age_heuristic"]),
                dropped_tasks="A59: per-label-set T3 and T3b dropped; T3 only over all matched case markets",
