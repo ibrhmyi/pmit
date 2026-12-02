@@ -4,7 +4,7 @@ Written 2026-11-14 for agents taking over. Read this first, then `README.md`, `r
 
 ## Non-negotiable rules for anyone continuing
 1. **Wording:** never call a wallet an insider. Only "consistent with informed trading" or "unusual activity for review". Every card or figure that shows a wallet carries: *"Unusual activity for review — this does not identify an owner or prove insider trading."*
-2. **Freeze before validate:** thresholds live in `rules/frozen_v1.md` (committed in `f39e644` before any v1 feature existed). Do not change them after seeing results. A change means a new version (`frozen_v2.md`), committed before it is run, with a dated log entry explaining why.
+2. **Freeze before validate:** thresholds live in `rules/frozen_v1.md` (committed in `3b8e8f4` before any v1 feature existed). Do not change them after seeing results. A change means a new version (`frozen_v2.md`), committed before it is run, with a dated log entry explaining why.
 3. **Labels come only from public reporting** (`data/labels/documented_wallets.csv`: source URL, claim, alleged/charged). Never add a wallet because our screen flagged it.
 4. **F7 (won) and F8 (dormant) are post-hoc** and must never enter the score.
 5. **Report nulls and negatives plainly; state n everywhere.** This is a 3-market pilot, not a validated model.
