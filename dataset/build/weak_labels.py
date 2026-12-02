@@ -35,8 +35,8 @@ c.sql("""CREATE TABLE inca (wallet VARCHAR, n_markets BIGINT, n_fills HUGEINT, b
           first_ts BIGINT, last_ts BIGINT, realised_pnl DOUBLE)""")
 for k in range(16):
     c.sql(f"""INSERT INTO inca
-      WITH pos AS (SELECT wallet, condition_id, asset_id, sum(buy_usdc) buy_usdc, sum(buy_shares) buy_shares,
-                   sum(sell_usdc) sell_usdc, sum(sell_shares) sell_shares, sum(n_fills) n_fills, min(first_ts) first_ts, max(last_ts) last_ts
+      WITH pos AS (SELECT wallet, condition_id, asset_id, sum(round(buy_usdc, 6)::DECIMAL(38, 6)) buy_usdc, sum(round(buy_shares, 6)::DECIMAL(38, 6)) buy_shares,  -- note to A70 P4: exact sums
+                   sum(round(sell_usdc, 6)::DECIMAL(38, 6)) sell_usdc, sum(round(sell_shares, 6)::DECIMAL(38, 6)) sell_shares, sum(n_fills) n_fills, min(first_ts) first_ts, max(last_ts) last_ts
                    FROM read_parquet('{WORK}/P/*.parquet') WHERE hash(wallet) % 16 = {k} GROUP BY 1, 2, 3)
       SELECT p.wallet, count(DISTINCT p.condition_id), sum(p.n_fills), sum(p.buy_usdc), sum(p.sell_usdc), min(p.first_ts), max(p.last_ts),
              sum(CASE WHEN r.status = 'resolved' AND r.winning IS NOT NULL THEN

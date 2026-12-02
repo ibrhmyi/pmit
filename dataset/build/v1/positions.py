@@ -53,7 +53,7 @@ c.sql(f"""CREATE TABLE P AS SELECT {K}, asset_id, any_value(outcome_label) outco
    coalesce(sum(usdc) FILTER (WHERE wallet_side='SELL' AND ts < t_cut_ts), 0) sell_usdc_pre,
    coalesce(sum(shares) FILTER (WHERE wallet_side='SELL' AND ts < t_cut_ts), 0) sell_shares_pre,
    avg((wallet_role='taker')::INT) FILTER (WHERE wallet_side='BUY' AND ts < t_cut_ts AND wallet_role <> 'unknown') taker_share_pre,
-   string_agg(DISTINCT source, ';') FILTER (WHERE ts < t_cut_ts) source_pre,
+   string_agg(DISTINCT source, ';' ORDER BY source) FILTER (WHERE ts < t_cut_ts) source_pre,  -- note to A70 P4: fixed order
    coalesce(sum(usdc) FILTER (WHERE wallet_side='BUY' AND ts < t_cut_ts AND econ_inferred), 0) econ_inferred_buy_usdc_pre,
    count(*) FILTER (WHERE wallet_side='BUY' AND ts < t_cut_ts AND NOT econ_inferred) > 0 raw_view_prenews_buy,
    coalesce(sum(usdc) FILTER (WHERE wallet_side='BUY' AND ts >= t_cut_ts), 0) buy_usdc_post,
@@ -72,11 +72,11 @@ c.sql(f"""CREATE TABLE WM AS SELECT {K}, any_value(t_cut_ts) t_cut_ts,
    sum(usdc) FILTER (WHERE wallet_side='BUY' AND ts < t_cut_ts) market_buy_usdc_pre,
    abs(sum(yes_dir * usdc) FILTER (WHERE ts < t_cut_ts)) / nullif(sum(usdc) FILTER (WHERE ts < t_cut_ts), 0) f5_conviction
   FROM L GROUP BY {K} HAVING count(*) FILTER (WHERE wallet_side='BUY' AND ts < t_cut_ts) > 0""")
-c.sql(f"""CREATE TABLE MAIN AS SELECT {K}, arg_max(asset_id, buy_usdc_pre) main_asset, max(buy_usdc_pre) main_buy_usdc FROM P GROUP BY {K}""")
+c.sql(f"""CREATE TABLE MAIN AS SELECT {K}, arg_max(asset_id, (round(buy_usdc_pre, 6), asset_id)) main_asset, max(buy_usdc_pre) main_buy_usdc FROM P GROUP BY {K}  /* note to A70 P4: tie-break */""")
 c.sql(f"""CREATE TABLE MEDT AS WITH b AS (
     SELECT l.market_set, l.case_id, l.condition_id, l.t_news_version, l.wallet, l.ts, l.usdc,
-           sum(l.usdc) OVER (PARTITION BY l.market_set, l.case_id, l.condition_id, l.t_news_version, l.wallet ORDER BY l.ts ROWS UNBOUNDED PRECEDING) cum,
-           sum(l.usdc) OVER (PARTITION BY l.market_set, l.case_id, l.condition_id, l.t_news_version, l.wallet) tot
+           sum(round(l.usdc, 6)::DECIMAL(38, 6)) OVER (PARTITION BY l.market_set, l.case_id, l.condition_id, l.t_news_version, l.wallet ORDER BY l.ts, l.leg_id ROWS UNBOUNDED PRECEDING) cum,
+           sum(round(l.usdc, 6)::DECIMAL(38, 6)) OVER (PARTITION BY l.market_set, l.case_id, l.condition_id, l.t_news_version, l.wallet) tot  -- note to A70 P4: exact, ordered
     FROM L l JOIN MAIN m ON m.market_set=l.market_set AND m.case_id=l.case_id AND m.condition_id=l.condition_id AND m.t_news_version=l.t_news_version
          AND m.wallet=l.wallet AND m.main_asset=l.asset_id
     WHERE l.wallet_side='BUY' AND l.ts < l.t_cut_ts)
