@@ -62,7 +62,7 @@ for r in px.itertuples():
                 {f"AND f.{TS} >= epoch(TIMESTAMPTZ '{win0}')" if win0 else ""}
                 {f"AND f.{TS} < epoch(TIMESTAMPTZ '{win1}')" if win1 else ""}"""
         if not win1:  # A67: default window = market's first fill up to its precise cut
-            q += " AND f.{TS} < coalesce((SELECT epoch(min(t)) FROM (VALUES " + ",".join(
+            q += f" AND f.{TS} < coalesce((SELECT epoch(min(t)) FROM (VALUES " + ",".join(
                 f"('{c}', TIMESTAMPTZ '{cut[c]}')" for c in cids if cut.get(c)) + ") v(c, t) WHERE v.c = f.condition_id), 9e18)" if any(cut.get(c) for c in cids) else ""
         cand = [x[0] for x in con.sql(q).fetchall()]
         out["n_candidates"] = len(cand)
