@@ -54,8 +54,14 @@ def schema_of(name):
     return pa.schema([(c["name"], ARROW[c["dtype"]]) for c in TABLES[name]["cols"]])
 
 
+ONLY = {x for x in os.environ.get("PMITC_TABLES_ONLY", "").split(",") if x}  # v1.5.1: partial rebuild (e.g. "positions,weak_labels"); empty = all
+
+
 def write(name, df):
     df = cast(name, df)
+    if ONLY and name not in ONLY:  # computed and checked, not written
+        print(name, len(df), "(not written: PMITC_TABLES_ONLY)", flush=True)
+        return df
     t = pa.Table.from_pandas(df, schema=schema_of(name), preserve_index=False)
     pq.write_table(t, os.path.join(OUT, f"{name}.parquet"), compression="zstd")
     csvp = os.path.join(OUT, f"{name}.csv")
@@ -173,7 +179,10 @@ _ref["rel"] = [REL_M.get((a, b), True) for a, b in zip(_ref.case_id, _ref.case_c
 REL_REF = _ref.groupby(["market_set", "case_id", "cid"]).rel.any().to_dict()  # placebo / twin: reliable if any matched case market is
 def rel_of(ms, case, cid):
     return REL_M.get((case, cid), True) if ms == "case" else REL_REF.get((ms, case, cid), True)
-ctrl = pd.concat([pd.read_parquet(os.path.join(V1, f"controls_{v}_{d}.parquet")) for v in ["day", "precise"] for d in DES], ignore_index=True)
+if ONLY and not os.path.exists(os.path.join(V1, "controls_precise_standard.parquet")):  # partial rebuild: controls as released
+    ctrl = pd.read_parquet(os.path.join(OUT, "controls.parquet"))
+else:
+    ctrl = pd.concat([pd.read_parquet(os.path.join(V1, f"controls_{v}_{d}.parquet")) for v in ["day", "precise"] for d in DES], ignore_index=True)
 LS = wallets[["wallet", "case_id", "label_strict", "label_standard", "label_broad"]]
 _alg = set(zip(ALG.wallet, ALG.case_id, ALG.condition_id, ALG.side.str.lower()))  # A35
 
@@ -193,13 +202,14 @@ def release_episodes(frames):
 
 
 write("controls", ctrl)
-epi = release_episodes([pd.read_parquet(os.path.join(V1, f"episodes_{v}_{d}.parquet")) for v in ["day", "precise"] for d in DES])
-write("episodes", epi)
+if not ONLY or "episodes" in ONLY:
+    epi = release_episodes([pd.read_parquet(os.path.join(V1, f"episodes_{v}_{d}.parquet")) for v in ["day", "precise"] for d in DES])
+    write("episodes", epi)
 # A56: seeds 193-196 (precise version) as benchmarks/seeds/episodes_seed<NNN>.parquet, same schema as episodes
 SEEDS_DIR = os.path.join(D, "release", "benchmarks", "seeds"); os.makedirs(SEEDS_DIR, exist_ok=True)
 for sd in [193, 194, 195, 196]:
     fr_ = [os.path.join(V1, f"episodes_precise_{d}_seed{sd}.parquet") for d in DES]
-    if all(os.path.exists(x) for x in fr_):
+    if all(os.path.exists(x) for x in fr_) and (not ONLY or "episodes" in ONLY):
         t_ = pa.Table.from_pandas(cast("episodes", release_episodes([pd.read_parquet(x) for x in fr_])), schema=schema_of("episodes"), preserve_index=False)
         pq.write_table(t_, os.path.join(SEEDS_DIR, f"episodes_seed{sd}.parquet"), compression="zstd")
         print("seed", sd, t_.num_rows, flush=True)
@@ -234,7 +244,8 @@ expr = dict(is_documented="(market_set = 'case' AND doc_hit)", doc_grade="CASE W
             is_control="(market_set = 'case' AND ctl_hit)", is_placebo_market="(market_set = 'placebo')", is_twin_market="(market_set = 'twin')")
 inv = {v: k for k, v in RENAME["positions"].items()}
 sel = ", ".join(f"CAST({expr.get(col['name'], inv.get(col['name'], col['name']))} AS {DT[col['dtype']]}) AS {col['name']}" for col in TABLES["positions"]["cols"])
-c.sql(f"COPY (SELECT {sel} FROM pos_v ORDER BY market_set, case_id, condition_id, t_news_version, wallet, asset_id) TO '{OUT}/positions.parquet' (FORMAT parquet, COMPRESSION zstd)")
+if not ONLY or "positions" in ONLY:
+  c.sql(f"COPY (SELECT {sel} FROM pos_v ORDER BY market_set, case_id, condition_id, t_news_version, wallet, asset_id) TO '{OUT}/positions.parquet' (FORMAT parquet, COMPRESSION zstd)")
 if any(col["dtype"] == "timestamp" for col in TABLES["positions"]["cols"]):  # DuckDB writes TIMESTAMPTZ in microseconds; cast to the schema (seconds, UTC)
     _src = os.path.join(OUT, "positions.parquet"); _tmp = _src + ".cast_tmp"; _sch = schema_of("positions")
     with pq.ParquetWriter(_tmp, _sch, compression="zstd") as _w:
@@ -262,7 +273,8 @@ wl = cast("weak_labels", wl)
 pq.write_table(pa.Table.from_pandas(wl, schema=schema_of("weak_labels"), preserve_index=False), os.path.join(OUT, "weak_labels.parquet"), compression="zstd")
 print("weak_labels", len(wl), flush=True)
 del wl
-mm = pd.read_parquet(os.path.join(V1, "market_minutes.parquet")).rename(columns={})
-mm["t_news_reliable"] = [rel_of(a, b, c_.lower()) for a, b, c_ in zip(mm.market_set, mm.case_id, mm.condition_id)]  # A29.1
-write("market_minutes", mm)
+if not ONLY or "market_minutes" in ONLY:
+    mm = pd.read_parquet(os.path.join(V1, "market_minutes.parquet")).rename(columns={})
+    mm["t_news_reliable"] = [rel_of(a, b, c_.lower()) for a, b, c_ in zip(mm.market_set, mm.case_id, mm.condition_id)]  # A29.1
+    write("market_minutes", mm)
 # fills: written by build/v1/fills_release.py (streaming COPY)
