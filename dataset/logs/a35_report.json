@@ -1,56 +1,59 @@
 {
  "precise": {
-  "suspected_side_positions": 527,
-  "alleged_positions": 143,
+  "suspected_side_positions": 577,
+  "alleged_positions": 193,
   "labelled_other_positions": 384,
-  "losing_positions": 39,
+  "losing_positions": 43,
   "losing_by_role": {
-   "labelled_other_position": 39
+   "labelled_other_position": 36,
+   "suspected": 7
   },
   "won_post_null": 0,
-  "reliable_alleged_positions": 142,
+  "reliable_alleged_positions": 182,
   "label_sets": {
    "label_strict": {
-    "positions": 58,
-    "alleged_positions": 21,
-    "wallets_with_position": 19,
-    "wallets_with_alleged_position": 16,
-    "cases_with_position": 7,
-    "cases_with_alleged_position": 6,
-    "wallets_in_set": 19,
+    "positions": 104,
+    "alleged_positions": 57,
+    "wallets_with_position": 30,
+    "wallets_with_alleged_position": 24,
+    "cases_with_position": 9,
+    "cases_with_alleged_position": 8,
+    "wallets_in_set": 30,
     "wallets_without_prenews_position": 0,
     "cases_dropping_out": [
      "world-cup-2026-06"
     ]
    },
    "label_standard": {
-    "positions": 505,
-    "alleged_positions": 140,
-    "wallets_with_position": 111,
-    "wallets_with_alleged_position": 79,
-    "cases_with_position": 11,
-    "cases_with_alleged_position": 8,
-    "wallets_in_set": 112,
+    "positions": 534,
+    "alleged_positions": 175,
+    "wallets_with_position": 124,
+    "wallets_with_alleged_position": 90,
+    "cases_with_position": 12,
+    "cases_with_alleged_position": 9,
+    "wallets_in_set": 125,
     "wallets_without_prenews_position": 1,
     "cases_dropping_out": [
-     "biden-pardons",
+     "ballon-dor-2026",
      "kpmg-earnings-2025-26",
      "world-cup-2026-06"
     ]
    },
    "label_broad": {
-    "positions": 527,
-    "alleged_positions": 143,
-    "wallets_with_position": 117,
-    "wallets_with_alleged_position": 82,
-    "cases_with_position": 17,
-    "cases_with_alleged_position": 11,
-    "wallets_in_set": 119,
-    "wallets_without_prenews_position": 2,
+    "positions": 577,
+    "alleged_positions": 193,
+    "wallets_with_position": 148,
+    "wallets_with_alleged_position": 107,
+    "cases_with_position": 29,
+    "cases_with_alleged_position": 21,
+    "wallets_in_set": 153,
+    "wallets_without_prenews_position": 4,
     "cases_dropping_out": [
-     "biden-pardons",
+     "ballon-dor-2026",
      "draftkings-pm-launch",
      "fed-chair-nomination-2026",
+     "inca-lord-miles-fast-2025",
+     "iran-strike-2025-06-0xoracle",
      "kpmg-earnings-2025-26",
      "super-bowl-halftime-2026",
      "world-cup-2026-06"
@@ -58,17 +61,23 @@
    }
   },
   "dropouts": {
-   "wallets": 35,
+   "wallets": 41,
    "by_reason": {
-    "no_linked_or_cluster_claim_names_market_or_side": 30,
-    "alleged_market_or_side_not_held_before_cut": 5
+    "no_linked_or_cluster_claim_names_market_or_side": 32,
+    "alleged_market_or_side_not_held_before_cut": 9
    },
    "by_case": {
-    "biden-pardons": {
-     "wallets": 2,
+    "ballon-dor-2026": {
+     "wallets": 1,
      "reason": "no_linked_or_cluster_claim_names_market_or_side",
      "strict": 0,
-     "standard": 2
+     "standard": 1
+    },
+    "bubblemaps-military-cluster": {
+     "wallets": 3,
+     "reason": "alleged_market_or_side_not_held_before_cut",
+     "strict": 3,
+     "standard": 3
     },
     "draftkings-pm-launch": {
      "wallets": 1,
@@ -79,6 +88,18 @@
     "fed-chair-nomination-2026": {
      "wallets": 1,
      "reason": "no_linked_or_cluster_claim_names_market_or_side",
+     "strict": 0,
+     "standard": 0
+    },
+    "inca-lord-miles-fast-2025": {
+     "wallets": 3,
+     "reason": "no_linked_or_cluster_claim_names_market_or_side",
+     "strict": 0,
+     "standard": 0
+    },
+    "iran-strike-2025-06-0xoracle": {
+     "wallets": 1,
+     "reason": "alleged_market_or_side_not_held_before_cut",
      "strict": 0,
      "standard": 0
     },
@@ -116,57 +137,59 @@
   }
  },
  "day": {
-  "suspected_side_positions": 414,
-  "alleged_positions": 98,
-  "labelled_other_positions": 316,
-  "losing_positions": 34,
+  "suspected_side_positions": 452,
+  "alleged_positions": 138,
+  "labelled_other_positions": 314,
+  "losing_positions": 38,
   "losing_by_role": {
-   "labelled_other_position": 34
+   "labelled_other_position": 31,
+   "suspected": 7
   },
   "won_post_null": 0,
-  "reliable_alleged_positions": 97,
+  "reliable_alleged_positions": 127,
   "label_sets": {
    "label_strict": {
-    "positions": 41,
-    "alleged_positions": 15,
-    "wallets_with_position": 12,
-    "wallets_with_alleged_position": 10,
-    "cases_with_position": 7,
-    "cases_with_alleged_position": 6,
-    "wallets_in_set": 19,
+    "positions": 79,
+    "alleged_positions": 49,
+    "wallets_with_position": 23,
+    "wallets_with_alleged_position": 17,
+    "cases_with_position": 9,
+    "cases_with_alleged_position": 8,
+    "wallets_in_set": 30,
     "wallets_without_prenews_position": 7,
     "cases_dropping_out": [
      "world-cup-2026-06"
     ]
    },
    "label_standard": {
-    "positions": 392,
-    "alleged_positions": 95,
-    "wallets_with_position": 76,
-    "wallets_with_alleged_position": 53,
-    "cases_with_position": 11,
-    "cases_with_alleged_position": 8,
-    "wallets_in_set": 112,
-    "wallets_without_prenews_position": 36,
+    "positions": 415,
+    "alleged_positions": 124,
+    "wallets_with_position": 85,
+    "wallets_with_alleged_position": 59,
+    "cases_with_position": 12,
+    "cases_with_alleged_position": 9,
+    "wallets_in_set": 125,
+    "wallets_without_prenews_position": 40,
     "cases_dropping_out": [
-     "biden-pardons",
+     "ballon-dor-2026",
      "kpmg-earnings-2025-26",
      "world-cup-2026-06"
     ]
    },
    "label_broad": {
-    "positions": 414,
-    "alleged_positions": 98,
-    "wallets_with_position": 82,
-    "wallets_with_alleged_position": 56,
-    "cases_with_position": 17,
-    "cases_with_alleged_position": 11,
-    "wallets_in_set": 119,
-    "wallets_without_prenews_position": 37,
+    "positions": 452,
+    "alleged_positions": 138,
+    "wallets_with_position": 105,
+    "wallets_with_alleged_position": 73,
+    "cases_with_position": 27,
+    "cases_with_alleged_position": 20,
+    "wallets_in_set": 153,
+    "wallets_without_prenews_position": 48,
     "cases_dropping_out": [
-     "biden-pardons",
+     "ballon-dor-2026",
      "draftkings-pm-launch",
      "fed-chair-nomination-2026",
+     "inca-lord-miles-fast-2025",
      "kpmg-earnings-2025-26",
      "super-bowl-halftime-2026",
      "world-cup-2026-06"
@@ -174,17 +197,23 @@
    }
   },
   "dropouts": {
-   "wallets": 26,
+   "wallets": 32,
    "by_reason": {
-    "no_linked_or_cluster_claim_names_market_or_side": 21,
-    "alleged_market_or_side_not_held_before_cut": 5
+    "no_linked_or_cluster_claim_names_market_or_side": 23,
+    "alleged_market_or_side_not_held_before_cut": 9
    },
    "by_case": {
-    "biden-pardons": {
-     "wallets": 2,
+    "ballon-dor-2026": {
+     "wallets": 1,
      "reason": "no_linked_or_cluster_claim_names_market_or_side",
      "strict": 0,
-     "standard": 2
+     "standard": 1
+    },
+    "bubblemaps-military-cluster": {
+     "wallets": 4,
+     "reason": "alleged_market_or_side_not_held_before_cut",
+     "strict": 4,
+     "standard": 4
     },
     "draftkings-pm-launch": {
      "wallets": 1,
@@ -194,6 +223,12 @@
     },
     "fed-chair-nomination-2026": {
      "wallets": 1,
+     "reason": "no_linked_or_cluster_claim_names_market_or_side",
+     "strict": 0,
+     "standard": 0
+    },
+    "inca-lord-miles-fast-2025": {
+     "wallets": 3,
      "reason": "no_linked_or_cluster_claim_names_market_or_side",
      "strict": 0,
      "standard": 0
