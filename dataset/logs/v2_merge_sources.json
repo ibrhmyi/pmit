@@ -1,0 +1,140 @@
+{
+ "base_commit": "68f654c",
+ "inputs_commit": "f741311e0e40e23dd42065131cff622b4c2c5a51",
+ "claims_excluded_aggregate_only": [
+  {
+   "claim_id": "B-CL0111",
+   "source_case_id": "solidus-multichain",
+   "reason": "AGGREGATE_ONLY: no actor_case; statement kept in aggregate_disclosures"
+  }
+ ],
+ "claims_v2_duplicates_of_v1": 36,
+ "claims": {
+  "v1": 124,
+  "appended": 156,
+  "total": 280
+ },
+ "wallets_v2_full_pairs": {
+  "total": 54,
+  "already_in_v1_same_case": 7,
+  "new_pairs": 47
+ },
+ "wallets": {
+  "v1": 260,
+  "appended": 47,
+  "by_polarity": {
+   "suspected": 35,
+   "non_positive_case": 10,
+   "context": 2
+  }
+ },
+ "cases_split_without_own_claims": [
+  "kalshi-kda-2026-0004",
+  "kalshi-kda-2026-0005",
+  "kalshi-kda-2026-0007",
+  "kalshi-kda-2026-0008",
+  "kalshi-kda-2026-0009",
+  "kalshi-ke-2026-0003"
+ ],
+ "cases": {
+  "v1": 66,
+  "total": 111,
+  "new": 26,
+  "split": 19,
+  "v1_enriched": 27,
+  "without_actor_case": 39,
+  "v1_rows_changed_by_new_claims": [
+   "arbitrum-airdrop-2023",
+   "ballon-dor-2026",
+   "biden-pardons",
+   "bubblemaps-military-cluster",
+   "coinbase-earnings-mentions",
+   "google-yis-2025",
+   "iran-strike-2024-10",
+   "israel-election-2026-10",
+   "israel-rising-lion-2025-06",
+   "kalshi-mrbeast-2025",
+   "kalshi-sotu-attendance",
+   "kalshi-teleprompter-2026",
+   "kpmg-earnings-2025-26",
+   "maduro-2026-01",
+   "mstr-btc-sale",
+   "nobel-peace-2025",
+   "nvidia-ceo-return-2026-11",
+   "nyt-siena-polls-2026",
+   "openai-browser-2025-10",
+   "openai-gpt52-2025-12",
+   "romania-2024",
+   "spotify-wrapped-2025",
+   "tariff-decisions-2026",
+   "taylor-swift-engagement",
+   "us-iran-ceasefire-2026-04-07",
+   "world-cup-2026-06",
+   "zachxbt-axiom-2026-02"
+  ]
+ },
+ "market_map": {
+  "rows": 422,
+  "distinct_pairs": 422,
+  "already_in_v1": 242
+ },
+ "markets": {
+  "v1": 1107,
+  "appended": 180,
+  "new_condition_ids": 92,
+  "appended_by_case": {
+   "cftc-foia-google-yis-other-traders-2026-07": 79,
+   "portugal-presidential-2026-surge": 46,
+   "beast-games-s2-0xa1f3": 34,
+   "iran-strike-2025-06-0xoracle": 3,
+   "iran-strike-2025-06-skoobidoobnj": 3,
+   "eurovision-2027-host-city-0xe9bc": 2,
+   "iran-strike-2025-06-0xc0a": 2,
+   "inca-biden-dropout-2024-07": 1,
+   "inca-dior-director-2025": 1,
+   "inca-hbo-satoshi-2024": 1,
+   "inca-israel-nuclear-2024": 1,
+   "inca-lord-miles-fast-2025": 1,
+   "inca-thailand-cambodia-2025-07": 1,
+   "inca-us-iran-strike-saturday-2025-06": 1,
+   "iran-strike-2025-06-bobo6667": 1,
+   "ky04-poll-2026-05-wallet-a": 1,
+   "ky04-poll-2026-05-wallet-b": 1,
+   "polymarket-journalist-pressure-2026-03": 1
+  },
+  "gamma_missing": [],
+  "precise_by_precision": {
+   "minute": 93,
+   "hour": 85,
+   "day_fallback": 2
+  },
+  "title_withheld": 1,
+  "v2_event_time_vs_v1_case_time_disagreements": []
+ },
+ "claim_positions": {
+  "v1": 178,
+  "v2_rows": 366,
+  "unspecified_side_not_mapped": 252,
+  "unknown_claim": 0,
+  "appended": 114,
+  "unspecified_by_case": {
+   "ballon-dor-2026": 90,
+   "cftc-foia-google-yis-other-traders-2026-07": 79,
+   "portugal-presidential-2026-surge": 46,
+   "beast-games-s2-0xa1f3": 34,
+   "eurovision-2027-host-city-0xe9bc": 1,
+   "inca-dior-director-2025": 1,
+   "inca-lord-miles-fast-2025": 1
+  }
+ },
+ "contradictions": {
+  "v1": 17,
+  "appended": 19,
+  "excluded_not_a_claim": [
+   {
+    "contradiction_id": "M-CX002",
+    "claim_id": "A-AGG14"
+   }
+  ]
+ }
+}

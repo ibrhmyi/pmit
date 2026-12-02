@@ -77,7 +77,7 @@ for cid in sorted(by):
     fam = sorted({x["family"] for x in cl})
     out.append(dict(
         case_id=cid, title=title, category=cat,
-        platform=";".join(sorted({t for x in cl for t in re.split(r"[+;]", x["platform"])}))  # v1.5.0: one separator, family=";".join(fam),
+        platform=";".join(sorted({t for x in cl for t in re.split(r"[+;]", x["platform"])})), family=";".join(fam),  # v1.5.0: one separator
         case_grade=grades[0], grades_present=";".join(grades),
         event_date=earliest(cl, "event_date")[0], event_date_earliest=earliest(cl, "event_date")[1],
         event_date_precision=earliest(cl, "event_date")[2],

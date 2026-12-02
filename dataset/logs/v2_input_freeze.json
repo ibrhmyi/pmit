@@ -1,0 +1,109 @@
+{
+ "source_branch": "origin/claude/pmitc-v2-merge",
+ "ref": "f741311e0e40e23dd42065131cff622b4c2c5a51",
+ "commit": "f741311e0e40e23dd42065131cff622b4c2c5a51",
+ "extracted_to": "out/v2/inputs/f741311e0e40e23dd42065131cff622b4c2c5a51",
+ "files": {
+  "FREEZE_MANIFEST_V2_META.json": {
+   "sha256": "3865541482bed66df3da1b1f6f0a6e078290128ef2efbff39b4a60d4d31e99d6",
+   "bytes": 6107
+  },
+  "actor_cases.csv": {
+   "sha256": "d89a9a1c2de71b169b4a8b20d9e165e385092a5c07d68031ae5205c0e8f1f9f1",
+   "bytes": 37325
+  },
+  "adjudication.csv": {
+   "sha256": "90d999a0e571b793368ab00c0e181e5dbf02f1f9ef21049d51acf6e722ea0c9e",
+   "bytes": 22694
+  },
+  "aggregate_disclosures.csv": {
+   "sha256": "672b768c940e46938965363f0cb19455bb4e35488f964fdf76cea7a41ec2bc0d",
+   "bytes": 16466
+  },
+  "blind_check_v2/INSTRUCTIONS.md": {
+   "sha256": "597f50d79a4c7040356e2d1273ca8cc333bd0934af03889b6317d618f2862bd4",
+   "bytes": 3303
+  },
+  "blind_check_v2/build_v2_kit.py": {
+   "sha256": "f0758f0e2672def546fca122ab452a9755d69b5fd0ec3b552c00605feac69246",
+   "bytes": 12915
+  },
+  "blind_check_v2/form.csv": {
+   "sha256": "769a97a90ba103cfee98ee4b49642aa2b323fa261cbafeeb6fc89492f945169c",
+   "bytes": 6324
+  },
+  "blind_check_v2/key.csv": {
+   "sha256": "65e9d589ea616bcd18ddf06dd5a3972b077f6ede266116b715b363b57f2621a2",
+   "bytes": 26190
+  },
+  "blind_check_v2/score_blind_check_v2.py": {
+   "sha256": "54d63d2d413e93233aab309e8f1d40fba9f277bd13b939ff977050df631d0eae",
+   "bytes": 10882
+  },
+  "build_merged.py": {
+   "sha256": "0ce2a5d88bc1a165d04ed1637e404e434dd5254fc9337ddfe51f389aa6f3e75c",
+   "bytes": 141207
+  },
+  "claim_positions_v2.csv": {
+   "sha256": "0da54c6af58e7ec1d378c95a7ad59ecd5539ae3dad2507ff46220e24be805204",
+   "bytes": 58800
+  },
+  "claims.csv": {
+   "sha256": "a443063477e7892fbb924ef5deadc9daca18160bd33609eaf7bda524719469b8",
+   "bytes": 139954
+  },
+  "contradictions.csv": {
+   "sha256": "f1b7775211359cac41ce0183bb6ccdd571f006e7f615aa0cbd80caa3b9c68f39",
+   "bytes": 9985
+  },
+  "coverage_comparison.csv": {
+   "sha256": "0111e1312f6bdcc3ee143ebcb6efc06e50c9c0e5d532ad0d8d1e2957caa9b996",
+   "bytes": 14759
+  },
+  "event_times_v2.csv": {
+   "sha256": "a3227519ebb5dc7dfce7ff0541c50369c142ed6333c5bc99f13a5f4bef8cfca0",
+   "bytes": 16725
+  },
+  "kalshi_market_minutes_v2.parquet": {
+   "sha256": "c9964582af4b17284618f56ce430dd91cae57bc90844f0dd8530ceb1fb0c0c8e",
+   "bytes": 660301
+  },
+  "kalshi_markets_v2.csv": {
+   "sha256": "8d60e3e4618229fd83b19360f3f7935bab9fd1487758172e7362c4103253ef33",
+   "bytes": 12848
+  },
+  "market_map_v2.csv": {
+   "sha256": "3b2eaed991febdefcadb70464272648837826224bd09eb3fe380cafd76d09e80",
+   "bytes": 151518
+  },
+  "merge_match.csv": {
+   "sha256": "1b87a7098a40f79ba7da2c5525ba23d9e18392a1aad5cc83ecda6e5679285c36",
+   "bytes": 16675
+  },
+  "needs_page_read.csv": {
+   "sha256": "a20253636e7b28f9151f3fa56de1f90f3092351e6773a8388a6b30e21021d9e6",
+   "bytes": 18210
+  },
+  "page_read_log.csv": {
+   "sha256": "19b3aeb0b5415c6c4317232207e8c753d85df6665295e0316de7ddc73021d5de",
+   "bytes": 10965
+  },
+  "report_merge.md": {
+   "sha256": "8d44e61962aaefcdd1099f662533888cad85d586019b8507be48f8aa81e653df",
+   "bytes": 16372
+  },
+  "verify_and_report_v2.py": {
+   "sha256": "4b0525ac3d0df6ba7f77777899d5fe6aa6b7ec22ffa0e4de326fd91a6f290a2f",
+   "bytes": 34802
+  },
+  "wallets.csv": {
+   "sha256": "b023648294da7bfe5a2248f3fb492079b0591c9bb3eec9b500dbb7e56d2467f2",
+   "bytes": 24761
+  }
+ },
+ "status": "frozen_verified",
+ "manifest_sha256": "3865541482bed66df3da1b1f6f0a6e078290128ef2efbff39b4a60d4d31e99d6",
+ "n_manifest_files": 23,
+ "mismatches": {},
+ "not_in_manifest": []
+}
