@@ -1,0 +1,149 @@
+url,first_query_id,last_query_id,n_rows,effective_decision,reason_code,case_key
+https://kalshi-public-docs.s3.amazonaws.com/regulatory/notices/Notice%20of%20Disciplinary%20Action%20%282.25.2026%29%20%281%29.pdf,K01,K01,1,include,INC_OFFICIAL,a-kda-2026-0001
+https://kalshi-public-docs.s3.amazonaws.com/regulatory/notices/Notice%20of%20Disciplinary%20Action%20%282.25.2026%29%20%282%29.pdf,K01,K01,1,include,INC_OFFICIAL,a-kda-2026-0002
+https://kalshi-public-docs.s3.amazonaws.com/regulatory/notices/KDA20260003%20Moran%20Notice%20of%20Disciplinary%20Action.pdf,K01,K01,1,include,INC_OFFICIAL,a-ke-2026-0003
+https://kalshi-public-docs.s3.amazonaws.com/regulatory/notices/KDA20260004%20Enriquez%20-%20Notice%20of%20Settlement%20%284.21.2025%29.pdf,K01,K01,1,include,INC_OFFICIAL,a-kda-2026-0004
+https://kalshi-public-docs.s3.amazonaws.com/regulatory/notices/KDA20260005%20Klein%20Notice%20of%20Settlement%20%284.21.2026%29%20%287%29.pdf,K01,K01,1,include,INC_OFFICIAL,a-kda-2026-0005
+https://kalshi-public-docs.s3.amazonaws.com/regulatory/notices/KDA-2026-0006%20Santos%20Notice%20of%20Disciplinary%20Action.docx.pdf,K01,K01,1,include,INC_MANIPULATION,a-kda-2026-0006
+https://kalshi-public-docs.s3.amazonaws.com/regulatory/notices/KDA-2026-0007%20Midgley%20Notice%20of%20Settlement%20%2808.28.2026%29.docx%20%281%29.pdf,K01,K01,1,include,INC_OFFICIAL,a-kda-2026-0007
+https://kalshi-public-docs.s3.amazonaws.com/regulatory/notices/KDA-2026-0008%20Cloobeck%20Notice%20of%20Settlement%20%2808.28.2026%29.docx%20%281%29.pdf,K01,K01,1,include,INC_OFFICIAL,a-kda-2026-0008
+https://kalshi-public-docs.s3.amazonaws.com/regulatory/notices/KDA-2026-0009%20Buckhout%20Notice%20of%20Settlement%20%2808.28.2026%29.docx%20%281%29.pdf,K01,K01,1,include,INC_OFFICIAL,a-kda-2026-0009
+https://kalshi-public-docs.s3.amazonaws.com/regulatory/notices/KDA-2026-0011%20Perez%20Notice%20of%20Settlement.docx.pdf,K01,K01,1,include,INC_OFFICIAL,a-kda-2026-0011
+https://kalshi-public-docs.s3.amazonaws.com/regulatory/notices/KDA-2026-0010%20Park%20Notice%20of%20Settlement%20%2808.28.2026%29.docx-3.pdf,K01,K01,1,exclude,NOT_INSIDER_CONDUCT,
+https://www.cftc.gov/media/13761/EnfGannonKenVanDykeComplaint042326/download,C02,C02,1,include,INC_EXISTING_NEW_INFO,a-cftc-sdny-26-cv-3369
+https://www.cftc.gov/media/14046/ENF_SpagnuoloComplaint052726/download,C02,C02,1,include,INC_EXISTING_NEW_INFO,a-cftc-sdny-26-cv-4419
+https://www.cftc.gov/media/14451/ENF_SantosOrder073126/download,C02,C02,1,include,INC_MANIPULATION,a-cftc-docket-26-05
+https://www.cftc.gov/media/14536/Enf_PerezConsentOrder082826/download,C02,C02,1,include,INC_EXISTING_NEW_INFO,a-cftc-docket-26-06
+https://www.cftc.gov/media/13351/Enf_AdvisoryKalshi022526/download,C02,C02,1,include,INC_EXISTING_NEW_INFO,a-kda-2026-0001;a-kda-2026-0002
+https://www.cftc.gov/LawRegulation/EnforcementActions/index.htm (2022-01-03 order: Blockratize d/b/a Polymarket.com),C02,C02,1,exclude,NOT_INSIDER_CONDUCT,
+https://www.cftc.gov/PressRoom/PressReleases/9217-26,C06,C06,1,include,INC_EXISTING_NEW_INFO,a-cftc-sdny-26-cv-3369
+https://www.cftc.gov/PressRoom/PressReleases/9237-26,C07,C07,1,include,INC_EXISTING_NEW_INFO,a-cftc-sdny-26-cv-4419
+https://www.cftc.gov/PressRoom/PressReleases/9276-26,C08,C08,1,include,INC_MANIPULATION,a-cftc-docket-26-05
+https://www.cftc.gov/PressRoom/PressReleases/9289-26,C09,C09,1,include,INC_EXISTING_NEW_INFO,a-cftc-docket-26-06
+https://www.cftc.gov/PressRoom/PressReleases/9185-26,C05,C05,1,include,INC_EXISTING_NEW_INFO,a-kda-2026-0001;a-kda-2026-0002
+https://cftc.gov/PressRoom/PressReleases/8478-22,C12,C12,1,exclude,NOT_INSIDER_CONDUCT,
+https://www.schiff.senate.gov/wp-content/uploads/2026/01/Letter-to-CFTC-Chair-Selig-Suspicious-Polymarket-Trade.pdf,C12,G01,2,include,INC_AGGREGATE,A-AGG08
+https://www.curtis.senate.gov/wp-content/uploads/2026/06/06.25.2026-Letter-to-Chairman-Selig-CFTC.pdf,C12,C12,1,exclude,KNOWN_V1_NO_NEW_INFO,(snippet only; senate.gov refused; subject: CFTC probe of Polymarket)
+https://news.bloomberglaw.com/crypto/cftc-conducting-broad-probe-into-prediction-market-polymarket,C12,C12,1,exclude,NOT_INSIDER_CONDUCT,(snippet: probe into social-media activity tied to the platform)
+https://www.cftc.gov/filings/documents/2026/orgdcmkexorderinstproce261116.pdf,C13,C13,1,exclude,HYPOTHETICAL,"(contract-review order, no trader case)"
+https://www.justice.gov/opa/pr/us-soldier-charged-using-classified-information-profit-prediction-market-bets,D02,D02,1,include,INC_EXISTING_NEW_INFO,a-doj-sdny-soldier-indictment
+https://cointelegraph.com/news/justice-department-ends-investigation-polymarket,D02,D02,1,exclude,NOT_INSIDER_CONDUCT,
+https://www.npr.org/2026/03/17/nx-s1-5751165/kalshi-criminal-charges-arizona,D03,D03,1,exclude,NOT_INSIDER_CONDUCT,
+https://casten.house.gov/imo/media/doc/casten-lieu_letter_on_insider_trading_on_prediction_markets.pdf,D04,D04,1,exclude,KNOWN_V1_NO_NEW_INFO,(congressional letter; snippet only; host refused)
+https://www.justice.gov/usao-sdny/pr/us-soldier-charged-using-classified-information-profit-prediction-market-bets,D06,D06,1,exclude,DUPLICATE_A,a-doj-sdny-soldier-indictment
+https://www.americanbar.org/groups/criminal_justice/resources/magazine/2026-fall/modern-sports-gambling-navigating-criminal-side,D08,D08,1,exclude,SPORTS_BETTING,
+https://www.aol.com/finance/israeli-reservist-indicted-using-classified-013108165.html,D11,D11,1,exclude,KNOWN_V1_NO_NEW_INFO,israel-rising-lion-2025-06 (page read queued)
+https://frontofficesports.com/kalshi-bans-fines-2-traders-who-bet-on-inside-information/,D12,K03,2,exclude,KNOWN_V1_NO_NEW_INFO,(snippet only; host refused; probably KDA-2026-0001/0002)
+https://www.washingtonexaminer.com/?p=4542967,D12,D12,1,pending,PAGE_READ_QUEUED,maduro-2026-01
+https://natlawreview.com/article/gambling-insider-trading-and-legal-fight-over-prediction-markets,L08,L08,1,exclude,LAW_FIRM_SECONDARY,(House Oversight investigation mention; see G block)
+https://www.cftc.gov/media/13851/FOIA_26-00129/download,K04,K04,1,include,INC_EXISTING_NEW_INFO,a-kda-2026-0001
+https://news.bloomberglaw.com/securities-law/cftc-probes-white-house-teleprompters-kalshi-bets-on-trump,K09,K09,1,include,INC_EXISTING_NEW_INFO,a-cftc-docket-26-06 (detection fields from snippet)
+https://cryptobriefing.com/kalshi-insider-trading-cftc-referrals/,K09,K09,1,include,INC_AGGREGATE,A-AGG03
+https://skbi.smu.edu.sg/sites/skbi.smu.edu.sg/files/%5Bcurrent-domain%3Amachine_name%5D/news_room/20260821_Inkl_Polymarket%20faces%20fresh%20insider%20trading%20scrutiny%20after%20152%20wallets%20allegedly%20made%20%248%20million%20betting%20on%20US%20military%20markets_%20report.pdf,P01,P01,1,include,INC_AGGREGATE,A-AGG05
+https://deadspin.com/draftkings-employee-with-access-to-inside-info-wins-35-1734719747,V08,V08,1,exclude,OUT_OF_WINDOW,(2015 daily fantasy sports)
+https://decrypt.co/383271/government-officials-banned-prediction-markets-house-oversight,G02,G02,1,include,INC_AGGREGATE,A-AGG07
+https://www.reed.senate.gov/news/releases/reed-and-hickenlooper-urge-cftc-to-increase-transparency-prohibit-wagers-on-war_investigate-insider-trading-through-online-prediction-markets,G01,G01,1,exclude,KNOWN_V1_NO_NEW_INFO,us-iran-strike-2026-02-28 (v1 CL0120)
+https://www.gamblingcommission.gov.uk/news/article/gambling-commission-charges-15-with-general-election-betting-offences,F08,F09,2,exclude,DUPLICATE_A,a-uk-2024-election-date-former-mp
+https://www.casino.org/news/ex-rishi-sunak-aide-among-15-charged-for-insider-betting/,F08,F08,1,include,INC_AGGREGATE,A-AGG09
+https://www.thelines.com/uk/legal-betting/suspicious-bets-placed-on-john-healey-to-be-the-new-chancellor-hours-before-public-announcement/,F10,F10,1,include,INC_BETTING_EXCHANGE,a-uk-2026-chancellor-appointment-bets
+https://casinobeats.com/2026/08/17/second-israeli-military-officer-arrested-for-trading-on-polymarket-war-markets/,F02,F02,1,exclude,KNOWN_V1_NO_NEW_INFO,israel-iaf-officer-2 (snippet only)
+https://next.io/?p=122265,F11,F11,1,exclude,KNOWN_V1_NO_NEW_INFO,(award leak lead; see N10)
+https://sigma.world/pt-br/news/bruno-henrique-e-acusado-de-manipulacao-de-aposta/,F15,F15,1,exclude,SPORTS_BETTING,
+https://cryptobriefing.com/cftc-probes-polymarket-controls-advertising/,F16,F16,1,include,INC_AGGREGATE,A-AGG10
+https://www.theblock.co/news/business/2026-06-05-south-korean-police-investigates-local-polymarket-users-403777,F18,F18,1,exclude,NOT_INSIDER_CONDUCT,
+https://cointelegraph.com/news/taiwan-crypto-betting-polymarket-election,F18,F18,1,exclude,NOT_INSIDER_CONDUCT,
+https://acdatacollective.org/work/profiting-from-war-mysterious-bets-on-polymarket/,A07-d1,A07-d1,1,include,INC_PATTERN,a-acdc-iran-strike-2025-06-0xoracle;a-acdc-iran-strike-2025-06-skoobidoobnj
+https://acdatacollective.org/wp-content/uploads/2026/10/Gambling-on-Democracy-Briefing-3_Insider-Information-in-Election-Prediction-Markets.pdf,A07-d1,A07-d1,1,include,INC_PATTERN,a-acdc-ky04-poll-wallet-a;a-acdc-ky04-poll-wallet-b;a-acdc-kalshi-maine-senate-dropout-2026-07;A-AGG11
+https://acdatacollective.org/wp-content/uploads/2026/11/Gambling-on-Democracy-Briefing-4_A-Midterms-Update-and-the-Global-Picture.pdf,A07-d1,A07-d1,1,include,INC_PATTERN,a-kalshi-fake-pollster-trades-2026;a-portugal-presidential-2026-surge;a-acdc-dublin-byelection-wash-2026-05;a-ethiopia-presidential-wash-2026
+https://acdatacollective.org/wp-content/uploads/2026/11/Gambling-on-Democracy-Briefing-4_A-Midterms-Update-and-the-Global-Picture.pdf#la-mayor,A07-d1,A07-d1,1,exclude,NOT_INSIDER_CONDUCT,(Kalshi LA mayoral runoff odds support)
+https://acdatacollective.org/wp-content/uploads/2026/11/ACDC_Gambling-on-Democracy-Brief-5_After-the-Midterms.pdf,A07-d1,A07-d1,1,exclude,KNOWN_V1_NO_NEW_INFO,(NYT unreleased-polling insider = v1 nyt-siena-polls-2026)
+https://decrypt.co/365276/french-weather-agency-alerts-police-to-sensor-interference-after-35k-polymarket-payouts,A07-d1,A07-d1,1,include,INC_MANIPULATION,a-paris-cdg-sensor-2026-04-06;a-paris-cdg-sensor-2026-04-15
+https://cointelegraph.com/news/suspicion-rises-after-polymarket-traders-win-37k-on-paris-weather-data-glitch,A07-d1,A07-d1,1,include,INC_MANIPULATION,a-paris-cdg-sensor-2026-04-06
+https://cointelegraph.com/news/bubblemaps-polymarket-cluster-win-military-bets,A01,A01,1,exclude,KNOWN_V1_NO_NEW_INFO,bubblemaps-military-cluster
+https://acdatacollective.org/wp-content/uploads/2026/08/ACDC-Classifying-Insider-Trading-Risk.pdf,A13,A13,1,include,INC_ONCHAIN_TX,a-acdc-iran-strike-2025-06-0xoracle;a-acdc-iran-strike-2025-06-0xc0a
+https://www.cftc.gov/PressRoom/PressReleases/9302-26,C01,C01,1,exclude,HYPOTHETICAL,(mention-market advisory)
+https://www.cftc.gov/PressRoom/SpeechesTestimony/opamiller1,C04,C04,1,exclude,KNOWN_V1_NO_NEW_INFO,a-kda-2026-0001
+https://github.com/searadacunha/POLYMARKET-HOME-OF-THE-INSIDERS/blob/a3f7cbcfba82cb207c1e76de03136738e358b886/NEW_LEADS.md,A24,A24,1,include,INC_ONCHAIN_TX,a-sdc-nobel-2025-group-abc;a-sdc-nobel-2025-buyer-d-component;a-sdc-nobel-2025-dormant-reactivated;a-sdc-nobel-2025-no-then-yes-buyer;nobel-peace-2025
+https://github.com/ESCFent/InsiderTradingTracker,A22,FU1-R03,2,include,INC_PATTERN,a-gh-eurovision-2027-host-burgas
+https://github.com/JohnGarrisonDev/prophetwatch,A22,FU1-R04,2,exclude,AUTOMATED_ALERT,
+https://www.kucoin.com/news/flash/kalshi-issues-first-public-insider-trading-penalty-in-prediction-market,N12-d1,N12-d1,1,include,INC_PATTERN,a-panews-beast-games-s2-0xa1f3;A-AGG13
+https://www.casino.org/news/polymarket-leak-spoils-peacocks-national-heads-up-poker-finale/,N12,N12,1,pending,PAGE_READ_QUEUED,
+https://www.aol.com/news/did-gamblers-oscars-know-more-192054990.html,N09,N09,1,exclude,HYPOTHETICAL,
+https://frontofficesports.com/josh-allen-nfl-mvp-polymarket-whale,N18,N18,1,include,INC_PATTERN,a-polymarket-nfl-mvp-whale
+https://cointelegraph.com/news/polymarket-claims-identified-trump-whale,N28,N28,1,include,INC_CLEARED,election-2024
+https://techcrunch.com/?p=3098116,N32,N32,1,exclude,KNOWN_V1_NO_NEW_INFO,openai-gpt52-2025-12
+https://gizmodo.com/the-great-insider-trading-reckoning-reportedly-hits-openai-2000727838,N32,N32,1,exclude,KNOWN_V1_NO_NEW_INFO,openai-gpt52-2025-12
+https://ucstrategies.com/news/openai-fired-an-employee-for-16k-in-insider-bets-77-others-still-trading/,N32,N32,1,exclude,KNOWN_V1_NO_NEW_INFO,openai-gpt52-2025-12
+https://www.npr.org/2026/05/27/nx-s1-5836659/google-polymarket-insider-trading-doj-charges,N32,N32,1,exclude,KNOWN_V1_NO_NEW_INFO,google-yis-2025
+https://engadget.com/2182614/google-employee-accused-of-making-1-million-from-insider-trading-on-polymarket,N32,N32,1,exclude,KNOWN_V1_NO_NEW_INFO,google-yis-2025
+https://decrypt.co/369359/google-employee-charged-alleged-polymarket-insider-trading?amp=1,N32,N32,1,exclude,KNOWN_V1_NO_NEW_INFO,google-yis-2025
+https://www.npr.org/2026/05/07/nx-s1-5795891/prediction-markets-kalshi-polymarket-campaigns,N34,N34,1,exclude,KNOWN_V1_NO_NEW_INFO,campaign-staff-bets
+https://forklog.com/en/?p=106541,N35,N35,1,include,INC_EXISTING_NEW_INFO,nyt-siena-polls-2026
+https://cointelegraph.com/news/suspicious-prediction-market-activity-seen-before-election-poll-release-nyt,N35,N35,1,exclude,KNOWN_V1_NO_NEW_INFO,nyt-siena-polls-2026
+https://cryptobriefing.com/polymarket-investigates-suspicious-poll-bets/,N35,N35,1,exclude,KNOWN_V1_NO_NEW_INFO,nyt-siena-polls-2026
+https://casino.org/news/suspicious-trading-polymarket-ahead-ceasefire,N35,N35,1,exclude,KNOWN_V1_NO_NEW_INFO,us-iran-ceasefire-2026-04-07
+https://futurism.com/future-society/polymarket-accounts-iran-ceasefire,N35,N35,1,exclude,KNOWN_V1_NO_NEW_INFO,us-iran-ceasefire-2026-04-07
+https://qz.com/polymarket-iran-strike-insider-bet-prediction-markets,N35,N35,1,exclude,KNOWN_V1_NO_NEW_INFO,us-iran-strike-2026-02-28
+https://cointelegraph.com/news/polymarket-traders-1m-us-iran-strike-insider-trading-concerns,N35,N35,1,exclude,KNOWN_V1_NO_NEW_INFO,us-iran-strike-2026-02-28
+https://krdo.com/news/2026/10/10/kalshi-scrutinizing-longshot-bets-that-correctly-predicted-trumps-next-press-secretary/,N36,N36,1,include,INC_PLATFORM,a-kalshi-press-secretary-appointment-2026-10
+https://www.bonus.com/news/kalshi-probes-suspicious-bets-on-trump-press-secretary-pick/,N36,N36,1,exclude,DUPLICATE_A,a-kalshi-press-secretary-appointment-2026-10
+https://cryptobriefing.com/kalshi-investigates-press-secretary-trades/,N36,N36,1,exclude,DUPLICATE_A,a-kalshi-press-secretary-appointment-2026-10
+https://arynews.tv/kalshi-faces-increased-scrutiny-over-trades,N36,N36,1,include,INC_AGGREGATE,A-AGG14
+https://www.axios.com/2026/01/05/prediction-markets-nicolas-maduro-polymarket,N37,N37,1,exclude,KNOWN_V1_NO_NEW_INFO,maduro-2026-01
+https://malaysia.news.yahoo.com/exposed-harvard-presidents-plagiarism-then-170000932.html,N37,N37,1,pending,,
+https://cointelegraph.com/news/polymarket-users-threaten-journalist-change-iran-missile-report,N37-d1,N37-d1,1,include,INC_MANIPULATION,a-polymarket-journalist-pressure-2026-03
+https://www.npr.org/transcripts/nx-s1-5750394,N37-d1,N37-d1,1,exclude,DUPLICATE_A,a-polymarket-journalist-pressure-2026-03
+https://www.aol.com/news/polymarket-let-people-bet-iran-181042255.html,N37-d1,N37-d1,1,exclude,DUPLICATE_A,a-polymarket-journalist-pressure-2026-03
+https://www.aol.com/articles/polymarket-bettors-allegedly-barrage-israeli-204727894.html,N37-d1,N37-d1,1,exclude,DUPLICATE_A,a-polymarket-journalist-pressure-2026-03
+https://www.inquirer.com/news/nation-world/israel-missile-strke-polymarket-bet-20260317.html,N37-d1,N37-d1,1,exclude,DUPLICATE_A,a-polymarket-journalist-pressure-2026-03
+https://www.timesofisrael.com/gambler,N37-d1,N37-d1,1,exclude,DUPLICATE_A,a-polymarket-journalist-pressure-2026-03
+https://www.aol.com/articles/journalist-reveals-received-death-threats-155436612.html,N37-d1,N37-d1,1,exclude,DUPLICATE_A,a-polymarket-journalist-pressure-2026-03
+https://www.foxnews.com/media/journalist-reveals-he-recieved-death-threats-from-gamblers-betting-iran-war-pressuring-him-alter-report,N37-d1,N37-d1,1,exclude,DUPLICATE_A,a-polymarket-journalist-pressure-2026-03
+https://gizmodo.com/polymarket-bettors-allegedly-send-israeli-reporter-death-threats-demanding-changes-to-article-2000734073,N37-d1,N37-d1,1,exclude,DUPLICATE_A,a-polymarket-journalist-pressure-2026-03
+https://tech.slashdot.org/story/26/03/16/210211/,N37-d1,N37-d1,1,exclude,DUPLICATE_A,a-polymarket-journalist-pressure-2026-03
+https://www.casino.org/news/journalist-threatened-by-polymarket-bettors-over-iran-missile-report/,N37-d1,N37-d1,1,exclude,DUPLICATE_A,a-polymarket-journalist-pressure-2026-03
+https://www.commondreams.org/news/israel-journalist-polymarket-threats,N37-d1,N37-d1,1,exclude,DUPLICATE_A,a-polymarket-journalist-pressure-2026-03
+https://news.bloomberglaw.com/crypto/missile-dispute-reporter-threats-expose-prediction-market-risk,N37-d1,N37-d1,1,exclude,DUPLICATE_A,a-polymarket-journalist-pressure-2026-03
+https://www.thejc.com/news/israel/israeli-journalist-death-threats-prediction-market-polymarket-w2n2y1v0,N37-d1,N37-d1,1,exclude,DUPLICATE_A,a-polymarket-journalist-pressure-2026-03
+https://www.israelnationalnews.com/news/424098,N37-d1,N37-d1,1,exclude,DUPLICATE_A,a-polymarket-journalist-pressure-2026-03
+https://gizmodo.com/polymarket-user-accused-of-1-million-insider-trade-on-google-search-markets-2000696258,N39,N39,1,exclude,KNOWN_V1_NO_NEW_INFO,google-yis-2025
+https://www.euronews.com/2026/05/28/google-engineer-charged-in-alleged-12mn-polymarket-insider-trading-scheme,N39,N39,1,exclude,KNOWN_V1_NO_NEW_INFO,google-yis-2025
+https://www.opb.org/article/2026/10/27/polymarket-has-investigated-dozens-of-election-cases/,N40,N40,1,exclude,KNOWN_V1_NO_NEW_INFO,midterms-2026
+https://www.gambling.com/news/polymarket-probes-suspicious-israel-election-bets,N41,N41,1,exclude,KNOWN_V1_NO_NEW_INFO,israel-election-2026-10
+https://igamingbusiness.com/legal-compliance/legal/what-the-uk-election-betting-scandal-reveals-insider-betting/,N41,N41,1,exclude,DUPLICATE_A,a-uk-2024-election-date-former-mp
+https://www.npr.org/2026/02/25/nx-s1-5726050/kalshi-insider-trading-enforcement-actions,N45,N45,1,exclude,KNOWN_V1_NO_NEW_INFO,kalshi-mrbeast-2025
+https://defirate.com/news/netflix-prediction-games-documentary-too-short/,N46,N46,1,include,INC_MANIPULATION,a-kalshi-spotify-artificial-streams
+https://www.cardplayer.com/?p=1629641,N48,N48,1,exclude,SPORTS_BETTING,
+https://www.ibtimes.co.uk/polymarket-insider-trading-iran-bets-1791155,N49,N49,1,exclude,KNOWN_V1_NO_NEW_INFO,mitts-ofir-composite
+https://news.bloomberglaw.com/crypto/stanford-study-says-polymarket-crypto-bets-are-being-manipulated,N49,N49,1,include,INC_AGGREGATE,A-AGG16
+https://decrypt.co/347842/columbia-study-25-polymarket-volume-wash-trading?amp=1&rand=52368,N50,N50,1,include,INC_AGGREGATE,A-AGG15
+https://fortune.com/crypto/2024/10/30/polymarket-trump-election-crypto-wash-trading-researchers/,N50,N50,1,exclude,KNOWN_V1_NO_NEW_INFO,election-2024
+https://cryptoast.fr/polymarket-ballon-or-delit-initie-paris-suspects/,R01,R01,1,include,INC_EXISTING_NEW_INFO,ballon-dor-2026
+https://sigma.world/fr/news/polymarket-paris-inities-maduro-soldat/,R01,R01,1,exclude,KNOWN_V1_NO_NEW_INFO,maduro-2026-01
+https://journalducoin.com/actualites/polymarket-delit-initie-ingenieur-google/,R01,R01,1,exclude,KNOWN_V1_NO_NEW_INFO,google-yis-2025
+https://info.fr/polymarket-des-paris-a-410-000-dollars-gagnes-minutes-avant-des-operations-militaires/,R01,R01,1,exclude,KNOWN_V1_NO_NEW_INFO,maduro-2026-01
+https://www.btc-echo.de/news/verdacht-auf-insiderhandel-polymarket-meldet-fast-100-wallets-234758/,R02,R02,1,exclude,KNOWN_V1_NO_NEW_INFO,polymarket-referrals-aggregate
+https://www.btc-echo.de/news/insiderhandel-bei-den-us-wahlen-blockchain-daten-widersprechen-verdacht-240612/,R02,R02,1,exclude,KNOWN_V1_NO_NEW_INFO,nyt-siena-polls-2026
+https://www.cryptopolitan.com/de/insiders-from-kpmg-may-be-active-on-polymarket-earnings-prediction-pairs/,R02,R02,1,exclude,KNOWN_V1_NO_NEW_INFO,kpmg-earnings-2025-26
+https://finance.yahoo.com/news/axiom-insider-trading-scandal-spills-211452093.html,R02,R02,1,exclude,KNOWN_V1_NO_NEW_INFO,zachxbt-axiom-2026-02
+https://www.wikitree.co.kr/articles/1159097,R03,R03,1,exclude,DUPLICATE_A,A-AGG (CFTC three non-public Polymarket probes)
+https://yellow.com/ko/news/%EB%82%B4%EB%B6%80%EC%9E%90-%EC%B9%B4%ED%94%BC-%ED%8A%B8%EB%A0%88%EC%9D%B4%EB%94%A9-%EB%B0%A9%EC%A1%B0-%EC%9D%98%ED%98%B9-%EC%8A%A4%ED%83%80%ED%8A%B8%EC%97%85-%EC%A1%B0%EC%82%AC%EC%97%90-%EB%82%98%EC%84%A0-%ED%8F%B4%EB%A6%AC%EB%A7%88%EC%BC%93,R03,R03,1,exclude,NOT_INSIDER_CONDUCT,
+https://biz.sbs.co.kr/amp/article/20000303107,R03,R03,1,exclude,KNOWN_V1_NO_NEW_INFO,us-iran-ceasefire-2026-04-07
+https://finance.yahoo.com/news/polymarket-traders-400k-bet-maduros-210940728.html,R05,R05,1,exclude,KNOWN_V1_NO_NEW_INFO,maduro-2026-01
+https://cryptonews.com/it/news/insider-su-polymarket-alcuni-trader-hanno-piazzato-enormi-scommesse-poco-prima-della-notizia-del-cessate-il-fuoco-in-iran/,R06,R06,1,exclude,KNOWN_V1_NO_NEW_INFO,us-iran-ceasefire-2026-04-07
+https://sigma.world/it/news/i-trader-di-polymarket-incassano-profitti-in-mezzo-al-caos-in-venezuela/,R06,R06,1,exclude,KNOWN_V1_NO_NEW_INFO,maduro-2026-01
+https://wjla.com/news/nation-world/a-big-polymarket-bet-on-maduro-capture-raises-questions-about-an-insider-trading-scheme-venezuela-trump-prediction-markets,R07,R07,1,exclude,KNOWN_V1_NO_NEW_INFO,maduro-2026-01
+https://www.kucoin.com/news/flash/polymarket-users-profit-from-maduro-arrest-prediction-6-days-in-advance,R07,R07,1,exclude,KNOWN_V1_NO_NEW_INFO,maduro-2026-01
+https://www.npr.org/2026/04/16/nx-s1-5786580/a-polymarket-trader-made-300-000-betting-on-bidens-pardons,R07,R07,1,exclude,KNOWN_V1_NO_NEW_INFO,biden-pardons
+https://cryptoslate.com/another-shady-polymarket-account-turned-30k-into-400k-moments-before-the-us-captured-maduro/,R08,R08,1,exclude,KNOWN_V1_NO_NEW_INFO,maduro-2026-01
+https://www.npr.org/2026/08/31/nx-s1-5950432/george-santos-kalshi-ban-prediction,R09,R09,1,exclude,KNOWN_V1_NO_NEW_INFO,kalshi-sotu-attendance
+https://www.axios.com/2026/02/25/kalshi-insider-trading-suspension,R09,R09,1,exclude,KNOWN_V1_NO_NEW_INFO,kalshi-mrbeast-2025
+https://www.gamblinginsider.com/news/114492/kalshi-closes-insider-trading-cases-cftc,R10,R10,1,exclude,KNOWN_V1_NO_NEW_INFO,kalshi-candidate-own-race
+https://defirate.com/news/polymarket-celebrates-spotify-results/,R12,R12,1,include,INC_EXISTING_NEW_INFO,spotify-wrapped-2025
+https://blockworks.co/news/polymarket-nobel-probe,R14,R14,1,exclude,KNOWN_V1_NO_NEW_INFO,nobel-peace-2025
+https://decrypt.co/371756/1-9m-in-fake-bets-drove-polymarket-hype-wsj,R15,R15,1,exclude,PAID_PROMO,
+https://dlnews.com/articles/people-culture/bettors-say-some-polymarket-prediction-outcomes-are-gamed/,R15,R15,1,pending,,
+https://cointelegraph.com/news/polymarket-bets-zachxbt-insider-trading,R16,R16,1,exclude,KNOWN_V1_NO_NEW_INFO,zachxbt-axiom-2026-02
+https://www.washingtonexaminer.com/?p=4696784,R19,R19,1,exclude,KNOWN_V1_NO_NEW_INFO,polymarket-referrals-aggregate
+https://www.ecgi.global/sites/default/files/2026-08/different-markets.pdf,R20,R20,1,exclude,OPINION_ONLY,
+https://github.com/x-pertknight/polymarket-vandyke-receipts,FU1-R05,FU1-R05,1,include,INC_EXISTING_NEW_INFO,a-cftc-sdny-26-cv-3369

@@ -149,3 +149,6 @@ https://dlnews.com/articles/people-culture/bettors-say-some-polymarket-predictio
 https://cointelegraph.com/news/polymarket-bets-zachxbt-insider-trading,R16,exclude,KNOWN_V1_NO_NEW_INFO,zachxbt-axiom-2026-02
 https://www.washingtonexaminer.com/?p=4696784,R19,exclude,KNOWN_V1_NO_NEW_INFO,polymarket-referrals-aggregate
 https://www.ecgi.global/sites/default/files/2026-08/different-markets.pdf,R20,exclude,OPINION_ONLY,
+https://github.com/ESCFent/InsiderTradingTracker,FU1-R03,include,INC_PATTERN,a-gh-eurovision-2027-host-burgas
+https://github.com/JohnGarrisonDev/prophetwatch,FU1-R04,exclude,AUTOMATED_ALERT,
+https://github.com/x-pertknight/polymarket-vandyke-receipts,FU1-R05,include,INC_EXISTING_NEW_INFO,a-cftc-sdny-26-cv-3369

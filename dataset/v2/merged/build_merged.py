@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """Deterministic builder for PMITC v2.0 merged + adjudicated dataset tables.
 
+Merge-correction pass (PROTOCOL_v2 section 12, 2026-12-01): Searcher A staging as of 41f077a
+(A-CL0054..56, A-CX009..012, wallets_A additions), duplicate claims marked (12.1(3)), snippet-only
+positives blocked (12.2), one actor_case per wallet row (12.3).
+
 Reads (read-only):
   - dataset/release/data/{cases,claims,wallets}.csv
   - dataset/v2/staging/{cases,claims,wallets,aggregate_disclosures,contradictions}_{A,B}.csv
@@ -32,6 +36,22 @@ MERGED_DIR = ROOT / "dataset" / "v2" / "merged"
 NAME_HASHES_PATH = ROOT / "dataset" / "tests" / "name_hashes.txt"
 
 GRADE_RANK = {"E1": 1, "E2": 2, "E3": 3, "E4": 4, "E5": 5, "E6": 6}
+
+# PROTOCOL_v2 12.1 (merge-correction pass, 2026-12-01): Searcher A staging read at 41f077a
+# (tree-identical to 22a839e after the author rewrite).
+# 12.1(3): incoming claims that repeat an earlier merged claim (same source document, subject, facts)
+MERGE_DUPLICATES = {
+    "A-CL0055": ("M-CL0004", "PROTOCOL_v2 12.1(3): duplicate of M-CL0004 (same x-pertknight receipts repository, same wallet, same 17 transactions / 409,881 net); excluded from per-case aggregation; source_name repository name redacted under P7 (defendant surname kept only in url)"),
+    "A-CL0056": ("M-CL0003", "PROTOCOL_v2 12.1(3): duplicate of M-CL0003 (same ESCFent tracker repository, same wallet and Eurovision 2027 host-city conditions); excluded from per-case aggregation"),
+}
+# 12.1(4): A cases first created in a follow-up pass: found_by only, never sweep/Chapman
+A_FOLLOWUP_CASES = {"a-gh-eurovision-2027-host-burgas"}
+# 12.2: adjudication rows applying the snippet-only rule (ADJ-047..049)
+SNIPPET_ONLY_EXPECTED = {
+    "inca-thailand-cambodia-2025-07",
+    "inca-biden-dropout-2024-07",
+    "inca-dior-director-2025",
+}
 
 
 def best_grade(grades: list[str]) -> str:
@@ -146,8 +166,16 @@ def main() -> None:
         row["source_case_id"] = scid
         row["origin_searcher"] = "A"
         row["adjudicated_grade"] = adj_g
-        row["discovery_phase"] = "matrix"
+        row["discovery_phase"] = "followup1" if r.get("run_number", "").endswith("followup1") else "matrix"
         row["merge_note"] = mnote
+        if cid == "A-CL0055":
+            # P7 / section 8 no-names rule: the repository name contains a defendant's surname; the
+            # name stays only in the url column (redaction of a name, not of any claim content)
+            row["source_name"] = "GitHub repository x-pertknight on-chain receipts repository (commit 8babebe)"
+        if cid in MERGE_DUPLICATES:
+            # PROTOCOL_v2 12.1(3): incoming row kept unedited, marked duplicate, excluded from aggregation
+            row["duplicate_of"] = MERGE_DUPLICATES[cid][0]
+            row["merge_note"] = MERGE_DUPLICATES[cid][1]
         merged_claims.append(row)
 
     for r in claims_b:
@@ -441,26 +469,61 @@ def main() -> None:
             return f"prefix:{len(set(hits))}"
         return "false"
 
+    STEP3_WALLETS = [
+        {
+            "wallet": "0xe9bcfe9e39e9e14b01920738009f050f8c229ec0",
+            "full_or_prefix": "full",
+            "actor_case_id": "eurovision-2027-host-city-0xe9bc",
+            "url": "https://github.com/ESCFent/InsiderTradingTracker",
+            "read_via": "git_clone",
+            "wallet_role": "trader_proxy",
+            "handle": "",
+            "market_slug": "eurovision-2027-host-city",
+            "condition_id": "0xb0f15a2e601a224e803babc18f2cb93442921dc45930ec0ecef32e48d8cac352;0x0cfaa8fabad4d452be63950f47b07339ce192820df5d64569496fb91eb55b502",
+            "source_searcher": "merge_step3",
+            "notes": "Tracked user address in ESCFent/InsiderTradingTracker script.js (real-name handle omitted per PROTOCOL_v2)",
+        },
+        {
+            "wallet": "0x31a56e9e690c621ed21de08cb559e9524cdb8ed9",
+            "full_or_prefix": "full",
+            "actor_case_id": "maduro-2026-01",
+            "url": "https://github.com/x-pertknight/polymarket-vandyke-receipts",
+            "read_via": "git_clone",
+            "wallet_role": "trader_proxy",
+            "handle": "Burdensome-Mix",
+            "market_slug": "maduro-out-by-january-31-2026-318",
+            "condition_id": "",
+            "source_searcher": "merge_step3",
+            "notes": "Reconciled to 15 trade txs and 2 redemptions in x-pertknight on-chain receipts repository",
+        },
+    ]
+
     raw_wallet_entries: list[dict[str, str]] = []
+    # Step 3 cloned-repo wallets are inserted first so that, when Searcher A's follow-up pass 1
+    # (41f077a) re-lists the same (wallet, actor_case_id), the Step 3 row (with both Eurovision
+    # condition ids) stays primary and A is merged into source_searcher.
+    raw_wallet_entries.extend(STEP3_WALLETS)
     for wa in wallets_a:
         cks = [x.strip() for x in wa["case_key"].split(";") if x.strip()]
-        ac_ids = [match_lookup.get(("A", ck), ck) for ck in cks]
+        ac_ids = list(dict.fromkeys(match_lookup.get(("A", ck), ck) for ck in cks))
         is_full = wa["address_valid_40hex"].lower() == "true"
         addr = wa["wallet"].strip().lower() if is_full else wa["wallet"].strip()
         role = "funding_or_exit" if any(k in wa["notes"].lower() for k in ["funding wallet", "routing/funding", "hub key"]) else "trader_proxy"
-        raw_wallet_entries.append({
-            "wallet": addr,
-            "full_or_prefix": "full" if is_full else "prefix",
-            "actor_case_id": ";".join(dict.fromkeys(ac_ids)),
-            "url": wa["source_url"].strip(),
-            "read_via": normalize_read_via(wa["address_read_via"]),
-            "wallet_role": role,
-            "handle": wa["handle"].strip(),
-            "market_slug": wa["market_slug"].strip(),
-            "condition_id": wa["condition_id"].strip(),
-            "source_searcher": "A",
-            "notes": wa["notes"].strip(),
-        })
+        # PROTOCOL_v2 12.3: one row per (wallet, actor_case_id); a source row linking k cases -> k rows
+        for ac_one in ac_ids:
+            raw_wallet_entries.append({
+                "wallet": addr,
+                "full_or_prefix": "full" if is_full else "prefix",
+                "actor_case_id": ac_one,
+                "url": wa["source_url"].strip(),
+                "read_via": normalize_read_via(wa["address_read_via"]),
+                "wallet_role": role,
+                "handle": wa["handle"].strip(),
+                "market_slug": wa["market_slug"].strip(),
+                "condition_id": wa["condition_id"].strip(),
+                "source_searcher": "A",
+                "notes": wa["notes"].strip(),
+            })
 
     for wb in wallets_b:
         ck = wb["case_key"].strip()
@@ -490,48 +553,20 @@ def main() -> None:
             "notes": wb["notes"].strip(),
         })
 
-    # Step 3 cloned-repo wallets
-    raw_wallet_entries.append({
-        "wallet": "0xe9bcfe9e39e9e14b01920738009f050f8c229ec0",
-        "full_or_prefix": "full",
-        "actor_case_id": "eurovision-2027-host-city-0xe9bc",
-        "url": "https://github.com/ESCFent/InsiderTradingTracker",
-        "read_via": "git_clone",
-        "wallet_role": "trader_proxy",
-        "handle": "",
-        "market_slug": "eurovision-2027-host-city",
-        "condition_id": "0xb0f15a2e601a224e803babc18f2cb93442921dc45930ec0ecef32e48d8cac352;0x0cfaa8fabad4d452be63950f47b07339ce192820df5d64569496fb91eb55b502",
-        "source_searcher": "merge_step3",
-        "notes": "Tracked user address in ESCFent/InsiderTradingTracker script.js (real-name handle omitted per PROTOCOL_v2)",
-    })
-    raw_wallet_entries.append({
-        "wallet": "0x31a56e9e690c621ed21de08cb559e9524cdb8ed9",
-        "full_or_prefix": "full",
-        "actor_case_id": "maduro-2026-01",
-        "url": "https://github.com/x-pertknight/polymarket-vandyke-receipts",
-        "read_via": "git_clone",
-        "wallet_role": "trader_proxy",
-        "handle": "Burdensome-Mix",
-        "market_slug": "maduro-out-by-january-31-2026-318",
-        "condition_id": "",
-        "source_searcher": "merge_step3",
-        "notes": "Reconciled to 15 trade txs and 2 redemptions in x-pertknight on-chain receipts repository",
-    })
 
-    # Deduplicate by exact wallet string
-    dedup_wallets: dict[str, dict[str, str]] = {}
+    # Deduplicate by exact (wallet string, actor_case_id) pair (PROTOCOL_v2 12.3)
+    dedup_wallets: dict[tuple[str, str], dict[str, str]] = {}
     read_priority = {"git_clone": 1, "curl_pdf": 2, "curl_raw": 3, "curl": 4, "curl_pdf_page_images": 5, "snippet": 9}
     for w in raw_wallet_entries:
-        key = w["wallet"]
+        assert ";" not in w["actor_case_id"], w  # PROTOCOL_v2 12.3
+        key = (w["wallet"], w["actor_case_id"])
         if key not in dedup_wallets:
             w_copy = dict(w)
-            w_copy["v1_match"] = check_v1_match(key, w["full_or_prefix"] == "full")
+            w_copy["v1_match"] = check_v1_match(w["wallet"], w["full_or_prefix"] == "full")
             dedup_wallets[key] = w_copy
         else:
             cur = dedup_wallets[key]
             # Merge actor_case_id, source_searcher, handle, condition_id, prefer strongest read_via/specific URL
-            ac_list = list(dict.fromkeys(cur["actor_case_id"].split(";") + w["actor_case_id"].split(";")))
-            cur["actor_case_id"] = ";".join(x for x in ac_list if x)
             ss_list = list(dict.fromkeys(cur["source_searcher"].split(";") + [w["source_searcher"]]))
             cur["source_searcher"] = ";".join(ss_list)
             if not cur["handle"] and w["handle"]:
@@ -559,7 +594,7 @@ def main() -> None:
     # Index claims and wallets per actor_case_id
     claims_by_ac: dict[str, list[dict[str, str]]] = defaultdict(list)
     for cl in merged_claims:
-        if cl["actor_case_id"]:
+        if cl["actor_case_id"] and not cl["claim_id"] in MERGE_DUPLICATES:  # 12.1(3)
             claims_by_ac[cl["actor_case_id"]].append(cl)
 
     wallets_by_ac: dict[str, list[dict[str, str]]] = defaultdict(list)
@@ -581,7 +616,8 @@ def main() -> None:
         ac = m["actor_case_id"]
         if m["searcher"] == "A":
             any_a_set.add(ac)
-            sweep_a_set.add(ac)
+            if m["source_case_id"] not in A_FOLLOWUP_CASES:  # PROTOCOL_v2 12.1(4)
+                sweep_a_set.add(ac)
         elif m["searcher"] == "B":
             any_b_set.add(ac)
             b_row = cases_b[m["source_case_id"]]
@@ -669,8 +705,8 @@ def main() -> None:
             "kalshi", "regulated_event_contract", "political_decision", "own_planned_action",
             "outcome_control", "CEA Section 6(c)(1), 7 U.S.C. § 9(1), and 17 C.F.R. § 180.1(a)(1), (3); Kalshi Rules 3.6(a), 5.17(n), 5.17(y), 5.17(z), 5.17(cc)(a),(c)",
             "regulator_prosecutor", "CFTC;Kalshi Exchange", "platform_surveillance",
-            "existing_v1_actor_case", "kalshi-sotu-attendance", "2026-02-24", "17569.98", "profit",
-            "CFTC-26-05;CFTC-9276-26;KDA-2026-0006", "Adjudicated positive (outcome_control) under R4; CFTC disgorgement $17,569.98 vs Kalshi profit $17,839.57 (A-CX002)"
+            "existing_v1_actor_case", "kalshi-sotu-attendance", "2026-02-24", "17839.00", "profit",
+            "CFTC-26-05;CFTC-9276-26;KDA-2026-0006", "Adjudicated positive (outcome_control) under R4; amount per ADJ-017 overturn (PROTOCOL_v2 12.1(5)): CFTC order states trading profits $3,448.43 (Yes exit) + $14,390.57 (No exit) = $17,839.00 vs Kalshi KDA-2026-0006 profit $17,839.57 ($0.57 gap); $17,569.98 is the CFTC-ordered disgorgement, not profit (A-CL0054; A-CX009, A-CX010 supersede the A-CX002 comparison)"
         ),
         "kalshi-teleprompter-2026": (
             "Presidential speech mention markets: White House teleprompter operator", 1,
@@ -1103,7 +1139,7 @@ def main() -> None:
             "insider_mnpi", "",
             "onchain_analyst", "ESCFent/InsiderTradingTracker", "market_participant",
             "new_actor_case", "", "2026", "27819", "payout",
-            "", "Resolved in Step 3 from A's pending GitHub repo queue; $6,914 bet for $27,819 payout"
+            "", "Resolved in Step 3 from A's pending GitHub repo queue; $6,914 bet for $27,819 payout; also read by Searcher A follow-up pass 1 (A-CL0056, duplicate of M-CL0003; not a matrix-sweep row)"
         ),
         "polymarket-uma-discord-disputes-2025-07": (
             "Coordinated Discord UMA resolution disputes on ambiguous Polymarket contracts, July 2025", 2,
@@ -1125,7 +1161,7 @@ def main() -> None:
 
     # Verify all 63 mapped actor_case_ids from merge_match.csv + 3 Step-3 actor_case_ids == 66
     mapped_ids = {m["actor_case_id"] for m in merge_match if m["disposition"] == "mapped"}
-    assert len(mapped_ids) == 63, len(mapped_ids)
+    assert len(mapped_ids) == 64, len(mapped_ids)  # 63 sweep/extra + eurovision via A follow-up 1 (12.1(2))
     assert mapped_ids.issubset(SPECS.keys()), mapped_ids - SPECS.keys()
     assert len(SPECS) == 66, len(SPECS)
 
@@ -1180,6 +1216,7 @@ def main() -> None:
     }
 
     actor_rows: list[dict[str, str]] = []
+    snippet_only_flips: set[str] = set()
     for ac_id, spec in sorted(SPECS.items()):
         (
             title, n_actors, venue, venue_tier, event_type, info_type,
@@ -1215,10 +1252,16 @@ def main() -> None:
                     stances.add(vc["stance"].strip())
 
         has_pos_stance = bool(stances & {"alleges", "confirms"})
+        # PROTOCOL_v2 12.2: a positive stance must come from a page-read claim (v2 page/page_v1, or a v1 claim)
+        page_pos_stances = {c["stance"].strip() for c in cls if c["read_level"] in {"page", "page_v1"}}
+        if dedupe_v1 == "existing_v1_actor_case" and v1_cid:
+            page_pos_stances |= {vc["stance"].strip() for vc in v1_claims if vc["case_id"] == v1_cid}
+        has_page_pos_stance = bool(page_pos_stances & {"alleges", "confirms"})
+        snippet_only_positive = has_pos_stance and not has_page_pos_stance
         if ac_id == "kalshi-kda-2026-0010":
             is_pos = False  # R5
         elif conduct_type in {"insider_mnpi", "outcome_control"}:
-            is_pos = has_pos_stance  # R1 + R4
+            is_pos = has_pos_stance and not snippet_only_positive  # R1 + R4 + 12.2
         elif conduct_type == "resolution_tampering":
             # R4: positive only if same actor also traded (true for journalist-pressure, undecided/false for Paris & Spotify)
             is_pos = has_pos_stance and (ac_id == "polymarket-journalist-pressure-2026-03")
@@ -1273,6 +1316,9 @@ def main() -> None:
         has_page = any(c["read_level"] in {"page", "page_v1"} for c in cls)
         read_lvl = "page" if has_page else "snippet"
         status_str = "verified" if has_page else "pending_page_read"
+        if snippet_only_positive and conduct_type in {"insider_mnpi", "outcome_control"}:
+            status_str = "pending_page_read"  # PROTOCOL_v2 12.2 (ADJ-047..049)
+            snippet_only_flips.add(ac_id)
 
         amts = {c["amount_claimed_usd"].strip() for c in cls if c["amount_claimed_usd"].strip()}
         amts_disagree = "true" if len(amts) > 1 else "false"
@@ -1314,6 +1360,11 @@ def main() -> None:
             "n_claims_v2": str(len(cls)),
             "notes": notes,
         })
+
+    assert snippet_only_flips == SNIPPET_ONLY_EXPECTED, snippet_only_flips ^ SNIPPET_ONLY_EXPECTED
+    sotu = next(r for r in actor_rows if r["actor_case_id"] == "kalshi-sotu-attendance")
+    sotu["amounts_disagree"] = "true"  # 12.1(5): CFTC 17,839.00 vs Kalshi 17,839.57
+    assert sotu["conduct_type"] == "outcome_control" and sotu["is_positive"] == "true"
 
     with (MERGED_DIR / "actor_cases.csv").open("w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=actor_cols)

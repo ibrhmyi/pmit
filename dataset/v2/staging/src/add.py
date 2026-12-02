@@ -16,7 +16,7 @@ SCHEMA = {
              'information_type', 'event_type', 'detected_by', 'detection_method', 'first_trade_utc', 'last_trade_utc',
              'news_utc', 'news_utc_source1', 'news_utc_source2', 'first_flag_utc', 'first_flag_source', 'amount_usd',
              'amount_type', 'outcome_of_case', 'actor_event_venue_key', 'enforcement_file_id', 'dedupe', 'v1_case_id',
-             'priority'],
+             'priority', 'charge_basis'],
     'claim': ['claim_id', 'case_id', 'platform', 'family', 'subject_type', 'subject', 'claim_text', 'evidence_grade',
               'stance', 'amount_claimed_usd', 'n_accounts_claimed', 'event_date', 'claim_date', 'source_class',
               'source_name', 'url', 'post_url', 'accessed_date', 'extractor', 'notes', 'run', 'verified', 'read_level',
@@ -32,10 +32,11 @@ SCHEMA = {
 }
 CSVS = {
     'log': (os.path.join(SEARCH, 'log_A.csv'),
-            ['utc', 'query_id', 'source', 'query', 'n_hits', 'n_screened', 'n_included', 'n_excluded', 'notes']),
+            ['utc', 'query_id', 'source', 'query', 'n_hits', 'n_screened', 'n_included', 'n_excluded', 'notes', 'phase']),
     'screen': (os.path.join(SEARCH, 'screen_A.csv'), ['url', 'query_id', 'decision', 'reason_code', 'case_key']),
     'needs': (os.path.join(SEARCH, 'needs_page_read.csv'),
-              ['claim_id', 'case_key', 'url', 'what_to_check', 'block_reason', 'added_utc']),
+              ['claim_id', 'case_key', 'url', 'what_to_check', 'block_reason', 'added_utc',
+               'followup1_result', 'followup1_utc']),
     'intake': (os.path.join(SEARCH, 'intake_after_freeze.csv'),
                ['first_seen_utc', 'url', 'claim_date', 'summary', 'query_id']),
 }

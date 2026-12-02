@@ -97,3 +97,4 @@ B,world-cup-2026-06,world-cup-2026-06,mapped,,title,high,Attaches Portuguese pre
 B,mstr-btc-sale,mstr-btc-sale,mapped,,title,high,Attaches resolution-dispute lawsuit snippet to existing v1 mstr-btc-sale
 B,tariff-decisions-2026,tariff-decisions-2026,mapped,,title,high,Attaches Fortune snippet to existing v1 tariff-decisions-2026
 B,solidus-multichain,,excluded,AGGREGATE_ONLY,title,high,v1 solidus-multichain is category=aggregate and B-CL0111 is an aggregate report announcement without separated actors; moved to aggregate_disclosures per R3
+A,a-gh-eurovision-2027-host-burgas,eurovision-2027-host-city-0xe9bc,mapped,,wallet,high,"A follow-up pass 1 (41f077a) case; same wallet 0xe9bcfe9e39e9e14b01920738009f050f8c229ec0 and repository as merge Step 3 (M-CL0003); follow-up row, not a matrix-sweep row (PROTOCOL_v2 12.1(4))"
