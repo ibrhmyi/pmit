@@ -73,6 +73,14 @@ V = {  # verdict, verified (earliest credible) time, note
  "V16": ("later", "2026-04-07T22:00:00Z", "no US-Iran ceasefire before the April 7 acceptance; these early-March markets resolved No; cut kept"),
  "V17": ("confirm", "2026-04-07T22:00:00Z", "sources give 90 minutes to under two hours before the 20:00 EDT deadline, i.e. 22:00-22:30 UTC, the cut's window"),
 }
+# v1.5.1 (documentation fix (c) under A65; logs/review_v15.md section 2): the lead's later independent checks, recorded as an audit
+# note; verdicts and cuts are unchanged. Full pages were read by the lead (HTTP 200), not by this build (search-result text only).
+AUDIT = {
+ "V04": "lead audit 2026-12-01: full pages read (HTTP 200): omnesmag.com 'At 7:13 p.m., 65 minutes after the white smoke'; americamagazine.org 'At 7.14 p.m. Rome time'; vaticannews.va page stamp 19:19 Rome; confirms 17:13 UTC",
+ "V05": "lead audit 2026-12-01: full pages read: ewtnnews.com (HTTP 200) '6:09 p.m. Rome'; interaksyon.philstar.com / Reuters (HTTP 200) 'around 6:08 p.m. (1608 GMT)'; durangoherald.com 404; cut 16:07 UTC is 1-2 min before, no leakage",
+ "V06": "lead audit 2026-12-01: full page read: npr.org (HTTP 200) 'Blasts were heard in the capital Tehran around 3am local time' = 23:30 UTC on 12 June (IRST UTC+3:30); confirms",
+ "V13": "lead audit 2026-12-01: X Snowflake id decode of 2027016064534757659: (id >> 22) + 1288834974657 ms = 2026-02-26T13:41:04.579Z, truncated to 13:41Z; confirms",
+}
 rows = []
 for vid, role, t, prec, stated, url, q in S:
     assert len(q.split()) <= 15, (vid, q)
@@ -80,7 +88,7 @@ for vid, role, t, prec, stated, url, q in S:
     rows.append(dict(verification_id=vid, cases=m.cases, market_question_type=m.market_question_type, resolves_on=m.resolves_on, n_markets=m.n_markets,
                      current_cut_utc=m.current_cut_utc, source_role=role, source_time_utc=t, source_time_precision=prec, source_time_stated=stated,
                      url=url, quote=q, accessed_utc=A, evidence_via="search_result_text", verified_time_utc=tv, verdict=verdict,
-                     new_cut_utc=tv if verdict == "earlier" else m.current_cut_utc, note=note))
+                     new_cut_utc=tv if verdict == "earlier" else m.current_cut_utc, note=note, audit_note=AUDIT.get(vid, "")))
 out = pd.DataFrame(rows)
 for vid, g2 in out.groupby("verification_id"):
     assert (g2.source_role == "cited").sum() == 1 and (g2.source_role == "independent").sum() >= 1, vid

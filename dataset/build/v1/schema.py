@@ -34,7 +34,7 @@ TABLES["cases"] = dict(desc="One row per case (underlying event). Derived from c
     col("ex_ante_win_rate", FL, "A42: share of ex-ante claims whose alleged side won (NULL without ex-ante claims)", leak="post"),
     col("status_note", S, "free note")])
 TABLES["claims"] = dict(desc="One row per claim: one statement by one source at one time (PROTOCOL 2, 6). Claims are never edited; contradictions go to contradictions.", cols=[
-    col("claim_id", S, "CLnnnn, stable", pk=True), col("case_id", S, "case (FK cases)"), col("platform", S, "platform", allowed="polymarket;kalshi;both"),
+    col("claim_id", S, "CLnnnn, stable", pk=True), col("case_id", S, "case (FK cases)"), col("platform", S, "platforms named by the claim, ';'-joined (one separator since v1.5.1, A65)", allowed="polymarket;kalshi;multi"),
     col("family", S, "family (PROTOCOL 2)"), col("subject_type", S, "what the claim points at", allowed="address;handle;account;cluster;market;aggregate;notice"),
     col("subject", S, "subject as the source gives it (prefixes kept as prefixes); notice or release ID for official notices; never a personal name"),
     col("claim_text", S, "our paraphrase, under 30 words"), col("evidence_grade", S, "PROTOCOL 5 (A12.1 for employer findings)", allowed=GR, leak="label"),

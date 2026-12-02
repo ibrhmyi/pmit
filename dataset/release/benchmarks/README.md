@@ -1,4 +1,4 @@
-# PMITC v1.5.0 benchmark tasks
+# PMITC v1.5.1 benchmark tasks
 
 Rules: PROTOCOL A15, A23, A26, A27, A29, A32, A33, A34-A34.2, A35, A37, A44, A46, A51-A59, A63, A64. Run `python3 pmitc_bench.py` (writes `baselines.json`, seed 192; several hours with gradient-boosting tuning on 4 CPUs) or `python3 pmitc_bench.py --quick`; `notebooks/03_benchmarks.ipynb` shows the results.
 
@@ -15,6 +15,10 @@ Labels are allegations by named sources. Positives are sparse and clustered: 74 
 **Evaluable folds from v1.5.0 (A64):** a fold is evaluable only if the test cases that hold both classes contain at least 5 positives and at least 5 control rows (after the A44 dedup). `summary` uses A64-evaluable folds; `summary_a51` keeps the A51 ranges; folds that fail A64 are listed with their values under `below_threshold_folds_a64`.
 
 **T2 history input from v1.5.0 (A63):** the T2 models use `prior_net_long_win_rate_excl_case` (the prior net-long win rate with every PMITC case market removed). The old `prior_net_long_win_rate` stays in `episodes` and is reported as the A57 column `with_old_prior_net_long_win_rate`.
+
+<!-- A63-missingness:start (written by build/v1/card.py) -->
+**A63 missingness (read before using `prior_net_long_win_rate_excl_case`).** Of the 140 `label_standard` alleged precise episodes (T2s_vs_same rows, reliable cuts), **116 (82.9%) have `NULL` `prior_net_long_win_rate_excl_case`**: 32 had no prior net-long history at all, and 84 of the 108 with prior history lose all of it once PMITC case markets are excluded. Only 24 positives have a value, against 428 of 697 (61.4%) of their same-side controls. Whole cases are `NULL`: `zachxbt-axiom-2026-02` 10/10, `nobel-peace-2025` 8/8, `bubblemaps-military-cluster` 6/6. Per fold (A37 group; positives `NULL`/all, controls `NULL`/all): `bubblemaps-military-cluster` 92/114, 239/664; `zachxbt-axiom-2026-02` 10/10, 19/20; `nobel-peace-2025` 8/8, 8/8; `maduro-2026-01` 4/5, 0/1; `israel-rising-lion-2025-06` 2/2, 3/3; `google-yis-2025` 0/1, 0/1. The univariate AUC in `baselines.json` (`univariate_auc`, 0.7304 in T2s_vs_same) is computed on non-null rows only, i.e. on 24 positives; `logistic_regression` median-imputes the missing values and `gradient_boosting_tuned` routes them to a learned missing-value branch, so in both models a missing value is itself informative and its rate differs between classes. Treat this feature as mostly missing for positives.
+<!-- A63-missingness:end -->
 
 **No time split for the alleged-position tasks (A54):** the A15/A37 time split had no alleged positive in its test groups, so it is not computed for them; it is kept for the wallet-level secondary results and for T3/T3b over all matched case markets.
 
@@ -58,7 +62,7 @@ Sources flag large bets on fresh wallets; T1 and T2 partly reward learning that 
 ## Known shortcuts (features that separate classes for construction reasons)
 - **T2 `share_on_this_ladder_market`**: controls are sampled one market at a time, so the value is 1 for every control; alone it gives AUC about 0.97. Excluded.
 - **T2 `hours_first_buy_to_tnews`**: controls are matched on first-buy time (24-72 h), so this feature is controlled by design; its univariate AUC should be near 0.5 (reported).
-- **T2 `prior_net_long_win_rate`, `n_prior_markets` (univariate AUC 0.82-0.88)**: selection (run 10): allowing Orca/Inca-flagged wallets as controls (T2-open) leaves `prior_net_long_win_rate` at univariate AUC 0.88, so the construction explanation was mostly wrong; sources find wallets that won before. T2w matches on the win-rate band; T2s on account age.
+- **T2 `prior_net_long_win_rate`, `n_prior_markets` (univariate AUC 0.82-0.92)**: selection and leakage. Run 10: allowing Orca/Inca-flagged wallets as controls (T2-open) leaves `prior_net_long_win_rate` at univariate AUC 0.88, so the construction explanation was mostly wrong; sources find wallets that won before. A63 (v1.5.0) found that 48% of the prior net-long markets behind it are PMITC case markets, so it partly re-uses labelled outcomes; from v1.5.0 the T2 input is `prior_net_long_win_rate_excl_case`, which is `NULL` for most positives (see the A63 missingness note above): its univariate AUC uses the non-null rows only, and its missingness rate itself differs between classes. T2w matches on the win-rate band (old definition); T2s on account age.
 - **T2 `account_age_days_at_first_buy`**: the source bias, not construction: sources flag fresh wallets, so the one-feature account-age heuristic matches or beats the models. A detector that only learns "new wallet" learns the selection rule of the press.
 - **T1 size features (`buy_usdc_pre`, `market_usdc_pre`, `n_buy_fills_pre`; univariate AUC 0.93-0.98)**: selection, not construction: sources flag large bets, so size alone ranks positives highly within a market (T1s restricts to the positives' size band).
 - **T3b (all features)**: placebo markets are crypto and weather markets; volume shape and buyer mix differ by market type.

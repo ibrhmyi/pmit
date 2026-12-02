@@ -18,6 +18,7 @@ lsc = {s: int(wallets[wallets[s]].case_id.nunique()) for s in ls}
 exact = markets.groupby("case_id").t_news_precise_precision.first()
 n_exact = int((exact != "day_fallback").sum())
 fmt = lambda x: "n/a" if x is None else f"{x:.3f}"
+VERSION, LAST_A = "1.5.1", "A65"
 
 
 HEAD = ["T1s", "T2s_vs_same", "T2w_vs_same", "T2open_vs_same"]  # A55
@@ -93,6 +94,48 @@ def npos_line(s_, t):
             + f" ({sum(v['evaluable'] for v in F.values())} A64-evaluable, {sum(v['evaluable_a51'] for v in F.values())} A51-evaluable)")
 
 
+def a63_missing():
+    """v1.5.1 (doc fix (a) under A65): NULL counts of prior_net_long_win_rate_excl_case on label_standard alleged precise episodes
+    (age_matched design, the T2s_vs_same rows; t_news_reliable), per A37 group, and on their same-side controls."""
+    e = _ep[(_ep.t_news_version == "precise") & (_ep.control_design == "age_matched") & _ep.t_news_reliable].merge(_SPLG, on="case_id", how="left")
+    p = e[(e.role == "suspected") & e.label_standard & e.is_alleged_position]
+    c_all = e[e.role == "control_same_side"]
+    c = c_all[c_all.control_of.isin(set(p.episode_id))]
+    old_ = p.prior_net_long_win_rate.notna(); new_ = p.prior_net_long_win_rate_excl_case.notna()
+    by = p.groupby("group_id").prior_net_long_win_rate_excl_case.agg(n="size", n_null=lambda x: int(x.isna().sum()))
+    byc = c.groupby("group_id").prior_net_long_win_rate_excl_case.agg(nc="size", nc_null=lambda x: int(x.isna().sum()))
+    return dict(n=len(p), n_null=int((~new_).sum()), n_hist=int(old_.sum()), n_lost=int((old_ & ~new_).sum()), n_nonnull=int(new_.sum()),
+                n_no_hist=int((~old_).sum()), nc=len(c), nca=len(c_all), nca_nonnull=int(c_all.prior_net_long_win_rate_excl_case.notna().sum()), nc_nonnull=int(c.prior_net_long_win_rate_excl_case.notna().sum()),
+                by=by.join(byc, how="left").fillna(0).astype(int).sort_values("n", ascending=False),
+                by_case=p.groupby("case_id").prior_net_long_win_rate_excl_case.agg(n="size", n_null=lambda x: int(x.isna().sum())))
+
+
+A63M = a63_missing()
+_U = B["precise"]["label_standard"]["T2s_vs_same"].get("univariate_auc", {})
+_bc = A63M["by_case"]
+_allnull = [f"`{k}` {r.n_null}/{r.n}" for k, r in _bc.sort_values("n", ascending=False).iterrows() if r.n_null == r.n and r.n >= 5]
+A63_TXT = (f"**A63 missingness (read before using `prior_net_long_win_rate_excl_case`).** Of the {A63M['n']} `label_standard` alleged precise episodes "
+           f"(T2s_vs_same rows, reliable cuts), **{A63M['n_null']} ({A63M['n_null'] / A63M['n']:.1%}) have `NULL` `prior_net_long_win_rate_excl_case`**: "
+           f"{A63M['n_no_hist']} had no prior net-long history at all, and {A63M['n_lost']} of the {A63M['n_hist']} with prior history lose all of it once PMITC case "
+           f"markets are excluded. Only {A63M['n_nonnull']} positives ({A63M['n_nonnull'] / A63M['n']:.1%}) have a value, against {A63M['nca_nonnull']:,} of {A63M['nca']:,} "
+           f"({A63M['nca_nonnull'] / A63M['nca']:.1%}) same-side control rows of the age-matched design ({A63M['nc_nonnull']:,} of {A63M['nc']:,}, "
+           f"{A63M['nc_nonnull'] / A63M['nc']:.1%}, among the controls of these {A63M['n']} positives). Cases whose positives are all `NULL`: {', '.join(_allnull)}. "
+           f"Per benchmark fold (A37 group; positives `NULL`/all; their same-side control rows `NULL`/all, before the A44 dedup): "
+           + "; ".join(f"`{g}` {r.n_null}/{r.n}, {r.nc_null}/{r.nc}" for g, r in A63M["by"].iterrows())
+           + f". The univariate AUC in `baselines.json` (`univariate_auc`, {_U.get('prior_net_long_win_rate_excl_case', 'n/a')} in T2s_vs_same) is computed on non-null rows only, "
+           f"i.e. on {A63M['n_nonnull']} positives; `logistic_regression` median-imputes the missing values and `gradient_boosting_tuned` routes them to a learned "
+           f"missing-value branch, so in both models a missing value is itself informative and its rate differs between classes. Treat this feature as mostly missing for positives.")
+BENCH_MD = os.path.join(REL, "benchmarks", "README.md")
+_bm = open(BENCH_MD).read()
+_M0, _M1 = "<!-- A63-missingness:start (written by build/v1/card.py) -->", "<!-- A63-missingness:end -->"
+_blk = f"{_M0}\n{A63_TXT}\n{_M1}"
+if _M0 in _bm:
+    _bm = _bm.split(_M0)[0] + _blk + _bm.split(_M1, 1)[1]
+else:
+    _anchor = "**No time split for the alleged-position tasks (A54):**"
+    assert _anchor in _bm
+    _bm = _bm.replace(_anchor, _blk + "\n\n" + _anchor, 1)
+open(BENCH_MD, "w").write(_bm)
 NPOS = "\n".join(npos_line(s_, t) for t in HEAD for s_ in SETS3)
 EVAL_GROUPS = sorted({f[5:] for s_ in SETS3 for t in HEAD for f, v in _folds(s_, t).items() if v["evaluable"]})
 _SPL = pd.read_csv(os.path.join(REL, "benchmarks", "splits.csv"))
@@ -149,7 +192,7 @@ configs:
 {chr(10).join(yaml_cfg)}
 ---
 
-# PMITC v1.5.0: Prediction-Market Informed-Trading Casebook
+# PMITC v{VERSION}: Prediction-Market Informed-Trading Casebook
 
 PMITC is a source-traced register of **publicly documented, suspected** informed trading on prediction markets (Polymarket and Kalshi): {len(cases)} cases and {len(claims)} claims from courts, regulators, platforms, researchers, journalists and on-chain analysts, each graded E1 (adjudicated) to E6 (rule-based screen), joined to the trades. For every case market it ships every fill, every buyer before the news, matched controls, hard negatives, same-category "twin" markets and placebo markets where nobody can know the outcome early, so that detection methods can be trained and tested honestly. **Every label is an allegation by a named source ("flagged by <source>"), not a finding.** No table contains a personal name.
 
@@ -191,11 +234,13 @@ Every column has a type, unit, allowed values, source and leakage note in `docs/
 
 Every time-dependent table exists for two cut times (`t_news_version`): `day` and `precise`. Cuts are **per market** (A25): a Gamma scheduled start (matches, earnings releases), a market deadline inside a coarse case date, or else the case time; the case-level `t_news_utc` (00:00 UTC of the earliest documented day) and `t_news_precise_utc` (a sourced minute- or hour-level time, A10, inside the coarse date, A18) are kept. {n_exact} of {markets.case_id.nunique()} market-bearing cases have an exact time; the rest fall back to the day. A scheduled start is used only if it is before the market's close (A30). Since v1.5.0 a coarse case date never sets the day cut of a market with a sourced exact time: the day cut is the day of the precise cut (A61; it moved the 26 Gemini 3 markets from 2025-11-01 to 2025-11-18). Every pending exact time that sets a reliable cut was checked against the cited source and at least one independent source (A62, `logs/event_time_verification.csv`, read as search-result text); where the fact a market resolves on was reported earlier, the cut moved earlier ({A62_MOVED} market rows), and `markets.t_news_precise_verified` and `t_news_verification_id` record the verdict.
 
-**`t_news_reliable` (A29, A29.1).** A market whose cut came from the deadline rule (a coarse case date and nothing better for that market) has no trustworthy cut: `t_news_reliable = false` (the deadline time is kept as `markets.t_news_deadline_rule_utc`). Sourced exact times and checked scheduled starts are reliable; markets that fall back to the case date keep `true` (their cut is the start of the documented period, earlier than the news). **Default analyses and every benchmark use `t_news_reliable = true` only.** This removes {XU['n_markets']} of {XU['n_markets_total']} markets: whole cases {", ".join(f"`{c}`" for c in XU['cases_fully_removed'])}; part of {", ".join(f"`{c}`" for c in XU['cases_partly_removed'])}. Of the documented wallets with a pre-news position it keeps {XU['positives']['label_strict']['kept']} of {XU['positives']['label_strict']['with_prenews_position']} strict, {XU['positives']['label_standard']['kept']} of {XU['positives']['label_standard']['with_prenews_position']} standard and {XU['positives']['label_broad']['kept']} of {XU['positives']['label_broad']['with_prenews_position']} broad.
+**`t_news_reliable` (A29, A29.1).** A market whose cut came from the deadline rule (a coarse case date and nothing better for that market) has no trustworthy cut: `t_news_reliable = false` (the deadline time is kept as `markets.t_news_deadline_rule_utc`). Sourced exact times and checked scheduled starts are reliable; markets that fall back to the case date keep `true` (their cut is the start of the documented period, earlier than the news). **Default analyses and every benchmark use `t_news_reliable = true` only.** This removes {XU['n_markets']} of {XU['n_markets_total']} markets: whole cases {", ".join(f"`{c}`" for c in XU['cases_fully_removed'])}{("; part of " + ", ".join(f"`{c}`" for c in XU['cases_partly_removed'])) if XU['cases_partly_removed'] else "; no case is removed only in part"}. Of the documented wallets with a pre-news position it keeps {XU['positives']['label_strict']['kept']} of {XU['positives']['label_strict']['with_prenews_position']} strict, {XU['positives']['label_standard']['kept']} of {XU['positives']['label_standard']['with_prenews_position']} standard and {XU['positives']['label_broad']['kept']} of {XU['positives']['label_broad']['with_prenews_position']} broad.
 
 ## Benchmarks (PROTOCOL A23, A26, A27, A29, A32-A35, A37, A51, A54-A57, A59, A63, A64; `benchmarks/`)
 
 Leave-one-group-out over connected case groups (A37) with at least 3 `label_standard` wallets. Positives are alleged positions (A35): the target is `label_<set> & is_alleged_position`. Only `t_news_reliable = true` markets (A29) and directional pre-news positions in the economic view (A34). Precise news times; controls from seed 192 (A56); models train on `label_standard` (`label_broad` for its own column) and the `label_strict` column scores the same models on strict positives. A fold counts only if its test group holds at least {MINP} positives **and** at least {MINN} control rows (after the A44 dedup), both counted in the test cases that hold both classes (A64; before v1.5.0, A51 counted positives only); every cell is the range over evaluable folds, "(evaluable of all folds)", because no label set has 6 evaluable folds (A32). The A51 range is shown next to the A64 range; folds below either threshold are listed with their values in `baselines.json` (`below_threshold_folds_a64`). The T2 tasks use `prior_net_long_win_rate_excl_case` (A63: the prior win rate with every PMITC case market removed from the history; a feature may not use outcomes of labelled markets) instead of `prior_net_long_win_rate`. There is no time split for these tasks (A54).
+
+{A63_TXT}
 
 **Two groups carry every headline result: {" and ".join(f"`{g}`" for g in TWO_GROUPS)} hold {TWO_N} of the {STD_POS} `label_standard` alleged positives ({BIG_N} in `{BIG_G}` alone: {", ".join(f"`{c}`" for c in BIG_CASES)}) and are the only evaluable `label_strict` folds, while the other A51-evaluable `label_standard` folds ({", ".join(f"`{g}` n+={n}" for g, n in _SMALL.items())}) had {" and ".join(str(_NC_S.get(g, 0)) for g in _SMALL)} same-side controls respectively in T2s_vs_same and {" and ".join(str(_NC_W.get(g, 0)) for g in _SMALL)} in T2w_vs_same (A64 excludes folds with fewer than {MINN}), so these numbers are not evidence of a general detector.**
 
@@ -254,7 +299,7 @@ CC-BY-4.0 for PMITC tables and docs; MIT for code. Polymarket-v1 (TimeSeventeen,
 
 ## How to cite
 
-> Yildiz, I. (2026). *Prediction-Market Informed-Trading Casebook (PMITC)*, version 1.5.0 [dataset]. Protocol v1.0 with amendments A1 to A64. https://github.com/ibrhmyi/insider
+> Yildiz, I. (2026). *Prediction-Market Informed-Trading Casebook (PMITC)*, version {VERSION} [dataset]. Protocol v1.0 with amendments A1 to {LAST_A}. https://github.com/ibrhmyi/insider
 
 See `docs/CITATION.cff`. Please also cite Polymarket-v1 for the fills.
 """

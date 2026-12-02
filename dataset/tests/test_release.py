@@ -55,8 +55,9 @@ def test_allowed_values_and_no_empty_strings(t):
             continue
         n = c["name"]
         assert duckdb.sql(f"SELECT count(*) FROM {src} WHERE {n} = ''").fetchall()[0][0] == 0, (t, n, "empty string instead of NULL")
-        # v1.5.0: cases.platform and cases.family join the gate (';'-joined tokens); claims keep their source text (claims are not edited)
-        if c["allowed"] and not (t != "cases" and n in ("platform", "family")):
+        # v1.5.0: cases.platform and cases.family join the gate (';'-joined tokens); v1.5.1 (A65): claims.platform joins too;
+        # claims.family keeps its source text (claims are not edited)
+        if c["allowed"] and not (t != "cases" and n == "family") and not (t not in ("cases", "claims") and n == "platform"):
             vals = [r[0] for r in duckdb.sql(f"SELECT DISTINCT {n} FROM {src} WHERE {n} IS NOT NULL").fetchall()]
             vals = {tok for v in vals for tok in (v.split(";") if n in ("label_family", "platform", "family") else [v])}
             bad = vals - set(c["allowed"].split(";"))

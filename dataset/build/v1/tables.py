@@ -100,6 +100,8 @@ cl["claim_day_contains_resolution"] = [("" if t == "" else ("true" if _ct.at[k, 
 cl["alleged_side_won"] = [("" if k not in _ct.index or _ct.at[k, "n_unres"] > 0 else ("true" if _ct.at[k, "all_won"] else "false")) for k in cl.claim_id]
 cl["duplicate_of"] = cl.claim_id.map({"CL0124": "CL0091"}).fillna("")
 cl["post_url"] = cl.notes.map(lambda n: (re.search(r"post_url=(\S+?)(?:;|\s|$)", n) or [None, None])[1])
+import a65  # A65 (v1.5.1): claims.platform uses one separator; changed values logged
+cl = a65.apply(cl, os.path.join(D, "logs", "a65_vocabulary_log.csv"))
 write("claims", nul(cl))
 RANK = {g: i for i, g in enumerate("E1 E2 E3 E4 E5 E6".split())}
 direct = cl[~cl.subject_type.isin(["aggregate", "market"])]
