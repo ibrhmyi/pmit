@@ -1,0 +1,203 @@
+{
+  "schema": "pmitc_v2_meta_freeze_manifest",
+  "generated_utc": "2026-12-02T02:38:06Z",
+  "branch": "claude/pmitc-v2-merge",
+  "summary_counts": {
+    "actor_cases_total": 72,
+    "actor_cases_positive": 56,
+    "actor_cases_non_positive": 16,
+    "actor_cases_new_or_split_positive": 32,
+    "claims_total": 193,
+    "claims_non_duplicate": 190,
+    "wallets_total": 61,
+    "wallets_full_40hex": 54,
+    "wallets_prefix": 7,
+    "wallets_full_new_v2_positive": 34,
+    "aggregate_disclosures": 37,
+    "contradictions": 20,
+    "adjudications": 52,
+    "needs_page_read_total": 58,
+    "needs_page_read_resolved": 26,
+    "needs_page_read_pending": 32,
+    "page_read_log_tested": 42,
+    "page_read_log_cleared_step2": 10,
+    "market_map_v2_rows": 422,
+    "market_map_v2_cases": 25,
+    "claim_positions_v2_rows": 366,
+    "event_times_v2_rows": 25,
+    "coverage_comparison_total": 60,
+    "coverage_comparison_in_pmitc": 53,
+    "coverage_comparison_in_scope": 55,
+    "blind_check_v2_items": 40,
+    "kalshi_markets_v2_rows": 44,
+    "kalshi_market_minutes_v2_rows": 48677,
+    "chapman_new_split_positive_post_step2": {
+      "a_only": 10,
+      "b_only": 6,
+      "both": 10,
+      "n_a": 20,
+      "n_b": 16,
+      "observed_union": 26,
+      "chapman_n": 31.45,
+      "se": 3.84,
+      "ci95_log_low": 27.57,
+      "ci95_log_high": 44.92,
+      "ci95_wald_low": 26.0,
+      "ci95_wald_high": 38.98
+    },
+    "chapman_new_split_positive_step1_baseline": {
+      "a_only": 10,
+      "b_only": 3,
+      "both": 10,
+      "n_a": 20,
+      "n_b": 13,
+      "observed_union": 23,
+      "chapman_n": 25.73,
+      "se": 2.46,
+      "ci95_log_low": 23.6,
+      "ci95_log_high": 35.4,
+      "ci95_wald_low": 23.0,
+      "ci95_wald_high": 30.56
+    }
+  },
+  "files": [
+    {
+      "file": "actor_cases.csv",
+      "bytes": 37325,
+      "sha256": "d89a9a1c2de71b169b4a8b20d9e165e385092a5c07d68031ae5205c0e8f1f9f1",
+      "row_or_line_count": 72
+    },
+    {
+      "file": "adjudication.csv",
+      "bytes": 22694,
+      "sha256": "90d999a0e571b793368ab00c0e181e5dbf02f1f9ef21049d51acf6e722ea0c9e",
+      "row_or_line_count": 52
+    },
+    {
+      "file": "aggregate_disclosures.csv",
+      "bytes": 16466,
+      "sha256": "672b768c940e46938965363f0cb19455bb4e35488f964fdf76cea7a41ec2bc0d",
+      "row_or_line_count": 37
+    },
+    {
+      "file": "blind_check_v2/INSTRUCTIONS.md",
+      "bytes": 3303,
+      "sha256": "597f50d79a4c7040356e2d1273ca8cc333bd0934af03889b6317d618f2862bd4",
+      "row_or_line_count": 58
+    },
+    {
+      "file": "blind_check_v2/build_v2_kit.py",
+      "bytes": 12915,
+      "sha256": "f0758f0e2672def546fca122ab452a9755d69b5fd0ec3b552c00605feac69246",
+      "row_or_line_count": 313
+    },
+    {
+      "file": "blind_check_v2/form.csv",
+      "bytes": 6324,
+      "sha256": "769a97a90ba103cfee98ee4b49642aa2b323fa261cbafeeb6fc89492f945169c",
+      "row_or_line_count": 40
+    },
+    {
+      "file": "blind_check_v2/key.csv",
+      "bytes": 26190,
+      "sha256": "65e9d589ea616bcd18ddf06dd5a3972b077f6ede266116b715b363b57f2621a2",
+      "row_or_line_count": 40
+    },
+    {
+      "file": "blind_check_v2/score_blind_check_v2.py",
+      "bytes": 10882,
+      "sha256": "54d63d2d413e93233aab309e8f1d40fba9f277bd13b939ff977050df631d0eae",
+      "row_or_line_count": 284
+    },
+    {
+      "file": "build_merged.py",
+      "bytes": 141207,
+      "sha256": "0ce2a5d88bc1a165d04ed1637e404e434dd5254fc9337ddfe51f389aa6f3e75c",
+      "row_or_line_count": 2021
+    },
+    {
+      "file": "claim_positions_v2.csv",
+      "bytes": 58800,
+      "sha256": "0da54c6af58e7ec1d378c95a7ad59ecd5539ae3dad2507ff46220e24be805204",
+      "row_or_line_count": 366
+    },
+    {
+      "file": "claims.csv",
+      "bytes": 139954,
+      "sha256": "a443063477e7892fbb924ef5deadc9daca18160bd33609eaf7bda524719469b8",
+      "row_or_line_count": 193
+    },
+    {
+      "file": "contradictions.csv",
+      "bytes": 9985,
+      "sha256": "f1b7775211359cac41ce0183bb6ccdd571f006e7f615aa0cbd80caa3b9c68f39",
+      "row_or_line_count": 20
+    },
+    {
+      "file": "coverage_comparison.csv",
+      "bytes": 14759,
+      "sha256": "0111e1312f6bdcc3ee143ebcb6efc06e50c9c0e5d532ad0d8d1e2957caa9b996",
+      "row_or_line_count": 60
+    },
+    {
+      "file": "event_times_v2.csv",
+      "bytes": 16725,
+      "sha256": "a3227519ebb5dc7dfce7ff0541c50369c142ed6333c5bc99f13a5f4bef8cfca0",
+      "row_or_line_count": 25
+    },
+    {
+      "file": "kalshi_market_minutes_v2.parquet",
+      "bytes": 660301,
+      "sha256": "c9964582af4b17284618f56ce430dd91cae57bc90844f0dd8530ceb1fb0c0c8e",
+      "row_or_line_count": 48677
+    },
+    {
+      "file": "kalshi_markets_v2.csv",
+      "bytes": 12848,
+      "sha256": "8d60e3e4618229fd83b19360f3f7935bab9fd1487758172e7362c4103253ef33",
+      "row_or_line_count": 44
+    },
+    {
+      "file": "market_map_v2.csv",
+      "bytes": 151518,
+      "sha256": "3b2eaed991febdefcadb70464272648837826224bd09eb3fe380cafd76d09e80",
+      "row_or_line_count": 422
+    },
+    {
+      "file": "merge_match.csv",
+      "bytes": 16675,
+      "sha256": "1b87a7098a40f79ba7da2c5525ba23d9e18392a1aad5cc83ecda6e5679285c36",
+      "row_or_line_count": 99
+    },
+    {
+      "file": "needs_page_read.csv",
+      "bytes": 18210,
+      "sha256": "a20253636e7b28f9151f3fa56de1f90f3092351e6773a8388a6b30e21021d9e6",
+      "row_or_line_count": 58
+    },
+    {
+      "file": "page_read_log.csv",
+      "bytes": 10965,
+      "sha256": "19b3aeb0b5415c6c4317232207e8c753d85df6665295e0316de7ddc73021d5de",
+      "row_or_line_count": 42
+    },
+    {
+      "file": "report_merge.md",
+      "bytes": 16372,
+      "sha256": "8d44e61962aaefcdd1099f662533888cad85d586019b8507be48f8aa81e653df",
+      "row_or_line_count": 151
+    },
+    {
+      "file": "verify_and_report_v2.py",
+      "bytes": 34802,
+      "sha256": "4b0525ac3d0df6ba7f77777899d5fe6aa6b7ec22ffa0e4de326fd91a6f290a2f",
+      "row_or_line_count": 469
+    },
+    {
+      "file": "wallets.csv",
+      "bytes": 24761,
+      "sha256": "b023648294da7bfe5a2248f3fb492079b0591c9bb3eec9b500dbb7e56d2467f2",
+      "row_or_line_count": 61
+    }
+  ]
+}
