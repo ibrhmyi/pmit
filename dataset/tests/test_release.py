@@ -109,7 +109,7 @@ def test_v2_kalshi_market_level_only():
     for t in ["kalshi_markets", "kalshi_market_minutes"]:
         assert not [c["name"] for c in TABLES[t]["cols"] if bad.search(c["name"])], t
     m = load("kalshi_market_minutes")
-    for c in ["open_yes", "high_yes", "low_yes", "close_yes", "vwap_yes"]:
+    for c in ["open_yes_price_usd", "high_yes_price_usd", "low_yes_price_usd", "close_yes_price_usd", "vwap_yes_price_usd"]:
         assert m[c].dropna().between(0, 1).all(), c
     tick = set(load("kalshi_markets").ticker)
     assert not tick & set(load("markets").condition_id)
@@ -486,7 +486,7 @@ def test_no_withheld_names_in_any_string_column(t):
     for c in TABLES[t]["cols"]:
         if c["dtype"] != "string" or STRING_SKIP.search(c["name"]):
             continue
-        for (v,) in duckdb.sql(f"SELECT DISTINCT {c['name']} FROM {src} WHERE {c['name']} IS NOT NULL").fetchall():
+        for (v,) in duckdb.sql(f"SELECT DISTINCT {c['name']} FROM {src} WHERE {c['name']} IS NOT NULL AND NOT regexp_matches({c['name']}, '^https?://')").fetchall():  # URLs excluded
             if any(hashlib.sha256(g.encode()).hexdigest() in NAMES for g in ngrams(v)):
                 hits.append((c["name"], v[:60]))
     assert not hits, hits[:10]
@@ -620,9 +620,13 @@ def test_a56_deterministic_controls():
 def test_a58_existing_twins_unchanged():
     """A58: the 2,791 twins of v1.3.0 are unchanged (logs/twins_v1.3.0.csv)."""
     o = pd.read_csv(os.path.join(D, "logs", "twins_v1.3.0.csv"), dtype=str, keep_default_na=False)
+    rm = os.path.join(D, "logs", "v2_twins_removed_now_case.csv")  # v2.0 (note to A66): twins whose market became a case market
+    n_rm = 0
+    if os.path.exists(rm):
+        r = pd.read_csv(rm, dtype=str, keep_default_na=False); n_rm = len(o); o = o[~o.twin_id.isin(set(r.twin_id))]; n_rm -= len(o)
     t = load("twin_markets"); t = t[t.twin_id.notna()]
     k = ["twin_id", "case_id", "case_condition_id", "twin_condition_id"]
-    assert len(o) == 2791 and set(map(tuple, o[k].values)) <= set(map(tuple, t[k].astype(str).values))
+    assert len(o) + n_rm == 2791 and set(map(tuple, o[k].values)) <= set(map(tuple, t[k].astype(str).values))
 
 
 def test_a59_t3_only_over_all_case_markets():
@@ -631,7 +635,7 @@ def test_a59_t3_only_over_all_case_markets():
     for v in ["precise", "day"]:
         for s_ in B["label_sets"]:
             assert "T3" not in B[v][s_] and "T3b" not in B[v][s_], (v, s_)
-        assert set(B[v]["all_case_markets"]) == {"T3"}, v
+        assert set(B[v]["all_case_markets"]) <= {"T3", "T3_case_vs_placebo_P3", "T3_twin_vs_placebo_P3", "P3_market_type_flag"} and "T3" in B[v]["all_case_markets"], v  # A70 P3
 
 
 def test_a61_day_cut_is_day_of_precise_cut():

@@ -76,7 +76,7 @@ H = pd.DataFrame(dict(rule=P.rule, market_set=P.market_set, case_id=P.case_id, c
                       t_news_version=P.t_news_version, pre_buy_usdc=P.buy_usdc_pre.round(2), vwap_price_usdc_pre=P.vwap_pre.round(6),
                       profile_created_utc=pd.to_datetime(P.profile_created_ts, unit="s", utc=True).dt.strftime("%Y-%m-%dT%H:%M:%SZ"),
                       first_buy_utc=pd.to_datetime(P.first_buy_ts, unit="s", utc=True).dt.strftime("%Y-%m-%dT%H:%M:%SZ"), won_post=P.won_post))
-cw = W[W.case_id.isin(cleared)]
+cw = W[W.case_id.isin(cleared) & (W.label_broad.str.lower() != "true")]  # note of 2026-12-02 (gates): a positive label is never a hard negative
 H = pd.concat([H, pd.DataFrame(dict(rule="cleared_case_wallet", case_id=cw.case_id, wallet=cw.address))], ignore_index=True)
 H = H.sort_values(["rule", "case_id", "market_set", "condition_id", "wallet", "t_news_version"], na_position="first").reset_index(drop=True)
 H.insert(0, "hard_negative_id", [f"HN{i:07d}" for i in range(1, len(H) + 1)])

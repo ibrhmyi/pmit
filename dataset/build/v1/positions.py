@@ -43,23 +43,23 @@ c.sql(f"""CREATE TABLE P AS SELECT {K}, asset_id, any_value(outcome_label) outco
    any_value(winning_outcome) winning_outcome, any_value(event_id) event_id, any_value(is_shortest_sufficient) is_shortest_sufficient,
    any_value(yes_label) yes_label,
    count(*) FILTER (WHERE wallet_side='BUY' AND ts < t_cut_ts) n_buy_fills_pre,
-   CAST(sum(round(usdc, 6)::DECIMAL(38, 6)) FILTER (WHERE wallet_side='BUY' AND ts < t_cut_ts) AS DOUBLE) buy_usdc_pre,
-   CAST(sum(round(shares, 6)::DECIMAL(38, 6)) FILTER (WHERE wallet_side='BUY' AND ts < t_cut_ts) AS DOUBLE) buy_shares_pre,
+   CAST(sum(round(usdc, 12)::DECIMAL(38, 12)) FILTER (WHERE wallet_side='BUY' AND ts < t_cut_ts) AS DOUBLE) buy_usdc_pre,
+   CAST(sum(round(shares, 12)::DECIMAL(38, 12)) FILTER (WHERE wallet_side='BUY' AND ts < t_cut_ts) AS DOUBLE) buy_shares_pre,
    min(ts) FILTER (WHERE wallet_side='BUY' AND ts < t_cut_ts) first_buy_ts,
    max(ts) FILTER (WHERE wallet_side='BUY' AND ts < t_cut_ts) last_buy_ts,
    arg_min(price, (ts, leg_id)) FILTER (WHERE wallet_side='BUY' AND ts < t_cut_ts) first_buy_price,  -- A70 P4(c): ties by leg_id
    max(price) FILTER (WHERE wallet_side='BUY' AND ts < t_cut_ts) max_buy_price,
    median(usdc) FILTER (WHERE wallet_side='BUY' AND ts < t_cut_ts) median_buy_fill_usdc,
-   coalesce(CAST(sum(round(usdc, 6)::DECIMAL(38, 6)) FILTER (WHERE wallet_side='SELL' AND ts < t_cut_ts) AS DOUBLE), 0) sell_usdc_pre,
-   coalesce(CAST(sum(round(shares, 6)::DECIMAL(38, 6)) FILTER (WHERE wallet_side='SELL' AND ts < t_cut_ts) AS DOUBLE), 0) sell_shares_pre,
+   coalesce(CAST(sum(round(usdc, 12)::DECIMAL(38, 12)) FILTER (WHERE wallet_side='SELL' AND ts < t_cut_ts) AS DOUBLE), 0) sell_usdc_pre,
+   coalesce(CAST(sum(round(shares, 12)::DECIMAL(38, 12)) FILTER (WHERE wallet_side='SELL' AND ts < t_cut_ts) AS DOUBLE), 0) sell_shares_pre,
    avg((wallet_role='taker')::INT) FILTER (WHERE wallet_side='BUY' AND ts < t_cut_ts AND wallet_role <> 'unknown') taker_share_pre,
    string_agg(DISTINCT source, ';' ORDER BY source) FILTER (WHERE ts < t_cut_ts) source_pre,  -- note to A70 P4: fixed order
-   coalesce(CAST(sum(round(usdc, 6)::DECIMAL(38, 6)) FILTER (WHERE wallet_side='BUY' AND ts < t_cut_ts AND econ_inferred) AS DOUBLE), 0) econ_inferred_buy_usdc_pre,
+   coalesce(CAST(sum(round(usdc, 12)::DECIMAL(38, 12)) FILTER (WHERE wallet_side='BUY' AND ts < t_cut_ts AND econ_inferred) AS DOUBLE), 0) econ_inferred_buy_usdc_pre,
    count(*) FILTER (WHERE wallet_side='BUY' AND ts < t_cut_ts AND NOT econ_inferred) > 0 raw_view_prenews_buy,
-   coalesce(CAST(sum(round(usdc, 6)::DECIMAL(38, 6)) FILTER (WHERE wallet_side='BUY' AND ts >= t_cut_ts) AS DOUBLE), 0) buy_usdc_post,
-   coalesce(CAST(sum(round(shares, 6)::DECIMAL(38, 6)) FILTER (WHERE wallet_side='BUY' AND ts >= t_cut_ts) AS DOUBLE), 0) buy_shares_post,
-   coalesce(CAST(sum(round(usdc, 6)::DECIMAL(38, 6)) FILTER (WHERE wallet_side='SELL' AND ts >= t_cut_ts) AS DOUBLE), 0) sell_usdc_post,
-   coalesce(CAST(sum(round(shares, 6)::DECIMAL(38, 6)) FILTER (WHERE wallet_side='SELL' AND ts >= t_cut_ts) AS DOUBLE), 0) sell_shares_post
+   coalesce(CAST(sum(round(usdc, 12)::DECIMAL(38, 12)) FILTER (WHERE wallet_side='BUY' AND ts >= t_cut_ts) AS DOUBLE), 0) buy_usdc_post,
+   coalesce(CAST(sum(round(shares, 12)::DECIMAL(38, 12)) FILTER (WHERE wallet_side='BUY' AND ts >= t_cut_ts) AS DOUBLE), 0) buy_shares_post,
+   coalesce(CAST(sum(round(usdc, 12)::DECIMAL(38, 12)) FILTER (WHERE wallet_side='SELL' AND ts >= t_cut_ts) AS DOUBLE), 0) sell_usdc_post,
+   coalesce(CAST(sum(round(shares, 12)::DECIMAL(38, 12)) FILTER (WHERE wallet_side='SELL' AND ts >= t_cut_ts) AS DOUBLE), 0) sell_shares_post
   FROM L GROUP BY {K}, asset_id HAVING count(*) FILTER (WHERE wallet_side='BUY' AND ts < t_cut_ts) > 0""")
 print("positions", c.sql("SELECT count(*) FROM P").fetchall(), flush=True)
 # Signal A (gate 2a): a later pre-cut BUY at >= 1.5x the first pre-cut price
@@ -68,15 +68,15 @@ c.sql(f"""CREATE TABLE SA AS SELECT {K}, l.asset_id, bool_or(l.price >= 1.5 * p.
 # --- wallet x market level (frozen v1 unit): F3-F6 inputs and the F2 numerator
 c.sql(f"""CREATE TABLE WM AS SELECT {K}, any_value(t_cut_ts) t_cut_ts,
    min(ts) FILTER (WHERE ts < t_cut_ts) first_fill_in_market_ts,
-   CAST(sum(round(usdc, 6)::DECIMAL(38, 6)) FILTER (WHERE ts < t_cut_ts) AS DOUBLE) market_usdc_pre,
-   CAST(sum(round(usdc, 6)::DECIMAL(38, 6)) FILTER (WHERE wallet_side='BUY' AND ts < t_cut_ts) AS DOUBLE) market_buy_usdc_pre,
-   (abs(sum(yes_dir * round(usdc, 6)::DECIMAL(38, 6)) FILTER (WHERE ts < t_cut_ts)) / nullif(sum(round(usdc, 6)::DECIMAL(38, 6)) FILTER (WHERE ts < t_cut_ts), 0))::DOUBLE f5_conviction  -- second note to A70 P4: exact sums
+   CAST(sum(round(usdc, 12)::DECIMAL(38, 12)) FILTER (WHERE ts < t_cut_ts) AS DOUBLE) market_usdc_pre,
+   CAST(sum(round(usdc, 12)::DECIMAL(38, 12)) FILTER (WHERE wallet_side='BUY' AND ts < t_cut_ts) AS DOUBLE) market_buy_usdc_pre,
+   (abs(sum(yes_dir * round(usdc, 12)::DECIMAL(38, 12)) FILTER (WHERE ts < t_cut_ts)) / nullif(sum(round(usdc, 12)::DECIMAL(38, 12)) FILTER (WHERE ts < t_cut_ts), 0))::DOUBLE f5_conviction  -- second note to A70 P4: exact sums
   FROM L GROUP BY {K} HAVING count(*) FILTER (WHERE wallet_side='BUY' AND ts < t_cut_ts) > 0""")
 c.sql(f"""CREATE TABLE MAIN AS SELECT {K}, arg_max(asset_id, (round(buy_usdc_pre, 6), asset_id)) main_asset, max(buy_usdc_pre) main_buy_usdc FROM P GROUP BY {K}  /* note to A70 P4: tie-break */""")
 c.sql(f"""CREATE TABLE MEDT AS WITH b AS (
     SELECT l.market_set, l.case_id, l.condition_id, l.t_news_version, l.wallet, l.ts, l.usdc,
-           sum(round(l.usdc, 6)::DECIMAL(38, 6)) OVER (PARTITION BY l.market_set, l.case_id, l.condition_id, l.t_news_version, l.wallet ORDER BY l.ts, l.leg_id ROWS UNBOUNDED PRECEDING) cum,
-           sum(round(l.usdc, 6)::DECIMAL(38, 6)) OVER (PARTITION BY l.market_set, l.case_id, l.condition_id, l.t_news_version, l.wallet) tot  -- note to A70 P4: exact, ordered
+           sum(round(l.usdc, 12)::DECIMAL(38, 12)) OVER (PARTITION BY l.market_set, l.case_id, l.condition_id, l.t_news_version, l.wallet ORDER BY l.ts, l.leg_id ROWS UNBOUNDED PRECEDING) cum,
+           sum(round(l.usdc, 12)::DECIMAL(38, 12)) OVER (PARTITION BY l.market_set, l.case_id, l.condition_id, l.t_news_version, l.wallet) tot  -- note to A70 P4: exact, ordered
     FROM L l JOIN MAIN m ON m.market_set=l.market_set AND m.case_id=l.case_id AND m.condition_id=l.condition_id AND m.t_news_version=l.t_news_version
          AND m.wallet=l.wallet AND m.main_asset=l.asset_id
     WHERE l.wallet_side='BUY' AND l.ts < l.t_cut_ts)
@@ -88,7 +88,7 @@ c.sql(f"""CREATE TABLE WH AS SELECT address wallet, epoch(first_fill_utc)::BIGIN
 c.sql(f"COPY (SELECT wallet, to_timestamp(first_fill_v1_ts) first_fill_polymarket_v1_utc, first_fill_v1_ts FROM WH ORDER BY 1) TO '{OUT}/wallet_history{SUF}.parquet' (FORMAT parquet)")
 c.sql("""CREATE TABLE WMD AS SELECT DISTINCT wallet, (to_timestamp(t_cut_ts) AT TIME ZONE 'UTC')::DATE dcut FROM WM""")
 # A16 F2 denominator: Polymarket-v1 volume (all markets) up to the end of the cut's UTC day, streamed from the day files (A16.1)
-c.sql(f"""CREATE TABLE F2 AS SELECT k.wallet, k.dcut, CAST(sum(round(p.buy_usdc + p.sell_usdc, 6)::DECIMAL(38, 6)) AS DOUBLE) vol_to_day  /* third note to A70 P4 */
+c.sql(f"""CREATE TABLE F2 AS SELECT k.wallet, k.dcut, CAST(sum(round(p.buy_usdc + p.sell_usdc, 12)::DECIMAL(38, 12)) AS DOUBLE) vol_to_day  /* third note to A70 P4 */
           FROM read_parquet('{WORK}/P/*.parquet', filename=true) p JOIN WMD k ON k.wallet = p.wallet
           WHERE strptime(regexp_extract(p.filename, '(\\d{{4}}_\\d{{2}}_\\d{{2}})', 1), '%Y_%m_%d')::DATE <= k.dcut GROUP BY 1, 2""")
 print("wallet history done", flush=True)

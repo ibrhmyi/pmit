@@ -290,7 +290,7 @@ TABLES["hard_negatives"] = dict(desc="One row per hard negative (A21): a positio
     col("first_buy_utc", T, "first pre-cut BUY on the token", leak="pre"), col("won_post", B, "token won", leak="post")])
 TABLES["claim_positions"] = dict(desc="A35: one row per (claim, market, side) a claim describes, mapped by hand from claim text and market questions without looking at outcomes.", cols=[
     col("claim_id", S, "claim (FK claims)", pk=True), col("case_id", S, "case"), col("condition_id", S, "market (FK markets)", pk=True), col("side", S, "outcome label the claim says was bought", pk=True),
-    col("mapping_basis", S, "how the market was picked", allowed="named_market;event_ladder_rungs_after_event_date;only_case_market"), col("mapping_note", S, "what in the claim text picks it")])
+    col("mapping_basis", S, "how the market was picked", allowed="named_market;event_ladder_rungs_after_event_date;only_case_market;v2_claim_positions"), col("mapping_note", S, "what in the claim text picks it")])
 TABLES["claim_wallet_links"] = dict(desc="One row per (claim, wallet, link type): how a claim names a wallet (A20). Used for wallet_grade and label_strict.", cols=[
     col("claim_id", S, "claim (FK claims)", pk=True), col("wallet", S, "wallet", pk=True), col("case_id", S, "case", pk=True),
     col("link_type", S, "A20 link", allowed="address_in_claim;resolved_handle;label_source_handle;source_url;official_figures_match", pk=True),
@@ -318,12 +318,12 @@ TABLES["aggregate_disclosures"] = dict(desc="A66: one row per aggregate statemen
 TABLES["kalshi_markets"] = dict(desc="A68: one row per (case, Kalshi market) with public market metadata (no authentication, no trader identifiers); market-level tasks only, never wallet-level.", cols=[
     col("case_id", S, "case (FK cases)", pk=True), col("ticker", S, "Kalshi market ticker", pk=True), col("series_ticker", S, "Kalshi series ticker"),
     col("event_ticker", S, "Kalshi event ticker"), col("title", S, "market title (A39 name test applied)"), col("status", S, "market status at pull", allowed="finalized;closed;settled;active"),
-    col("open_time_utc", T, "market open time"), col("close_time_utc", T, "market close time", leak="post"), col("volume_contracts", FL, "lifetime volume", unit="contracts", leak="post"),
+    col("open_time_utc", T, "market open time"), col("close_time_utc", T, "market close time", leak="post"), col("n_contracts", FL, "lifetime volume", unit="contracts", leak="post"),
     col("n_trades_pulled", I, "public trades pulled for the minute bars"), col("n_minute_bars", I, "rows in kalshi_market_minutes"),
     col("api_endpoint", S, "public endpoint used"), col("notes", S, "free notes")])
 TABLES["kalshi_market_minutes"] = dict(desc="A68: one row per (case, Kalshi market, UTC minute) with at least one public trade: counts, volume and Yes-price bars. No trader identifiers exist in the source.", cols=[
     col("case_id", S, "case (FK cases)", pk=True), col("ticker", S, "Kalshi market ticker", pk=True), col("minute_utc", T, "UTC minute (start)", pk=True),
-    col("series_ticker", S, "Kalshi series ticker"), col("n_trades", I, "public trades in the minute"), col("volume_contracts", FL, "contracts traded", unit="contracts"),
-    col("notional_usd", FL, "notional traded", unit="USD"), col("open_yes", FL, "first Yes price", unit="USD per contract (0-1)"), col("high_yes", FL, "highest Yes price", unit="USD per contract (0-1)"),
-    col("low_yes", FL, "lowest Yes price", unit="USD per contract (0-1)"), col("close_yes", FL, "last Yes price", unit="USD per contract (0-1)"),
-    col("vwap_yes", FL, "volume-weighted Yes price", unit="USD per contract (0-1)"), col("data_source", S, "public endpoint the bars were built from")])
+    col("series_ticker", S, "Kalshi series ticker"), col("n_trades", I, "public trades in the minute"), col("n_contracts_traded", FL, "contracts traded in the minute", unit="contracts"),
+    col("notional_usd", FL, "notional traded", unit="USD"), col("open_yes_price_usd", FL, "first Yes price", unit="USD per contract (0-1)"), col("high_yes_price_usd", FL, "highest Yes price", unit="USD per contract (0-1)"),
+    col("low_yes_price_usd", FL, "lowest Yes price", unit="USD per contract (0-1)"), col("close_yes_price_usd", FL, "last Yes price", unit="USD per contract (0-1)"),
+    col("vwap_yes_price_usd", FL, "volume-weighted Yes price", unit="USD per contract (0-1)"), col("data_source", S, "public endpoint the bars were built from")])

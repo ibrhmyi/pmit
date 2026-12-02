@@ -255,7 +255,7 @@ known = set(claims.claim_id)
 c2 = cp2.assign(claim_id=cp2.claim_id.map(cmap).fillna(cp2.claim_id), case_id=cp2.actor_case_id.map(case_of), condition_id=cp2.condition_id.str.lower())
 unspec = c2[~c2.side.isin(["Yes", "No"])]; c2 = c2[c2.side.isin(["Yes", "No"])]
 miss = c2[~c2.claim_id.isin(known)]; c2 = c2[c2.claim_id.isin(known)]
-c2 = c2.assign(mapping_note="v2 claim_positions_v2 (" + c2.mapping_basis + ")", mapping_basis="v2_" + c2.mapping_basis.str.slice(0, 60))
+c2 = c2.assign(mapping_note="v2 claim_positions_v2 (" + c2.mapping_basis + ")", mapping_basis="v2_claim_positions")  # note of 2026-12-02 (gates): own basis in mapping_note
 cp = pd.concat([cp1, c2[cp1.columns]], ignore_index=True).drop_duplicates(["claim_id", "condition_id", "side"])
 out(cp, "claim_positions.csv")
 LOG["claim_positions"] = dict(v1=len(cp1), v2_rows=len(cp2), unspecified_side_not_mapped=len(unspec), unknown_claim=len(miss), appended=len(cp) - len(cp1),

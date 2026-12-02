@@ -46,11 +46,11 @@ ag = pd.read_csv(os.path.join(T2, "aggregate_disclosures.csv"), dtype=str, keep_
 for c in ["statement", "discloser_or_source", "notes"]:
     hit = ag[c].map(has_name); LOG[f"aggregate_disclosures.{c}_nulled_A39"] = int(hit.sum()); ag.loc[hit, c] = ""
 write("aggregate_disclosures", ag)
-km = pd.read_parquet(os.path.join(T2, "kalshi_markets.parquet")); km["case_id"] = km.actor_case_id.map(case_of)
+km = pd.read_parquet(os.path.join(T2, "kalshi_markets.parquet")).rename(columns={"volume_contracts": "n_contracts"}); km["case_id"] = km.actor_case_id.map(case_of)
 assert km.case_id.notna().all(), km[km.case_id.isna()].actor_case_id.unique()
 hit = km.title.map(has_name); LOG["kalshi_markets.title_nulled_A39"] = int(hit.sum()); km.loc[hit, "title"] = None
 write("kalshi_markets", km)
-mn = pd.read_parquet(os.path.join(T2, "kalshi_market_minutes.parquet")); mn["case_id"] = mn.actor_case_id.map(case_of)
+mn = pd.read_parquet(os.path.join(T2, "kalshi_market_minutes.parquet")).rename(columns={"volume_contracts": "n_contracts_traded", **{f"{k}_yes": f"{k}_yes_price_usd" for k in ["open", "high", "low", "close", "vwap"]}}); mn["case_id"] = mn.actor_case_id.map(case_of)
 assert mn.case_id.notna().all()
 write("kalshi_market_minutes", mn)
 json.dump(LOG, open(os.path.join(D, "logs", "v2_release_v2_tables.json"), "w"), indent=1); print(LOG)
