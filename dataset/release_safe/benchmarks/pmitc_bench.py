@@ -400,9 +400,29 @@ def t3(data, splits, version, comp, lset, tune, feats_cache):
     return res
 
 
+def t3_twin_vs_placebo(data, splits, version, feats_cache):
+    """A70 P3(b): the T3 procedure (features, folds, models) with twins (y = 1) vs placebo markets (y = 0) of the same case markets."""
+    key = (version,)
+    if key not in feats_cache:
+        feats_cache[key] = market_features(data, version, SETS)
+    f = feats_cache[key]
+    tw = pd.read_csv(os.path.join(data, "twin_markets.csv")); tw = tw[tw.twin_condition_id.notna()]
+    pl = pd.read_csv(os.path.join(data, "placebo_markets.csv")); pl = pl[pl.placebo_condition_id.notna()]
+    both = set(tw.case_condition_id) & set(pl.case_condition_id)
+    a = f[f.market_set == "twin"].merge(tw[tw.case_condition_id.isin(both)][["case_id", "case_condition_id", "twin_condition_id"]], left_on=["case_id", "condition_id"], right_on=["case_id", "twin_condition_id"])
+    b = f[f.market_set == "placebo"].merge(pl[pl.case_condition_id.isin(both)][["case_id", "case_condition_id", "placebo_condition_id"]], left_on=["case_id", "condition_id"], right_on=["case_id", "placebo_condition_id"])
+    d = pd.concat([a.assign(y=1), b.assign(y=0)], ignore_index=True).merge(splits, on="case_id")
+    d["tie"] = 0; d["y_tr"] = d.y; d["use_ev"] = True; d["use_tr"] = True
+    W = pd.read_parquet(os.path.join(data, "wallets.parquet"), columns=["wallet", "case_id", "label_standard"])
+    std = {c: n for c, n in W[W.label_standard].groupby("case_id").wallet.nunique().items() if c in set(d.case_id)}
+    res = run_task(d, T3_FEATURES, auc_cw, std, "gate1_rate", None, False, 10**9, np.random.default_rng(SEED), "T3")
+    res.update(n_twin_markets=int(d.y.sum()), n_placebo_markets=int((d.y == 0).sum()), univariate_auc=univariate(d, T3_FEATURES))
+    return res
+
+
 SEED_FILES = {sd: os.path.join(os.path.dirname(os.path.abspath(__file__)), "seeds", f"episodes_seed{sd}.parquet") for sd in [193, 194, 195, 196]}  # A56
 HEAD_T2 = {"T2s_vs_same": "age_matched", "T2w_vs_same": "winrate_matched", "T2open_vs_same": "open"}  # A55
-A57_DROP = ["share_on_this_ladder_market", "prior_net_long_win_rate_excl_case"]  # A63: the T2 input is now the case-excluded win rate
+A57_DROP = ["share_on_this_ladder_market", "prior_net_long_win_rate_excl_case", "ladder_rank"]  # A63; A70 P3(a): and the ladder feature
 
 
 def a57_variants(fn, feats, **kw):
@@ -458,6 +478,8 @@ if __name__ == "__main__":
                 r["T1s"]["a57"] = a57_variants(lambda feats: t1(a.data, splits, v, s_, tune, a.quick, size_band=True, feats=feats), T1_FEATURES)
                 for t, d in HEAD_T2.items():
                     r[t]["a57"] = a57_variants(lambda feats, d=d: t2(a.data, splits, v, s_, tune, a.quick, d, vs_same=True, feats=feats), T2_FEATURES)
+            for t, d in HEAD_T2.items():  # A70 P2 (secondary): headline vs-same tasks restricted to episodes with >= 1 same-side control
+                r[t + "_restricted"] = t2(a.data, splits, v, s_, False, a.quick, d, vs_same=True, same_side_only=True)
             for t, d in [("T2s_same_side", "age_matched"), ("T2w_same_side", "winrate_matched"), ("T2open_same_side", "open")]:  # A52, secondary
                 r[t] = t2(a.data, splits, v, s_, False, a.quick, d, same_side_only=True)
             for t, d in [("T2s", "age_matched"), ("T2w", "winrate_matched"), ("T2open", "open"), ("T2", "standard")]:
@@ -471,12 +493,19 @@ if __name__ == "__main__":
                     runs = [r[t]] + [t2(a.data, splits, v, s_, False, a.quick, d, episodes_file=f, **kw) for sd, f in sorted(SEED_FILES.items()) if os.path.exists(f)]
                     r[t]["seed_spread"] = seed_spread(runs)
             ALLEGED = False  # A35 secondary: wallet-level positives (any position of a labelled wallet), no gradient boosting; time split kept (A54)
-            r["wallet_level"] = dict(T1s=t1(a.data, splits, v, s_, False, a.quick, size_band=True), T2s=t2(a.data, splits, v, s_, False, a.quick, "age_matched"))
+            r["wallet_level"] = dict(T1s=t1(a.data, splits, v, s_, False, a.quick, size_band=True), T2s=t2(a.data, splits, v, s_, False, a.quick, "age_matched"),
+                                     **{t: t2(a.data, splits, v, s_, False, a.quick, d, vs_same=True) for t, d in HEAD_T2.items()})  # A70 P3(a): A35 mapping effect
             ALLEGED = True
             out[v][s_] = r
             print(v, s_, "done", flush=True)
         ALLEGED = False  # A54/A59: every matched case market is a positive here, so the time split is kept
-        out[v]["all_case_markets"] = dict(T3=t3(a.data, splits, v, "twin", "all", tune, cache))
+        out[v]["all_case_markets"] = dict(T3=t3(a.data, splits, v, "twin", "all", tune, cache),
+                                          T3_case_vs_placebo_P3=t3(a.data, splits, v, "placebo", "all", False, cache),  # A70 P3(b)
+                                          T3_twin_vs_placebo_P3=t3_twin_vs_placebo(a.data, splits, v, cache))
+        _a, _b = (out[v]["all_case_markets"][k_]["summary"].get("logistic_regression", {}).get("loco_max") for k_ in ("T3", "T3_twin_vs_placebo_P3"))
+        out[v]["all_case_markets"]["P3_market_type_flag"] = dict(rule="A70 P3(b): twin-vs-placebo AUC within 0.05 of case-vs-twin -> T3 measures market type",
+                                                                  case_vs_twin_lr_loco_max=_a, twin_vs_placebo_lr_loco_max=_b,
+                                                                  flag=(None if _a is None or _b is None else bool(_b >= _a - 0.05)))
         ALLEGED = True
     json.dump(out, open(a.out, "w"), indent=1, default=lambda x: None if (isinstance(x, float) and np.isnan(x)) else (bool(x) if isinstance(x, np.bool_) else float(x)))
     for s_ in SETS:
