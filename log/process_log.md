@@ -110,8 +110,8 @@ more than equally large trades by established wallets? BTC controls are dropped 
 - Thresholds were written to `rules/frozen_v1.md` and committed to git **before** any v1 feature was computed and before validation.
 
 ### 2026-11-11 - v1 order of operations (for audit)
-1. `rules/frozen_v1.md` written and committed (`f39e644`, FROZEN_UTC 2026-11-11T00:31:36Z) before any v1 feature existed.
-2. `data/labels/documented_wallets.csv` built from public reporting and matched to wallets by the frozen handle/prefix rule; committed (`add4bcd`) before scoring.
+1. `rules/frozen_v1.md` written and committed (`3b8e8f4`, FROZEN_UTC 2026-11-11T00:31:36Z) before any v1 feature existed.
+2. `data/labels/documented_wallets.csv` built from public reporting and matched to wallets by the frozen handle/prefix rule; committed (`bc2cb1e`) before scoring.
 3. Data fetched, then Layer 1, Layer 2, figures, summary. No threshold was changed after step 1.
 
 ### 2026-11-11 - v1 problems, decisions, data gaps
