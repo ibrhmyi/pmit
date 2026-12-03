@@ -26,4 +26,4 @@ PMITC records allegations about pseudonymous blockchain wallets. A wallet addres
 ## Your rights: removal, correction, right of reply
 - **Removal or correction:** open an issue with the template "Request removal" or "Correct a row" (see `CONTRIBUTING.md`) giving the row id (`claim_id`, or `wallet` + `case_id`) and the reason, or write to the owner (contact below). Requests are answered within 30 days.
 - **Right of reply:** a subject may send a reply to a claim. It is recorded, with its date, in the `right_of_reply` column of `claims` (the claim itself is not edited).
-- **Contact:** `<owner contact e-mail: to be filled in by the owner before publication>`.
+- **Contact:** `dribrahimhk@gmail.com`.

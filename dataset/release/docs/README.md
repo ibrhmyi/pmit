@@ -10,7 +10,7 @@ PMITC is a source-traced register of **publicly documented, suspected** informed
 
 ```python
 import pandas as pd; positions = pd.read_parquet("data/positions.parquet", filters=[("t_news_version", "==", "precise"), ("t_news_reliable", "==", True)])  # A29 default
-from datasets import load_dataset; wallets = load_dataset("<hf-user>/pmitc", "wallets", split="train")   # Hugging Face
+from datasets import load_dataset; wallets = load_dataset("ibrhmyi/pmitc", "wallets", split="train")   # Hugging Face
 print(positions.groupby("market_set").label_strict.sum(), wallets.num_rows)
 ```
 
@@ -237,7 +237,7 @@ Wallet-level tables (fills, positions, episodes, controls, labels on addresses) 
 - 60 claims are pending (pages blocked or unread); the blind second-extractor check (A4) is pending.
 - Rule outputs (coordinated-buyer rule, Gate 1, ACDC, Inca) are screens with known false-positive rates, not labels.
 - In the strict Maduro fold (one positive), results rest on a single wallet; under A51 that fold is not evaluable (its value is still listed in `baselines.json`).
-- Under A51 (v1.4.0) a fold counted with at least 5 positives whatever its number of controls; in T2s_vs_same and T2w_vs_same the `israel-rising-lion-2025-06` and `maduro-2026-01` folds hold only 9, 1 same-side controls. A64 (v1.5.0) drops such folds from the ranges; their values are still listed (`below_threshold_folds_a64`).
+- Under A51 (v1.4.0) a fold counted with at least 5 positives whatever its number of controls; in T2s_vs_same and T2w_vs_same the `maduro-2026-01` fold holds only 1 same-side control. A64 (v1.5.0) drops folds with fewer than 5 controls from the ranges; their values are still listed (`below_threshold_folds_a64`).
 - Positions are economic and net of full sets (A34-A34.2): a SELL of a token the wallet did not hold is read as a BUY of the other token, and a held Yes + No pair counts as no direction. The raw fills are unchanged and the raw view stays comparable (`raw_view_prenews_buy`, `econ_inferred_buy_usdc_pre`). Merges cannot be inferred from fills, so some full sets come from buys of both tokens. In this view 124 of 125 `label_standard` wallets have a directional pre-news position in their case. The share of directional pre-news positions that exist only in the economic view is 35% in case markets, 39% in twins and 51% in placebos (precise cut; the same for non-market-makers): the re-reading is market mechanics, not a case-market signal.
 - `is_market_maker` is a reporting flag with a simple rule (both tokens traded in most active minutes); it also flags some large one-way buyers (see the run-11 report).
 
@@ -245,9 +245,9 @@ Wallet-level tables (fills, positions, episodes, controls, labels on addresses) 
 
 | Check | Items | Status | Extraction error rate | Wilson 95% CI |
 |---|---|---|---|---|
-| Blind second extraction, v1.5 sample (`logs/blind_check_sample.csv`) | 57 | pending (human reader) | _to be filled_ | _to be filled_ |
-| Blind second extraction, v2.0 kit (`blind_check_v2/`, Cohen's kappa + Wilson CI script) | 40 | pending (human reader) | _to be filled_ | _to be filled_ |
-| `money_graph.py` funding-link verification | - | not run (needs an archive Polygon RPC) | verified links: _to be filled_ | - |
+| Blind second extraction, v1.5 kit (`dataset/release_prep/blind_check_v15/form.csv`, 54 items; `logs/blind_check_sample.csv` 57) | 54 | pending (human reader) | _to be filled_ | _to be filled_ |
+| Blind second extraction, v2.0 kit (`dataset/v2/merged/blind_check_v2/`, Cohen's kappa + Wilson CI script) | 40 | pending (human reader) | _to be filled_ | _to be filled_ |
+| `dataset/tools/moneygraph/moneygraph.py` funding-link verification | - | not run (needs Etherscan V2 key or Polygon archive RPC) | verified links: _to be filled_ | - |
 
 Until these are filled, the extraction error rate of the claims is unknown.
 

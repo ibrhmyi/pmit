@@ -12,4 +12,4 @@ PMITC welcomes new cases, corrections and removal requests. Please use the issue
 - Every change is logged as a new run with its amendment (PROTOCOL.md) and noted in `docs/CHANGELOG.md`.
 - New cases are added under the protocol (graded, sourced, never guessed); a case is never added because a detector flagged it.
 
-Contact for private requests: `<owner contact e-mail: to be filled in by the owner before publication>`.
+Contact for private requests: `dribrahimhk@gmail.com`.
