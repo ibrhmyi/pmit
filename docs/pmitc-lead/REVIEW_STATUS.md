@@ -86,10 +86,24 @@ The owner moved project leadership to a new autonomous agent. Its prompt is save
   - Totals: `72` `actor_cases` (`56` positive: `32` new/split + `24` existing v1), `193` claims, `61` wallets (`54` full + `7` prefixes), `422` mapped Polymarket markets (`366` blind `claim_positions_v2`, `25` 2-source `event_times_v2`), `60` outside-list coverage items (`53/55` = `96.4%` in-scope), `40`-row zero-leak v2 blind-check kit, `44` Kalshi markets + `48,677` 1-min public bars (`0` trader IDs). Chapman new+split positive lower bound = **`31.45`** (Chao 95% CI `[27.57, 44.92]`; pre-Inca-PDF sensitivity `25.73`).
 - **Agent 2 v2 scaffold (`claude/pmitc-v2-build` @ `5b45486`): PASS — PHASE B LAUNCHED.** `A66`–`A70` pre-registered; dry runs pass against `f741311` (`23/23` SHA match, Kalshi clean, `20,750` Gamma profiles consolidated, P4 determinism smoke test `0` cells outside `1e-9`). Phase B now running on Claude Cloud (excluding `AGGREGATE_ONLY` `B-CL0111` from `claims.parquet`).
 
-## Next lead actions
-1. Monitor `origin/claude/pmitc-v2-build` automatically until Agent 2 finishes Phase B (B.2–B.5).
-2. Run independent Parquet/CSV audit of `v2.0.0` (every count, name scrub, A67 prefix resolution, Kalshi tables, P4 determinism, A63/A64 benchmarks, honest card), push `review_v20.md`, and prepare final owner upload commands.
-3. Once owner returns human blind-check scores and `moneygraph.py` outputs, patch Wilson 95% CI error rate + money-graph counts into the card before public upload.
+## Lead audit of PMITC v2.0.0 (2026-12-03 09:35 ART, `claude/pmitc-v2-build` @ `35ce3f5`, log: `dataset/logs/review_v20.md`)
+- **Verdict:** **PASS — CLEARED FOR TAGGING (`v2.0.0` @ `35ce3f5`) AND OWNER UPLOAD.**
+- **Gates & MANIFEST:** `release/` **148/148 passed**, `release_safe/` **146 passed + 2 skipped**, `upload/hf/` **148/148 passed**; `verify_upload.py` **78/78** release, **78/78** HF, **77/77** Kaggle, **78/78** Zenodo zip (`3.93 GB`, SHA-256 `d584828894987c6f...`); local audit **116/116** git-present tests pass (`0` non-missing-file failures), `0` MANIFEST SHA mismatches (`64/64` release, `65/65` release_safe).
+- **Verified scale & yield (`v1.5.1 -> v2.0.0`):** `111` cases, `280` claims, `308` wallets, `1,287` Polymarket markets, `42` Kalshi markets / `48,677` 1-min bars (`0` trader IDs), `37` aggregate disclosures, `72,728,608` fills, `16,994,666` positions, `64,963` episodes.
+  - `label_strict`: `19 -> 30` wallets (`+11`), `21 -> 48` alleged positions (`+27`), `6 -> 8` groups.
+  - `label_standard`: `112 -> 125` wallets (`+13`), `140 -> 166` alleged positions (`+26`), `9 -> 10` groups; A64 evaluable folds **`2 -> 3`** in `T2s_vs_same`/`T2w_vs_same` and **`4 -> 5`** in `T1s`/`T2open_vs_same`.
+  - `label_broad`: `119 -> 153` wallets (`+35 / -1`), `142 -> 182` alleged positions (`+40`), `16 -> 26` groups (`+11`).
+  - `A67` strict prefix resolution: `1/7` uniquely resolved (`0x88e6`).
+  - `A70 P4` deterministic double-run: **PASS** (`8/8` designs, `16,994,666` positions `0` differing cells, `weak_labels` byte-identical).
+  - Benchmarks verified exact against `baselines.json` (`T2s_vs_same` LR `0.702–0.917` [3/4], `T2w_vs_same` `0.645–0.918` [3/4], `T1s` `0.299–0.771` [5/5], `T2open_vs_same` `0.581–0.844` [5/5]; P3 `flag = False`).
+  - All 7 handoff checks + privacy/name scrub (`0` hits) + known answers exact (`436,759.61` / `$32,538.34`; `$10,650.04`).
+- **Minor `v2.0.1` polish (fold into DOI + blind-check docs patch):** fix line 291 of `release/README.md` (list only `maduro-2026-01` under `below_threshold_folds_a64`, drop `israel-rising-lion-2025-06` which has `9` controls) and lines 299/301 (`54` rows / `moneygraph.py`).
+
+## Next actions (Owner shipping -> v2.0.1 docs patch -> Section 7 detection)
+1. Owner replaces Kaggle/HF/contact placeholders & uploads `v2.0.0` (Kaggle private -> public, HF, Zenodo CC-BY-4.0 Concept DOI).
+2. Owner completes v1.5 (54-row) & v2.0 (40-row) human blind checks + runs `moneygraph.py` locally with `ETHERSCAN_API_KEY`.
+3. Lead applies `v2.0.1` docs patch (Zenodo DOI, Wilson 95% CI error rates, `moneygraph.py` counts, line 291/299/301 text fixes) and updates `iyildiz.me/research/insider/` stats.
+4. Only after `v2.0.0` is published & frozen: begin Section 7 live detection work.
 
 ## Before publishing (owner)
 - The human blind check (`logs/blind_check_sample.csv`: 18 claims + 36 claim_positions rows): the bottleneck.
