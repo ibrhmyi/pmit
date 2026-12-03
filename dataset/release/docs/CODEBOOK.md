@@ -576,7 +576,7 @@ A35: one row per (claim, market, side) a claim describes, mapped by hand from cl
 | `case_id` | string |  |  |  | meta | case |
 | `condition_id` | string (PK) |  |  |  | meta | market (FK markets) |
 | `side` | string (PK) |  |  |  | meta | outcome label the claim says was bought |
-| `mapping_basis` | string |  | named_market, event_ladder_rungs_after_event_date, only_case_market |  | meta | how the market was picked |
+| `mapping_basis` | string |  | named_market, event_ladder_rungs_after_event_date, only_case_market, v2_claim_positions |  | meta | how the market was picked |
 | `mapping_note` | string |  |  |  | meta | what in the claim text picks it |
 
 ## claim_wallet_links
@@ -628,7 +628,7 @@ A68: one row per (case, Kalshi market) with public market metadata (no authentic
 | `status` | string |  | finalized, closed, settled, active |  | meta | market status at pull |
 | `open_time_utc` | timestamp |  |  |  | meta | market open time |
 | `close_time_utc` | timestamp |  |  |  | post | market close time |
-| `volume_contracts` | float64 | contracts |  |  | post | lifetime volume |
+| `n_contracts` | float64 | contracts |  |  | post | lifetime volume |
 | `n_trades_pulled` | int64 |  |  |  | meta | public trades pulled for the minute bars |
 | `n_minute_bars` | int64 |  |  |  | meta | rows in kalshi_market_minutes |
 | `api_endpoint` | string |  |  |  | meta | public endpoint used |
@@ -645,12 +645,12 @@ A68: one row per (case, Kalshi market, UTC minute) with at least one public trad
 | `minute_utc` | timestamp (PK) |  |  |  | meta | UTC minute (start) |
 | `series_ticker` | string |  |  |  | meta | Kalshi series ticker |
 | `n_trades` | int64 |  |  |  | meta | public trades in the minute |
-| `volume_contracts` | float64 | contracts |  |  | meta | contracts traded |
+| `n_contracts_traded` | float64 | contracts |  |  | meta | contracts traded in the minute |
 | `notional_usd` | float64 | USD |  |  | meta | notional traded |
-| `open_yes` | float64 | USD per contract (0-1) |  |  | meta | first Yes price |
-| `high_yes` | float64 | USD per contract (0-1) |  |  | meta | highest Yes price |
-| `low_yes` | float64 | USD per contract (0-1) |  |  | meta | lowest Yes price |
-| `close_yes` | float64 | USD per contract (0-1) |  |  | meta | last Yes price |
-| `vwap_yes` | float64 | USD per contract (0-1) |  |  | meta | volume-weighted Yes price |
+| `open_yes_price_usd` | float64 | USD per contract (0-1) |  |  | meta | first Yes price |
+| `high_yes_price_usd` | float64 | USD per contract (0-1) |  |  | meta | highest Yes price |
+| `low_yes_price_usd` | float64 | USD per contract (0-1) |  |  | meta | lowest Yes price |
+| `close_yes_price_usd` | float64 | USD per contract (0-1) |  |  | meta | last Yes price |
+| `vwap_yes_price_usd` | float64 | USD per contract (0-1) |  |  | meta | volume-weighted Yes price |
 | `data_source` | string |  |  |  | meta | public endpoint the bars were built from |
 

@@ -1,13 +1,13 @@
 {
- "release": "9 failed, 139 passed in 43.88s",
- "release_safe": "9 failed, 137 passed, 2 skipped in 48.25s",
- "upload_hf": "9 failed, 139 passed in 42.78s",
+ "release": "148 passed in 52.31s",
+ "release_safe": "146 passed, 2 skipped in 53.75s",
+ "upload_hf": "148 passed in 50.48s",
  "verify_upload": {
   "matched_lines": [
    "  source release: 78/78 matched",
    "  hf: 78/78 matched",
    "  kaggle: 77/77 matched",
-   "  zenodo zip: 78/78 matched (zip sha256=8df74db61a856682...)"
+   "  zenodo zip: 78/78 matched (zip sha256=d584828894987c6f...)"
   ],
   "errors": [
    "  1. [kaggle] PLACEHOLDER ID NOT REPLACED in dataset-metadata.json: id='<kaggle-username>/pmitc-prediction-market-informed-trading'"

@@ -86,7 +86,7 @@ A67 prefixes (`logs/v2_prefix_resolution.csv`): {len(pr)} rows; {', '.join(f'{k}
 |---|---|---|
 {p4d}
 
-positions: {P4.get('positions', {}).get('pass')} (rows {P4.get('positions', {}).get('rows_run1')}; differing columns {P4.get('positions', {}).get('column_diffs')}); weak_labels: {P4.get('weak_labels', {}).get('pass')} (bytes identical {P4.get('weak_labels', {}).get('bytes_identical')}). Earlier failed runs are kept (`logs/p4_determinism_v2_failed_run1.json`, `_failed_run2.json`) with the two dated notes that fixed them.
+positions: {P4.get('positions', {}).get('pass')} (rows {P4.get('positions', {}).get('rows_run1')}; differing columns {P4.get('positions', {}).get('column_diffs')}); weak_labels: {P4.get('weak_labels', {}).get('pass')} (bytes identical {P4.get('weak_labels', {}).get('bytes_identical')}). Earlier failed runs are kept (`logs/p4_determinism_v2_failed_run1.json`, `_failed_run2.json`, `_failed_run3.json`) with the three dated notes to A70 P4 that fixed them (exact sums in weak_labels and the weighted median, exact f5, exact sums throughout positions; precision 1e-12 by the note after the first gate run).
 
 ## Benchmarks (A64 headline, A51 alongside; precise; logistic regression)
 | task | label_standard A64 | label_standard A51 | label_strict | label_broad |

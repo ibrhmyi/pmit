@@ -18,7 +18,7 @@ Date: 2026-12-02. Branch `claude/pmitc-v2-build`. Rules: A66-A70 (pre-registered
 | edges | 416 | 416 |
 | placebo_markets | 4440 | 5174 |
 | twin_markets | 3333 | 4120 |
-| hard_negatives | 11675 | 12668 |
+| hard_negatives | 11675 | 12667 |
 | episodes | 60115 | 64963 |
 | controls | 56355 | 60847 |
 | positions | 15323538 | 16994666 |
@@ -75,7 +75,7 @@ A67 prefixes (`logs/v2_prefix_resolution.csv`): 7 rows; not_attempted 3, unresol
 | day/winrate_matched | True | True |
 | day/open | True | True |
 
-positions: True (rows 16994666; differing columns {}); weak_labels: True (bytes identical True). Earlier failed runs are kept (`logs/p4_determinism_v2_failed_run1.json`, `_failed_run2.json`) with the two dated notes that fixed them.
+positions: True (rows 16994666; differing columns {}); weak_labels: True (bytes identical True). Earlier failed runs are kept (`logs/p4_determinism_v2_failed_run1.json`, `_failed_run2.json`, `_failed_run3.json`) with the three dated notes to A70 P4 that fixed them (exact sums in weak_labels and the weighted median, exact f5, exact sums throughout positions; precision 1e-12 by the note after the first gate run).
 
 ## Benchmarks (A64 headline, A51 alongside; precise; logistic regression)
 | task | label_standard A64 | label_standard A51 | label_strict | label_broad |
@@ -97,15 +97,15 @@ P3 market-type check: {'rule': 'A70 P3(b): twin-vs-placebo AUC within 0.05 of ca
 
 ## Gates
 {
- "release": "9 failed, 139 passed in 43.88s",
- "release_safe": "9 failed, 137 passed, 2 skipped in 48.25s",
- "upload_hf": "9 failed, 139 passed in 42.78s",
+ "release": "148 passed in 52.31s",
+ "release_safe": "146 passed, 2 skipped in 53.75s",
+ "upload_hf": "148 passed in 50.48s",
  "verify_upload": {
   "matched_lines": [
    "  source release: 78/78 matched",
    "  hf: 78/78 matched",
    "  kaggle: 77/77 matched",
-   "  zenodo zip: 78/78 matched (zip sha256=8df74db61a856682...)"
+   "  zenodo zip: 78/78 matched (zip sha256=d584828894987c6f...)"
   ],
   "errors": [
    "  1. [kaggle] PLACEHOLDER ID NOT REPLACED in dataset-metadata.json: id='<kaggle-username>/pmitc-prediction-market-informed-trading'"
@@ -113,4 +113,4 @@ P3 market-type check: {'rule': 'A70 P3(b): twin-vs-placebo AUC within 0.05 of ca
  }
 }
 
-Upload copies: {'hf_files': 78, 'kaggle_files': 79, 'zip_bytes': 3930528797, 'mismatches': [], 'kaggle_data_files_without_resource': []}
+Upload copies: {'hf_files': 78, 'kaggle_files': 79, 'zip_bytes': 3932372405, 'mismatches': [], 'kaggle_data_files_without_resource': []}
