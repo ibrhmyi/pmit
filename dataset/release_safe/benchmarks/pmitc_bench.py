@@ -467,10 +467,17 @@ if __name__ == "__main__":
                leakage=LEAKAGE, known_shortcuts=SHORTCUTS, features=dict(T1=T1_FEATURES, T2=T2_FEATURES, T3=T3_FEATURES), gb_grid=GRID, min_folds_for_summary=MIN_FOLDS,
                excluded_unreliable=excluded_unreliable(a.data))
     cache = {}
+    # v2.0.0: checkpoint after each (version, label set) block so that a restarted build resumes (the blocks are independent; the
+    # checkpoint is serialised exactly as the final file, so a resumed run writes the same baselines.json)
+    _ser = lambda x: None if (isinstance(x, float) and np.isnan(x)) else (bool(x) if isinstance(x, np.bool_) else float(x))
+    CKPT = a.out + ".partial.json"
+    done = json.load(open(CKPT)) if os.path.exists(CKPT) else {}
     for v in ["precise", "day"]:
         tune = (v == "precise") and not a.quick
         out[v] = {}
         for s_ in SETS:
+            if s_ in done.get(v, {}):
+                out[v][s_] = done[v][s_]; print(v, s_, "resumed from checkpoint", flush=True); continue
             r = {}
             r["T1s"] = t1(a.data, splits, v, s_, tune, a.quick, size_band=True)
             for t, d in HEAD_T2.items():  # A55 headline, gradient boosting tuned
@@ -497,8 +504,11 @@ if __name__ == "__main__":
             r["wallet_level"] = dict(T1s=t1(a.data, splits, v, s_, False, a.quick, size_band=True), T2s=t2(a.data, splits, v, s_, False, a.quick, "age_matched"),
                                      **{t: t2(a.data, splits, v, s_, False, a.quick, d, vs_same=True) for t, d in HEAD_T2.items()})  # A70 P3(a): A35 mapping effect
             ALLEGED = True
-            out[v][s_] = r
+            out[v][s_] = json.loads(json.dumps(r, default=_ser))
+            done.setdefault(v, {})[s_] = out[v][s_]; json.dump(done, open(CKPT, "w"), default=_ser)
             print(v, s_, "done", flush=True)
+        if "all_case_markets" in done.get(v, {}):
+            out[v]["all_case_markets"] = done[v]["all_case_markets"]; print(v, "all_case_markets resumed from checkpoint", flush=True); continue
         ALLEGED = False  # A54/A59: every matched case market is a positive here, so the time split is kept
         out[v]["all_case_markets"] = dict(T3=t3(a.data, splits, v, "twin", "all", tune, cache),
                                           T3_case_vs_placebo_P3=t3(a.data, splits, v, "placebo", "all", False, cache),  # A70 P3(b)
@@ -507,8 +517,12 @@ if __name__ == "__main__":
         out[v]["all_case_markets"]["P3_market_type_flag"] = dict(rule="A70 P3(b): twin-vs-placebo AUC within 0.05 of case-vs-twin -> T3 measures market type",
                                                                   case_vs_twin_lr_loco_max=_a, twin_vs_placebo_lr_loco_max=_b,
                                                                   flag=(None if _a is None or _b is None else bool(_b >= _a - 0.05)))
+        out[v]["all_case_markets"] = json.loads(json.dumps(out[v]["all_case_markets"], default=_ser))
+        done.setdefault(v, {})["all_case_markets"] = out[v]["all_case_markets"]; json.dump(done, open(CKPT, "w"), default=_ser)
         ALLEGED = True
     json.dump(out, open(a.out, "w"), indent=1, default=lambda x: None if (isinstance(x, float) and np.isnan(x)) else (bool(x) if isinstance(x, np.bool_) else float(x)))
+    if os.path.exists(CKPT):
+        os.remove(CKPT)
     for s_ in SETS:
         for t in out["headline_tasks"]:
             print("precise", s_, t, {m: (r.get("loco_min"), r.get("loco_max"), r["n_loco_folds"]) for m, r in out["precise"][s_][t]["summary"].items()})
