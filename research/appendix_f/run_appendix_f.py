@@ -51,7 +51,13 @@ def main() -> None:
         km_contracts = float(sub_km["n_contracts"].fillna(0).sum()) if len(sub_km) else 0.0
         km_bars = int(sub_km["n_minute_bars"].fillna(0).sum()) if len(sub_km) else 0
         pm_mm_rows = int(
-            len(mm[(mm["case_id"].isin(all_cids)) & (mm["t_news_version"] == "precise")])
+            len(
+                mm[
+                    (mm["case_id"].isin(all_cids))
+                    & (mm["market_set"] == "case")
+                    & (mm["t_news_version"] == "precise")
+                ]
+            )
         )
 
         rows.append(
@@ -96,7 +102,6 @@ def main() -> None:
         "volume_gamma_usdc", ascending=False
     )
     top_pm_cid = nvda_mkts.iloc[0]["condition_id"]
-    top_pm_q = nvda_mkts.iloc[0]["question"]
     pm_top = pm_nvda[pm_nvda["condition_id"] == top_pm_cid].sort_values("minute_utc").copy()
 
     km_top = kmm[
@@ -203,10 +208,12 @@ def main() -> None:
         "nvidia_synchronized_comparison": {
             "t_cut_utc": str(t_cut),
             "polymarket_condition_id": top_pm_cid,
-            "polymarket_question": top_pm_q,
+            "polymarket_horizon": "Nov 30 contract",
             "kalshi_ticker": "KXNVDACEO-29JAN-JENS",
             "pm_bars_in_window": int(len(pm_win)),
             "km_bars_in_window": int(len(km_win)),
+            "pm_active_hours": int(len(pm_hr)),
+            "km_active_hours": int(len(km_hr)),
             "overlapping_hours": int(len(both_hr)),
             "hourly_price_pearson_r": price_corr,
             "pm_pre_window_usdc": float(pm_win[pm_win["minutes_from_cut"] < 0]["usdc"].sum()),

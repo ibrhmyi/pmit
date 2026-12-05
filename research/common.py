@@ -59,7 +59,7 @@ def ensure_hf_table(filename: str, cache_dir: Path | None = None) -> Path:
     if repo_copy.exists() and repo_copy.stat().st_size > 0:
         return repo_copy
     url = f"{HF_BASE_URL}/{filename}"
-    tmp_path = target_dir / f".{filename}.part"
+    tmp_path = target_dir / f".{filename}.{os.getpid()}.part"
     req = urllib.request.Request(url, headers={"User-Agent": "pmit-research/1.0"})
     with urllib.request.urlopen(req, timeout=300) as resp, open(tmp_path, "wb") as out:
         while True:
