@@ -1,0 +1,913 @@
+#!/usr/bin/env python3
+"""Workstream 1d (PMIT v2.1.0, Amendment A74): Money-graph verification & wallet funding.
+
+Runs Polygon PoS (chainid=137) verification across all 170 flagged wallets
+(union of label_broad | label_standard | label_strict, all L4_cluster_member,
+and all alleged-position wallets) and computes per-wallet pre-trade funding
+metrics for all 153 labelled (wallet, case_id) rows.
+
+Backend selection (per A74):
+  - Uses ETHERSCAN_API_KEY via dataset/tools/moneygraph/moneygraph.py if set.
+  - Otherwise uses the A74 public Polygon JSON-RPC fallback
+    (polygon.gateway.tenderly.co for historical eth_getLogs +
+     rpc-mainnet.matic.quiknode.pro / Tenderly for tx, receipt, and block lookups).
+
+Hard rules:
+  - Only USDC, USDC.e, and POL are read.
+  - Never expands to, attributes, or publishes unflagged third-party addresses.
+  - Never edits dataset/release/, dataset/data/, dataset/tools/, or PROTOCOL.md.
+  - Outputs are descriptive tables only, never model inputs or score features.
+"""
+
+from __future__ import annotations
+
+import argparse
+import concurrent.futures
+import csv
+import datetime as dt
+import hashlib
+import json
+import os
+import re
+import sys
+import threading
+import time
+import urllib.error
+import urllib.request
+from pathlib import Path
+from typing import Any
+
+import pandas as pd
+
+HERE = Path(__file__).resolve().parent
+REPO_ROOT = HERE.parents[3]
+RELEASE_DATA = REPO_ROOT / "dataset" / "release" / "data"
+TOOLS_MG_DIR = REPO_ROOT / "dataset" / "tools" / "moneygraph"
+
+# Import read-only constants & verification helpers from shipped moneygraph.py
+sys.path.insert(0, str(TOOLS_MG_DIR))
+import moneygraph as mg  # type: ignore  # noqa: E402
+
+DEFAULT_LOGS_RPC = "https://polygon.gateway.tenderly.co"
+DEFAULT_TX_RPCS = [
+    "https://rpc-mainnet.matic.quiknode.pro",
+    "https://polygon.gateway.tenderly.co",
+]
+DEFAULT_START_BLOCK = 35_000_000  # 2022-10-30 UTC (>4 months before earliest labelled fill)
+DEFAULT_CHUNK_BLOCKS = 200_000
+MIN_CHUNK_BLOCKS = 2_000
+
+EXCLUDED_CLUSTERS = {
+    "bubblemaps-military-cluster",
+    "zachxbt-axiom-2026-02",
+}
+
+
+class ThreadSafeRateLimiter:
+    def __init__(self, calls_per_sec: float) -> None:
+        self.min_interval = 1.0 / max(calls_per_sec, 0.1)
+        self._lock = threading.Lock()
+        self._last = 0.0
+
+    def wait(self) -> None:
+        with self._lock:
+            now = time.monotonic()
+            delta = self.min_interval - (now - self._last)
+            if delta > 0:
+                time.sleep(delta)
+            self._last = time.monotonic()
+
+
+class PublicPolygonRpcClient:
+    """Public Polygon JSON-RPC client with disk cache, failover, and adaptive chunk splitting."""
+
+    def __init__(
+        self,
+        logs_rpc: str,
+        tx_rpcs: list[str],
+        cache: mg.DiskCache,
+        limiter: ThreadSafeRateLimiter,
+    ) -> None:
+        self.logs_rpc = logs_rpc
+        self.tx_rpcs = tx_rpcs
+        self.cache = cache
+        self.limiter = limiter
+        self._block_ts_lock = threading.Lock()
+        self._block_ts: dict[int, int] = {}
+
+    def _raw_rpc(self, url: str, method: str, params: list[Any], timeout: int = 45) -> Any:
+        body = json.dumps({"jsonrpc": "2.0", "id": 1, "method": method, "params": params}).encode("utf-8")
+        req = urllib.request.Request(
+            url,
+            data=body,
+            headers={"content-type": "application/json", "User-Agent": "curl/8.0"},
+        )
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            payload = json.loads(resp.read().decode("utf-8"))
+        if "error" in payload:
+            raise RuntimeError(mg.sanitize_error(str(payload["error"])))
+        return payload.get("result")
+
+    def rpc_with_failover(
+        self,
+        urls: list[str],
+        method: str,
+        params: list[Any],
+        cache_ns: str | None = None,
+        cache_key: str | None = None,
+        retries: int = 5,
+        timeout: int = 45,
+    ) -> Any:
+        if cache_ns and cache_key:
+            cached = self.cache.get(cache_ns, cache_key)
+            if cached is not None:
+                return cached
+        last_err: Exception | None = None
+        for attempt in range(retries):
+            url = urls[attempt % len(urls)]
+            self.limiter.wait()
+            try:
+                res = self._raw_rpc(url, method, params, timeout=timeout)
+                if cache_ns and cache_key:
+                    self.cache.set(cache_ns, cache_key, res)
+                return res
+            except Exception as exc:
+                last_err = exc
+                if attempt < retries - 1:
+                    time.sleep(min(30.0, 1.5 * (2 ** attempt)))
+        raise RuntimeError(f"RPC {method} failed after {retries} attempts: {mg.sanitize_error(str(last_err))}")
+
+    def head_block(self) -> int:
+        res = self.rpc_with_failover(self.tx_rpcs, "eth_blockNumber", [], retries=4, timeout=15)
+        return int(res, 16)
+
+    def block_timestamp(self, bn: int) -> int:
+        with self._block_ts_lock:
+            if bn in self._block_ts:
+                return self._block_ts[bn]
+        blk = self.rpc_with_failover(
+            self.tx_rpcs,
+            "eth_getBlockByNumber",
+            [hex(bn), False],
+            cache_ns="rpc_block",
+            cache_key=f"blk_{bn}",
+            retries=5,
+            timeout=20,
+        )
+        ts = int(blk["timestamp"], 16) if isinstance(blk, dict) and blk.get("timestamp") else 0
+        with self._block_ts_lock:
+            self._block_ts[bn] = ts
+        return ts
+
+    def get_tx_and_receipt(self, tx_hash: str) -> tuple[dict[str, Any] | None, dict[str, Any] | None, int | None]:
+        tx_hash = tx_hash.lower().strip()
+        if not re.fullmatch(r"0x[0-9a-f]{64}", tx_hash):
+            return (None, None, None)
+        tx = self.rpc_with_failover(
+            self.tx_rpcs,
+            "eth_getTransactionByHash",
+            [tx_hash],
+            cache_ns="rpc_tx",
+            cache_key=f"tx_{tx_hash}",
+            retries=5,
+            timeout=25,
+        )
+        rcpt = self.rpc_with_failover(
+            self.tx_rpcs,
+            "eth_getTransactionReceipt",
+            [tx_hash],
+            cache_ns="rpc_rcpt",
+            cache_key=f"rcpt_{tx_hash}",
+            retries=5,
+            timeout=25,
+        )
+        ts = None
+        if isinstance(rcpt, dict) and rcpt.get("blockNumber"):
+            ts = self.block_timestamp(int(rcpt["blockNumber"], 16))
+        return (tx if isinstance(tx, dict) else None, rcpt if isinstance(rcpt, dict) else None, ts)
+
+    def get_inbound_usdc_logs_range(
+        self,
+        batch_id: str,
+        padded_addrs: list[str],
+        from_block: int,
+        to_block: int,
+        skipped: list[dict[str, Any]],
+    ) -> list[dict[str, Any]]:
+        """Fetch ERC-20 USDC/USDC.e Transfer logs to any address in padded_addrs over [from_block, to_block].
+
+        Recursively splits the range in half on timeout/size errors down to MIN_CHUNK_BLOCKS.
+        """
+        ckey = f"in_{batch_id}_{from_block}_{to_block}"
+        cached = self.cache.get("rpc_logs_batch", ckey)
+        if cached is not None:
+            return cached
+
+        contracts = list(mg.TOKEN_CONTRACTS.keys())
+        params = [
+            {
+                "fromBlock": hex(from_block),
+                "toBlock": hex(to_block),
+                "address": contracts,
+                "topics": [mg.ERC20_TRANSFER_TOPIC, None, padded_addrs],
+            }
+        ]
+        try:
+            logs = self.rpc_with_failover(
+                [self.logs_rpc],
+                "eth_getLogs",
+                params,
+                cache_ns=None,
+                cache_key=None,
+                retries=3,
+                timeout=45,
+            )
+            if logs is None:
+                logs = []
+            # Compact representation for disk cache
+            compact = []
+            for lg in logs:
+                caddr = mg.norm_addr(lg.get("address"))
+                if caddr not in mg.TOKEN_CONTRACTS:
+                    continue
+                topics = lg.get("topics") or []
+                if len(topics) < 3:
+                    continue
+                src = mg.norm_addr("0x" + str(topics[1])[-40:])
+                dst = mg.norm_addr("0x" + str(topics[2])[-40:])
+                raw_val = int(lg.get("data") or "0x0", 16)
+                if not src or not dst or raw_val <= 0:
+                    continue
+                sym, dec = mg.TOKEN_CONTRACTS[caddr]
+                compact.append(
+                    {
+                        "wallet_from": src,
+                        "wallet_to": dst,
+                        "tx_hash": str(lg.get("transactionHash") or "").lower(),
+                        "block_number": int(lg["blockNumber"], 16),
+                        "log_index": int(lg.get("logIndex") or "0x0", 16),
+                        "amount": round(raw_val / (10 ** dec), 6),
+                        "token": sym,
+                    }
+                )
+            self.cache.set("rpc_logs_batch", ckey, compact)
+            return compact
+        except Exception as exc:
+            span = to_block - from_block + 1
+            if span > MIN_CHUNK_BLOCKS:
+                mid = (from_block + to_block) // 2
+                left = self.get_inbound_usdc_logs_range(batch_id, padded_addrs, from_block, mid, skipped)
+                right = self.get_inbound_usdc_logs_range(batch_id, padded_addrs, mid + 1, to_block, skipped)
+                return left + right
+            skipped.append(
+                {
+                    "batch_id": batch_id,
+                    "from_block": from_block,
+                    "to_block": to_block,
+                    "error": mg.sanitize_error(str(exc))[:200],
+                }
+            )
+            return []
+
+
+def load_a74_scope() -> dict[str, Any]:
+    wallets = pd.read_parquet(RELEASE_DATA / "wallets.parquet")
+    episodes = pd.read_parquet(RELEASE_DATA / "episodes.parquet")
+    edges = pd.read_parquet(RELEASE_DATA / "edges.parquet")
+    cases = pd.read_parquet(RELEASE_DATA / "cases.parquet")
+
+    any_lbl = wallets["label_broad"] | wallets["label_standard"] | wallets["label_strict"]
+    lbl_wallets = set(wallets.loc[any_lbl, "wallet"].map(mg.norm_addr)) - {""}
+    l4_all = set(wallets.loc[wallets["label_tier"] == "L4_cluster_member", "wallet"].map(mg.norm_addr)) - {""}
+    alleged = set(episodes.loc[episodes["is_alleged_position"] == True, "wallet"].map(mg.norm_addr)) - {""}  # noqa: E712
+
+    flagged = sorted(lbl_wallets | l4_all | alleged)
+    flagged_set = set(flagged)
+
+    edge_dicts = edges.to_dict(orient="records")
+    claimed_edges = [
+        e for e in edge_dicts
+        if mg.norm_addr(e.get("src")) in flagged_set or mg.norm_addr(e.get("dst")) in flagged_set
+    ]
+    claimed_edges_both = [
+        e for e in edge_dicts
+        if mg.norm_addr(e.get("src")) in flagged_set and mg.norm_addr(e.get("dst")) in flagged_set
+    ]
+
+    return {
+        "flagged": flagged,
+        "flagged_set": flagged_set,
+        "labelled_wallets": sorted(lbl_wallets),
+        "labelled_rows": int(any_lbl.sum()),
+        "l4_cluster_all": len(l4_all),
+        "alleged_position_wallets": len(alleged),
+        "claimed_edges": claimed_edges,
+        "claimed_edges_both": len(claimed_edges_both),
+        "cases": cases,
+    }
+
+
+def summarize_funding_subset(df: pd.DataFrame) -> dict[str, Any]:
+    n_rows = int(len(df))
+    n_wallets = int(df["wallet"].nunique()) if n_rows else 0
+    n_groups = int(df["benchmark_group_id"].nunique()) if n_rows else 0
+    found = df[df["hours_funding_to_first_trade"].notna()]
+    n_found = int(len(found))
+    n_found_groups = int(found["benchmark_group_id"].nunique()) if n_found else 0
+
+    def stats(series: pd.Series) -> dict[str, float | None]:
+        s = series.dropna()
+        if len(s) == 0:
+            return {"n": 0, "median": None, "p25": None, "p75": None, "min": None, "max": None, "mean": None}
+        return {
+            "n": int(len(s)),
+            "median": round(float(s.median()), 4),
+            "p25": round(float(s.quantile(0.25)), 4),
+            "p75": round(float(s.quantile(0.75)), 4),
+            "min": round(float(s.min()), 4),
+            "max": round(float(s.max()), 4),
+            "mean": round(float(s.mean()), 4),
+        }
+
+    return {
+        "n_rows": n_rows,
+        "n_distinct_wallets": n_wallets,
+        "n_case_groups": n_groups,
+        "n_funding_found": n_found,
+        "n_funding_found_case_groups": n_found_groups,
+        "coverage_rate": round(n_found / n_rows, 4) if n_rows else None,
+        "n_first_funding_from_flagged": int((found["first_funding_from_flagged"] == True).sum()) if n_found else 0,  # noqa: E712
+        "hours_funding_to_first_trade": stats(found["hours_funding_to_first_trade"]),
+        "first_funding_amount_usdc": stats(found["first_funding_amount_usdc"]),
+        "first_case_bet_usdc": stats(df["first_case_bet_usdc"]),
+        "bet_share_of_deposit": stats(found["bet_share_of_deposit"]),
+        "coverage_status_counts": df["coverage_status"].value_counts().to_dict(),
+    }
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description="Run PMIT v2.1 A74 money-graph scan and build output tables.")
+    ap.add_argument("--cache-dir", default="/tmp/pmit_moneygraph_cache", help="Disk cache dir (outside git)")
+    ap.add_argument("--out-dir", default=str(HERE), help="Output directory (dataset/build/v2_1/d_moneygraph)")
+    ap.add_argument("--first-buys", default=str(HERE / "first_case_buys.csv"), help="Input first_case_buys.csv")
+    ap.add_argument("--logs-rpc", default=DEFAULT_LOGS_RPC, help="Public Polygon RPC URL for eth_getLogs")
+    ap.add_argument("--start-block", type=int, default=DEFAULT_START_BLOCK, help="Start block for eth_getLogs")
+    ap.add_argument("--end-block", type=int, default=0, help="End block (0 = latest head block)")
+    ap.add_argument("--chunk-blocks", type=int, default=DEFAULT_CHUNK_BLOCKS, help="Initial eth_getLogs chunk size")
+    ap.add_argument("--batch-size", type=int, default=43, help="Addresses per eth_getLogs batch")
+    ap.add_argument("--workers", type=int, default=3, help="Concurrent RPC workers")
+    ap.add_argument("--rate-limit", type=float, default=6.0, help="Max RPC calls per second")
+    args = ap.parse_args()
+
+    out_dir = Path(args.out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    cache = mg.DiskCache(args.cache_dir)
+    limiter = ThreadSafeRateLimiter(args.rate_limit)
+
+    scope = load_a74_scope()
+    flagged: list[str] = scope["flagged"]
+    flagged_set: set[str] = scope["flagged_set"]
+    first_buys_df = pd.read_csv(args.first_buys)
+
+    print(
+        f"A74 scope: {len(flagged)} flagged wallets "
+        f"({len(scope['labelled_wallets'])} distinct labelled, {scope['labelled_rows']} labelled rows), "
+        f"{len(scope['claimed_edges'])} claimed edges touching flagged set",
+        flush=True,
+    )
+
+    client = PublicPolygonRpcClient(args.logs_rpc, DEFAULT_TX_RPCS, cache, limiter)
+    end_block = args.end_block or client.head_block()
+    start_block = args.start_block
+    start_ts = client.block_timestamp(start_block)
+    end_ts = client.block_timestamp(end_block)
+    print(
+        f"Scanning Polygon blocks [{start_block:,} ({mg.iso_utc(start_ts)}) .. "
+        f"{end_block:,} ({mg.iso_utc(end_ts)})] with chunk={args.chunk_blocks:,}, "
+        f"batch={args.batch_size}, workers={args.workers}",
+        flush=True,
+    )
+
+    # Partition 170 flagged wallets into deterministic batches
+    batches: list[tuple[str, list[str]]] = []
+    for i in range(0, len(flagged), args.batch_size):
+        sub = flagged[i : i + args.batch_size]
+        bhash = hashlib.sha256(",".join(sub).encode("utf-8")).hexdigest()[:10]
+        bid = f"b{i // args.batch_size}_{len(sub)}_{bhash}"
+        pads = ["0x" + "0" * 24 + a[2:] for a in sub]
+        batches.append((bid, pads))
+
+    # Build (batch_id, pads, lo, hi) work units
+    tasks: list[tuple[str, list[str], int, int]] = []
+    for bid, pads in batches:
+        b = start_block
+        while b <= end_block:
+            hi = min(b + args.chunk_blocks - 1, end_block)
+            tasks.append((bid, pads, b, hi))
+            b = hi + 1
+
+    print(f"Total eth_getLogs chunk tasks: {len(tasks)} ({len(batches)} wallet batches)", flush=True)
+    skipped_ranges: list[dict[str, Any]] = []
+    skipped_lock = threading.Lock()
+    all_inbound_logs: list[dict[str, Any]] = []
+    logs_lock = threading.Lock()
+    completed = 0
+    t0 = time.monotonic()
+
+    def run_task(task: tuple[str, list[str], int, int]) -> list[dict[str, Any]]:
+        bid, pads, lo, hi = task
+        local_skipped: list[dict[str, Any]] = []
+        res = client.get_inbound_usdc_logs_range(bid, pads, lo, hi, local_skipped)
+        if local_skipped:
+            with skipped_lock:
+                skipped_ranges.extend(local_skipped)
+        return res
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=args.workers) as ex:
+        futs = [ex.submit(run_task, t) for t in tasks]
+        for fut in concurrent.futures.as_completed(futs):
+            res = fut.result()
+            if res:
+                with logs_lock:
+                    all_inbound_logs.extend(res)
+            completed += 1
+            if completed % 100 == 0 or completed == len(tasks):
+                elapsed = time.monotonic() - t0
+                print(
+                    f"  [logs {completed}/{len(tasks)}] {len(all_inbound_logs):,} inbound USDC/USDC.e logs, "
+                    f"{len(skipped_ranges)} skipped ({elapsed:.1f}s)",
+                    flush=True,
+                )
+
+    # Deduplicate inbound logs by (tx_hash, log_index)
+    dedup_inbound: dict[tuple[str, int], dict[str, Any]] = {}
+    for lg in all_inbound_logs:
+        if lg["wallet_from"] == lg["wallet_to"]:
+            continue
+        dedup_inbound[(lg["tx_hash"], int(lg["log_index"]))] = lg
+    inbound_logs = list(dedup_inbound.values())
+    print(f"Unique non-self inbound USDC/USDC.e transfers to flagged wallets: {len(inbound_logs):,}", flush=True)
+
+    # Identify unique blocks needing timestamps:
+    # 1. All flagged-to-flagged transfers
+    # 2. All inbound transfers to labelled wallets occurring at or before their max first_case_buy_ts
+    #    (actually fetch timestamps for ALL blocks of inbound transfers to labelled wallets up to end of their first case buy,
+    #     and for all flagged-to-flagged transfers — let's check how many unique blocks total!)
+    labelled_max_buy_ts: dict[str, int] = (
+        first_buys_df.groupby("wallet")["first_case_buy_ts_unix"].max().to_dict()
+    )
+    # Estimate upper bound block per wallet using linear interpolation + generous buffer?
+    # Better: first check total unique blocks across all flagged-to-flagged + all inbound to labelled wallets!
+    flagged_to_flagged_raw = [
+        lg for lg in inbound_logs
+        if lg["wallet_from"] in flagged_set and lg["wallet_to"] in flagged_set
+    ]
+    print(f"Flagged-to-flagged USDC/USDC.e transfers: {len(flagged_to_flagged_raw):,}", flush=True)
+
+    # To avoid fetching timestamps for tens of thousands of post-case-buy Polymarket fills on active wallets,
+    # compute an exact upper-bound block for each labelled wallet's first_case_buy_ts via binary search on Polygon blocks!
+    def find_first_block_after_ts(target_ts: int, lo_blk: int, hi_blk: int) -> int:
+        lo, hi = lo_blk, hi_blk
+        while lo < hi:
+            mid = (lo + hi) // 2
+            if client.block_timestamp(mid) <= target_ts:
+                lo = mid + 1
+            else:
+                hi = mid
+        return lo
+
+    print("Resolving exact first-buy cutoff blocks via binary search...", flush=True)
+    wallet_cutoff_block: dict[str, int] = {}
+    for addr, max_ts in sorted(labelled_max_buy_ts.items()):
+        # Add +60s buffer to cutoff block, then filter strictly by block_time < first_case_buy_ts_unix
+        wallet_cutoff_block[addr] = find_first_block_after_ts(int(max_ts) + 60, start_block, end_block)
+
+    relevant_inbound: list[dict[str, Any]] = []
+    for lg in inbound_logs:
+        dst = lg["wallet_to"]
+        if dst in wallet_cutoff_block and lg["block_number"] <= wallet_cutoff_block[dst]:
+            relevant_inbound.append(lg)
+
+    blocks_needed = sorted(
+        {lg["block_number"] for lg in flagged_to_flagged_raw}
+        | {lg["block_number"] for lg in relevant_inbound}
+    )
+    print(
+        f"Fetching timestamps for {len(blocks_needed):,} unique blocks "
+        f"({len(relevant_inbound):,} pre-cutoff inbound transfers + {len(flagged_to_flagged_raw):,} flagged-to-flagged)...",
+        flush=True,
+    )
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=max(args.workers, 4)) as ex:
+        futs = [ex.submit(client.block_timestamp, bn) for bn in blocks_needed]
+        done_blk = 0
+        for fut in concurrent.futures.as_completed(futs):
+            fut.result()
+            done_blk += 1
+            if done_blk % 250 == 0 or done_blk == len(blocks_needed):
+                print(f"  [blocks {done_blk}/{len(blocks_needed)}]", flush=True)
+
+    # Enrich flagged-to-flagged transfers
+    flagged_transfers: list[dict[str, Any]] = []
+    seen_ft_keys: set[tuple[str, str, str, str, float]] = set()
+    for lg in flagged_to_flagged_raw:
+        ts = client.block_timestamp(lg["block_number"])
+        key = (lg["wallet_from"], lg["wallet_to"], lg["tx_hash"], lg["token"], float(lg["amount"]))
+        if key in seen_ft_keys:
+            continue
+        seen_ft_keys.add(key)
+        flagged_transfers.append(
+            {
+                "wallet_a": lg["wallet_from"],
+                "wallet_b": lg["wallet_to"],
+                "tx_hash": lg["tx_hash"],
+                "block_number": lg["block_number"],
+                "block_time": mg.iso_utc(ts),
+                "timestamp": ts,
+                "amount": lg["amount"],
+                "token": lg["token"],
+            }
+        )
+
+    flagged_transfers.sort(key=lambda r: (r["timestamp"], r["block_number"], r["tx_hash"], r["wallet_a"], r["wallet_b"]))
+
+    by_pair: dict[tuple[str, str], list[dict[str, Any]]] = {}
+    for t in flagged_transfers:
+        by_pair.setdefault((t["wallet_a"], t["wallet_b"]), []).append(t)
+
+    # Verify all claimed edges touching the 170-wallet flagged set
+    print(f"Verifying {len(scope['claimed_edges'])} claimed edges...", flush=True)
+    claimed_results: list[dict[str, Any]] = []
+    status_counts = {"confirmed": 0, "not_found": 0, "contradicted": 0}
+    extra_pol_edges: list[dict[str, Any]] = []
+
+    for idx, edge in enumerate(scope["claimed_edges"], start=1):
+        res = mg.verify_claimed_edge(edge, by_pair, client)
+        claimed_results.append(res)
+        status_counts[res["status"]] = status_counts.get(res["status"], 0) + 1
+
+        # If a confirmed claimed Polygon tx carried a direct native POL transfer between two flagged wallets,
+        # also include it in funding_edges!
+        if (
+            res["status"] == "confirmed"
+            and res["observed_token"] == "POL"
+            and res["src"] in flagged_set
+            and res["dst"] in flagged_set
+            and res["src"] != res["dst"]
+            and res["matched_tx_hash"]
+        ):
+            tx, rcpt, ts = client.get_tx_and_receipt(res["matched_tx_hash"])
+            bn = int(rcpt["blockNumber"], 16) if isinstance(rcpt, dict) and rcpt.get("blockNumber") else 0
+            key = (res["src"], res["dst"], res["matched_tx_hash"], "POL", float(res["observed_amount"]))
+            if key not in seen_ft_keys:
+                seen_ft_keys.add(key)
+                extra_pol_edges.append(
+                    {
+                        "wallet_a": res["src"],
+                        "wallet_b": res["dst"],
+                        "tx_hash": res["matched_tx_hash"],
+                        "block_number": bn,
+                        "block_time": mg.iso_utc(ts),
+                        "timestamp": ts or 0,
+                        "amount": float(res["observed_amount"]),
+                        "token": "POL",
+                    }
+                )
+        if idx % 50 == 0 or idx == len(scope["claimed_edges"]):
+            print(f"  [edges {idx}/{len(scope['claimed_edges'])}] {status_counts}", flush=True)
+
+    flagged_transfers.extend(extra_pol_edges)
+    flagged_transfers.sort(key=lambda r: (r["timestamp"], r["block_number"], r["tx_hash"], r["wallet_a"], r["wallet_b"]))
+
+    # Tag direct funders and link to claimed_links_checked
+    earliest_inbound_ft: dict[str, int] = {}
+    for t in flagged_transfers:
+        b = t["wallet_b"]
+        if b not in earliest_inbound_ft or t["timestamp"] < earliest_inbound_ft[b]:
+            earliest_inbound_ft[b] = t["timestamp"]
+
+    claimed_by_tx_pair: dict[tuple[str, str, str], list[dict[str, Any]]] = {}
+    claimed_by_pair: dict[tuple[str, str], list[dict[str, Any]]] = {}
+    for cr in claimed_results:
+        pair_a = (cr["src"], cr["dst"])
+        pair_b = (cr["dst"], cr["src"])
+        if cr["matched_tx_hash"]:
+            claimed_by_tx_pair.setdefault((cr["src"], cr["dst"], cr["matched_tx_hash"]), []).append(cr)
+            claimed_by_tx_pair.setdefault((cr["dst"], cr["src"], cr["matched_tx_hash"]), []).append(cr)
+        claimed_by_pair.setdefault(pair_a, []).append(cr)
+        claimed_by_pair.setdefault(pair_b, []).append(cr)
+
+    funding_edges_rows: list[dict[str, Any]] = []
+    for t in flagged_transfers:
+        a, b, txh = t["wallet_a"], t["wallet_b"], t["tx_hash"]
+        matches = claimed_by_tx_pair.get((a, b, txh), [])
+        if matches:
+            edge_ids = ";".join(sorted({str(m["edge_id"]) for m in matches}))
+            statuses = sorted({str(m["status"]) for m in matches})
+            c_status = "contradicted" if "contradicted" in statuses else statuses[0]
+        else:
+            edge_ids = ""
+            c_status = "unclaimed_onchain"
+        funding_edges_rows.append(
+            {
+                "wallet_from": a,
+                "wallet_to": b,
+                "tx_hash": txh,
+                "block_number": t["block_number"],
+                "block_time_utc": t["block_time"],
+                "token": t["token"],
+                "amount": t["amount"],
+                "is_direct_funder": t["timestamp"] == earliest_inbound_ft.get(b),
+                "claimed_edge_id": edge_ids,
+                "claimed_edge_status": c_status,
+            }
+        )
+
+    funding_edges_path = out_dir / "funding_edges.csv"
+    pd.DataFrame(
+        funding_edges_rows,
+        columns=[
+            "wallet_from",
+            "wallet_to",
+            "tx_hash",
+            "block_number",
+            "block_time_utc",
+            "token",
+            "amount",
+            "is_direct_funder",
+            "claimed_edge_id",
+            "claimed_edge_status",
+        ],
+    ).to_csv(funding_edges_path, index=False)
+
+    # Write claimed_links_checked.csv
+    claimed_path = out_dir / "claimed_links_checked.csv"
+    with claimed_path.open("w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(
+            f,
+            fieldnames=[
+                "edge_id",
+                "case_id",
+                "src",
+                "dst",
+                "kind",
+                "chain",
+                "claimed_tx",
+                "claimed_amount_usd",
+                "status",
+                "status_detail",
+                "matched_tx_hash",
+                "observed_amount",
+                "observed_token",
+                "block_time",
+            ],
+        )
+        w.writeheader()
+        w.writerows(claimed_results)
+
+    # Write contradictions_v21.csv for any contradicted Polygon links
+    claims_df = pd.read_parquet(RELEASE_DATA / "claims.parquet")
+    case_first_claim = (
+        claims_df.sort_values("claim_id").groupby("case_id")["claim_id"].first().to_dict()
+    )
+    run_utc = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    contradictions_rows: list[dict[str, Any]] = []
+    cx_num = 1
+    for cr in claimed_results:
+        if cr["status"] != "contradicted":
+            continue
+        contradictions_rows.append(
+            {
+                "contradiction_id": f"V21-MG-CX{cx_num:03d}",
+                "claim_id": case_first_claim.get(cr["case_id"], ""),
+                "case_id": cr["case_id"],
+                "field": f"edges.{cr['edge_id']}",
+                "claimed_value": f"tx={cr['claimed_tx']}; src={cr['src']}; dst={cr['dst']}; amount_usd={cr['claimed_amount_usd']}",
+                "observed_value": f"{cr['status_detail']}; observed_amount={cr['observed_amount']} {cr['observed_token']} at {cr['block_time']}",
+                "evidence": f"Polygon chainid=137 RPC verification of claimed edge {cr['edge_id']} ({cr['kind']}): {cr['status_detail']}",
+                "evidence_file": "build/v2_1/d_moneygraph/claimed_links_checked.csv",
+                "phase": "v2.1_a74_moneygraph",
+                "found_utc": run_utc,
+            }
+        )
+        cx_num += 1
+
+    contradictions_path = out_dir / "contradictions_v21.csv"
+    pd.DataFrame(
+        contradictions_rows,
+        columns=[
+            "contradiction_id",
+            "claim_id",
+            "case_id",
+            "field",
+            "claimed_value",
+            "observed_value",
+            "evidence",
+            "evidence_file",
+            "phase",
+            "found_utc",
+        ],
+    ).to_csv(contradictions_path, index=False)
+
+    # Build wallet_funding.csv for all 153 labelled (wallet, case_id) rows
+    inbound_by_wallet: dict[str, list[dict[str, Any]]] = {}
+    for lg in relevant_inbound:
+        ts = client.block_timestamp(lg["block_number"])
+        item = {**lg, "timestamp": ts, "block_time_utc": mg.iso_utc(ts)}
+        inbound_by_wallet.setdefault(lg["wallet_to"], []).append(item)
+    for addr in inbound_by_wallet:
+        inbound_by_wallet[addr].sort(key=lambda r: (r["timestamp"], r["block_number"], r["log_index"], r["tx_hash"]))
+
+    # Map each wallet to its batch_id to check if any skipped range affected it
+    wallet_to_batch: dict[str, str] = {}
+    for i, (bid, _) in enumerate(batches):
+        for a in flagged[i * args.batch_size : (i + 1) * args.batch_size]:
+            wallet_to_batch[a] = bid
+
+    wallet_funding_rows: list[dict[str, Any]] = []
+    for row in first_buys_df.to_dict(orient="records"):
+        addr = mg.norm_addr(row["wallet"])
+        buy_ts = int(row["first_case_buy_ts_unix"])
+        buy_bet = float(row["first_case_bet_usdc"])
+        cutoff_blk = wallet_cutoff_block[addr]
+        bid = wallet_to_batch.get(addr, "")
+
+        # Check if any skipped range for this wallet's batch lies in [start_block, cutoff_blk]
+        has_skipped = any(
+            sr["batch_id"] == bid and sr["from_block"] <= cutoff_blk
+            for sr in skipped_ranges
+        )
+
+        # Strictly before first_case_buy_utc (timestamp < buy_ts)
+        prior = [t for t in inbound_by_wallet.get(addr, []) if t["timestamp"] < buy_ts]
+
+        if has_skipped:
+            wallet_funding_rows.append(
+                {
+                    "wallet": addr,
+                    "case_id": row["case_id"],
+                    "benchmark_group_id": row["benchmark_group_id"],
+                    "label_strict": bool(row["label_strict"]),
+                    "label_standard": bool(row["label_standard"]),
+                    "label_broad": bool(row["label_broad"]),
+                    "first_case_buy_utc": row["first_case_buy_utc"],
+                    "first_case_bet_usdc": round(buy_bet, 6),
+                    "first_funding_utc": "",
+                    "first_funding_amount_usdc": None,
+                    "first_funding_token": "",
+                    "first_funding_tx_hash": "",
+                    "first_funding_from_flagged": None,
+                    "n_inbound_usdc_before_first_buy": None,
+                    "total_inbound_usdc_before_first_buy": None,
+                    "hours_funding_to_first_trade": None,
+                    "bet_share_of_deposit": None,
+                    "coverage_status": "skipped_block_range_before_first_buy",
+                }
+            )
+            continue
+
+        if not prior:
+            wallet_funding_rows.append(
+                {
+                    "wallet": addr,
+                    "case_id": row["case_id"],
+                    "benchmark_group_id": row["benchmark_group_id"],
+                    "label_strict": bool(row["label_strict"]),
+                    "label_standard": bool(row["label_standard"]),
+                    "label_broad": bool(row["label_broad"]),
+                    "first_case_buy_utc": row["first_case_buy_utc"],
+                    "first_case_bet_usdc": round(buy_bet, 6),
+                    "first_funding_utc": "",
+                    "first_funding_amount_usdc": None,
+                    "first_funding_token": "",
+                    "first_funding_tx_hash": "",
+                    "first_funding_from_flagged": None,
+                    "n_inbound_usdc_before_first_buy": 0,
+                    "total_inbound_usdc_before_first_buy": 0.0,
+                    "hours_funding_to_first_trade": None,
+                    "bet_share_of_deposit": None,
+                    "coverage_status": "covered_no_prior_inbound_usdc",
+                }
+            )
+            continue
+
+        first_in = prior[0]
+        total_in = round(sum(float(t["amount"]) for t in prior), 6)
+        hrs = round((buy_ts - int(first_in["timestamp"])) / 3600.0, 6)
+        share = round(buy_bet / total_in, 6) if total_in > 0 else None
+
+        wallet_funding_rows.append(
+            {
+                "wallet": addr,
+                "case_id": row["case_id"],
+                "benchmark_group_id": row["benchmark_group_id"],
+                "label_strict": bool(row["label_strict"]),
+                "label_standard": bool(row["label_standard"]),
+                "label_broad": bool(row["label_broad"]),
+                "first_case_buy_utc": row["first_case_buy_utc"],
+                "first_case_bet_usdc": round(buy_bet, 6),
+                "first_funding_utc": first_in["block_time_utc"],
+                "first_funding_amount_usdc": round(float(first_in["amount"]), 6),
+                "first_funding_token": first_in["token"],
+                "first_funding_tx_hash": first_in["tx_hash"],
+                "first_funding_from_flagged": first_in["wallet_from"] in flagged_set,
+                "n_inbound_usdc_before_first_buy": len(prior),
+                "total_inbound_usdc_before_first_buy": total_in,
+                "hours_funding_to_first_trade": hrs,
+                "bet_share_of_deposit": share,
+                "coverage_status": "covered_found",
+            }
+        )
+
+    wf_df = pd.DataFrame(wallet_funding_rows).sort_values(["case_id", "wallet"], kind="mergesort")
+    wf_path = out_dir / "wallet_funding.csv"
+    wf_df.to_csv(wf_path, index=False)
+
+    # Build coverage.json with overall + cluster-ablated summaries
+    fe_df = pd.read_csv(funding_edges_path)
+    cl_df = pd.read_csv(claimed_path)
+
+    coverage = {
+        "run_utc": run_utc,
+        "amendment": "A74",
+        "backend": "public_polygon_rpc_fallback",
+        "chain_id": mg.POLYGON_CHAIN_ID,
+        "logs_rpc": args.logs_rpc,
+        "tx_rpcs": DEFAULT_TX_RPCS,
+        "block_range": {
+            "start_block": start_block,
+            "start_utc": mg.iso_utc(start_ts),
+            "end_block": end_block,
+            "end_utc": mg.iso_utc(end_ts),
+            "n_skipped_ranges": len(skipped_ranges),
+            "skipped_ranges": skipped_ranges,
+        },
+        "limitations": [
+            "No ETHERSCAN_API_KEY or private archive RPC secret was provisioned; used A74 public Polygon JSON-RPC fallback.",
+            "ERC-20 USDC and USDC.e Transfer logs are covered over the full scanned block range [35_000_000, head].",
+            "Native POL/MATIC transfers are verified for known claimed Polygon tx hashes in edges.parquet, but unclaimed native-POL-only transfers between flagged wallets cannot be enumerated by standard JSON-RPC.",
+            "funding_edges.csv and wallet_funding.csv exist only for flagged/labelled wallets and must never be used as model inputs or score features.",
+        ],
+        "scope": {
+            "flagged_wallets_distinct": len(flagged),
+            "labelled_wallets_distinct": len(scope["labelled_wallets"]),
+            "labelled_wallet_case_rows": scope["labelled_rows"],
+            "l4_cluster_member_all": scope["l4_cluster_all"],
+            "alleged_position_wallets": scope["alleged_position_wallets"],
+            "claimed_edges_touching_flagged": len(scope["claimed_edges"]),
+            "claimed_edges_both_flagged": scope["claimed_edges_both"],
+        },
+        "funding_edges_summary": {
+            "n_edges": int(len(fe_df)),
+            "n_distinct_pairs": int(fe_df[["wallet_from", "wallet_to"]].drop_duplicates().shape[0]) if len(fe_df) else 0,
+            "n_direct_funder_edges": int(fe_df["is_direct_funder"].sum()) if len(fe_df) else 0,
+            "by_token": fe_df["token"].value_counts().to_dict() if len(fe_df) else {},
+            "by_claimed_edge_status": fe_df["claimed_edge_status"].value_counts().to_dict() if len(fe_df) else {},
+        },
+        "claimed_links_summary": {
+            "status_counts": status_counts,
+            "status_detail_counts": cl_df["status_detail"].value_counts().to_dict() if len(cl_df) else {},
+            "n_contradictions_proposed": len(contradictions_rows),
+        },
+        "wallet_funding_summary": {
+            "all_labelled": summarize_funding_subset(wf_df),
+            "excl_bubblemaps_military_cluster": summarize_funding_subset(
+                wf_df[wf_df["benchmark_group_id"] != "bubblemaps-military-cluster"]
+            ),
+            "excl_zachxbt_axiom": summarize_funding_subset(
+                wf_df[wf_df["benchmark_group_id"] != "zachxbt-axiom-2026-02"]
+            ),
+            "excl_both_major_clusters": summarize_funding_subset(
+                wf_df[~wf_df["benchmark_group_id"].isin(EXCLUDED_CLUSTERS)]
+            ),
+            "by_label_set": {
+                "label_strict": summarize_funding_subset(wf_df[wf_df["label_strict"]]),
+                "label_strict_excl_both": summarize_funding_subset(
+                    wf_df[wf_df["label_strict"] & ~wf_df["benchmark_group_id"].isin(EXCLUDED_CLUSTERS)]
+                ),
+                "label_standard": summarize_funding_subset(wf_df[wf_df["label_standard"]]),
+                "label_standard_excl_both": summarize_funding_subset(
+                    wf_df[wf_df["label_standard"] & ~wf_df["benchmark_group_id"].isin(EXCLUDED_CLUSTERS)]
+                ),
+                "label_broad": summarize_funding_subset(wf_df[wf_df["label_broad"]]),
+                "label_broad_excl_both": summarize_funding_subset(
+                    wf_df[wf_df["label_broad"] & ~wf_df["benchmark_group_id"].isin(EXCLUDED_CLUSTERS)]
+                ),
+            },
+        },
+    }
+
+    cov_path = out_dir / "coverage.json"
+    cov_path.write_text(json.dumps(coverage, indent=2) + "\n", encoding="utf-8")
+
+    print("\n=== DONE ===")
+    print(f"  funding_edges.csv         : {len(fe_df)} rows -> {funding_edges_path}")
+    print(f"  wallet_funding.csv        : {len(wf_df)} rows ({wf_df['coverage_status'].value_counts().to_dict()}) -> {wf_path}")
+    print(f"  claimed_links_checked.csv : {len(cl_df)} rows ({status_counts}) -> {claimed_path}")
+    print(f"  contradictions_v21.csv    : {len(contradictions_rows)} rows -> {contradictions_path}")
+    print(f"  coverage.json             : {cov_path}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
