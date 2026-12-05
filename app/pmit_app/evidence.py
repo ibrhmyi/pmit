@@ -17,6 +17,15 @@ def export(directory, output):
     polls = [e for e in events if e["kind"] == "poll"]
     times = [epoch(r["recorded_at"]) for r in scores]
     duration = max(times) - min(times) if times else 0
+    invalid = [s for s in scores if
+        s["features_cutoff_timestamp"] != s["trigger"]["timestamp"] or
+        (s["max_input_trade_timestamp"] is not None and s["max_input_trade_timestamp"] >= s["features_cutoff_timestamp"]) or
+        epoch(s["eligibility_checked_at"]) > epoch(s["recorded_at"]) or
+        (s.get("market_end") and epoch(s["market_end"]) <= epoch(s["recorded_at"]))]
+    if invalid:
+        raise ValueError("prospective timestamp invariant violated; do not publish evidence")
+    if len({s["trade_id"] for s in scores}) != len(scores):
+        raise ValueError("duplicate score trade IDs")
     def hour(timestamp):
         return datetime.fromtimestamp(timestamp, timezone.utc).strftime("%Y-%m-%dT%H:00:00Z")
     summary = dict(score_rows=len(scores), first_score_hour_utc=hour(min(times)) if times else None,
@@ -24,6 +33,11 @@ def export(directory, output):
                    live_score_span_seconds_lower_bound=int(duration // 60) * 60,
                    meets_two_hour_requirement=duration >= 7200,
                    poll_rows=len(polls), baseline_scored=sum(s["baseline_score"] is not None for s in scores),
+                   history_complete_scores=sum(s["history_complete"] for s in scores),
+                   prospective_timestamp_invariant_violations=0,
+                   collection_stopped=any(e["kind"] == "stop" for e in events),
+                   collector_provenance=[{k: e[k] for k in ["version", "configuration", "source_sha256"]}
+                                         for e in events if e["kind"] == "start"],
                    abstentions=dict(Counter(s["abstention_reason"] for s in scores if s["abstention_reason"])),
                    errors=dict(Counter(e.get("error_type") for e in events if "error" in e["kind"])),
                    events_head_sha256=events[-1]["sha256"] if events else None,

@@ -19,7 +19,7 @@ def score(path, *, wallet="a", token="yes", market="market-1", won=True,
           baseline=0., price=.2, flagged=True, at="2026-12-05T20:00:00.123456Z"):
     trigger = trade(wallet="0x" + wallet * 40, token=token, price=price) | {"condition_id": market}
     row = append(path / "scores.jsonl", dict(kind="score", recorded_at=at, trigger=trigger,
-        trade_id=str(len(read_log(path / "scores.jsonl"))), features_cutoff_timestamp=1000000,
+        trade_id=str(len(read_log(path / "scores.jsonl"))), features_cutoff_timestamp=trigger["timestamp"],
         eligibility_checked_at=at, baseline_score=baseline, baseline_name="account_age_heuristic",
         baseline_domain="public_v2_raw_history_reconstruction", gate1=None, gate1_score=None,
         gate2a_raw=flagged, acdc_longshot_preresolution_raw=False, history_complete=True,
@@ -128,6 +128,17 @@ def test_public_evidence_is_aggregate_not_linkable_rows(tmp_path):
         assert secret not in published
     assert "market-1" not in published
     assert json.loads((output / "forward-report.json").read_text())["historical_placebo"]["source"] == "synthetic historical fixture"
+
+
+def test_export_refuses_same_second_or_future_features(tmp_path):
+    private = tmp_path / "private"
+    private.mkdir()
+    row = score(private, won=None)
+    # A correctly chained row can still violate the prospective contract.
+    append(private / "scores.jsonl", {k: v for k, v in row.items() if k not in ["sha256", "previous_sha256"]} |
+           {"trade_id": "different", "max_input_trade_timestamp": row["features_cutoff_timestamp"]})
+    with pytest.raises(ValueError, match="timestamp invariant"):
+        export(private, tmp_path / "public")
 
 
 def test_historical_placebo_fixture_uses_case_groups_and_exclusion(tmp_path):
