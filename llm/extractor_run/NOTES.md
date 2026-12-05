@@ -18,6 +18,18 @@
   - Conservative choice on `V2-C25` (`ESCFent/InsiderTradingTracker`): omitted the printed handle from `wallet_as_printed` because it appears to be a personal name.
   - Conservative choice on `V2-C28` (ACDC Aug 2026 PDF): body paragraphs were vector-outlined in the PDF so only cover/headings/summary counts were text-extractable; graded conservatively as `E5`.
 
-## Who Could Know Early (`know_early/answers.csv`)
+## Who Could Know Early (`llm/know_early/answers.csv`)
 
-- Status: pending (starting next).
+- **Completed**: 9,560/9,560 rows completed in input order, using the exact schema specified in `llm/EXTRACTOR_BRIEF.md` (`input_id,tag,basis`).
+- **Tag distribution**:
+  - `none`: 6,393 (open-market crypto/financial prices and metrics, weather/natural hazards, competitive sports and live viewer-voted contests, public elections and primaries, battlefield territorial control, live technical flight tests, public-health case counts)
+  - `small group`: 2,624 (military operations/diplomatic deals, corporate product launches/earnings/approvals/roster moves, pre-recorded or rehearsed media/shows, executive nominations/appointments, awards/compiled rankings, arrests/charges/court rulings/document releases, government policy/macro releases)
+  - `single person`: 393 (unilateral personal social-media posting/actions, individual pardons, personal resignations/drop-outs, individual event attendance, live spoken remarks by a single speaker)
+  - `crowd`: 5 (widely known physical fact and staged multi-hundred-participant public stunt)
+  - blank (`""`): 145 (137 rows with blank/withheld `public_text` plus 8 truncated/opaque slugs such as `nothing-ever-happens-*` and `will-trump-rename-the`)
+- **Conservative choices**:
+  - Strictly followed `EXTRACTOR_BRIEF.md` header `input_id,tag,basis` (no extra `confidence` column beyond the brief's exact schema) and used only pre-news public text without market histories, outcomes, or hindsight.
+  - Abstained (blank tag) on all blank/withheld inputs and opaque/truncated slugs rather than guessing `none`.
+  - Distinguished pre-recorded/scripted media and compiled rankings (`small group`) from live public metrics, viewer counts, chart/album sales, and live sports/viewer-voted competitions (`none`).
+  - Distinguished planned military strikes/ceasefires/withdrawals (`small group`) from active-combat territorial capture (`none`).
+  - No personal names, outcomes, allegations, or claim evidence appear in any `basis` string.
