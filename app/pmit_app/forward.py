@@ -27,6 +27,8 @@ def utc():
 def epoch(value):
     # Gamma also emits PostgreSQL timestamps ending '+00' (Python 3.10 rejects it).
     value = re.sub(r"([+-]\d{2})$", r"\1:00", value.replace("Z", "+00:00"))
+    # PostgreSQL omits trailing fractional zeros; 3.10 accepts only 3/6 digits.
+    value = re.sub(r"\.(\d{1,6})(?=[+-])", lambda m: "." + m[1].ljust(6, "0"), value)
     result = datetime.fromisoformat(value)
     if result.tzinfo is None:
         raise ValueError("timezone required")

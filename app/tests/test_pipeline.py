@@ -35,6 +35,12 @@ def test_real_gamma_postgres_timestamp_supported_and_timezone_required():
         forward.epoch("2026-12-05T20:11:08")
 
 
+@pytest.mark.parametrize("fraction", ["6", "63", "634", "6346", "63468", "634680"])
+def test_gamma_trimmed_fractions_match_microseconds(fraction):
+    assert forward.epoch(f"2026-12-05 20:11:17.{fraction}+00") == forward.epoch(
+        f"2026-12-05T20:11:17.{fraction.ljust(6, '0')}Z")
+
+
 def test_poll_skips_stale_closed_and_errors_but_logs_fresh_pretrade(monkeypatch, tmp_path):
     monkeypatch.setattr(forward.time, "time", lambda: 1000000)
     candidates = [trade(1000000 - n, wallet="0x" + ch * 40) for n, ch in [(0,"a"),(1,"b"),(2,"c"),(601,"d")]]
