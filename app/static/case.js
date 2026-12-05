@@ -8,8 +8,8 @@ function node(tag, attrs, content) { const el = document.createElementNS(ns, tag
 function draw() {
   const market = markets[Number(select.value)];
   svg.replaceChildren();
-  node("title", {id:"chart-title"}, "Historical trade-price path");
-  node("desc", {id:"chart-description"}, "Historical observed prices, matched paths, alleged first buys and the released pre-news cutoff. Exact observations are available in the table below.");
+  node("title", {id:"chart-title"}, `Historical trade-price path: ${market?.title || "No released market"}`);
+  node("desc", {id:"chart-description"}, `${market?.title || "No released market"}. Historical observed prices, matched paths, alleged first-buy timing ticks and the released pre-news cutoff. Exact observations are available in the table below.`);
   document.getElementById("chart-empty").hidden = !!market?.points.length;
   if (!market) { document.getElementById("cutoff").textContent = "No released market or verified cutoff. Sources and case information remain below."; document.getElementById("price-note").textContent="No released market price data."; return; }
   const matched = comparison.value === "" ? null : market.matched[Number(comparison.value)];
@@ -31,7 +31,7 @@ function draw() {
   // Timing rug only: token-specific buys must not share a pooled-outcome price axis.
   market.buys.forEach(b => {const mark=node("line",{x1:x(b.x),x2:x(b.x),y1:275,y2:287,stroke:"#b27722","stroke-width":3});const title=document.createElementNS(ns,"title");title.textContent=`Alleged first-buy time: ${(b.x/60).toFixed(1)} hours from cut. Token price ${(b.y*100).toFixed(1)}¢ is NOT comparable to the pooled line. Total pre-news buys: $${b.amount?.toLocaleString() || "unknown"}`;mark.appendChild(title);});
   document.getElementById("cutoff").textContent = market.cutoff ? `Pre-news cutoff: ${market.cutoff} · ${market.precision} precision · ${market.reliable ? "Reliable" : "Unreliable — descriptive only; excluded from default benchmarks"}` : "No verified cutoff in released Kalshi tables; the x-axis shows UTC calendar time.";
-  document.getElementById("price-note").textContent = `${market.price_note} ${market.original_minutes.toLocaleString()} released trading minutes; ${points.length} displayed observations.`;
+  document.getElementById("price-note").textContent = `${market.title} · ${market.price_note} ${market.original_minutes.toLocaleString()} released trading minutes; ${points.length} displayed observations. On narrow screens, scroll the chart horizontally or use the observation table.`;
   document.getElementById("comparison-note").textContent = matched ? `${matched.kind}: ${matched.title} · matching: ${matched.relaxation}. ${matched.points.length ? "" : "No released precise price path for this match."}` : "No comparison selected. Only released matches are offered.";
   const body = document.getElementById("price-table"); body.replaceChildren();
   points.forEach(p=>{ const tr=document.createElement("tr"); [isKalshi?new Date(p[0]*1000).toISOString():p[0].toFixed(2),p[1].toFixed(4)].forEach(value=>{const td=document.createElement("td");td.textContent=value;tr.appendChild(td);});body.appendChild(tr); });

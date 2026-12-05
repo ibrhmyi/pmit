@@ -155,7 +155,7 @@ def render_case(case, markets, claims, episodes, controls, twins, placebos, path
         pts = [p for p in pts if p[1] is not None]
         if len(pts) > 300:
             pts = [pts[round(i * (len(pts) - 1) / 299)] for i in range(300)]
-        market_data.append({"id": market["ticker"], "title": market["title"] or market["ticker"], "venue": "Kalshi",
+        market_data.append({"id": market["ticker"], "title": f'{market["title"] or "Kalshi contract"} · {market["ticker"]}', "venue": "Kalshi",
                             "cutoff": "", "reliable": False, "precision": "not released", "cutoff_source": "", "points": pts,
                             "buys": [], "matched": [], "price_note": "Kalshi YES VWAP in USD. Public market-level bars only; no trader IDs, alleged-buy attribution or verified cutoff released.",
                             "original_minutes": len(bars)})
@@ -187,7 +187,7 @@ def render_case(case, markets, claims, episodes, controls, twins, placebos, path
 <section class="panel"><div class="section-heading"><div><div class="eyebrow">MARKET CONTEXT</div><h2>Trading around the news</h2></div><span class="pill">Historical data only</span></div>
 <label for="market-select">Market</label><select id="market-select">{options or '<option>No released market</option>'}</select>
 <p id="cutoff" class="cutoff"></p><div class="chart-container"><svg id="price-chart" viewBox="0 0 1000 330" role="img" aria-labelledby="chart-title chart-description"><title id="chart-title">Historical trade-price path</title><desc id="chart-description">Chart is described by the cutoff, legend and observation table below.</desc></svg><p id="chart-empty" class="empty" hidden>No released price observations for this market.</p></div>
-<div class="legend"><span><i class="line"></i>Case market</span><span><i class="line twin"></i>Twin</span><span><i class="line placebo"></i>Placebo</span><span><i class="dot"></i>Alleged first buy</span><span><i class="cut"></i>Pre-news cutoff</span></div>
+<div class="legend"><span><i class="line"></i>Case market</span><span><i class="line twin"></i>Twin</span><span><i class="line placebo"></i>Placebo</span><span><i class="buy-tick"></i>Alleged first-buy time</span><span><i class="cut"></i>Pre-news cutoff</span></div>
 <p id="price-note" class="note"></p><p class="note">Lines join observed minutes across gaps; at most 300 actual observations per series. Comparisons are aligned to their own released reference cutoff, not calendar time.</p>
 <label for="comparison-select">Matched price path</label><select id="comparison-select"><option value="">No comparison</option></select><p id="comparison-note" class="note"></p>
 <details><summary>Accessible price observations</summary><div class="table-wrap"><table><thead><tr><th>Minutes from cutoff / UTC time</th><th>Trade price (USD)</th></tr></thead><tbody id="price-table"></tbody></table></div></details></section>
