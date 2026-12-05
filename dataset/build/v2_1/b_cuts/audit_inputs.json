@@ -1,0 +1,207 @@
+{
+  "access_date": "2026-12-05",
+  "groups": [
+    {
+      "group": "ballon-winner", "id": "U001", "a71_id": "W001", "precision": "minute",
+      "fact": "Winner of the men's 2026 Ballon d'Or, shared by the award-winner questions",
+      "note": "A71 W001 supplies the winner time and sets the cut. Prematurely published winner material was not a credible final result. The winner's reveal is distinct from publication of the final relative ranking.",
+      "sources": [
+        {"role": "cited", "publisher": "BBC Sport", "time": "2026-10-26T22:51:00Z", "precision": "minute", "stated": "22:51 GMT 26 October", "url": "https://www.bbc.com/sport/football/live/cmd7qz7xrwe3t", "quote": "is the Ballon d'Or winner", "via": "search_result_text"},
+        {"role": "independent", "publisher": "Goal", "time": "2026-10-26T22:51:00Z", "precision": "minute", "stated": "<time> 2026-10-26T22:51:33.302Z", "url": "https://www.goal.com/en/news/harry-kane-wins-the-2026-ballon-d-or/bltaee44917b582c7c9", "quote": "wins the 2026 Ballon d'Or"},
+        {"role": "context", "publisher": "Associated Press", "url": "https://apnews.com/article/ballon-dor-mistake-published-early-1c0a03f80e9310d3bbae296ae316ad7b", "quote": "‘winners’ published by mistake hours before men’s award"}
+      ]
+    },
+    {
+      "group": "ballon-head-to-head", "id": "U002", "precision": "quarter_hour",
+      "fact": "Official relative final ranking of both players named in the head-to-head award question",
+      "note": "Official final men's ranking and independently reported podium are in the same quarter-hour. The sourced ranking is later than the frozen year-start cut, so the conservative A62 rule leaves it unused.",
+      "sources": [
+        {"role": "cited", "publisher": "Ballon d’Or", "time": "2026-10-26T22:55:00Z", "precision": "minute", "stated": "Published 2026-10-26 22:55 UTC; publication time of full ranking", "url": "https://ballondor.com/news/posts/mens-ballon-dor-discover-the-full-ranking-of-the-ballon-dor-2026", "quote": "See the Winner and the full ranking of the Men's Ballon d'Or 2026!"},
+        {"role": "independent", "publisher": "Radio France", "time": "2026-10-26T22:45:00Z", "precision": "minute", "stated": "Published 2026-10-26 22:45 UTC; publication time of reported podium", "url": "https://www.radiofrance.fr/franceinfo/podcasts/les-documents-franceinfo/ballon-d-or-2026-harry-kane-couronne-a-londres-devant-kylian-mbappe-et-lamine-yamal-3409025", "quote": "devançant Kylian Mbappé et Lamine Yamal"}
+      ]
+    },
+    {
+      "group": "draftkings-pm-launch", "id": "U003", "a71_id": "W016", "precision": "minute",
+      "fact": "Public availability of the DraftKings Predictions market in 2025",
+      "note": "A71 W016 supplies the launch time and sets the cut. This is availability for eligible users, not prior intent or subsequent app-store rollout.",
+      "sources": [
+        {"role": "cited", "publisher": "DraftKings", "time": "2025-12-19T13:00:00Z", "precision": "minute", "stated": "December 19, 2025 08:00 ET", "url": "https://www.globenewswire.com/news-release/2025/12/19/3208467/0/en/draftkings-debuts-predictions-app-entering-prediction-markets.html", "quote": "DraftKings Predictions is now available for eligible U.S. residents"},
+        {"role": "independent", "publisher": "Axios", "time": "2025-12-19T13:00:00Z", "precision": "minute", "stated": "Published 2025-12-19 13:00:06 UTC; launch report", "url": "https://www.axios.com/2025/12/19/draftkings-predictions-polymarket-kalshi-prediction-markets", "quote": "DraftKings launches prediction market amid fight over sports betting", "note": "Independent reported article, not the syndicated company release."}
+      ]
+    },
+    {
+      "group": "openai-browser-2025-10", "id": "U004", "precision": "hour",
+      "fact": "Public launch of OpenAI's browser by October 31, 2025",
+      "note": "Independent livestream coverage and launch coverage place the actual browser reveal in the 17:00 UTC hour. The pre-event teaser established a schedule only; no minute-level agreement was used.",
+      "sources": [
+        {"role": "cited", "publisher": "Tom’s Guide", "time": "2025-10-21T17:07:00Z", "precision": "minute", "stated": "Live entry 2025-10-21 17:07:40 UTC", "url": "https://www.tomsguide.com/news/live/openai-browser-launch", "quote": "ChatGPT Atlas is here — what to know", "via": "search_result_text"},
+        {"role": "independent", "publisher": "TechCrunch", "time": "2025-10-21T17:15:00Z", "precision": "minute", "stated": "10:15 AM PDT October 21, 2025", "url": "https://techcrunch.com/2025/10/21/openai-launches-an-ai-powered-browser-chatgpt-atlas/", "quote": "the launch of its AI-powered browser, ChatGPT Atlas"},
+        {"role": "context", "publisher": "OpenAI", "url": "https://openai.com/index/introducing-chatgpt-atlas/", "quote": "ChatGPT Atlas is launching worldwide on macOS today"}
+      ]
+    },
+    {
+      "group": "spotify-2025-global-third-artist", "id": "U005", "a71_id": "W080", "precision": "minute",
+      "fact": "Public 2025 Wrapped global third-place artist result, shared by all alternatives for that rank",
+      "note": "A71 W080 supplies the launch time and sets the cut. Spotify and independent Variety coverage carry the specific third-place global result at that time.",
+      "sources": [
+        {"role": "cited", "publisher": "Spotify", "time": "2025-12-03T13:00:00Z", "precision": "minute", "stated": "Published 2025-12-03 13:00:18 UTC; timestamp of global list", "url": "https://newsroom.spotify.com/2025-12-03/wrapped-top-artists-songs-albums-podcasts-audiobooks/", "quote": "Top artists globally"},
+        {"role": "independent", "publisher": "Variety", "time": "2025-12-03T13:00:00Z", "precision": "minute", "stated": "Dec 3, 2025 5:00am PT", "url": "https://variety.com/2025/music/news/spotify-wrapped-2025-bad-bunny-most-streamed-global-artist-1236598157/", "quote": "3. The Weeknd"},
+        {"role": "context", "publisher": "Newsweek", "url": "https://www.newsweek.com/spotify-wrapped-2025-live-updates-11148258", "quote": "Most-Streamed Artists Worldwide on Spotify Wrapped 2025", "note": "Exact ranking is in the 09:11 EST live entry, not the 07:32 EST page header timestamp."}
+      ]
+    },
+    {
+      "group": "ftx-sentence-length", "id": "U006", "precision": "quarter_hour",
+      "fact": "Public report of the actual sentence length, which settles the 50-year threshold",
+      "note": "A courtroom timeline states the sentence at 11:46 EDT; an independent live result also reaches the public in that quarter-hour. The opening time of the hearing is not the result.",
+      "sources": [
+        {"role": "cited", "publisher": "Unchained", "time": "2024-03-28T15:46:00Z", "precision": "minute", "stated": "11:46 a.m. ET, March 28, 2024", "url": "https://unchainedcrypto.com/?p=23128", "quote": "25 years in prison"},
+        {"role": "independent", "publisher": "The Guardian", "time": "2024-03-28T15:49:00Z", "precision": "minute", "stated": "11:49 EDT, March 28, 2024 live entry", "url": "https://www.theguardian.com/p/q92hh", "quote": "25 years in prison"}
+      ]
+    },
+    {
+      "group": "inca-dior-director-2025", "reason": "resolves_on_absence", "id": "U007",
+      "fact": "The specific appointment before February 2025",
+      "note": "January reporting covered the incumbent's departure, not the successor's appointment. April reports give the first confirmed appointment after the contract window; there is no in-window positive announcement to time.",
+      "sources": [
+        {"role": "cited", "publisher": "The New York Times", "url": "https://www.nytimes.com/2025/01/31/style/dior-mens-designer-departs-leaving-unanswered-questions.html"},
+        {"role": "context", "publisher": "BBC News", "url": "https://www.bbc.com/news/articles/cd9ly1z4g0lo"}
+      ]
+    },
+    {
+      "group": "romania-2024-winner", "reason": "no_public_time", "id": "U008",
+      "fact": "Winner of the 2024 Romanian presidential election, not first-round leader or first report of annulment",
+      "note": "The court annulled the election process; Reuters and AP corroborate annulment rather than an election winner. The first-round leader and the later rerun were not answers to the frozen winner questions. No qualifying winner report was found.",
+      "sources": [
+        {"role": "cited", "publisher": "Romanian Constitutional Court", "url": "https://www.ccr.ro/en/press-release-6-dec/"},
+        {"role": "context", "publisher": "Reuters", "url": "https://www.reuters.com/world/europe/romanian-top-court-annuls-presidential-election-results-2024-12-06/"},
+        {"role": "context", "publisher": "Associated Press", "url": "https://apnews.com/article/romania-election-president-georgescu-court-585e8f8f3ce7013951f5c7cf4054179b"}
+      ]
+    },
+    {
+      "group": "outgoing-presidential-pardon", "reason": "no_public_time", "id": "U009",
+      "fact": "Grant of each specified pardon before the end of the outgoing administration",
+      "note": "No fine-grained report matching these predicates was found in the outgoing pardon register and reporting on the final clemency releases. The available names and records do not establish absence exhaustively. Grants with positive evidence are assessed separately.",
+      "sources": [
+        {"role": "cited", "publisher": "US Department of Justice", "url": "https://www.justice.gov/pardon/pardons-granted-president-joseph-biden-2021-2025", "via": "search_result_text"},
+        {"role": "context", "publisher": "GovInfo", "url": "https://www.govinfo.gov/content/pkg/DCPD-202500102/pdf/DCPD-202500102.pdf"}
+      ]
+    },
+    {
+      "group": "2025-presidential-pardon", "reason": "no_public_time", "id": "U010",
+      "fact": "Grant of the specific presidential pardon during calendar year 2025",
+      "note": "No fine-grained report was established for these exact predicates. Direct access to the clemency register was blocked; abbreviated and placeholder questions could not all be matched confidently to the available 2025 list. A failed match is not evidence of absence.",
+      "sources": [
+        {"role": "cited", "publisher": "US Department of Justice", "url": "https://www.justice.gov/pardon/clemency-grants-president-donald-j-trump-2025-present", "via": "search_result_text", "note": "Direct official page returned HTTP 401; supplement with the congressional record and press list."},
+        {"role": "context", "publisher": "US House of Representatives", "url": "https://docs.house.gov/meetings/JU/JU00/20260113/118833/HMKP-119-JU00-20260113-SD007.pdf"},
+        {"role": "context", "publisher": "Newsweek", "url": "https://www.newsweek.com/full-list-of-donald-trump-pardons-for-2025-11151896"}
+      ]
+    },
+    {
+      "group": "withheld-question", "reason": "no_public_time", "id": "U011",
+      "fact": "Redacted individual question; exact predicate not independently auditable from release metadata",
+      "note": "Searched the public clemency records in the case window, but the withheld title does not identify which predicate any published timestamp could verify. Do not infer or reconstruct it.",
+      "sources": [
+        {"role": "cited", "publisher": "US Department of Justice", "url": "https://www.justice.gov/pardon/clemency-grants-president-donald-j-trump-2025-present", "via": "search_result_text"}
+      ]
+    },
+    {
+      "group": "fed-chair-nominee", "reason": "no_public_time", "id": "U012",
+      "fact": "Public nomination of the specified candidate as next Fed chair",
+      "note": "Searched the official announced selection and Senate nomination record. Neither supports a fine-grained report of nomination of these other named or placeholder candidates. The actual nominee has a separate evidence record.",
+      "sources": [
+        {"role": "cited", "publisher": "GovInfo", "url": "https://www.govinfo.gov/content/pkg/DCPD-202600073/pdf/DCPD-202600073.pdf"},
+        {"role": "context", "publisher": "Associated Press", "url": "https://apnews.com/article/warsh-fed-trump-interest-rates-5a6a4894573fab1dfd39f2baa7c05f25"}
+      ]
+    },
+    {
+      "group": "fed-no-nomination", "reason": "no_public_time", "id": "U013",
+      "fact": "No qualifying nominee before 2027",
+      "note": "There was a nomination, so this is not an absence-only result. The January public selection and March formal transmission are distinct; the announcement clock is not a verified clock of the formal nomination.",
+      "sources": [
+        {"role": "cited", "publisher": "GovInfo", "url": "https://www.govinfo.gov/content/pkg/DCPD-202600073/pdf/DCPD-202600073.pdf"},
+        {"role": "context", "publisher": "Associated Press", "url": "https://apnews.com/article/warsh-fed-trump-interest-rates-5a6a4894573fab1dfd39f2baa7c05f25"}
+      ]
+    },
+    {
+      "group": "ftx-no-payout-2024", "reason": "resolves_on_absence", "id": "U014",
+      "fact": "Absence of initial FTX creditor payouts in 2024",
+      "note": "The initial creditor distributions began in February 2025, not in 2024. A reorganization plan or later report of the initial distribution is not a 2024 payment announcement.",
+      "sources": [
+        {"role": "cited", "publisher": "FTX Recovery Trust", "url": "https://www.prnewswire.com/news-releases/ftx-announces-initial-distribution-date-of-february-18-2025-for-convenience-class-creditors-302371626.html", "quote": "FTX Announces Initial Distribution Date of February 18, 2025 for Convenience Class Creditors"},
+        {"role": "context", "publisher": "Investing.com", "url": "https://au.investing.com/news/cryptocurrency-news/ftx-starts-repaying-customers-sets-next-payout-for-april-11-93CH-3683103"}
+      ]
+    },
+    {"group": "ftx-payout-quarter-1", "reason": "resolves_on_absence", "note": "No payout in Q1 2024. See U014: initial distributions began in February 2025."},
+    {"group": "ftx-payout-quarter-2", "reason": "resolves_on_absence", "note": "No payout in Q2 2024. See U014: initial distributions began in February 2025."},
+    {"group": "ftx-payout-quarter-3", "reason": "resolves_on_absence", "note": "No payout in Q3 2024. See U014: initial distributions began in February 2025."},
+    {"group": "ftx-payout-quarter-4", "reason": "resolves_on_absence", "note": "No payout in Q4 2024. See U014: initial distributions began in February 2025."},
+    {
+      "group": "strategy-sale-may-31", "reason": "single_source", "id": "U015",
+      "fact": "A Strategy Bitcoin sale by May 31, 2026",
+      "note": "The sale was disclosed in the June 1 filing for May 26–31. The SEC acceptance clock is a single source for the public disclosure; press reports explicitly rely on that filing and do not independently establish its time. No actual sale clock was found.",
+      "sources": [
+        {"role": "cited", "publisher": "SEC", "time": "2026-06-01T12:00:00Z", "precision": "minute", "stated": "Accepted 2026-06-01 08:00:16 EDT", "url": "https://www.sec.gov/Archives/edgar/data/1050446/000119312526249768/0001193125-26-249768-index.htm"},
+        {"role": "context", "publisher": "CoinDesk", "url": "https://www.coindesk.com/markets/2026/06/01/strategy-sold-32-btc-for-usd2-5-million-in-late-may-filing-shows", "quote": "according to an 8-K filing"}
+      ]
+    },
+    {"group": "strategy-sale-in-2025", "reason": "resolves_on_absence", "note": "Public filings and contemporaneous coverage identify the late-May 2026 sale as the first since 2022; no qualifying 2025 sale. See U015 and U016."},
+    {"group": "strategy-sale-march-31", "reason": "resolves_on_absence", "note": "Public filings and contemporaneous coverage identify the late-May 2026 sale as the first since 2022; no qualifying sale by March 31, 2026. See U015 and U016."},
+    {
+      "group": "strategy-sale-june-30", "reason": "single_source", "id": "U016",
+      "fact": "A Strategy Bitcoin sale by June 30, 2026",
+      "note": "The May sale qualifies. The dated SEC filing gives a release clock but reports only a multi-day sale window. Independent business reporting cites that same filing; it does not independently state its release clock or the sale clock.",
+      "sources": [
+        {"role": "cited", "publisher": "SEC", "time": "2026-06-01T12:00:00Z", "precision": "minute", "stated": "Accepted 2026-06-01 08:00:16 EDT", "url": "https://www.sec.gov/Archives/edgar/data/1050446/000119312526249768/0001193125-26-249768-index.htm"},
+        {"role": "context", "publisher": "CNBC", "url": "https://www.cnbc.com/2026/06/01/strategy-shares-fall-after-selling-2point5-million-in-bitcoin-its-first-sale-since-2022.html", "note": "Independent reporting of a filing-derived fact, not independent corroboration of the SEC publication clock."}
+      ]
+    },
+    {"group": "strategy-sale-december-31", "reason": "single_source", "note": "The May sale qualifies; only the SEC record states its first public disclosure clock. See U015–U016."},
+    {"group": "post-count-2026-02-20", "reason": "rolling_count", "note": "A12.6: a weekly post-count bracket accumulates over the window; no single public news announcement."},
+    {"group": "post-count-2026-02-24", "reason": "rolling_count", "note": "A12.6: a weekly post-count bracket accumulates over the window; no single public news announcement."},
+    {"group": "post-count-2026-02-27", "reason": "rolling_count", "note": "A12.6: a weekly post-count bracket accumulates over the window; no single public news announcement."},
+    {"group": "post-count-2026-03-03", "reason": "rolling_count", "note": "A12.6: a weekly post-count bracket accumulates over the window; no single public news announcement."},
+    {"group": "post-count-2026-03-06", "reason": "rolling_count", "note": "A12.6: a weekly post-count bracket accumulates over the window; no single public news announcement."},
+    {"group": "post-count-2026-03-10", "reason": "rolling_count", "note": "A12.6: a weekly post-count bracket accumulates over the window; no single public news announcement."}
+  ],
+  "overrides": [
+    {
+      "group": "outgoing-presidential-pardon", "conditions": ["0x0e85e94301"], "id": "U017", "precision": "hour",
+      "fact": "Public report of the specific December 2024 presidential pardon",
+      "note": "Independent same-hour reports of this grant, not the January committee grants. The DOJ register dates the official grant December 1 local time; the reports are already December 2 UTC.",
+      "sources": [
+        {"role": "cited", "publisher": "NBC News", "time": "2024-12-02T00:16:00Z", "precision": "minute", "stated": "Dec. 1, 2024, 7:16 PM EST", "url": "https://www.nbcnews.com/politics/joe-biden/joe-biden-issue-pardon-son-hunter-biden-rcna182369", "quote": "issued a pardon for his son"},
+        {"role": "independent", "publisher": "Associated Press", "time": "2024-12-02T00:37:00Z", "precision": "minute", "stated": "Published 2024-12-02 00:37:19 UTC; pardon report", "url": "https://apnews.com/article/24f3007c2d2f467fa48e21bbc7262525", "quote": "pardoned his son", "via": "search_result_text"}
+      ]
+    },
+    {
+      "group": "outgoing-presidential-pardon", "conditions": ["0x072acaa7dd", "0x0ba6d0a2f3", "0xcb1745eeb2"], "id": "U018", "precision": "hour",
+      "fact": "Public report of the Jan. 6 committee and public-health pardons",
+      "note": "Two independent reports fall in the 12:00 UTC hour, but the earliest exact public report found is after the frozen 12:00 UTC cut. A date-only grant record is not contemporaneous public time.",
+      "sources": [
+        {"role": "cited", "publisher": "Associated Press", "time": "2025-01-20T12:13:00Z", "precision": "minute", "stated": "Published 2025-01-20 12:13:18 UTC; January pardons", "url": "https://apnews.com/article/3cba287f89051513fb48d7ae700ae747", "quote": "members of the House committee", "via": "search_result_text"},
+        {"role": "independent", "publisher": "CNN", "time": "2025-01-20T12:19:00Z", "precision": "minute", "stated": "Published Jan 20, 2025, 7:19 AM ET", "url": "https://www.cnn.com/2025/01/20/politics/joe-biden-preemptive-pardons", "quote": "was announced early Monday morning"},
+        {"role": "context", "publisher": "US Department of Justice", "url": "https://www.justice.gov/pardon/media/1385751/dl"}
+      ]
+    },
+    {
+      "group": "2025-presidential-pardon", "conditions": ["0xdfbdc5331b"], "id": "U019", "precision": "hour",
+      "fact": "Public report of the specific October 2025 crypto-industry pardon",
+      "note": "The formal grant date precedes the first public reporting located; both exact report clocks are later than the frozen October 1 cut, which remains unreliable.",
+      "sources": [
+        {"role": "cited", "publisher": "Reuters", "time": "2025-10-23T15:23:00Z", "precision": "minute", "stated": "Published 2025-10-23 15:23:23 UTC; pardon report", "url": "https://www.reuters.com/world/us/trump-pardons-convicted-binance-founder-zhao-white-house-says-2025-10-23/", "quote": "the White House said"},
+        {"role": "independent", "publisher": "CNBC", "time": "2025-10-23T15:24:00Z", "precision": "minute", "stated": "October 23, 2025, 11:24 AM EDT", "url": "https://www.cnbc.com/2025/10/23/trump-pardons-binance-founder-cz-zhao.html", "quote": "issued the pardon"},
+        {"role": "context", "publisher": "US Department of Justice", "url": "https://www.justice.gov/pardon/media/1416576/dl?inline="}
+      ]
+    },
+    {
+      "group": "fed-chair-nominee", "conditions": ["0x61b66d0279"], "id": "U020", "precision": "hour",
+      "fact": "Public announcement of the candidate named in the Fed-chair nomination question",
+      "note": "The public announcement and independent coverage agree to an hour but postdate the frozen year-start cut. The later formal nomination is distinct.",
+      "sources": [
+        {"role": "cited", "publisher": "Trump’s Truth archive", "time": "2026-01-30T11:48:00Z", "precision": "minute", "stated": "January 30, 2026, 06:48 AM EST", "url": "https://www.trumpstruth.org/statuses/36361", "quote": "I am pleased to announce that I am nominating"},
+        {"role": "independent", "publisher": "CNBC", "time": "2026-01-30T11:52:00Z", "precision": "minute", "stated": "Published Jan 30, 2026, 6:52 AM EST", "url": "https://www.cnbc.com/2026/01/30/trump-nominates-kevin-warsh-for-federal-reserve-chair-to-succeed-jerome-powell.html", "quote": "Federal Reserve chair"},
+        {"role": "context", "publisher": "GovInfo", "url": "https://www.govinfo.gov/content/pkg/DCPD-202600073/pdf/DCPD-202600073.pdf"}
+      ]
+    }
+  ]
+}
