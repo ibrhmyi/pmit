@@ -1,0 +1,30 @@
+{
+  "queue_rows": 46,
+  "queue_distinct_urls": 38,
+  "queue_outcomes": {
+    "http_403": 14,
+    "read": 29,
+    "http_410": 1,
+    "no_direct_url": 1,
+    "index_only": 1
+  },
+  "intake_candidates": 1,
+  "queries_logged": 46,
+  "queries_without_usable_hit_count": 18,
+  "screen_decisions": {
+    "exclude": 4,
+    "pending_page_read": 1
+  },
+  "staged_rows": {
+    "cases": 0,
+    "claims": 0,
+    "wallets": 0
+  },
+  "staged_independent_groups": 0,
+  "staged_independent_groups_without_dominant_groups": 0,
+  "stopping_tail_query_ids": [
+    "R02",
+    "R03"
+  ],
+  "stopping_tail_complete_and_without_inclusions": false
+}

@@ -20,7 +20,7 @@ QUEUE = DATASET / "logs" / "needs_page_read.csv"
 STAGING = DATASET / "v2" / "staging" / "v2_1"
 REVIEW = HERE / "page_review.csv"
 FIELDS = [
-    "queue_row", "claim_id_or_lead", "url", "attempted_utc", "http_status",
+    "queue_row", "claim_id_or_lead", "url_sha256", "attempted_utc", "http_status",
     "fetch_status", "read_via", "published_date", "read_status", "observation",
 ]
 DATE = re.compile(r"\b20\d\d-\d\d-\d\d\b")
@@ -50,11 +50,15 @@ def direct(url):
 
 
 def review_matches(review, url):
-    return review.get("url_sha256_prefix") == hashlib.sha256(url.encode()).hexdigest()[:12]
+    return review.get("url_sha256_prefix") == url_hash(url)[:12]
 
 
-def apply_review(row, review):
-    if row["fetch_status"] not in {"text_retrieved", "no_substantive_text"} or not review_matches(review, row["url"]):
+def url_hash(url):
+    return hashlib.sha256(url.encode()).hexdigest() if direct(url) else ""
+
+
+def apply_review(row, review, url):
+    if row["fetch_status"] not in {"text_retrieved", "no_substantive_text"} or not review_matches(review, url):
         return
     row.update({k: review[k] for k in ("published_date", "read_via", "read_status", "observation") if review[k]})
 
@@ -98,7 +102,10 @@ def fetch(url):
             title = soup.title.get_text(" ", strip=True) if soup.title else ""
             for tag in soup.select("script, style, header, footer, nav, noscript, svg"):
                 tag.decompose()
-            section = soup.find("article") or soup.find("main") or soup.body or soup
+            parts = urlsplit(res.url)
+            is_profile = parts.netloc in {"x.com", "www.x.com"} and parts.path.strip("/").count("/") == 0
+            section = None if is_profile else soup.find("article")
+            section = section or soup.find("main") or soup.body or soup
             body = title + "\n" + section.get_text(" ", strip=True)
             via = "http_html"
             if re.search(r"^(just a moment|access denied|attention required|request blocked)", title, re.I):
@@ -130,13 +137,14 @@ def main():
         with ledger.open(newline="", encoding="utf-8") as stream:
             records = list(csv.DictReader(stream))
         for row, (i, source) in zip(records, queue, strict=True):
-            if int(row["queue_row"]) != i or row["url"] != (source["url"] if direct(source["url"]) else ""):
+            digest = url_hash(source["url"])
+            if int(row["queue_row"]) != i or row["url_sha256"] != digest:
                 raise ValueError(f"stale fetch ledger at queue row {i}")
             row["claim_id_or_lead"] = lead_ref(i, source["claim_id_or_lead"])
             if row["fetch_status"] == "no_direct_url":
                 row["observation"] = "Grouped lead has no supplied page URL."
             review = reviews.get(i, {})
-            apply_review(row, review)
+            apply_review(row, review, source["url"])
         write_csv(ledger, FIELDS, records)
         print(f"{sum(r['read_status'] == 'read' for r in records)} verified page-read rows")
         return
@@ -154,11 +162,11 @@ def main():
             if data["text"]:
                 print(redact(data["text"])[:3500], flush=True)
         records.append({"queue_row": i, "claim_id_or_lead": lead_ref(i, row["claim_id_or_lead"]),
-                        "url": url if direct(url) else "",
+                        "url_sha256": url_hash(url),
                         **{k: data[k] for k in ("attempted_utc", "http_status", "fetch_status", "read_via", "published_date")},
                         "read_status": "pending_review" if status == "text_retrieved" else status,
                         "observation": "Grouped lead has no supplied page URL." if status == "no_direct_url" else ""})
-        apply_review(records[-1], review)
+        apply_review(records[-1], review, url)
     STAGING.mkdir(exist_ok=True)
     write_csv(ledger, FIELDS, records)
     print(f"{len(records)} queue rows; {sum(map(direct, urls))} distinct direct URLs")

@@ -28,11 +28,11 @@ def main():
     finally:
         sys.argv = argv
 
-    write_csv(HERE / "query_log.csv", result["QLOG_COLS"], result["new_log"])
+    write_csv(HERE / "intake_query_log.csv", result["QLOG_COLS"], result["new_log"])
     fields = ["query_id", "claim_date", "url"]
     candidates = [{key: row[key] for key in fields} for row in result["new_items"]]
     write_csv(HERE / "intake_candidates.csv", fields, candidates)
-    print(f"{len(result['new_log'])} queries; {len(candidates)} candidate URLs")
+    print(f"{len(result['new_log'])} queries; {len(candidates)} candidate URL(s)")
 
 
 if __name__ == "__main__":
