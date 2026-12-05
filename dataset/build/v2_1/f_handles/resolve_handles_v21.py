@@ -2,7 +2,7 @@
 
 import argparse
 import csv
-from datetime import UTC, date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 import json
 from pathlib import Path
 import re
@@ -67,6 +67,10 @@ def write_csv(path, fields, rows):
 
 
 def utc_timestamp(value):
+    if not isinstance(value, str):
+        raise ValueError("missing timestamp")
+    if value.endswith("Z"):
+        value = value[:-1] + "+00:00"
     parsed = datetime.fromisoformat(value)
     if parsed.tzinfo is None:
         raise ValueError("missing timezone")
@@ -76,7 +80,7 @@ def utc_timestamp(value):
 def event_bound(value):
     if re.fullmatch(r"\d{4}-\d{2}-\d{2}", value):
         next_day = date.fromisoformat(value) + timedelta(days=1)
-        return datetime.combine(next_day, datetime.min.time(), UTC).timestamp(), False
+        return datetime.combine(next_day, datetime.min.time(), timezone.utc).timestamp(), False
     return utc_timestamp(value), True
 
 
@@ -98,21 +102,24 @@ def evidence_windows(handle, case, markets, claims, positions):
     windows = {}
     try:
         end, inclusive = event_bound(case["event_date"])
-        for cid, side in sides:
-            start = utc_timestamp(markets[cid]["created_utc"])
-            if start < end or inclusive and start == end:
-                windows[cid, side] = (start, end, inclusive)
     except (ValueError, OverflowError):
         return {}, "invalid_evidence_window"
+    for cid, side in sides:
+        try:
+            start = utc_timestamp(markets[cid]["created_utc"])
+        except (ValueError, OverflowError):
+            continue
+        if start < end or inclusive and start == end:
+            windows[cid, side] = (start, end, inclusive)
     return windows, "" if windows else "invalid_evidence_window"
 
 
 def candidate_profiles(payload, handle):
     if not isinstance(payload, dict):
         raise EvidenceError("invalid_search_response")
-    if "profiles" not in payload and not isinstance(payload.get("pagination"), dict):
-        raise EvidenceError("invalid_search_response")
-    profiles = payload.get("profiles", [])
+    profiles = payload.get("profiles")
+    if profiles is None:
+        return [], False
     if not isinstance(profiles, list) or any(
         not isinstance(p, dict) or not isinstance(p.get("name"), (str, type(None)))
         for p in profiles
@@ -258,7 +265,7 @@ def run(dataset=DATASET, out=HERE, client=http_json, dry_run=False):
     if any(not groups.get(r["case_id"]) or r["case_id"] not in cases for r in retry):
         raise ValueError("retry queue has a missing case or benchmark group")
     checks, new, updates = [], [], []
-    checked_utc = datetime.now(UTC).isoformat(timespec="seconds").replace("+00:00", "Z")
+    checked_utc = datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
     for row in retry:
         cid = row["case_id"]
         case = cases[cid]
@@ -279,9 +286,11 @@ def run(dataset=DATASET, out=HERE, client=http_json, dry_run=False):
                             else "resolved_case_insensitive_with_fills",
                             notes="Verified in handle_checks_v21.csv"))
         if check["decision"] == "resolved_new":
+            manipulation = case["family"] == "manipulation"
+            polarity = "suspected" if case["is_positive"] == "true" else "non_positive_case"
             new.append(dict(wallet=address, case_id=cid, handle=row["handle"], role="trader",
-                            label_tier="L3_handle_resolved", trade_confirmed="true",
-                            polarity="non_positive_case" if case["is_positive"] == "false" else "suspected",
+                            label_tier="M_manipulation" if manipulation else "L3_handle_resolved",
+                            trade_confirmed="True", polarity="manipulation" if manipulation else polarity,
                             label_family=case["family"], source="A76 handle match",
                             source_url=row["source_url"], verification=method))
             existing.add((address, cid))

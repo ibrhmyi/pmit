@@ -1,6 +1,8 @@
 import csv
+import hashlib
 import json
 from pathlib import Path
+import re
 
 import pytest
 
@@ -50,6 +52,8 @@ def check(client, markets=MARKETS, claims=CLAIMS, positions=POSITIONS, existing=
 
 @pytest.mark.parametrize(("profiles", "decision"), [
     ([], "no_name_match"),
+    ({"profiles": None}, "no_name_match"),
+    ({}, "no_name_match"),
     ([{"name": "DifferentHandle", "pseudonym": HANDLE, "proxyWallet": ADDRESS}], "no_name_match"),
     ([PROFILE, {"name": HANDLE, "proxyWallet": OTHER}], "ambiguous_name"),
     ([PROFILE, {"name": HANDLE.lower(), "proxyWallet": OTHER}], "ambiguous_name"),
@@ -94,6 +98,9 @@ def test_missing_evidence_never_queries_activity(overrides, decision):
     ([a76.EvidenceError(ADDRESS)], "fills_unavailable", ("", "", ""), "client_error"),
     ([RuntimeError(ADDRESS)], "fills_unavailable", ("", "", ""), "client_error"),
     ([{"data": []}], "fills_unavailable", ("", "", ""), "invalid_activity_pagination"),
+    ([page([None])], "fills_unavailable", ("", "", ""), "invalid_activity_row"),
+    ([page([fill(condition_id=None)])], "fills_unavailable", ("", "", ""), "invalid_trade_market"),
+    ([page([fill(side="invalid")])], "fills_unavailable", ("", "", ""), "invalid_case_trade"),
     ([page([], "repeat"), page([], "repeat")], "fills_unavailable", ("", "", ""), "invalid_activity_cursor"),
     ([page([fill()], "next"), a76.EvidenceError("http_502")], "fills_unavailable", ("", "", ""), "http_502"),
 ])
@@ -102,6 +109,14 @@ def test_fill_rejections_never_expose_address(pages, decision, counts, note):
     assert row["decision"] == decision and row["notes"] == note
     assert tuple(row[k] for k in ("fills_found", "case_fills_found", "confirming_buys")) == counts
     assert row["resolved_address"] == row["already_in_wallets"] == ""
+    assert ADDRESS not in str(row)
+
+
+def test_activity_page_limit(monkeypatch):
+    monkeypatch.setattr(a76, "ACTIVITY_PAGES", 1)
+    row = check(Client([PROFILE], [page([fill()], "second")]))
+    assert row["decision"] == "fills_unavailable"
+    assert row["notes"] == "activity_page_limit"
     assert ADDRESS not in str(row)
 
 
@@ -129,6 +144,15 @@ def test_timestamp_event_bound_includes_equal_in_offset_timezone():
                 case=dict(CASE, event_date="2026-01-02T13:00:00+01:00"))
     assert row["decision"] == "resolved_new"
     assert row["confirming_buys"] == 1
+
+
+def test_malformed_market_window_does_not_discard_sibling():
+    markets = dict(MARKETS, malformed=dict(MARKETS["target"], condition_id="malformed", created_utc="invalid"))
+    positions = POSITIONS + [dict(POSITIONS[0], condition_id="malformed")]
+    row = check(Client([PROFILE], [page([fill(condition_id="malformed"), fill()])]),
+                markets=markets, positions=positions)
+    assert row["decision"] == "resolved_new"
+    assert row["case_fills_found"] == 2 and row["confirming_buys"] == 1
 
 
 @pytest.fixture
@@ -175,7 +199,62 @@ def test_output_files_privacy_duplicates_and_group_counts(dataset, already, trad
         assert updates[0]["resolved_address"] == ADDRESS
         if not already:
             assert new[0]["wallet"] == ADDRESS
-            assert new[0]["source"] == "A76 handle match" and new[0]["trade_confirmed"] == "true"
+            assert new[0]["source"] == "A76 handle match" and new[0]["trade_confirmed"] == "True"
             assert not new[0]["label_strict"]
     else:
         assert all(ADDRESS not in p.read_text() for p in out.iterdir())
+
+
+@pytest.mark.parametrize(("family", "is_positive", "polarity", "tier"), [
+    ("manipulation", "", "manipulation", "M_manipulation"),
+    ("manipulation", "false", "manipulation", "M_manipulation"),
+    ("manipulation", "true", "manipulation", "M_manipulation"),
+    ("informed_trading", "false", "non_positive_case", "L3_handle_resolved"),
+    ("informed_trading", "", "non_positive_case", "L3_handle_resolved"),
+    ("informed_trading", "true", "suspected", "L3_handle_resolved"),
+])
+def test_new_wallet_follows_case_classification(dataset, family, is_positive, polarity, tier):
+    root, wallets, fields = dataset
+    a76.write_csv(root / "data/cases.csv", CASE.keys(), [dict(CASE, family=family, is_positive=is_positive)])
+    a76.write_csv(wallets, fields, [])
+    a76.run(root, root, Client([PROFILE], [page([fill()])]))
+    [wallet] = records(root / "resolved_wallets_v21.csv")
+    assert (wallet["polarity"], wallet["label_tier"], wallet["label_family"]) == (polarity, tier, family)
+    assert wallet["trade_confirmed"] == "True"
+
+
+def test_two_queue_rows_for_same_wallet_and_case_propose_one_wallet(dataset):
+    root, wallets, fields = dataset
+    second = "AlternateHandle"
+    a76.write_csv(root / "data/handles_to_resolve.csv", QUEUE.keys(), [QUEUE, dict(QUEUE, handle=second)])
+    a76.write_csv(root / "data/claims.csv", CLAIMS[0].keys(),
+                  [dict(CLAIMS[0], subject=f"{HANDLE} and {second}")])
+    a76.write_csv(wallets, fields, [])
+
+    def client(endpoint, params):
+        return {"profiles": [dict(PROFILE, name=params["q"])]} if endpoint == a76.GAMMA else page([fill()])
+
+    summary = a76.run(root, root, client)
+    checks = records(root / "handle_checks_v21.csv")
+    assert [r["decision"] for r in checks] == ["resolved_new", "resolved_existing"]
+    assert [r["already_in_wallets"] for r in checks] == ["false", "true"]
+    assert len(records(root / "resolved_wallets_v21.csv")) == 1
+    assert len(records(root / "queue_updates_v21.csv")) == 2
+    assert summary["all"]["net_new_wallets"] == {"rows": 1, "independent_groups": 1}
+
+
+def test_checked_in_evidence_reconciles_and_has_no_addresses_or_names():
+    checks = records(a76.HERE / "handle_checks_v21.csv")
+    assert json.loads((a76.HERE / "summary_v21.json").read_text()) == a76.summarize(checks)
+    name_hashes = set((a76.DATASET / "tests/name_hashes.txt").read_text().splitlines())
+    for artifact in a76.HERE.rglob("*"):
+        if not artifact.is_file() or {"__pycache__", ".pytest_cache"}.intersection(artifact.parts):
+            continue
+        content = artifact.read_text()
+        assert not re.search(r"0x[0-9a-f]{40}", content, re.IGNORECASE), artifact.name
+        for line in content.splitlines():
+            words = re.findall(r"[a-z]+", line.lower())
+            for n in (1, 2, 3):
+                for i in range(len(words) - n + 1):
+                    digest = hashlib.sha256(" ".join(words[i:i + n]).encode()).hexdigest()
+                    assert digest not in name_hashes, artifact.name

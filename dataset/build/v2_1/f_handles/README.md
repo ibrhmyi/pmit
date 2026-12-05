@@ -30,7 +30,15 @@ On 2026-12-05, [`resolve_handles_v21.py`](resolve_handles_v21.py) ran one Gamma 
 - The retry used profile names only. It did not match pseudonyms, reuse older audit results as live evidence, or revisit items whose input status started with `resolved`. The historical audit already matched `rundeep` and `Burdensome-Mix` to wallet rows in their respective cases; those existing rows are unaffected. These historical references are in [`logs/handle_checks_run7.csv`](../../../logs/handle_checks_run7.csv) and [`release/data/wallets.csv`](../../../release/data/wallets.csv).
 - `rundeep` has no A35 market/side row linked to a claim naming the handle in its subject, so the resolver did not query its activity or borrow a side from another claim. `OnlyBibi2026` also has no case market in [`data/markets.csv`](../../../data/markets.csv); the earlier name-match gate is the decision recorded in its output row. The resolver uses [`data/claims.csv`](../../../data/claims.csv) and [`release/data/claim_positions.csv`](../../../release/data/claim_positions.csv) for the claim-side gate.
 - A zero-profile-match or zero-fill result describes the observed API response, not proof that a profile or trade never existed. The live API can change. The acceptance rules and proposed protocol clarifications are in [`DECISIONS.md`](DECISIONS.md) and [`PROTOCOL_NOTES.md`](PROTOCOL_NOTES.md).
-- Independent hostile review was not available in this session. This folder was checked locally for the scripted decisions, output consistency, unresolved addresses, and withheld-name hashes.
+- Independent hostile review of PR #11 found 0 blockers, 2 major findings, and 5 minor findings. All code and test findings were fixed; the evidence files were independently reproduced and left unchanged.
+
+### Lead handoff: protocol ratification
+
+Major #2 identified three conservative choices documented before the live retry in [`DECISIONS.md`](DECISIONS.md). The lead should ratify them in A78–A85 and fold the child decisions into [the shared decisions log](../DECISIONS.md):
+
+1. Require an A35-mapped confirming BUY even for a unique exact profile name.
+2. Pool exact and case-insensitive name candidates for ambiguity: one exact candidate plus one case-variant candidate is `ambiguous_name`.
+3. `evidence_windows()` matches whole handles in `claims.subject` only, not `claim_text`. For `rundeep`, `CL0016` mentions the handle in the claim text but has no `claim_positions.csv` row; the historical wallet is already in `wallets.csv`. This retry supplies no new wallet or evidence update for that entry.
 
 ## Reproduction
 
