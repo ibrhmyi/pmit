@@ -1,0 +1,83 @@
+import datetime
+import os
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+from urllib.error import HTTPError
+
+import staged_extraction as extraction
+import weekly_intake as intake
+
+
+class IntakeTest(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        root = Path(temp.name)
+        self.items, self.log, self.stage = root / "items.csv", root / "log.csv", root / "stage"
+        intake.write(self.items, intake.ITEM_COLS, [])
+        intake.write(self.log, intake.QLOG_COLS, [])
+        data = patch.multiple(intake, ITEMS=self.items, QLOG=self.log)
+        data.start()
+        self.addCleanup(data.stop)
+        self.candidate = dict(url="https://www.cftc.gov/PressRoom/PressReleases/0000-00",
+                              claim_date=(datetime.date.fromisoformat(intake.FREEZE)
+                                          + datetime.timedelta(days=1)).isoformat(),
+                              venue="", summary="CFTC release matched query")
+
+    def test_validate_and_offline_never_discover_or_write(self):
+        with patch.object(intake, "discover", side_effect=AssertionError("network call")):
+            for mode in ["--validate", "--offline"]:
+                self.assertEqual(intake.main([mode, "--stage", str(self.stage)]), 0)
+        self.assertFalse(self.stage.exists())
+
+    def test_live_staging_dedupes_and_leaves_originals_untouched(self):
+        queries = [("W02", "CFTC", "test", lambda: (2, 2, [self.candidate, self.candidate]))]
+        with patch.object(intake, "QUERIES", queries), patch.dict(os.environ, {}, clear=True):
+            intake.main(["--stage", str(self.stage)])
+            intake.main(["--stage", str(self.stage)])
+        pending = intake.read(self.stage / "pending.csv", intake.ITEM_COLS)
+        self.assertEqual(len(pending), 1)
+        self.assertEqual(pending[0]["decision"], "pending_screen")
+        self.assertEqual(intake.read(self.stage / "claim_proposals.csv", extraction.CLAIM_COLS), [])
+        self.assertEqual(intake.read(self.items, intake.ITEM_COLS), [])
+        self.assertEqual(intake.read(self.log, intake.QLOG_COLS), [])
+
+    def test_validation_rejects_bad_reason_and_early_date(self):
+        errors = intake.validate([dict(url="test", decision="include", reason_code="", claim_date=intake.FREEZE)])
+        self.assertEqual(len(errors), 2)
+
+    def test_failure_is_logged_without_dumping_source_details(self):
+        def fail():
+            raise HTTPError("https://example.com", 403, "private response", {}, None)
+
+        with patch.object(intake, "QUERIES", [("W01", "Kalshi", "test", fail)]):
+            candidates, log = intake.discover(set())
+        self.assertEqual(candidates, [])
+        self.assertEqual(log[0]["notes"], "query failed: HTTPError (HTTP 403)")
+        self.assertEqual(log[0]["n_hits"], "")
+
+    def test_source_supported_proposal_is_unapproved(self):
+        candidate = dict(self.candidate, decision="pending_screen")
+        support = "The official notice charged a trader for trading on non-public information."
+        result = dict(claim_date=candidate["claim_date"], venue="kalshi", conduct_type="insider_mnpi",
+                      evidence_grade="E2", support=support)
+        with patch.dict(os.environ, dict(LLM_API_KEY="placeholder", LLM_API_URL="https://example.com",
+                                         LLM_MODEL="placeholder"), clear=True):
+            with (
+                patch.object(extraction, "fetch_source", return_value=(support, "a" * 64)),
+                patch.object(extraction, "model_json", return_value=result),
+            ):
+                proposals = extraction.propose([candidate])
+        self.assertEqual(len(proposals), 1)
+        self.assertEqual(proposals[0]["decision"], "pending_review")
+        self.assertNotIn(support, proposals[0].values())
+        with self.assertRaisesRegex(ValueError, "no matching support"):
+            extraction.claim_proposal(candidate, result, "unrelated source", "a" * 64)
+        with self.assertRaisesRegex(ValueError, "invalid staged"):
+            extraction.validate_claims([dict(proposals[0], decision="include")], [candidate])
+
+
+if __name__ == "__main__":
+    unittest.main()

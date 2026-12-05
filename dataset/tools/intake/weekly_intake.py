@@ -1,22 +1,16 @@
-"""PMITC weekly post-freeze intake (v2.0 freeze 2026-11-30; PROTOCOL_v2.md sections 4, 6, 7). Zero tokens: only public, unauthenticated
-listings are read; nothing is uploaded and no API key is used or stored.
-Each run:
-  1. queries the fixed weekly sources below (logged-query format of PROTOCOL_v2: one row per query in intake_query_log.csv, phase =
-     intake_weekly, with n_hits / n_screened / n_included / n_excluded and a note; a blocked or failed host is logged, never skipped silently);
-  2. appends every new item (URL not seen before, dated after the freeze) to intake_after_freeze.csv with decision = pending_screen;
-  3. validates both files: columns, decisions in {pending_screen, include, exclude}, reason codes from PROTOCOL_v2 section 6, include rows
-     need an INC_* code and exclude rows an exclusion code, claim_date after 2026-11-30 for AFTER_FREEZE intake, no duplicate URL.
-A human (or a later searcher run under PROTOCOL_v2) screens pending rows by reading the page: snippets are screening only.
-Usage: python3 dataset/tools/intake/weekly_intake.py [--dry-run] [--offline]
-  --dry-run  run the queries but write nothing (prints the rows it would add)
-  --offline  no network: only the validation step (and the query plan) runs"""
-import csv, datetime, os, re, sys, urllib.parse, urllib.request
+"""Collect and validate post-freeze candidates without changing release data."""
+import argparse
+import csv
+import datetime
+import re
+import urllib.parse
+import urllib.request
 import xml.etree.ElementTree as ET
+from pathlib import Path
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-ITEMS, QLOG = os.path.join(HERE, "intake_after_freeze.csv"), os.path.join(HERE, "intake_query_log.csv")
+HERE = Path(__file__).resolve().parent
+ITEMS, QLOG = HERE / "intake_after_freeze.csv", HERE / "intake_query_log.csv"
 FREEZE = "2026-11-30"
-DRY, OFFLINE = "--dry-run" in sys.argv, "--offline" in sys.argv
 ITEM_COLS = ["first_seen_utc", "url", "claim_date", "venue", "summary", "query_id", "decision", "reason_code", "screened_utc", "notes"]
 QLOG_COLS = ["utc", "query_id", "source", "query", "n_hits", "n_screened", "n_included", "n_excluded", "notes", "phase"]
 INC = {"INC_OFFICIAL", "INC_PLATFORM", "INC_ONCHAIN_TX", "INC_PATTERN", "INC_CLEARED", "INC_MANIPULATION", "INC_BETTING_EXCHANGE", "INC_AGGREGATE", "INC_EXISTING_NEW_INFO"}
@@ -49,7 +43,7 @@ def kalshi_s3():
         token = t.text
     hits = [(k, m) for k, m in out if m[:10] > FREEZE]
     items = [dict(url="https://kalshi-public-docs.s3.amazonaws.com/" + urllib.parse.quote(k), claim_date=m[:10], venue="kalshi",
-                  summary=f"Kalshi public document {k.split('/')[-1]} (modified {m[:10]})") for k, m in hits if DISC.search(k)]
+                  summary="Kalshi regulatory document; date is S3 modification date, not a verified claim date") for k, m in hits if DISC.search(k)]
     return len(out), len(hits), items
 
 
@@ -65,8 +59,10 @@ def cftc_rss():
             day = datetime.datetime.strptime(d[:16], "%a, %d %b %Y").strftime("%Y-%m-%d")
         except ValueError:
             day = ""
-        if day > FREEZE and TERMS.search(title + " " + (it.findtext("description") or "")):
-            rows.append(dict(url=link, claim_date=day, venue="", summary=f"CFTC release: {title[:140]}"))
+        link_parts = urllib.parse.urlsplit(link)
+        if (day > FREEZE and link_parts.scheme == "https" and link_parts.netloc == "www.cftc.gov"
+                and TERMS.search(title + " " + (it.findtext("description") or ""))):
+            rows.append(dict(url=link, claim_date=day, venue="", summary="CFTC press release matched the intake query; relevance not verified"))
     return len(its), len(rows), rows
 
 
@@ -75,10 +71,14 @@ QUERIES = [("W01", "Kalshi", "kalshi-public-docs S3 regulatory/ listing; keys mo
 
 
 def read(p, cols):
-    with open(p, newline="") as f:
+    with open(p, newline="", encoding="utf-8") as f:
         r = csv.DictReader(f)
-        assert r.fieldnames == cols, (p, r.fieldnames)
-        return list(r)
+        if r.fieldnames != cols:
+            raise ValueError(f"Invalid CSV header: {p.name}")
+        rows = list(r)
+    if any(set(row) != set(cols) or None in row.values() for row in rows):
+        raise ValueError(f"Invalid CSV row width: {p.name}")
+    return rows
 
 
 def validate(items):
@@ -101,33 +101,96 @@ def validate(items):
     return errs
 
 
-items, qlog = read(ITEMS, ITEM_COLS), read(QLOG, QLOG_COLS)
-known = {r["url"] for r in items}
-new_items, new_log = [], []
-for qid, src, q, fn in QUERIES:
-    if OFFLINE:
-        print(f"[plan] {qid} {src}: {q}"); continue
-    try:
-        n_hits, n_screened, found = fn()
-        add = [r for r in found if r["url"] not in known]
-        for r in add:
-            known.add(r["url"])
-            new_items.append(dict(first_seen_utc=NOW, query_id=qid, decision="pending_screen", reason_code="", screened_utc="", notes="", **r))
-        new_log.append(dict(utc=NOW, query_id=qid, source=src, query=q, n_hits=n_hits, n_screened=n_screened, n_included=0, n_excluded=0,
-                            notes=f"{len(add)} new item(s) to screen; {len(found) - len(add)} already listed", phase="intake_weekly"))
-    except Exception as ex:  # a blocked or failed host is logged, never skipped silently
-        new_log.append(dict(utc=NOW, query_id=qid, source=src, query=q, n_hits="", n_screened="", n_included="", n_excluded="",
-                            notes=f"query failed: {type(ex).__name__}: {str(ex)[:120]}", phase="intake_weekly"))
-errs = validate(items + new_items)
-for r in new_log:
-    print("[log]", r["query_id"], r["notes"])
-for r in new_items:
-    print("[new]", r["query_id"], r["claim_date"], r["url"])
-if errs:
-    print("VALIDATION ERRORS:", *errs, sep="\n  "); sys.exit(1)
-if not DRY and not OFFLINE:
-    with open(ITEMS, "a", newline="") as f:
-        csv.DictWriter(f, fieldnames=ITEM_COLS).writerows(new_items)
-    with open(QLOG, "a", newline="") as f:
-        csv.DictWriter(f, fieldnames=QLOG_COLS).writerows(new_log)
-print(f"ok: {len(items)} listed, {len(new_items)} new, {len(new_log)} queries", "(dry run, nothing written)" if DRY or OFFLINE else "")
+def discover(known):
+    new_items, new_log = [], []
+    for qid, src, query, fetch in QUERIES:
+        log = dict(utc=NOW, query_id=qid, source=src, query=query, n_hits="", n_screened="",
+                   n_included="", n_excluded="", phase="intake_weekly")
+        try:
+            hits, screened, found = fetch()
+            added = 0
+            for row in found:
+                if row["url"] in known:
+                    continue
+                known.add(row["url"])
+                new_items.append(dict(first_seen_utc=NOW, query_id=qid, decision="pending_screen",
+                                      reason_code="", screened_utc="", notes="", **row))
+                added += 1
+            log.update(n_hits=hits, n_screened=screened, n_included=0, n_excluded=0,
+                       notes=f"{added} new item(s) to screen; {len(found) - added} already listed")
+        except Exception as exc:  # one source failure must not suppress the other query
+            log["notes"] = "query failed: " + type(exc).__name__
+            if isinstance(exc, urllib.error.HTTPError):
+                log["notes"] += f" (HTTP {exc.code})"
+        new_log.append(log)
+    return new_items, new_log
+
+
+def write(path, columns, rows, append=False):
+    header = not append or not path.exists()
+    with path.open("a" if append else "w", newline="", encoding="utf-8") as f:
+        writer = csv.DictWriter(f, columns, lineterminator="\n")
+        if header:
+            writer.writeheader()
+        writer.writerows(rows)
+
+
+def main(argv=None):
+    from staged_extraction import CLAIM_COLS, propose, validate_claims
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--dry-run", action="store_true", help="search live, no writes or model calls")
+    mode.add_argument("--offline", action="store_true", help="validate and print the plan without network")
+    mode.add_argument("--validate", action="store_true", help="validate only without network or writes")
+    parser.add_argument("--stage", type=Path, help="write pending candidates, proposals and logs here, not the intake ledgers")
+    args = parser.parse_args(argv)
+    items = read(ITEMS, ITEM_COLS)
+    read(QLOG, QLOG_COLS)
+    pending = []
+    if args.stage:
+        candidates = args.stage / "pending.csv"
+        proposals = args.stage / "claim_proposals.csv"
+        log = args.stage / "query_log.csv"
+        pending = read(candidates, ITEM_COLS) if candidates.exists() else []
+        if any(row["decision"] != "pending_screen" for row in pending):
+            parser.error("the automation staging area may contain only pending candidates")
+        if log.exists():
+            read(log, QLOG_COLS)
+        if proposals.exists():
+            validate_claims(read(proposals, CLAIM_COLS), pending)
+    errors = validate(items + pending)
+    if errors:
+        print("VALIDATION ERRORS:", *errors, sep="\n  ")
+        return 1
+    new_items, new_log = [], []
+    if args.offline:
+        for qid, source, query, _ in QUERIES:
+            print(f"[plan] {qid} {source}: {query}")
+    elif not args.validate:
+        new_items, new_log = discover({row["url"] for row in items + pending})
+    errors = validate(items + pending + new_items)
+    if errors:
+        print("VALIDATION ERRORS:", *errors, sep="\n  ")
+        return 1
+    for row in new_log:
+        print("[log]", row["query_id"], row["notes"])
+    validate_only = args.dry_run or args.offline or args.validate
+    if not validate_only:
+        if args.stage:
+            guesses = propose(new_items)
+            validate_claims(guesses, new_items)
+            args.stage.mkdir(parents=True, exist_ok=True)
+            write(candidates, ITEM_COLS, new_items, append=True)
+            write(proposals, CLAIM_COLS, guesses, append=True)
+            write(log, QLOG_COLS, new_log, append=True)
+        else:
+            write(ITEMS, ITEM_COLS, new_items, append=True)
+            write(QLOG, QLOG_COLS, new_log, append=True)
+    print(f"ok: {len(items) + len(pending)} listed, {len(new_items)} new, {len(new_log)} queries"
+          + (" (no writes)" if validate_only else ""))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
