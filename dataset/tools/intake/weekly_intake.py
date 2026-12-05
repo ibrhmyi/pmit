@@ -61,6 +61,8 @@ def cftc_rss():
             day = ""
         link_parts = urllib.parse.urlsplit(link)
         if (day > FREEZE and link_parts.scheme == "https" and link_parts.netloc == "www.cftc.gov"
+                and re.fullmatch(r"/PressRoom/PressReleases/\d+-\d+", link_parts.path)
+                and not link_parts.query and not link_parts.fragment
                 and TERMS.search(title + " " + (it.findtext("description") or ""))):
             rows.append(dict(url=link, claim_date=day, venue="", summary="CFTC press release matched the intake query; relevance not verified"))
     return len(its), len(rows), rows
@@ -101,7 +103,7 @@ def validate(items):
     return errs
 
 
-def discover(known):
+def discover(known, canonical_url=None):
     new_items, new_log = [], []
     for qid, src, query, fetch in QUERIES:
         log = dict(utc=NOW, query_id=qid, source=src, query=query, n_hits="", n_screened="",
@@ -110,9 +112,10 @@ def discover(known):
             hits, screened, found = fetch()
             added = 0
             for row in found:
-                if row["url"] in known:
+                url = canonical_url(row["url"]) if canonical_url else row["url"]
+                if url in known:
                     continue
-                known.add(row["url"])
+                known.add(url)
                 new_items.append(dict(first_seen_utc=NOW, query_id=qid, decision="pending_screen",
                                       reason_code="", screened_utc="", notes="", **row))
                 added += 1
@@ -136,7 +139,7 @@ def write(path, columns, rows, append=False):
 
 
 def main(argv=None):
-    from staged_extraction import CLAIM_COLS, propose, validate_claims
+    from staged_extraction import CLAIM_COLS, propose, source_reference, validate_claims
 
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
@@ -168,7 +171,11 @@ def main(argv=None):
         for qid, source, query, _ in QUERIES:
             print(f"[plan] {qid} {source}: {query}")
     elif not args.validate:
-        new_items, new_log = discover({row["url"] for row in items + pending})
+        known = {row["url"] for row in items + pending}
+        if args.stage:
+            known |= {source_reference(url) for url in known if url.startswith(
+                "https://kalshi-public-docs.s3.amazonaws.com/")}
+        new_items, new_log = discover(known, source_reference if args.stage else None)
     errors = validate(items + pending + new_items)
     if errors:
         print("VALIDATION ERRORS:", *errors, sep="\n  ")
@@ -178,7 +185,13 @@ def main(argv=None):
     validate_only = args.dry_run or args.offline or args.validate
     if not validate_only:
         if args.stage:
-            guesses = propose(new_items)
+            source_urls = {}
+            for item in new_items:
+                raw = item["url"]
+                reference = source_reference(raw)
+                source_urls[reference] = raw
+                item["url"] = reference
+            guesses = propose(new_items, source_urls)
             validate_claims(guesses, new_items)
             args.stage.mkdir(parents=True, exist_ok=True)
             write(candidates, ITEM_COLS, new_items, append=True)

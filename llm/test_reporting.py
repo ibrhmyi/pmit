@@ -3,8 +3,13 @@ from collections import defaultdict
 
 import prepare_know_early as tags
 import score_model_agreement as agreement
-from build_extractor_inputs import LLM, read_csv
-from reporting import case_groups, market_groups
+from build_extractor_inputs import LLM, read_csv, source_id
+from reporting import case_groups, market_groups, merge_market_components
+
+
+def market_input(key, public_text, opened="2025-01-01", cutoff="2025-01-02"):
+    return dict(input_id=key, venue="kalshi", public_text_type="title" if public_text else "",
+                market_open_utc=opened, news_cutoff_utc=cutoff)
 
 
 class ReportingTest(unittest.TestCase):
@@ -12,12 +17,13 @@ class ReportingTest(unittest.TestCase):
         for kit, count in {"v15": 54, "v2": 40}.items():
             rows = read_csv(LLM / "second_opinion" / "inputs" / f"{kit}.csv")
             self.assertEqual(len({row["item_id"] for row in rows}), count)
-            self.assertTrue(all(set(row) == {"item_id", "section", "source_url"} for row in rows))
+            self.assertTrue(all(set(row) == {"item_id", "section", "source_id"} for row in rows))
 
     def test_scoring_partial_groups_and_disagreements(self):
         ids = ["1", "2", "3", "4", "5"]
-        items = {key: {"section": "claim", "source_url": "https://example.com"} for key in ids}
-        rows = {key: dict(row, case_id=key, **dict.fromkeys(agreement.FIELDS["v15"], ""),
+        url = "https://example.com"
+        items = {key: {"section": "claim", "source_id": source_id(url)} for key in ids}
+        rows = {key: dict(row, case_id=key, source_url=url, **dict.fromkeys(agreement.FIELDS["v15"], ""),
                           ) for key, row in items.items()}
         answers = {
             "1": dict.fromkeys(agreement.FIELDS["v15"], "") | {"read_status": "read", "platform": "kalshi"},
@@ -43,7 +49,7 @@ class ReportingTest(unittest.TestCase):
                          [("3", "platform", False)])
 
     def test_market_partial_coverage_and_withheld_text(self):
-        inputs = [dict(input_id=key, venue="kalshi", public_text=text) for key, text in
+        inputs = [market_input(key, text) for key, text in
                   [("a", "Opening question"), ("b", ""), ("c", "Second question")]]
         answers = {"a": {"tag": "small group", "basis": "Private decision"},
                    "b": {"tag": "", "basis": "Title withheld"}}
@@ -64,15 +70,28 @@ class ReportingTest(unittest.TestCase):
         reference = {"market": "US strikes Iran by March 6, 2026?"}
         observed = "Death or removal of Iran supreme leader; US strike on Iran"
         self.assertFalse(scorer.compare_market(observed, reference["market"], {})[0])
-        self.assertTrue(agreement.compare("v15", scorer, "market", observed, reference)[0])
-        self.assertFalse(agreement.compare("v15", scorer, "market",
+        self.assertTrue(agreement.compare("v15", scorer, "market_event", observed, reference)[0])
+        self.assertIsNone(agreement.compare("v15", scorer, "market_exact", observed, reference)[0])
+        self.assertFalse(agreement.compare("v15", scorer, "market_event",
                                            "Mars landing; candidate wins election", reference)[0])
+        self.assertEqual(agreement.compare("v15", scorer, "market_exact", "US strike on Iran by March 9",
+                                           reference), (False, "contract_deadline_mismatch"))
         reference = {"market": "", "condition_id": "0x" + "f" * 64}
-        self.assertEqual(agreement.compare("v15", scorer, "market", reference["condition_id"], reference),
+        self.assertEqual(agreement.compare("v15", scorer, "market_exact", reference["condition_id"], reference),
                          (True, "condition_id_match"))
 
+    def test_only_verified_stakes_are_comparable(self):
+        for kit in ("v15", "v2"):
+            scorer = agreement.kit_scorer(kit)
+            ref = {"amount_usd": "100", "what_source_alleges": "The trader staked $100."}
+            field = "amount_usd"
+            self.assertIs(agreement.compare(kit, scorer, field, "100", ref, ref)[0], True)
+            winnings = {"what_source_alleges": "The trader won $100."}
+            self.assertEqual(agreement.compare(kit, scorer, field, "100", ref, winnings),
+                             (None, "excluded_realized_or_non_stake"))
+
     def test_template_shares_distinguish_tags_from_abstentions(self):
-        inputs = [dict(input_id=key, venue="kalshi", public_text="Example" if key != "d" else "")
+        inputs = [market_input(key, "Example" if key != "d" else "")
                   for key in "abcde"]
         answers = {
             "a": {"tag": "none", "basis": "Public measurement"},
@@ -93,11 +112,28 @@ class ReportingTest(unittest.TestCase):
         sample = read_csv(LLM / "know_early/human_sample.csv")
         self.assertEqual(sample, tags.checked_sample(list(reversed(inputs))))
         self.assertEqual(len(sample), 200)
-        self.assertTrue(all(set(row) == {"input_id", "venue", "public_text_type", "public_text", "market_open_utc"}
+        self.assertTrue(all(set(row) == {"input_id", "venue", "public_text_type", "news_cutoff_utc", "market_open_utc"}
                             for row in inputs))
         cases, _, excluded = case_groups()
         self.assertEqual(len(excluded), 2)
         self.assertEqual(set(market_groups(cases)), {row["input_id"] for row in inputs})
+        self.assertTrue(all(len(groups) == 1 for groups in market_groups(cases).values()))
+
+    def test_market_components_are_transitive(self):
+        cases = dict(a="A", b="B", c="C", d="D")
+        merged = merge_market_components(cases, {"1": {"A", "B"}, "2": {"B", "C"}})
+        self.assertEqual(merged, dict(a="A", b="A", c="A", d="D"))
+
+    def test_cutoff_required_for_tags_and_sample(self):
+        inputs = [market_input("a", "Example"), market_input("b", "Example", opened=""),
+                  market_input("c", "Example", opened="2025-01-02"),
+                  market_input("d", "Example", cutoff="")]
+        answers = {key: {"tag": "none", "basis": "Public measurement"} for key in "abcd"}
+        table = tags.build_table(inputs, answers, "model")
+        self.assertEqual([row["cutoff_reason"] for row in table],
+                         ["", "unknown_creation", "at_or_after_cutoff", "unknown_cutoff"])
+        self.assertEqual([row["tag"] for row in table], ["none", "", "", ""])
+        self.assertEqual([row["input_id"] for row in tags.checked_sample(inputs, n=1)], ["a"])
 
 
 if __name__ == "__main__":

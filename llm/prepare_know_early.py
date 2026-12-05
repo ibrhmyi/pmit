@@ -6,7 +6,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 from statistics import mean
 
-from build_extractor_inputs import LLM, read_csv, write_csv
+from build_extractor_inputs import LLM, read_csv, utc, write_csv
 from reporting import EXTRACTOR, FALLBACK, case_groups, frozen_csv, market_groups, write_json
 
 OUT = LLM / "know_early"
@@ -15,7 +15,9 @@ TAGS = ("none", "crowd", "small group", "single person")
 SEED = 192
 
 
-def checked_sample(inputs, n=200, seed=SEED):
+def checked_sample(inputs, n=200, seed=SEED, enforce_cutoff=True):
+    if enforce_cutoff:
+        inputs = [row for row in inputs if not cutoff_reason(row)]
     if n > len(inputs):
         raise ValueError("sample cannot exceed market universe")
     order = sorted(inputs, key=lambda row: (hashlib.sha256(
@@ -24,19 +26,35 @@ def checked_sample(inputs, n=200, seed=SEED):
     return [dict(input_id=row["input_id"], venue=row["venue"], human_tag="", human_notes="") for row in order[:n]]
 
 
+def cutoff_reason(row):
+    opened, cutoff = utc(row["market_open_utc"]), utc(row["news_cutoff_utc"])
+    if opened is None:
+        return "unknown_creation"
+    if cutoff is None:
+        return "unknown_cutoff"
+    if opened >= cutoff:
+        return "at_or_after_cutoff"
+    return ""
+
+
 def build_table(inputs, answers, extractor):
     table = []
     for row in inputs:
         key = row["input_id"]
         answer = answers.get(key)
+        blocked = cutoff_reason(row)
+        if blocked:
+            table.append(dict(input_id=key, venue=row["venue"], tag="", basis="", status="abstained",
+                              extractor="", cutoff_reason=blocked, frozen_tag_removed=bool(answer and answer["tag"])))
+            continue
         tag, basis = (answer["tag"].strip(), answer["basis"].strip()) if answer else ("", "")
-        if tag and (tag not in TAGS or not row["public_text"] or not basis):
+        if tag and (tag not in TAGS or not row["public_text_type"] or not basis):
             raise ValueError(f"Invalid or unsupported tag for market {key}")
         if answer and not basis:
             raise ValueError(f"Missing explanation or abstention reason for market {key}")
         status = "tagged" if tag else "abstained" if answer else "not_attempted"
         table.append(dict(input_id=key, venue=row["venue"], tag=tag, basis=basis, status=status,
-                          extractor=extractor if answer else ""))
+                          extractor=extractor if answer else "", cutoff_reason="", frozen_tag_removed=False))
     bases = Counter(row["basis"] for row in table if row["basis"])
     for row in table:
         row["template_basis"] = bases[row["basis"]] > 1
@@ -58,6 +76,8 @@ def summarize(table, groups, sample_ids, excluded):
         "n_case_groups": len(by_group),
         "n_case_groups_with_tags": len(tagged_groups),
         "market_coverage": dict(Counter(row["status"] for row in selected)),
+        "cutoff_abstentions": dict(Counter(row["cutoff_reason"] for row in selected if row["cutoff_reason"])),
+        "frozen_tags_removed": dict(Counter(row["cutoff_reason"] for row in selected if row["frozen_tag_removed"])),
         "markets_by_tag": {tag: sum(row["tag"] == tag for row in selected) for tag in TAGS},
         "n_distinct_basis_texts": len(bases),
         "n_markets_with_reused_basis_text": sum(n for n in bases.values() if n > 1),
@@ -102,10 +122,18 @@ def main():
         "frozen_answers": provenance,
         "method": "category-level heuristic",
         "seed": SEED,
+        "sample_rows_replaced_by_cutoff": len(sample_ids - {
+            row["input_id"] for row in checked_sample(inputs, enforce_cutoff=False)
+        }),
+        "frozen_basis_texts": len({row["basis"] for row in answers.values() if row["basis"]}),
+        "frozen_rows_with_reused_basis": sum(
+            n for n in Counter(row["basis"] for row in answers.values() if row["basis"]).values() if n > 1
+        ),
         "all": summarize(table, groups, sample_ids, set()),
         "without_named_groups": summarize(table, groups, sample_ids, excluded),
     }
-    write_csv(OUT / "tags.csv", ("input_id", "venue", "tag", "basis", "template_basis", "status", "extractor"), table)
+    write_csv(OUT / "tags.csv", ("input_id", "venue", "tag", "basis", "template_basis", "status", "extractor",
+                                 "cutoff_reason", "frozen_tag_removed"), table)
     write_json(OUT / "coverage.json", stats)
     for scope in ("all", "without_named_groups"):
         print(scope, stats[scope]["n_case_groups"], "case groups;", stats[scope]["market_coverage"])

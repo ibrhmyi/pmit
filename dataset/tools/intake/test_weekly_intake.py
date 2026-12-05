@@ -48,6 +48,17 @@ class IntakeTest(unittest.TestCase):
         errors = intake.validate([dict(url="test", decision="include", reason_code="", claim_date=intake.FREEZE)])
         self.assertEqual(len(errors), 2)
 
+    def test_kalshi_source_filename_is_not_staged(self):
+        raw = "https://kalshi-public-docs.s3.amazonaws.com/regulatory/private-filename.pdf"
+        candidate = dict(self.candidate, url=raw, venue="kalshi")
+        queries = [("W01", "Kalshi", "test", lambda: (1, 1, [candidate]))]
+        with patch.object(intake, "QUERIES", queries), patch.dict(os.environ, {}, clear=True):
+            self.assertEqual(intake.main(["--stage", str(self.stage)]), 0)
+            self.assertEqual(intake.main(["--stage", str(self.stage)]), 0)
+        pending = intake.read(self.stage / "pending.csv", intake.ITEM_COLS)
+        self.assertEqual(len(pending), 1)
+        self.assertRegex(pending[0]["url"], r"^kalshi-source:[0-9a-f]{64}$")
+
     def test_failure_is_logged_without_dumping_source_details(self):
         def fail():
             raise HTTPError("https://example.com", 403, "private response", {}, None)
@@ -60,16 +71,20 @@ class IntakeTest(unittest.TestCase):
 
     def test_source_supported_proposal_is_unapproved(self):
         candidate = dict(self.candidate, decision="pending_screen")
-        support = "The official notice charged a trader for trading on non-public information."
+        source = "The official notice charged a trader, Person Example, for trading on non-public information."
+        support = "charged a trader , [redacted] , for trading on non - public information"
         result = dict(claim_date=candidate["claim_date"], venue="kalshi", conduct_type="insider_mnpi",
                       evidence_grade="E2", support=support)
         with patch.dict(os.environ, dict(LLM_API_KEY="placeholder", LLM_API_URL="https://example.com",
                                          LLM_MODEL="placeholder"), clear=True):
             with (
-                patch.object(extraction, "fetch_source", return_value=(support, "a" * 64)),
-                patch.object(extraction, "model_json", return_value=result),
+                patch.object(extraction, "fetch_source", return_value=(source, "a" * 64)),
+                patch.object(extraction, "model_json", return_value=result) as provider,
             ):
                 proposals = extraction.propose([candidate])
+        self.assertNotIn("person", provider.call_args.args[-1].lower())
+        self.assertNotIn("example", provider.call_args.args[-1].lower())
+        self.assertIn(support, provider.call_args.args[-1])
         self.assertEqual(len(proposals), 1)
         self.assertEqual(proposals[0]["decision"], "pending_review")
         self.assertNotIn(support, proposals[0].values())

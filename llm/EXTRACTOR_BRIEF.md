@@ -1,10 +1,10 @@
 # Extractor brief — Gemini 4 Neon
 
-Read the instructions below and only the two `inputs/` folders. Do not browse PMIT, read the keys or release tables, or compare answers while extracting. Linked external pages are the only source for the blind answers. Do not work around a paywall, login, or block.
+For a future run, have a coordinator provide only the brief and the private source-only bundles in a workspace without PMIT keys or release claims. Do not compare answers while extracting. Linked external pages are the only source for the blind answers. Do not work around a paywall, login, or block.
 
 ## Model agreement
 
-Inputs: `second_opinion/inputs/v15.csv` and `second_opinion/inputs/v2.csv`. Preserve every `item_id`; each kit takes one CSV row per item.
+The tracked inputs contain opaque source IDs. The coordinator resolves the links from the existing form by `item_id` and provides them privately. Preserve every `item_id`; each kit takes one CSV row per item.
 
 Write `second_opinion/answers_v15.csv` with this header:
 
@@ -21,16 +21,16 @@ item_id,read_status,what_source_alleges,platform,market,side,amount_usd,event_da
 - `read_status`: `read`, `blocked`, `unavailable`, or `ambiguous` (page read, but the row's statement cannot be isolated). Leave unsupported answer fields blank. Do not infer answers from snippets or surrounding coverage. Log the reason for any non-read status in `checker_notes`.
 - `what_source_alleges`: source-attributed summary under 30 words. Refer to any person by role only. No identity work.
 - `platform`: lowercase venue name (e.g. `polymarket`, `kalshi`, `betfair`, `uk_bookmakers`, `other`). `market`: source-described market or event, without personal names. `side`: source-stated Yes, No, or named outcome. For repeated v1.5 position URLs, reuse the source-only answers or list explicitly stated alternatives separated by semicolons; do not infer an item-to-contract ordering.
-- `amount_usd`: dollar amount as stated (stake or profit; note which if ambiguous), preferably a number. `event_date`: underlying event, not publication date; ISO `YYYY`, `YYYY-MM`, or `YYYY-MM-DD`, or a source-stated range `A/B`.
+- `amount_usd`: one explicitly supported stake in dollars, with stake context in the paraphrase or notes. Leave blank for profits, payouts, penalties, realized outcomes, unclear amounts, or multiple unassigned stakes. `event_date`: underlying event, not publication date; ISO `YYYY`, `YYYY-MM`, or `YYYY-MM-DD`, or a source-stated range `A/B`.
 - `stance` (v2 only): `alleges`, `confirms`, `clears`, `disputes`, `context`, or `neutral`.
 - `evidence_grade`: `E1` conviction, plea, or final sanction; `E2` charge or disciplinary notice; `E3` official inquiry or reported employer discipline; `E4` analyst with transaction-level links or equivalent detail; `E5` analyst or journalist pattern without transaction-level evidence; `E6` published rule flag. For v1.5, cap explainer/Wikipedia evidence at the primary source it cites. For v2, official E1–E3 claims require the official document read; a press report alone does not earn an official grade.
 - `wallet_as_printed`: as-published address or prefix only, without guessing; separate values with semicolons. Do not write real-name handles or infer identities.
 
-Commit the answer files before anyone compares them to the keys. This is a model-opinion exercise, not the human audit.
+Publish answer digests before anyone compares the answers to the keys. This is a model-opinion exercise, not the human audit.
 
 ## Who could know early
 
-Input: `know_early/inputs/markets.csv`. An opaque `input_id` identifies one released market (including comparison markets). The only evidence is public text at market creation and market opening time. A slug provides less context than a title; abstain when the distinction is not supported. Do not search market histories or use subsequent outcomes, prices, allegations, or hindsight.
+The tracked market index contains opaque IDs, not verbatim text. A coordinator may provide role-redacted market-creation text and opening time privately, only for rows with a known opening strictly before the cutoff. A slug provides less context than a title; abstain when the distinction is not supported. Do not search market histories or use subsequent outcomes, prices, allegations, or hindsight.
 
 Write `know_early/answers.csv` with one row per input and this header:
 

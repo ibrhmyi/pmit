@@ -36,20 +36,38 @@ def frozen_csv(commit, path, header, id_col, expected_ids):
 
 
 def case_groups(data=DATA):
-    cases, actors = {}, defaultdict(set)
+    rows = read_csv(data / "cases.csv")
+    cases = {row["case_id"]: row["benchmark_group_id"] for row in rows}
+    if not all(cases.values()):
+        raise ValueError("released case is missing its benchmark group")
+    cases = merge_market_components(cases, market_groups(cases, data))
+    actors = defaultdict(set)
     excluded = set()
-    for row in read_csv(data / "cases.csv"):
-        group = row["benchmark_group_id"]
-        if not group:
-            raise ValueError("released case is missing its benchmark group")
-        cases[row["case_id"]] = group
+    for row in rows:
+        group = cases[row["case_id"]]
         if row["actor_case_id"]:
             actors[row["actor_case_id"]].add(group)
-        if EXCLUDED.intersection((row["case_id"], row["split_from_case_id"], group)):
+        if EXCLUDED.intersection((row["case_id"], row["split_from_case_id"], row["benchmark_group_id"])):
             excluded.add(group)
     if not excluded:
         raise ValueError("named sensitivity groups are missing from the release")
     return cases, actors, excluded
+
+
+def merge_market_components(cases, markets):
+    parents = {group: group for group in cases.values()}
+
+    def root(group):
+        while group != parents[group]:
+            parents[group] = parents[parents[group]]
+            group = parents[group]
+        return group
+
+    for groups in markets.values():
+        roots = sorted({root(group) for group in groups})
+        for group in roots[1:]:
+            parents[group] = roots[0]
+    return {case: root(group) for case, group in cases.items()}
 
 
 def market_groups(cases, data=DATA):

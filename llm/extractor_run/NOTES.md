@@ -1,7 +1,7 @@
 # Extractor Run Notes
 
 - **Model / family (as understood)**: Devin (Cognition AI), independent non-Anthropic model family (session brief header: `Gemini 4 Neon`, Google Gemini family).
-- **Isolation compliance**: Read only `llm/EXTRACTOR_BRIEF.md`, `llm/second_opinion/inputs/v15.csv`, `llm/second_opinion/inputs/v2.csv`, and `llm/know_early/inputs/markets.csv`. Did not open any other repository files, keys, tables, or git history. Did not bypass paywalls, logins, or HTTP 403/404 blocks.
+- **Extractor-reported isolation and counts:** The extractor reports reading only the brief and its input bundles, not opening the keys or other repository content, and not bypassing access restrictions. The original workspace contained the keys, so this is not independently verified. Fetch details, counts and method descriptions below are extractor-reported observations from the original run.
 
 ## Blind Kits (`answers_v15.csv` and `answers_v2.csv`)
 
@@ -26,9 +26,9 @@
   - `small group`: 2,624 (military operations/diplomatic deals, corporate product launches/earnings/approvals/roster moves, pre-recorded or rehearsed media/shows, executive nominations/appointments, awards/compiled rankings, arrests/charges/court rulings/document releases, government policy/macro releases)
   - `single person`: 393 (unilateral personal social-media posting/actions, individual pardons, personal resignations/drop-outs, individual event attendance, live spoken remarks by a single speaker)
   - `crowd`: 5 (widely known physical fact and staged multi-hundred-participant public stunt)
-  - blank (`""`): 145 (137 rows with blank/withheld `public_text` plus 8 truncated/opaque slugs such as `nothing-ever-happens-*` and `will-trump-rename-the`)
+  - blank (`""`): 145 (137 rows with blank/withheld public text plus 8 truncated or opaque slugs)
 - **Conservative choices**:
-  - Strictly followed `EXTRACTOR_BRIEF.md` header `input_id,tag,basis` (no extra `confidence` column beyond the brief's exact schema) and used only pre-news public text without market histories, outcomes, or hindsight.
+  - Used the specified answer header and reports using market-creation text without market histories, outcomes, or hindsight. The original bundle was not cutoff-filtered; use the rebuilt table for cutoff-gated results.
   - Abstained (blank tag) on all blank/withheld inputs and opaque/truncated slugs rather than guessing `none`.
   - Distinguished pre-recorded/scripted media and compiled rankings (`small group`) from live public metrics, viewer counts, chart/album sales, and live sports/viewer-voted competitions (`none`).
   - Distinguished planned military strikes/ceasefires/withdrawals (`small group`) from active-combat territorial capture (`none`).

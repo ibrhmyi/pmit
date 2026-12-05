@@ -1,10 +1,18 @@
 {
   "all": {
     "case_group_mean_tag_share": {
-      "crowd": 5.876407399572197e-05,
-      "none": 0.6233403872609409,
-      "single person": 0.08337990182603279,
-      "small group": 0.2932209468390306
+      "crowd": 6.955747534187499e-05,
+      "none": 0.6158758478549571,
+      "single person": 0.05341357486016328,
+      "small group": 0.3306410198095377
+    },
+    "cutoff_abstentions": {
+      "at_or_after_cutoff": 354,
+      "unknown_cutoff": 12
+    },
+    "frozen_tags_removed": {
+      "at_or_after_cutoff": 354,
+      "unknown_cutoff": 12
     },
     "human_sample_market_coverage": {
       "abstained": 3,
@@ -13,21 +21,21 @@
     "human_sample_n_tagged_by_template": 197,
     "human_sample_share_tagged_by_template": 0.985,
     "market_coverage": {
-      "abstained": 145,
-      "tagged": 9415
+      "abstained": 511,
+      "tagged": 9049
     },
     "markets_by_tag": {
       "crowd": 5,
-      "none": 6393,
-      "single person": 393,
-      "small group": 2624
+      "none": 6180,
+      "single person": 362,
+      "small group": 2502
     },
-    "most_reused_basis_market_count": 4592,
-    "n_case_groups": 58,
-    "n_case_groups_with_tags": 58,
-    "n_distinct_basis_texts": 34,
-    "n_human_sample_case_groups": 29,
-    "n_markets_with_reused_basis_text": 9557,
+    "most_reused_basis_market_count": 4404,
+    "n_case_groups": 57,
+    "n_case_groups_with_tags": 49,
+    "n_distinct_basis_texts": 33,
+    "n_human_sample_case_groups": 27,
+    "n_markets_with_reused_basis_text": 9190,
     "n_unmapped_markets": 0
   },
   "extractor": "Google Gemini 4 Neon (separate Devin child session)",
@@ -35,37 +43,48 @@
     "commit": "b9a152d10673f3540aadbd1c710da156ce8677a3",
     "sha256": "3b525c6118d8273b34fb3e19f7e1daf61a10e37ed61e4c8ae7f54f2df225370e"
   },
+  "frozen_basis_texts": 34,
+  "frozen_rows_with_reused_basis": 9557,
   "method": "category-level heuristic",
+  "sample_rows_replaced_by_cutoff": 9,
   "seed": 192,
   "without_named_groups": {
     "case_group_mean_tag_share": {
-      "crowd": 6.0862790924140615e-05,
-      "none": 0.6218465350798864,
-      "single person": 0.08618789507721068,
-      "small group": 0.29190470705197874
+      "crowd": 7.251736790961435e-05,
+      "none": 0.6138174941500073,
+      "single person": 0.055494784256914204,
+      "small group": 0.3306152042251688
+    },
+    "cutoff_abstentions": {
+      "at_or_after_cutoff": 280,
+      "unknown_cutoff": 12
+    },
+    "frozen_tags_removed": {
+      "at_or_after_cutoff": 280,
+      "unknown_cutoff": 12
     },
     "human_sample_market_coverage": {
       "abstained": 3,
-      "tagged": 155
+      "tagged": 153
     },
-    "human_sample_n_tagged_by_template": 155,
-    "human_sample_share_tagged_by_template": 0.9810126582278481,
+    "human_sample_n_tagged_by_template": 153,
+    "human_sample_share_tagged_by_template": 0.9807692307692307,
     "market_coverage": {
-      "abstained": 143,
-      "tagged": 7769
+      "abstained": 435,
+      "tagged": 7477
     },
     "markets_by_tag": {
       "crowd": 5,
-      "none": 5415,
-      "single person": 386,
-      "small group": 1963
+      "none": 5247,
+      "single person": 356,
+      "small group": 1869
     },
-    "most_reused_basis_market_count": 3634,
-    "n_case_groups": 56,
-    "n_case_groups_with_tags": 56,
-    "n_distinct_basis_texts": 34,
-    "n_human_sample_case_groups": 27,
-    "n_markets_with_reused_basis_text": 7909,
+    "most_reused_basis_market_count": 3490,
+    "n_case_groups": 55,
+    "n_case_groups_with_tags": 47,
+    "n_distinct_basis_texts": 33,
+    "n_human_sample_case_groups": 25,
+    "n_markets_with_reused_basis_text": 7616,
     "n_unmapped_markets": 0
   }
 }
