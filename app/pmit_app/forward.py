@@ -125,9 +125,13 @@ def score_pretrade(trade, history, complete):
                 ("history_page_budget_exhausted" if not complete else "no_prior_buy_on_token"))
 
 
-def market_snapshot(condition, fetch=get_json):
-    markets = fetch(GAMMA, condition_ids=condition, limit=2)
+def market_snapshot(condition, fetch=get_json, *, closed=None):
+    # Gamma's default query hides closed markets, even with condition_ids.
+    params = {} if closed is None else {"closed": str(closed).lower()}
+    markets = fetch(GAMMA, condition_ids=condition, limit=2, **params)
     exact = [m for m in markets if m.get("conditionId") == condition]
+    if closed is True and not exact:
+        return None  # still open / unavailable, not a resolved negative
     if len(exact) != 1:
         raise ValueError("missing/ambiguous Gamma market")
     return exact[0]

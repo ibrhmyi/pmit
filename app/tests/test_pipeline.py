@@ -71,10 +71,20 @@ def test_join_is_delayed_idempotent_and_never_rewrites_scores(tmp_path):
     score(tmp_path, market=trade()["condition_id"], won=None)
     original = (tmp_path / "scores.jsonl").read_bytes()
     market = settled() | {"conditionId": trade()["condition_id"]}
-    assert join(tmp_path, lambda *a, **kw: [market])["new_resolutions"] == 1
+    def fetch(url, **params):
+        assert params["closed"] == "true"  # Gamma otherwise hides settled rows
+        return [market]
+    assert join(tmp_path, fetch)["new_resolutions"] == 1
     assert join(tmp_path, lambda *a, **kw: [market])["new_resolutions"] == 0
     assert (tmp_path / "scores.jsonl").read_bytes() == original
     assert len(read_log(tmp_path / "resolutions.jsonl")) == 1
+
+
+def test_closed_market_lookup_leaves_open_or_unavailable_scores_unknown(tmp_path):
+    score(tmp_path, won=None)
+    counts = join(tmp_path, lambda *a, **kw: [])
+    assert counts == dict(new_resolutions=0, unresolved_or_ineligible=1, errors=0)
+    assert report(tmp_path)["resolved_scores"] == 0
 
 
 def test_report_weights_wallet_tokens_then_markets_and_includes_base_rates(tmp_path):

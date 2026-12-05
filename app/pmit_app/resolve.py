@@ -15,7 +15,7 @@ def array(value):
 def resolution(market, score):
     # Closing or a 0.999 price is not a final outcome. Require exact settled
     # binary payouts AND Gamma's resolved status AND a close time after score.
-    if market.get("closed") is not True or market.get("umaResolutionStatus") != "resolved":
+    if not market or market.get("closed") is not True or market.get("umaResolutionStatus") != "resolved":
         return None
     closed = market.get("closedTime")
     if not closed or epoch(closed) <= epoch(score["recorded_at"]):
@@ -47,7 +47,7 @@ def join(directory, fetch=get_json):
     counts = dict(new_resolutions=0, unresolved_or_ineligible=0, errors=0)
     for condition, rows in grouped.items():
         try:
-            market = market_snapshot(condition, fetch)
+            market = market_snapshot(condition, fetch, closed=True)
             for score in rows:
                 result = resolution(market, score)
                 if result is None:
