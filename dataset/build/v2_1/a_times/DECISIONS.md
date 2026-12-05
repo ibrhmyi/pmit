@@ -47,3 +47,21 @@
   independently identify the first public report. Keep the scheduled-start
   cuts for the two football results even though their later full-time
   reports now have verified minutes.
+
+### Hostile review
+
+- W043: Remove the 11:05 UTC cut. The issuer disclosed adjusted EPS of
+  $3.74 at 11:00 UTC. The readable same-minute Bloomberg coverage did
+  not confirm that figure, and StreetInsider's matching figure came at
+  11:02 UTC. Retain day fallback.
+- W059: Remove the 12:37 UTC cut. The StreetInsider figure is adjusted
+  EPS, not the GAAP EPS the market asks for. The issuer reported GAAP
+  EPS of $1.88 at 12:36 UTC, ahead of the SEC exhibit at 12:37 UTC;
+  neither minute had independent GAAP confirmation. Retain day fallback.
+- W001: Remove the 22:51 UTC cut. ESPN Colombia and Tribuna report the
+  winner at 22:50 UTC, but the earlier Flashscore live entry at 22:47 UTC
+  lacks independent corroboration. The organizer's winner post ID
+  decodes to 22:51:40 UTC. Retain day fallback.
+- W026: Remove the 08:01 UTC cut. The Verge linked the live lists a minute
+  earlier. Neither the issuer nor another independent source establishes
+  the 08:00 UTC minute or an earlier one. Retain day fallback.
