@@ -30,3 +30,20 @@
 - Treat a conditional statement from one party and public confirmation of
   a mutual agreement as different facts. Do not promote the earlier time
   merely because two sources agree about when the statement was made.
+
+### Second pass
+
+- Use archive captures as bounds on availability, not original publication
+  timestamps. For live blogs, read the timestamp of the entry stating the
+  result, not that of the landing page. A goal report is not a full-time
+  score report. Use original publication metadata when it agrees with a
+  visible byline rather than substituting later update metadata.
+- A public X post ID gives the post's UTC creation time:
+  `(int(post_id) >> 22) + 1288834974657` is Unix milliseconds. A Telegram
+  entry's `time[datetime]` likewise dates that entry. Neither timestamps
+  a different statement or a prior event. Leave the group null when the
+  earliest credible report cannot be matched independently.
+- A docket entry, an advance notice, and a syndicated copy do not
+  independently identify the first public report. Keep the scheduled-start
+  cuts for the two football results even though their later full-time
+  reports now have verified minutes.
