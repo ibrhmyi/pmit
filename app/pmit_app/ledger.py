@@ -1,0 +1,49 @@
+"""Fsynced, advisory-locked, hash-chained JSONL. Not remote notarisation."""
+import fcntl
+import hashlib
+import json
+import os
+from pathlib import Path
+
+
+def canonical(value):
+    return json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False)
+
+
+def read_log(path):
+    path = Path(path)
+    previous = "0" * 64
+    if not path.exists():
+        return []
+    rows = []
+    for line in path.read_text().splitlines():
+        row = json.loads(line)
+        digest = row.pop("sha256")
+        if row.get("previous_sha256") != previous:
+            raise ValueError("broken log chain")
+        if hashlib.sha256(canonical(row).encode()).hexdigest() != digest:
+            raise ValueError("log digest mismatch")
+        row["sha256"] = digest
+        rows.append(row)
+        previous = digest
+    return rows
+
+
+def append(path, record):
+    """Never truncate or replace. A damaged final line is a hard error."""
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+    with path.with_suffix(path.suffix + ".lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        rows = read_log(path)
+        row = dict(record, previous_sha256=rows[-1]["sha256"] if rows else "0" * 64)
+        row["sha256"] = hashlib.sha256(canonical(row).encode()).hexdigest()
+        fd = os.open(path, os.O_WRONLY | os.O_APPEND | os.O_CREAT, 0o600)
+        try:
+            payload = (canonical(row) + "\n").encode()
+            while payload:
+                payload = payload[os.write(fd, payload):]
+            os.fsync(fd)
+        finally:
+            os.close(fd)
+        return row
