@@ -54,6 +54,8 @@ class ReportingTest(unittest.TestCase):
         self.assertEqual(result["n_case_groups"], 1)
         self.assertEqual(result["market_coverage"], {"tagged": 1})
         self.assertEqual(result["case_group_mean_tag_share"]["small group"], 1)
+        self.assertEqual(result["n_distinct_basis_texts"], 1)
+        self.assertEqual(result["n_markets_with_reused_basis_text"], 0)
         with self.assertRaisesRegex(ValueError, "unsupported tag"):
             tags.build_table(inputs, {"b": {"tag": "none", "basis": "Title withheld"}}, "model")
 

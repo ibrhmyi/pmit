@@ -49,11 +49,15 @@ def summarize(table, groups, sample_ids, excluded):
     tagged_groups = [[row["tag"] for row in rows if row["tag"]] for rows in by_group.values()]
     tagged_groups = [tags for tags in tagged_groups if tags]
     sample = [row for row in selected if row["input_id"] in sample_ids]
+    bases = Counter(row["basis"] for row in selected if row["basis"])
     return {
         "n_case_groups": len(by_group),
         "n_case_groups_with_tags": len(tagged_groups),
         "market_coverage": dict(Counter(row["status"] for row in selected)),
         "markets_by_tag": {tag: sum(row["tag"] == tag for row in selected) for tag in TAGS},
+        "n_distinct_basis_texts": len(bases),
+        "n_markets_with_reused_basis_text": sum(n for n in bases.values() if n > 1),
+        "most_reused_basis_market_count": max(bases.values(), default=0),
         "case_group_mean_tag_share": {
             tag: mean(tags.count(tag) / len(tags) for tags in tagged_groups) if tagged_groups else None
             for tag in TAGS
