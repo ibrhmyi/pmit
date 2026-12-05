@@ -1,0 +1,18 @@
+queue_row,attempts,observation
+1,H14;J05,Original 403; the historical Lookonchain post URL was requested. The underlying thread was not verified.
+5,H15;J07,Original 403; public original ceasefire thread checked as an alternative.
+8,H17,Original 403; index returned reporting but no verified original allegation.
+10,H16;J08,Original 403; public original Axiom deposit analysis checked.
+11,H15;J07,Original 403; public original ceasefire thread checked as an alternative.
+12,H15;J07,Original 403; public original ceasefire thread checked as an alternative.
+13,H14;J05;J06,Original 410; original public analyst post checked and separate analyst feed timed out.
+19,H18,Original 403; search found poll coverage and methodology but not a matching public primary allegation.
+22,H21,No direct URL. Historical grouped lead traced through logs/run5_report.md and released source URLs for CL0098–CL0106 (Fed chair; Nobel; Super Bowl; OpenAI). Individual fetch outcomes are recorded under H21.
+23,H18,Original 403; no matching public primary account of the rebuttal verified.
+26,H19;J09,Original 403; the Nobel announcement is public but cannot confirm the blocked investigation story.
+30,H20;J10,Original 403; public advocacy request is dated 2026-11-24 and does not verify the blocked article or the allegation.
+34,H08;H09;J12;J13,Original docket 403; related public CFTC complaints checked as partial coverage.
+35,H08;H09;J03;J12;J13,Original docket 403; related public filings checked but no complete docket.
+36,H08;H09;J01;J15,Original docket 403; public RECAP filings checked but no complete docket.
+40,H01;H02;J14,Original URL is index-only. Verified via CFTC release 9289-26 (https://www.cftc.gov/PressRoom/PressReleases/9289-26) and linked consent order 26-06 (https://www.cftc.gov/media/14536/download). 2026-08-28; pre-freeze and not staged.
+42,H04;H10;F03,Original 403; Notice Search 429 and public index surfaced pre-freeze notice KDA-2026-0011. No complete archive verified.
