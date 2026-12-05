@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Extract exact first case-market BUY trades for all labelled PMIT v2.0.0 wallets.
 
-Uses the A34 economic view (econ_side == 'BUY') from fills_part001..003
-(downloaded from Hugging Face ibrhmyi/pmit if not cached locally) and verifies
-exact timestamp agreement with dataset/release/data/wallets.parquet.
+Uses the A34/A34.1 economic view (econ_side == 'BUY', plus any econ_excess_shares > 0
+buy component) from fills_part001..003 (downloaded from Hugging Face ibrhmyi/pmit if
+not cached locally), deduplicated by leg_id, and verifies exact timestamp agreement
+with dataset/release/data/wallets.parquet.
 
 Output: dataset/build/v2_1/d_moneygraph/first_case_buys.csv
 """
@@ -98,21 +99,31 @@ def main() -> int:
         "usdc",
         "econ_side",
         "econ_size_usdc",
+        "econ_excess_shares",
+        "econ_excess_size_usdc",
         "leg_id",
     ]
     dfs = [
         pq.read_table(p, columns=cols, filters=[("wallet", "in", lbl_addrs)]).to_pandas()
         for p in fill_paths
     ]
-    fills = pd.concat(dfs, ignore_index=True)
+    fills = pd.concat(dfs, ignore_index=True).drop_duplicates(subset=["leg_id"])
 
     mc = markets[["case_id", "condition_id"]].drop_duplicates()
     fm = fills.merge(mc, on="condition_id", how="inner")
     fm = fm[fm.apply(lambda r: (r["wallet"], r["case_id"]) in lbl_keys, axis=1)].copy()
 
-    ebuys = fm[fm["econ_side"] == "BUY"].copy()
+    # A34 + A34.1 economic BUY legs: direct econ_side == 'BUY', plus any econ_excess_shares > 0 buy component
+    direct_buys = fm[fm["econ_side"] == "BUY"].copy()
+    direct_buys["buy_usdc"] = direct_buys["econ_size_usdc"].astype(float)
+
+    excess_buys = fm[(fm["econ_side"] != "BUY") & (fm["econ_excess_shares"].fillna(0) > 0)].copy()
+    excess_buys["buy_usdc"] = excess_buys["econ_excess_size_usdc"].astype(float)
+
+    ebuys = pd.concat([direct_buys, excess_buys], ignore_index=True)
     ebuys = ebuys.sort_values(["wallet", "case_id", "ts_unix", "leg_id"], kind="mergesort")
 
+    # Take provenance (condition_id, tx_hash) strictly from the exact first sorted leg
     first_row = ebuys.groupby(["wallet", "case_id"], as_index=False).first()
     first_ts_legs = ebuys.merge(
         first_row[["wallet", "case_id", "ts_unix"]],
@@ -120,17 +131,24 @@ def main() -> int:
         how="inner",
     )
 
-    agg = (
+    agg_size = (
         first_ts_legs.groupby(["wallet", "case_id"], as_index=False)
         .agg(
-            first_case_buy_ts_unix=("ts_unix", "min"),
-            first_case_buy_utc=("ts_utc", "min"),
-            first_case_buy_condition_id=("condition_id", "first"),
-            first_case_buy_n_legs=("econ_size_usdc", "size"),
-            first_case_bet_usdc=("econ_size_usdc", "sum"),
-            first_case_buy_tx_hash=("tx_hash", lambda s: next((x for x in s if pd.notna(x) and str(x).strip()), "")),
+            first_case_buy_n_legs=("buy_usdc", "size"),
+            first_case_bet_usdc=("buy_usdc", "sum"),
         )
     )
+
+    first_meta = first_row[["wallet", "case_id", "ts_unix", "ts_utc", "condition_id", "tx_hash"]].rename(
+        columns={
+            "ts_unix": "first_case_buy_ts_unix",
+            "ts_utc": "first_case_buy_utc",
+            "condition_id": "first_case_buy_condition_id",
+            "tx_hash": "first_case_buy_tx_hash",
+        }
+    )
+    first_meta["first_case_buy_tx_hash"] = first_meta["first_case_buy_tx_hash"].fillna("")
+    agg = first_meta.merge(agg_size, on=["wallet", "case_id"], how="inner")
 
     out = lbl[
         [
@@ -145,7 +163,6 @@ def main() -> int:
         ]
     ].merge(agg, on=["wallet", "case_id"], how="left")
 
-    # Sanity checks
     missing = int(out["first_case_buy_utc"].isna().sum())
     if missing != 0:
         raise RuntimeError(f"Expected 0 missing first case buys, got {missing}")
@@ -178,7 +195,7 @@ def main() -> int:
 
     out_path = Path(args.out)
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    out.to_csv(out_path, index=False)
+    out.to_csv(out_path, index=False, lineterminator="\n")
     print(
         f"Wrote {len(out)} rows ({out['wallet'].nunique()} distinct wallets, "
         f"{out['benchmark_group_id'].nunique()} case groups) to {out_path}"

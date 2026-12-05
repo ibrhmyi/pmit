@@ -1,5 +1,5 @@
 {
-  "run_utc": "2026-12-05T21:16:16Z",
+  "run_utc": "2026-12-05T21:32:02Z",
   "amendment": "A74",
   "backend": "public_polygon_rpc_fallback",
   "chain_id": "137",
@@ -13,14 +13,18 @@
     "start_utc": "2022-10-30T20:33:08Z",
     "end_block": 98530676,
     "end_utc": "2026-12-05T20:11:44Z",
+    "unscanned_before_start_block": "blocks 0..34999999 (prior to 2022-10-30T20:33:08Z) not scanned",
     "n_skipped_ranges": 0,
     "skipped_ranges": []
   },
   "limitations": [
-    "No ETHERSCAN_API_KEY or private archive RPC secret was provisioned; used A74 public Polygon JSON-RPC fallback.",
-    "ERC-20 USDC and USDC.e Transfer logs are covered over the full scanned block range [35_000_000, head].",
+    "No ETHERSCAN_API_KEY or private archive RPC secret was provisioned; run_moneygraph_v21.py implements the A74 public Polygon JSON-RPC fallback.",
+    "ERC-20 USDC and USDC.e Transfer logs are scanned over [35_000_000, head]; blocks before 35_000_000 (2022-10-30 UTC) were not scanned.",
     "Native POL/MATIC transfers are verified for known claimed Polygon tx hashes in edges.parquet, but unclaimed native-POL-only transfers between flagged wallets cannot be enumerated by standard JSON-RPC.",
-    "Per A74, only USDC, USDC.e, and POL transfers are scanned. All 5 labelled rows with covered_no_prior_inbound_usdc (3 in world-cup-2026-06, 1 in eurovision-2027-host-city-0xe9bc, 1 in ballon-dor-2026; June-October 2026) traded using Polymarket USD (pUSD, 0xc011a7e12a19f7b1f670d46f03b03f3342e82dfb), which is outside A74's token scope.",
+    "Per A74, only USDC, USDC.e, and POL transfers are scanned; 5 labelled rows (June-October 2026) had 0 prior USDC/USDC.e transfers and remain covered_no_prior_inbound_usdc with NULL funding metrics.",
+    "14 cross-chain relay claimed links are confirmed on their Polygon leg only (tx_receipt_relay_single_leg_partial_on_polygon); off-Polygon legs are outside chainid=137 scope.",
+    "total_inbound_usdc_before_first_buy sums gross prior inbound USDC/USDC.e (including any prior exchange payouts/redemptions); bet_share_of_deposit has no upper bound of 1.0 in general.",
+    "funding_edges.csv and wallet_funding.csv publish zero unflagged third-party addresses; claimed_links_checked.csv echoes the 45 unflagged counterparty addresses already published in dataset/release/data/edges.parquet (zero newly expanded third-party addresses).",
     "funding_edges.csv and wallet_funding.csv exist only for flagged/labelled wallets and must never be used as model inputs or score features."
   ],
   "scope": {
@@ -35,37 +39,92 @@
   "funding_edges_summary": {
     "n_edges": 19,
     "n_distinct_pairs": 11,
-    "n_direct_funder_edges": 10,
+    "n_earliest_flagged_inbound_edges": 10,
     "by_token": {
       "USDC": 14,
       "USDC.e": 5
     },
+    "by_case_group": {
+      "nobel-peace-2025": 14,
+      "bubblemaps-military-cluster": 5
+    },
     "by_claimed_edge_status": {
-      "unclaimed_onchain": 16,
-      "confirmed": 3
+      "unclaimed_onchain": 14,
+      "confirmed": 5
+    },
+    "cluster_ablations": {
+      "all": {
+        "n_rows": 19,
+        "n_case_groups": 2
+      },
+      "excl_bubblemaps_military_cluster": {
+        "n_rows": 14,
+        "n_case_groups": 1
+      },
+      "excl_zachxbt_axiom": {
+        "n_rows": 19,
+        "n_case_groups": 2
+      },
+      "excl_both_major_clusters": {
+        "n_rows": 14,
+        "n_case_groups": 1
+      }
     }
   },
   "claimed_links_summary": {
     "status_counts": {
-      "confirmed": 52,
-      "not_found": 232,
+      "confirmed": 98,
+      "not_found": 186,
       "contradicted": 0
     },
     "status_detail_counts": {
-      "no_matching_polygon_transfer_found": 153,
+      "no_matching_polygon_transfer_found": 106,
+      "tx_receipt_both_endpoints_present": 68,
       "tx_not_found_on_polygon_137": 30,
-      "tx_receipt_both_endpoints_present": 22,
       "non_polygon_chain:1 (chainid 137 scope only)": 19,
-      "tx_receipt_relay_leg_endpoint_verified_on_polygon": 14,
+      "tx_receipt_relay_single_leg_partial_on_polygon": 14,
       "non_polygon_chain:42161 (chainid 137 scope only)": 11,
       "non_polygon_chain:8453 (chainid 137 scope only)": 10,
       "non_polygon_chain:10 (chainid 137 scope only)": 8,
-      "tx_calldata_and_receipt_safe_owner_verified": 8,
-      "direct_flagged_transfer_matched_no_tx_in_edge": 5,
+      "safe_getOwners_verified_on_polygon": 8,
+      "direct_flagged_transfer_tx_match": 5,
       "tx_receipt_endpoints_and_transfer_matched": 3,
-      "non_polygon_chain:143 (chainid 137 scope only)": 1
+      "non_polygon_chain:143 (chainid 137 scope only)": 1,
+      "tx_exists_on_polygon_no_a74_token_transfer": 1
     },
-    "n_contradictions_proposed": 0
+    "n_contradictions_proposed": 0,
+    "cluster_ablations": {
+      "all": {
+        "n_rows": 284,
+        "n_case_groups": 4,
+        "status_counts": {
+          "not_found": 186,
+          "confirmed": 98
+        }
+      },
+      "excl_bubblemaps_military_cluster": {
+        "n_rows": 47,
+        "n_case_groups": 3,
+        "status_counts": {
+          "confirmed": 47
+        }
+      },
+      "excl_zachxbt_axiom": {
+        "n_rows": 284,
+        "n_case_groups": 4,
+        "status_counts": {
+          "not_found": 186,
+          "confirmed": 98
+        }
+      },
+      "excl_both_major_clusters": {
+        "n_rows": 47,
+        "n_case_groups": 3,
+        "status_counts": {
+          "confirmed": 47
+        }
+      }
+    }
   },
   "wallet_funding_summary": {
     "all_labelled": {
@@ -111,6 +170,13 @@
         "min": 0.0,
         "max": 1.0,
         "mean": 0.2629
+      },
+      "group_level_medians": {
+        "n_case_groups": 23,
+        "median_of_group_medians_hours": 0.9961,
+        "median_of_group_medians_funding_usdc": 6879.6372,
+        "median_of_group_medians_bet_usdc": 673.7174,
+        "median_of_group_medians_bet_share": 0.1054
       },
       "coverage_status_counts": {
         "covered_found": 148,
@@ -161,6 +227,13 @@
         "max": 1.0,
         "mean": 0.294
       },
+      "group_level_medians": {
+        "n_case_groups": 22,
+        "median_of_group_medians_hours": 1.1456,
+        "median_of_group_medians_funding_usdc": 7412.3186,
+        "median_of_group_medians_bet_usdc": 541.5906,
+        "median_of_group_medians_bet_share": 0.0935
+      },
       "coverage_status_counts": {
         "covered_found": 83,
         "covered_no_prior_inbound_usdc": 5
@@ -210,6 +283,13 @@
         "max": 1.0,
         "mean": 0.2506
       },
+      "group_level_medians": {
+        "n_case_groups": 22,
+        "median_of_group_medians_hours": 1.2233,
+        "median_of_group_medians_funding_usdc": 5939.8186,
+        "median_of_group_medians_bet_usdc": 541.5906,
+        "median_of_group_medians_bet_share": 0.0935
+      },
       "coverage_status_counts": {
         "covered_found": 137,
         "covered_no_prior_inbound_usdc": 5
@@ -258,6 +338,13 @@
         "min": 0.0,
         "max": 1.0,
         "mean": 0.2754
+      },
+      "group_level_medians": {
+        "n_case_groups": 21,
+        "median_of_group_medians_hours": 1.4506,
+        "median_of_group_medians_funding_usdc": 6879.6372,
+        "median_of_group_medians_bet_usdc": 409.4638,
+        "median_of_group_medians_bet_share": 0.0817
       },
       "coverage_status_counts": {
         "covered_found": 72,
@@ -309,6 +396,13 @@
           "max": 1.0,
           "mean": 0.334
         },
+        "group_level_medians": {
+          "n_case_groups": 7,
+          "median_of_group_medians_hours": 6.2583,
+          "median_of_group_medians_funding_usdc": 14958.1099,
+          "median_of_group_medians_bet_usdc": 1497.8401,
+          "median_of_group_medians_bet_share": 0.1342
+        },
         "coverage_status_counts": {
           "covered_found": 27,
           "covered_no_prior_inbound_usdc": 3
@@ -357,6 +451,13 @@
           "min": 0.0026,
           "max": 1.0,
           "mean": 0.331
+        },
+        "group_level_medians": {
+          "n_case_groups": 5,
+          "median_of_group_medians_hours": 99.1183,
+          "median_of_group_medians_funding_usdc": 1370.4518,
+          "median_of_group_medians_bet_usdc": 1238.34,
+          "median_of_group_medians_bet_share": 0.0219
         },
         "coverage_status_counts": {
           "covered_found": 6,
@@ -407,6 +508,13 @@
           "max": 1.0,
           "mean": 0.2455
         },
+        "group_level_medians": {
+          "n_case_groups": 8,
+          "median_of_group_medians_hours": 4.5985,
+          "median_of_group_medians_funding_usdc": 1190.6824,
+          "median_of_group_medians_bet_usdc": 1065.0,
+          "median_of_group_medians_bet_share": 0.1371
+        },
         "coverage_status_counts": {
           "covered_found": 121,
           "covered_no_prior_inbound_usdc": 4
@@ -455,6 +563,13 @@
           "min": 0.0004,
           "max": 1.0,
           "mean": 0.2361
+        },
+        "group_level_medians": {
+          "n_case_groups": 6,
+          "median_of_group_medians_hours": 10.2439,
+          "median_of_group_medians_funding_usdc": 1190.6824,
+          "median_of_group_medians_bet_usdc": 861.8587,
+          "median_of_group_medians_bet_share": 0.081
         },
         "coverage_status_counts": {
           "covered_found": 45,
@@ -505,6 +620,13 @@
           "max": 1.0,
           "mean": 0.2629
         },
+        "group_level_medians": {
+          "n_case_groups": 23,
+          "median_of_group_medians_hours": 0.9961,
+          "median_of_group_medians_funding_usdc": 6879.6372,
+          "median_of_group_medians_bet_usdc": 673.7174,
+          "median_of_group_medians_bet_share": 0.1054
+        },
         "coverage_status_counts": {
           "covered_found": 148,
           "covered_no_prior_inbound_usdc": 5
@@ -553,6 +675,13 @@
           "min": 0.0,
           "max": 1.0,
           "mean": 0.2754
+        },
+        "group_level_medians": {
+          "n_case_groups": 21,
+          "median_of_group_medians_hours": 1.4506,
+          "median_of_group_medians_funding_usdc": 6879.6372,
+          "median_of_group_medians_bet_usdc": 409.4638,
+          "median_of_group_medians_bet_share": 0.0817
         },
         "coverage_status_counts": {
           "covered_found": 72,

@@ -1,20 +1,16 @@
 #!/usr/bin/env python3
 """Workstream 1d (PMIT v2.1.0, Amendment A74): Money-graph verification & wallet funding.
 
-Runs Polygon PoS (chainid=137) verification across all 170 flagged wallets
-(union of label_broad | label_standard | label_strict, all L4_cluster_member,
-and all alleged-position wallets) and computes per-wallet pre-trade funding
-metrics for all 153 labelled (wallet, case_id) rows.
-
-Backend selection (per A74):
-  - Uses ETHERSCAN_API_KEY via dataset/tools/moneygraph/moneygraph.py if set.
-  - Otherwise uses the A74 public Polygon JSON-RPC fallback
-    (polygon.gateway.tenderly.co for historical eth_getLogs +
-     rpc-mainnet.matic.quiknode.pro / Tenderly for tx, receipt, and block lookups).
+Implements the A74 public Polygon PoS (chainid=137) JSON-RPC fallback across all 170
+flagged wallets (union of label_broad | label_standard | label_strict, all
+L4_cluster_member, and all alleged-position wallets) and computes per-(wallet, case_id)
+pre-trade funding metrics for all 153 labelled rows. (When ETHERSCAN_API_KEY is available,
+use dataset/tools/moneygraph/moneygraph.py for native POL external/internal history.)
 
 Hard rules:
-  - Only USDC, USDC.e, and POL are read.
-  - Never expands to, attributes, or publishes unflagged third-party addresses.
+  - Only USDC, USDC.e, and POL are read (strict contract allowlist).
+  - Never expands to, attributes, or publishes unflagged third-party addresses in
+    funding_edges.csv or wallet_funding.csv.
   - Never edits dataset/release/, dataset/data/, dataset/tools/, or PROTOCOL.md.
   - Outputs are descriptive tables only, never model inputs or score features.
 """
@@ -27,12 +23,10 @@ import csv
 import datetime as dt
 import hashlib
 import json
-import os
 import re
 import sys
 import threading
 import time
-import urllib.error
 import urllib.request
 from pathlib import Path
 from typing import Any
@@ -44,7 +38,6 @@ REPO_ROOT = HERE.parents[3]
 RELEASE_DATA = REPO_ROOT / "dataset" / "release" / "data"
 TOOLS_MG_DIR = REPO_ROOT / "dataset" / "tools" / "moneygraph"
 
-# Import read-only constants & verification helpers from shipped moneygraph.py
 sys.path.insert(0, str(TOOLS_MG_DIR))
 import moneygraph as mg  # type: ignore  # noqa: E402
 
@@ -56,6 +49,7 @@ DEFAULT_TX_RPCS = [
 DEFAULT_START_BLOCK = 35_000_000  # 2022-10-30 UTC (>4 months before earliest labelled fill)
 DEFAULT_CHUNK_BLOCKS = 200_000
 MIN_CHUNK_BLOCKS = 2_000
+SAFE_GET_OWNERS_SELECTOR = "0xa0e67e2b"
 
 EXCLUDED_CLUSTERS = {
     "bubblemaps-military-cluster",
@@ -78,8 +72,28 @@ class ThreadSafeRateLimiter:
             self._last = time.monotonic()
 
 
+def decode_abi_address_array(hexdata: str) -> list[str]:
+    """ABI-decode an address[] return value (e.g., Gnosis Safe getOwners())."""
+    if not isinstance(hexdata, str) or not hexdata.startswith("0x") or len(hexdata) < 2 + 128:
+        return []
+    raw = bytes.fromhex(hexdata[2:])
+    offset = int.from_bytes(raw[0:32], "big")
+    if offset + 32 > len(raw):
+        return []
+    count = int.from_bytes(raw[offset : offset + 32], "big")
+    if count > 256 or offset + 32 + count * 32 > len(raw):
+        return []
+    out: list[str] = []
+    for i in range(count):
+        word = raw[offset + 32 + i * 32 : offset + 64 + i * 32]
+        addr = mg.norm_addr("0x" + word[12:32].hex())
+        if addr:
+            out.append(addr)
+    return out
+
+
 class PublicPolygonRpcClient:
-    """Public Polygon JSON-RPC client with disk cache, failover, and adaptive chunk splitting."""
+    """Public Polygon JSON-RPC client with disk cache, failover, and strict error handling."""
 
     def __init__(
         self,
@@ -117,6 +131,7 @@ class PublicPolygonRpcClient:
         cache_key: str | None = None,
         retries: int = 5,
         timeout: int = 45,
+        allow_none: bool = False,
     ) -> Any:
         if cache_ns and cache_key:
             cached = self.cache.get(cache_ns, cache_key)
@@ -128,7 +143,9 @@ class PublicPolygonRpcClient:
             self.limiter.wait()
             try:
                 res = self._raw_rpc(url, method, params, timeout=timeout)
-                if cache_ns and cache_key:
+                if res is None and not allow_none:
+                    raise RuntimeError(f"RPC {method} returned null result")
+                if cache_ns and cache_key and res is not None:
                     self.cache.set(cache_ns, cache_key, res)
                 return res
             except Exception as exc:
@@ -153,8 +170,13 @@ class PublicPolygonRpcClient:
             cache_key=f"blk_{bn}",
             retries=5,
             timeout=20,
+            allow_none=False,
         )
-        ts = int(blk["timestamp"], 16) if isinstance(blk, dict) and blk.get("timestamp") else 0
+        if not isinstance(blk, dict) or not blk.get("timestamp"):
+            raise RuntimeError(f"Invalid block payload for block {bn}")
+        ts = int(blk["timestamp"], 16)
+        if ts <= 0:
+            raise RuntimeError(f"Non-positive timestamp for block {bn}: {ts}")
         with self._block_ts_lock:
             self._block_ts[bn] = ts
         return ts
@@ -171,6 +193,7 @@ class PublicPolygonRpcClient:
             cache_key=f"tx_{tx_hash}",
             retries=5,
             timeout=25,
+            allow_none=True,
         )
         rcpt = self.rpc_with_failover(
             self.tx_rpcs,
@@ -180,11 +203,29 @@ class PublicPolygonRpcClient:
             cache_key=f"rcpt_{tx_hash}",
             retries=5,
             timeout=25,
+            allow_none=True,
         )
         ts = None
         if isinstance(rcpt, dict) and rcpt.get("blockNumber"):
             ts = self.block_timestamp(int(rcpt["blockNumber"], 16))
         return (tx if isinstance(tx, dict) else None, rcpt if isinstance(rcpt, dict) else None, ts)
+
+    def get_safe_owners(self, safe_addr: str) -> list[str]:
+        """Query Gnosis Safe getOwners() (0xa0e67e2b) on Polygon and ABI-decode the address[]."""
+        safe_addr = mg.norm_addr(safe_addr)
+        if not safe_addr:
+            return []
+        raw = self.rpc_with_failover(
+            self.tx_rpcs,
+            "eth_call",
+            [{"to": safe_addr, "data": SAFE_GET_OWNERS_SELECTOR}, "latest"],
+            cache_ns="rpc_safe_owners",
+            cache_key=f"owners_{safe_addr}",
+            retries=4,
+            timeout=20,
+            allow_none=True,
+        )
+        return decode_abi_address_array(raw) if isinstance(raw, str) else []
 
     def get_inbound_usdc_logs_range(
         self,
@@ -194,10 +235,7 @@ class PublicPolygonRpcClient:
         to_block: int,
         skipped: list[dict[str, Any]],
     ) -> list[dict[str, Any]]:
-        """Fetch ERC-20 USDC/USDC.e Transfer logs to any address in padded_addrs over [from_block, to_block].
-
-        Recursively splits the range in half on timeout/size errors down to MIN_CHUNK_BLOCKS.
-        """
+        """Fetch ERC-20 USDC/USDC.e Transfer logs to any address in padded_addrs over [from_block, to_block]."""
         ckey = f"in_{batch_id}_{from_block}_{to_block}"
         cached = self.cache.get("rpc_logs_batch", ckey)
         if cached is not None:
@@ -221,10 +259,10 @@ class PublicPolygonRpcClient:
                 cache_key=None,
                 retries=3,
                 timeout=45,
+                allow_none=False,
             )
-            if logs is None:
-                logs = []
-            # Compact representation for disk cache
+            if not isinstance(logs, list):
+                raise RuntimeError(f"Expected list from eth_getLogs, got {type(logs).__name__}")
             compact = []
             for lg in logs:
                 caddr = mg.norm_addr(lg.get("address"))
@@ -270,6 +308,259 @@ class PublicPolygonRpcClient:
             return []
 
 
+def parse_a74_receipt_transfers(
+    tx: dict[str, Any] | None,
+    rcpt: dict[str, Any] | None,
+) -> list[dict[str, Any]]:
+    """Extract ONLY A74-scoped tokens (USDC, USDC.e, native POL) from a tx + receipt."""
+    found: list[dict[str, Any]] = []
+    if isinstance(tx, dict):
+        src = mg.norm_addr(tx.get("from"))
+        dst = mg.norm_addr(tx.get("to"))
+        val = int(tx.get("value") or "0x0", 16) if isinstance(tx.get("value"), str) else int(tx.get("value") or 0)
+        if src and dst and val > 0:
+            found.append({"src": src, "dst": dst, "amount": round(val / 1e18, 8), "token": "POL"})
+    if isinstance(rcpt, dict):
+        for lg in rcpt.get("logs") or []:
+            caddr = mg.norm_addr(lg.get("address"))
+            if caddr not in mg.TOKEN_CONTRACTS:
+                continue
+            topics = lg.get("topics") or []
+            if len(topics) >= 3 and str(topics[0]).lower() == mg.ERC20_TRANSFER_TOPIC:
+                src = mg.norm_addr("0x" + str(topics[1])[-40:])
+                dst = mg.norm_addr("0x" + str(topics[2])[-40:])
+                raw = int(lg.get("data") or "0x0", 16)
+                if src and dst and raw > 0:
+                    sym, dec = mg.TOKEN_CONTRACTS[caddr]
+                    found.append({"src": src, "dst": dst, "amount": round(raw / (10 ** dec), 6), "token": sym})
+    return found
+
+
+def extract_tx_hash(raw_tx: Any) -> str:
+    """Extract an embedded 0x + 64-hex Polygon tx hash (e.g., 'polygon 0x... (WITH...')."""
+    s = str(raw_tx or "").strip().lower()
+    m = re.search(r"0x[0-9a-f]{64}", s)
+    return m.group(0) if m else ""
+
+
+def verify_claimed_edge_v21(
+    edge: dict[str, Any],
+    by_pair: dict[tuple[str, str], list[dict[str, Any]]],
+    client: PublicPolygonRpcClient,
+) -> dict[str, Any]:
+    """Strict A74 verification of a claimed link from edges.parquet.
+
+    Fixes three issues in shipped moneygraph.py:
+      1. Extracts embedded 0x64 hashes (e.g., ED0303..ED0308 'polygon 0x... (WITH...') and
+         matches directed (src, dst) + exact tx_hash + amount, never confirming a claimed
+         tx hash against a different pair-only transfer.
+      2. Restricts ERC-20 receipt decoding strictly to A74 tokens (USDC, USDC.e, POL).
+      3. Verifies kind == 'safe_owner' via ABI-decoded Gnosis Safe getOwners() on Polygon
+         (0xa0e67e2b) + rcpt.status == '0x1', rather than ERC-20 Transfer logs or JSON
+         substring matching.
+    """
+    src = mg.norm_addr(edge.get("src"))
+    dst = mg.norm_addr(edge.get("dst"))
+    kind = str(edge.get("kind") or "").strip().lower()
+    chain = str(edge.get("chain") or "").strip().lower()
+    raw_tx = str(edge.get("tx") or "").strip()
+    tx_hash = extract_tx_hash(raw_tx)
+    claimed_amt_raw = str(edge.get("amount_usd") or "").strip()
+    claimed_amt = float(claimed_amt_raw) if claimed_amt_raw and claimed_amt_raw.lower() != "nan" else None
+
+    base = {
+        "edge_id": edge.get("edge_id", ""),
+        "case_id": edge.get("case_id", ""),
+        "src": src,
+        "dst": dst,
+        "kind": edge.get("kind", ""),
+        "chain": edge.get("chain", ""),
+        "claimed_tx": raw_tx.lower(),
+        "claimed_amount_usd": "" if claimed_amt is None else claimed_amt_raw,
+        "status": "not_found",
+        "status_detail": "",
+        "matched_tx_hash": "",
+        "observed_amount": "",
+        "observed_token": "",
+        "block_time": "",
+    }
+
+    if chain and chain not in mg.POLYGON_CHAIN_TAGS:
+        base["status"] = "not_found"
+        base["status_detail"] = f"non_polygon_chain:{chain} (chainid 137 scope only)"
+        return base
+
+    # 1. Exact tx_hash match against scanned directed flagged-to-flagged transfers
+    directed = by_pair.get((src, dst), [])
+    if tx_hash:
+        exact = [t for t in directed if t["tx_hash"] == tx_hash]
+        if exact:
+            # If multiple legs in same tx, pick closest to claimed amount (or first)
+            if claimed_amt is not None:
+                t = min(exact, key=lambda x: abs(float(x["amount"]) - claimed_amt))
+                if t["token"] in ("USDC", "USDC.e"):
+                    rel = abs(float(t["amount"]) - claimed_amt) / max(claimed_amt, 1e-9)
+                    if rel > 0.25:
+                        base.update(
+                            status="contradicted",
+                            status_detail=f"amount_mismatch_direct_tx (rel_diff={rel:.2%})",
+                            matched_tx_hash=t["tx_hash"],
+                            observed_amount=str(t["amount"]),
+                            observed_token=t["token"],
+                            block_time=t["block_time"],
+                        )
+                        return base
+            else:
+                t = exact[0]
+            base.update(
+                status="confirmed",
+                status_detail="direct_flagged_transfer_tx_match",
+                matched_tx_hash=t["tx_hash"],
+                observed_amount=str(t["amount"]),
+                observed_token=t["token"],
+                block_time=t["block_time"],
+            )
+            return base
+
+    # 2. Direct tx + receipt verification on Polygon (only if raw_tx is a Polygon tx hash, not a relay order id)
+    if tx_hash and not raw_tx.lower().startswith("relay "):
+        tx, rcpt, ts = client.get_tx_and_receipt(tx_hash)
+        if tx is None and rcpt is None:
+            base["status"] = "not_found"
+            base["status_detail"] = "tx_not_found_on_polygon_137"
+            return base
+
+        if isinstance(rcpt, dict) and str(rcpt.get("status", "0x1")).lower() == "0x0":
+            base.update(
+                status="contradicted",
+                status_detail="tx_reverted_on_polygon",
+                matched_tx_hash=tx_hash,
+                block_time=mg.iso_utc(ts),
+            )
+            return base
+
+        # 2a. Gnosis Safe ownership verification via ABI-decoded getOwners()
+        if kind == "safe_owner":
+            owners = client.get_safe_owners(dst)
+            if src in owners:
+                base.update(
+                    status="confirmed",
+                    status_detail="safe_getOwners_verified_on_polygon",
+                    matched_tx_hash=tx_hash,
+                    block_time=mg.iso_utc(ts),
+                )
+                return base
+            base.update(
+                status="contradicted",
+                status_detail="safe_getOwners_src_not_owner",
+                matched_tx_hash=tx_hash,
+                block_time=mg.iso_utc(ts),
+            )
+            return base
+
+        parsed = parse_a74_receipt_transfers(tx, rcpt)
+        tx_from = mg.norm_addr(tx.get("from")) if isinstance(tx, dict) else ""
+        tx_to = mg.norm_addr(tx.get("to")) if isinstance(tx, dict) else ""
+        involved_addrs = {tx_from, tx_to}
+        for p in parsed:
+            involved_addrs.add(p["src"])
+            involved_addrs.add(p["dst"])
+        involved_addrs.discard("")
+
+        pair_match = [p for p in parsed if p["src"] == src and p["dst"] == dst]
+        if not pair_match:
+            pair_match = [p for p in parsed if {p["src"], p["dst"]} == {src, dst}]
+        if pair_match:
+            p = (
+                min(pair_match, key=lambda x: abs(float(x["amount"]) - claimed_amt))
+                if claimed_amt is not None
+                else pair_match[0]
+            )
+            if claimed_amt is not None and p["token"] in ("USDC", "USDC.e"):
+                rel = abs(float(p["amount"]) - claimed_amt) / max(claimed_amt, 1e-9)
+                if rel > 0.25:
+                    base.update(
+                        status="contradicted",
+                        status_detail=f"tx_found_but_amount_mismatch (rel_diff={rel:.2%})",
+                        matched_tx_hash=tx_hash,
+                        observed_amount=str(p["amount"]),
+                        observed_token=p["token"],
+                        block_time=mg.iso_utc(ts),
+                    )
+                    return base
+            base.update(
+                status="confirmed",
+                status_detail="tx_receipt_endpoints_and_transfer_matched",
+                matched_tx_hash=tx_hash,
+                observed_amount=str(p["amount"]),
+                observed_token=p["token"],
+                block_time=mg.iso_utc(ts),
+            )
+            return base
+
+        if src in involved_addrs and dst in involved_addrs:
+            obs_amt = str(parsed[0]["amount"]) if parsed else ""
+            obs_tok = parsed[0]["token"] if parsed else ""
+            base.update(
+                status="confirmed",
+                status_detail="tx_receipt_both_endpoints_present",
+                matched_tx_hash=tx_hash,
+                observed_amount=obs_amt,
+                observed_token=obs_tok,
+                block_time=mg.iso_utc(ts),
+            )
+            return base
+
+        if (src in involved_addrs or dst in involved_addrs) and (
+            "relay" in kind or "solana" in chain or "->" in chain
+        ):
+            obs_amt = str(parsed[0]["amount"]) if parsed else ""
+            obs_tok = parsed[0]["token"] if parsed else ""
+            base.update(
+                status="confirmed",
+                status_detail="tx_receipt_relay_single_leg_partial_on_polygon",
+                matched_tx_hash=tx_hash,
+                observed_amount=obs_amt,
+                observed_token=obs_tok,
+                block_time=mg.iso_utc(ts),
+            )
+            return base
+
+        if not parsed:
+            base.update(
+                status="not_found",
+                status_detail="tx_exists_on_polygon_no_a74_token_transfer",
+                matched_tx_hash=tx_hash,
+                block_time=mg.iso_utc(ts),
+            )
+            return base
+
+        base.update(
+            status="contradicted",
+            status_detail="tx_exists_on_polygon_but_endpoints_not_present",
+            matched_tx_hash=tx_hash,
+            block_time=mg.iso_utc(ts),
+        )
+        return base
+
+    # 3. Only when NO tx hash was provided in the claimed edge, check pair-level transfer
+    if not tx_hash and directed:
+        t = directed[0]
+        base.update(
+            status="confirmed",
+            status_detail="direct_flagged_transfer_matched_no_tx_in_edge",
+            matched_tx_hash=t["tx_hash"],
+            observed_amount=str(t["amount"]),
+            observed_token=t["token"],
+            block_time=t["block_time"],
+        )
+        return base
+
+    base["status"] = "not_found"
+    base["status_detail"] = "no_matching_polygon_transfer_found"
+    return base
+
+
 def load_a74_scope() -> dict[str, Any]:
     wallets = pd.read_parquet(RELEASE_DATA / "wallets.parquet")
     episodes = pd.read_parquet(RELEASE_DATA / "episodes.parquet")
@@ -304,6 +595,7 @@ def load_a74_scope() -> dict[str, Any]:
         "claimed_edges": claimed_edges,
         "claimed_edges_both": len(claimed_edges_both),
         "cases": cases,
+        "wallets": wallets,
     }
 
 
@@ -329,6 +621,30 @@ def summarize_funding_subset(df: pd.DataFrame) -> dict[str, Any]:
             "mean": round(float(s.mean()), 4),
         }
 
+    # Also compute median of independent case-group medians (sample size = case groups)
+    if n_found > 0:
+        grp_meds = found.groupby("benchmark_group_id").agg(
+            hours_med=("hours_funding_to_first_trade", "median"),
+            fund_med=("first_funding_amount_usdc", "median"),
+            bet_med=("first_case_bet_usdc", "median"),
+            share_med=("bet_share_of_deposit", "median"),
+        )
+        group_level = {
+            "n_case_groups": int(len(grp_meds)),
+            "median_of_group_medians_hours": round(float(grp_meds["hours_med"].median()), 4),
+            "median_of_group_medians_funding_usdc": round(float(grp_meds["fund_med"].median()), 4),
+            "median_of_group_medians_bet_usdc": round(float(grp_meds["bet_med"].median()), 4),
+            "median_of_group_medians_bet_share": round(float(grp_meds["share_med"].median()), 4),
+        }
+    else:
+        group_level = {
+            "n_case_groups": 0,
+            "median_of_group_medians_hours": None,
+            "median_of_group_medians_funding_usdc": None,
+            "median_of_group_medians_bet_usdc": None,
+            "median_of_group_medians_bet_share": None,
+        }
+
     return {
         "n_rows": n_rows,
         "n_distinct_wallets": n_wallets,
@@ -341,40 +657,9 @@ def summarize_funding_subset(df: pd.DataFrame) -> dict[str, Any]:
         "first_funding_amount_usdc": stats(found["first_funding_amount_usdc"]),
         "first_case_bet_usdc": stats(df["first_case_bet_usdc"]),
         "bet_share_of_deposit": stats(found["bet_share_of_deposit"]),
+        "group_level_medians": group_level,
         "coverage_status_counts": df["coverage_status"].value_counts().to_dict(),
     }
-
-
-def verify_claimed_edge_v21(
-    edge: dict[str, Any],
-    by_pair: dict[tuple[str, str], list[dict[str, Any]]],
-    client: PublicPolygonRpcClient,
-) -> dict[str, Any]:
-    """Run shipped moneygraph.verify_claimed_edge, plus safe_owner calldata/receipt verification.
-
-    Shipped moneygraph.py only inspects tx.from/tx.to and ERC-20 Transfer logs, which misses
-    Gnosis Safe proxy-creation transactions (kind == 'safe_owner') where src (owner) and dst
-    (Safe proxy) appear in tx.input calldata and ProxyCreation/SafeSetup receipt logs.
-    """
-    res = mg.verify_claimed_edge(edge, by_pair, client)
-    if (
-        res["status"] == "contradicted"
-        and res["status_detail"] == "tx_exists_on_polygon_but_endpoints_not_present"
-        and str(edge.get("kind") or "").strip().lower() == "safe_owner"
-        and res["matched_tx_hash"]
-    ):
-        tx, rcpt, ts = client.get_tx_and_receipt(res["matched_tx_hash"])
-        if isinstance(rcpt, dict) and str(rcpt.get("status", "0x1")).lower() == "0x1":
-            src_hex = res["src"][2:].lower()
-            dst_hex = res["dst"][2:].lower()
-            tx_blob = json.dumps(tx).lower() if isinstance(tx, dict) else ""
-            rcpt_blob = json.dumps(rcpt).lower()
-            combined = tx_blob + " " + rcpt_blob
-            if src_hex and dst_hex and src_hex in combined and dst_hex in combined:
-                res["status"] = "confirmed"
-                res["status_detail"] = "tx_calldata_and_receipt_safe_owner_verified"
-                res["block_time"] = mg.iso_utc(ts)
-    return res
 
 
 def main() -> int:
@@ -420,7 +705,6 @@ def main() -> int:
         flush=True,
     )
 
-    # Partition 170 flagged wallets into deterministic batches
     batches: list[tuple[str, list[str]]] = []
     for i in range(0, len(flagged), args.batch_size):
         sub = flagged[i : i + args.batch_size]
@@ -429,7 +713,6 @@ def main() -> int:
         pads = ["0x" + "0" * 24 + a[2:] for a in sub]
         batches.append((bid, pads))
 
-    # Build (batch_id, pads, lo, hi) work units
     tasks: list[tuple[str, list[str], int, int]] = []
     for bid, pads in batches:
         b = start_block
@@ -471,7 +754,6 @@ def main() -> int:
                     flush=True,
                 )
 
-    # Deduplicate inbound logs by (tx_hash, log_index)
     dedup_inbound: dict[tuple[str, int], dict[str, Any]] = {}
     for lg in all_inbound_logs:
         if lg["wallet_from"] == lg["wallet_to"]:
@@ -480,44 +762,41 @@ def main() -> int:
     inbound_logs = list(dedup_inbound.values())
     print(f"Unique non-self inbound USDC/USDC.e transfers to flagged wallets: {len(inbound_logs):,}", flush=True)
 
-    # Identify unique blocks needing timestamps:
-    # 1. All flagged-to-flagged transfers
-    # 2. All inbound transfers to labelled wallets occurring at or before their max first_case_buy_ts
-    #    (actually fetch timestamps for ALL blocks of inbound transfers to labelled wallets up to end of their first case buy,
-    #     and for all flagged-to-flagged transfers — let's check how many unique blocks total!)
-    labelled_max_buy_ts: dict[str, int] = (
-        first_buys_df.groupby("wallet")["first_case_buy_ts_unix"].max().to_dict()
-    )
-    # Estimate upper bound block per wallet using linear interpolation + generous buffer?
-    # Better: first check total unique blocks across all flagged-to-flagged + all inbound to labelled wallets!
     flagged_to_flagged_raw = [
         lg for lg in inbound_logs
         if lg["wallet_from"] in flagged_set and lg["wallet_to"] in flagged_set
     ]
     print(f"Flagged-to-flagged USDC/USDC.e transfers: {len(flagged_to_flagged_raw):,}", flush=True)
 
-    # To avoid fetching timestamps for tens of thousands of post-case-buy Polymarket fills on active wallets,
-    # compute an exact upper-bound block for each labelled wallet's first_case_buy_ts via binary search on Polygon blocks!
-    def find_first_block_after_ts(target_ts: int, lo_blk: int, hi_blk: int) -> int:
+    def find_first_block_at_or_after_ts(target_ts: int, lo_blk: int, hi_blk: int) -> int:
+        if target_ts > end_ts:
+            raise RuntimeError(f"Scan end_block {end_block} ({end_ts}) is before target timestamp {target_ts}")
         lo, hi = lo_blk, hi_blk
         while lo < hi:
             mid = (lo + hi) // 2
-            if client.block_timestamp(mid) <= target_ts:
+            if client.block_timestamp(mid) < target_ts:
                 lo = mid + 1
             else:
                 hi = mid
         return lo
 
-    print("Resolving exact first-buy cutoff blocks via binary search...", flush=True)
-    wallet_cutoff_block: dict[str, int] = {}
-    for addr, max_ts in sorted(labelled_max_buy_ts.items()):
-        # Add +60s buffer to cutoff block, then filter strictly by block_time < first_case_buy_ts_unix
-        wallet_cutoff_block[addr] = find_first_block_after_ts(int(max_ts) + 60, start_block, end_block)
+    # Compute exact cutoff block per (wallet, case_id) row!
+    print("Resolving exact per-(wallet, case_id) first-buy cutoff blocks...", flush=True)
+    row_cutoff_block: dict[tuple[str, str], int] = {}
+    wallet_max_cutoff_block: dict[str, int] = {}
+    for row in first_buys_df.to_dict(orient="records"):
+        addr = mg.norm_addr(row["wallet"])
+        cid = str(row["case_id"])
+        buy_ts = int(row["first_case_buy_ts_unix"])
+        cblk = find_first_block_at_or_after_ts(buy_ts, start_block, end_block)
+        row_cutoff_block[(addr, cid)] = cblk
+        if addr not in wallet_max_cutoff_block or cblk > wallet_max_cutoff_block[addr]:
+            wallet_max_cutoff_block[addr] = cblk
 
     relevant_inbound: list[dict[str, Any]] = []
     for lg in inbound_logs:
         dst = lg["wallet_to"]
-        if dst in wallet_cutoff_block and lg["block_number"] <= wallet_cutoff_block[dst]:
+        if dst in wallet_max_cutoff_block and lg["block_number"] <= wallet_max_cutoff_block[dst]:
             relevant_inbound.append(lg)
 
     blocks_needed = sorted(
@@ -539,12 +818,13 @@ def main() -> int:
             if done_blk % 250 == 0 or done_blk == len(blocks_needed):
                 print(f"  [blocks {done_blk}/{len(blocks_needed)}]", flush=True)
 
-    # Enrich flagged-to-flagged transfers
+    # Enrich flagged-to-flagged transfers, preserving log_index so equal-value same-tx transfers never collapse
     flagged_transfers: list[dict[str, Any]] = []
-    seen_ft_keys: set[tuple[str, str, str, str, float]] = set()
+    seen_ft_keys: set[tuple[str, str, str, int, str, float]] = set()
     for lg in flagged_to_flagged_raw:
         ts = client.block_timestamp(lg["block_number"])
-        key = (lg["wallet_from"], lg["wallet_to"], lg["tx_hash"], lg["token"], float(lg["amount"]))
+        lidx = int(lg["log_index"])
+        key = (lg["wallet_from"], lg["wallet_to"], lg["tx_hash"], lidx, lg["token"], float(lg["amount"]))
         if key in seen_ft_keys:
             continue
         seen_ft_keys.add(key)
@@ -554,6 +834,7 @@ def main() -> int:
                 "wallet_b": lg["wallet_to"],
                 "tx_hash": lg["tx_hash"],
                 "block_number": lg["block_number"],
+                "log_index": lidx,
                 "block_time": mg.iso_utc(ts),
                 "timestamp": ts,
                 "amount": lg["amount"],
@@ -561,7 +842,9 @@ def main() -> int:
             }
         )
 
-    flagged_transfers.sort(key=lambda r: (r["timestamp"], r["block_number"], r["tx_hash"], r["wallet_a"], r["wallet_b"]))
+    flagged_transfers.sort(
+        key=lambda r: (r["timestamp"], r["block_number"], r["log_index"], r["tx_hash"], r["wallet_a"], r["wallet_b"])
+    )
 
     by_pair: dict[tuple[str, str], list[dict[str, Any]]] = {}
     for t in flagged_transfers:
@@ -578,8 +861,6 @@ def main() -> int:
         claimed_results.append(res)
         status_counts[res["status"]] = status_counts.get(res["status"], 0) + 1
 
-        # If a confirmed claimed Polygon tx carried a direct native POL transfer between two flagged wallets,
-        # also include it in funding_edges!
         if (
             res["status"] == "confirmed"
             and res["observed_token"] == "POL"
@@ -588,9 +869,9 @@ def main() -> int:
             and res["src"] != res["dst"]
             and res["matched_tx_hash"]
         ):
-            tx, rcpt, ts = client.get_tx_and_receipt(res["matched_tx_hash"])
+            _, rcpt, ts = client.get_tx_and_receipt(res["matched_tx_hash"])
             bn = int(rcpt["blockNumber"], 16) if isinstance(rcpt, dict) and rcpt.get("blockNumber") else 0
-            key = (res["src"], res["dst"], res["matched_tx_hash"], "POL", float(res["observed_amount"]))
+            key = (res["src"], res["dst"], res["matched_tx_hash"], -1, "POL", float(res["observed_amount"]))
             if key not in seen_ft_keys:
                 seen_ft_keys.add(key)
                 extra_pol_edges.append(
@@ -599,6 +880,7 @@ def main() -> int:
                         "wallet_b": res["dst"],
                         "tx_hash": res["matched_tx_hash"],
                         "block_number": bn,
+                        "log_index": -1,
                         "block_time": mg.iso_utc(ts),
                         "timestamp": ts or 0,
                         "amount": float(res["observed_amount"]),
@@ -609,9 +891,10 @@ def main() -> int:
             print(f"  [edges {idx}/{len(scope['claimed_edges'])}] {status_counts}", flush=True)
 
     flagged_transfers.extend(extra_pol_edges)
-    flagged_transfers.sort(key=lambda r: (r["timestamp"], r["block_number"], r["tx_hash"], r["wallet_a"], r["wallet_b"]))
+    flagged_transfers.sort(
+        key=lambda r: (r["timestamp"], r["block_number"], r["log_index"], r["tx_hash"], r["wallet_a"], r["wallet_b"])
+    )
 
-    # Tag direct funders and link to claimed_links_checked
     earliest_inbound_ft: dict[str, int] = {}
     for t in flagged_transfers:
         b = t["wallet_b"]
@@ -619,15 +902,9 @@ def main() -> int:
             earliest_inbound_ft[b] = t["timestamp"]
 
     claimed_by_tx_pair: dict[tuple[str, str, str], list[dict[str, Any]]] = {}
-    claimed_by_pair: dict[tuple[str, str], list[dict[str, Any]]] = {}
     for cr in claimed_results:
-        pair_a = (cr["src"], cr["dst"])
-        pair_b = (cr["dst"], cr["src"])
         if cr["matched_tx_hash"]:
             claimed_by_tx_pair.setdefault((cr["src"], cr["dst"], cr["matched_tx_hash"]), []).append(cr)
-            claimed_by_tx_pair.setdefault((cr["dst"], cr["src"], cr["matched_tx_hash"]), []).append(cr)
-        claimed_by_pair.setdefault(pair_a, []).append(cr)
-        claimed_by_pair.setdefault(pair_b, []).append(cr)
 
     funding_edges_rows: list[dict[str, Any]] = []
     for t in flagged_transfers:
@@ -646,6 +923,7 @@ def main() -> int:
                 "wallet_to": b,
                 "tx_hash": txh,
                 "block_number": t["block_number"],
+                "log_index": t["log_index"],
                 "block_time_utc": t["block_time"],
                 "token": t["token"],
                 "amount": t["amount"],
@@ -663,6 +941,7 @@ def main() -> int:
             "wallet_to",
             "tx_hash",
             "block_number",
+            "log_index",
             "block_time_utc",
             "token",
             "amount",
@@ -670,9 +949,8 @@ def main() -> int:
             "claimed_edge_id",
             "claimed_edge_status",
         ],
-    ).to_csv(funding_edges_path, index=False)
+    ).to_csv(funding_edges_path, index=False, lineterminator="\n")
 
-    # Write claimed_links_checked.csv
     claimed_path = out_dir / "claimed_links_checked.csv"
     with claimed_path.open("w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(
@@ -693,25 +971,27 @@ def main() -> int:
                 "observed_token",
                 "block_time",
             ],
+            lineterminator="\n",
         )
         w.writeheader()
         w.writerows(claimed_results)
 
-    # Write contradictions_v21.csv for any contradicted Polygon links
+    # Contradictions (look up wallet-specific claim via claim_wallet_links first)
     claims_df = pd.read_parquet(RELEASE_DATA / "claims.parquet")
-    case_first_claim = (
-        claims_df.sort_values("claim_id").groupby("case_id")["claim_id"].first().to_dict()
-    )
+    cwl_df = pd.read_parquet(RELEASE_DATA / "claim_wallet_links.parquet")
+    case_first_claim = claims_df.sort_values("claim_id").groupby("case_id")["claim_id"].first().to_dict()
+    wallet_claim = cwl_df.sort_values("claim_id").groupby("wallet")["claim_id"].first().to_dict()
     run_utc = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     contradictions_rows: list[dict[str, Any]] = []
     cx_num = 1
     for cr in claimed_results:
         if cr["status"] != "contradicted":
             continue
+        cid_claim = wallet_claim.get(cr["dst"]) or wallet_claim.get(cr["src"]) or case_first_claim.get(cr["case_id"], "")
         contradictions_rows.append(
             {
                 "contradiction_id": f"V21-MG-CX{cx_num:03d}",
-                "claim_id": case_first_claim.get(cr["case_id"], ""),
+                "claim_id": cid_claim,
                 "case_id": cr["case_id"],
                 "field": f"edges.{cr['edge_id']}",
                 "claimed_value": f"tx={cr['claimed_tx']}; src={cr['src']}; dst={cr['dst']}; amount_usd={cr['claimed_amount_usd']}",
@@ -739,7 +1019,7 @@ def main() -> int:
             "phase",
             "found_utc",
         ],
-    ).to_csv(contradictions_path, index=False)
+    ).to_csv(contradictions_path, index=False, lineterminator="\n")
 
     # Build wallet_funding.csv for all 153 labelled (wallet, case_id) rows
     inbound_by_wallet: dict[str, list[dict[str, Any]]] = {}
@@ -750,7 +1030,6 @@ def main() -> int:
     for addr in inbound_by_wallet:
         inbound_by_wallet[addr].sort(key=lambda r: (r["timestamp"], r["block_number"], r["log_index"], r["tx_hash"]))
 
-    # Map each wallet to its batch_id to check if any skipped range affected it
     wallet_to_batch: dict[str, str] = {}
     for i, (bid, _) in enumerate(batches):
         for a in flagged[i * args.batch_size : (i + 1) * args.batch_size]:
@@ -759,25 +1038,24 @@ def main() -> int:
     wallet_funding_rows: list[dict[str, Any]] = []
     for row in first_buys_df.to_dict(orient="records"):
         addr = mg.norm_addr(row["wallet"])
+        cid = str(row["case_id"])
         buy_ts = int(row["first_case_buy_ts_unix"])
         buy_bet = float(row["first_case_bet_usdc"])
-        cutoff_blk = wallet_cutoff_block[addr]
+        cutoff_blk = row_cutoff_block[(addr, cid)]
         bid = wallet_to_batch.get(addr, "")
 
-        # Check if any skipped range for this wallet's batch lies in [start_block, cutoff_blk]
         has_skipped = any(
             sr["batch_id"] == bid and sr["from_block"] <= cutoff_blk
             for sr in skipped_ranges
         )
 
-        # Strictly before first_case_buy_utc (timestamp < buy_ts)
         prior = [t for t in inbound_by_wallet.get(addr, []) if t["timestamp"] < buy_ts]
 
         if has_skipped:
             wallet_funding_rows.append(
                 {
                     "wallet": addr,
-                    "case_id": row["case_id"],
+                    "case_id": cid,
                     "benchmark_group_id": row["benchmark_group_id"],
                     "label_strict": bool(row["label_strict"]),
                     "label_standard": bool(row["label_standard"]),
@@ -802,7 +1080,7 @@ def main() -> int:
             wallet_funding_rows.append(
                 {
                     "wallet": addr,
-                    "case_id": row["case_id"],
+                    "case_id": cid,
                     "benchmark_group_id": row["benchmark_group_id"],
                     "label_strict": bool(row["label_strict"]),
                     "label_standard": bool(row["label_standard"]),
@@ -831,7 +1109,7 @@ def main() -> int:
         wallet_funding_rows.append(
             {
                 "wallet": addr,
-                "case_id": row["case_id"],
+                "case_id": cid,
                 "benchmark_group_id": row["benchmark_group_id"],
                 "label_strict": bool(row["label_strict"]),
                 "label_standard": bool(row["label_standard"]),
@@ -853,11 +1131,35 @@ def main() -> int:
 
     wf_df = pd.DataFrame(wallet_funding_rows).sort_values(["case_id", "wallet"], kind="mergesort")
     wf_path = out_dir / "wallet_funding.csv"
-    wf_df.to_csv(wf_path, index=False)
+    wf_df.to_csv(wf_path, index=False, lineterminator="\n")
 
-    # Build coverage.json with overall + cluster-ablated summaries
+    # Cluster-ablated summaries for funding_edges and claimed_links_checked
     fe_df = pd.read_csv(funding_edges_path)
     cl_df = pd.read_csv(claimed_path)
+    case_to_grp = scope["cases"].set_index("case_id")["benchmark_group_id"].to_dict()
+    wc = scope["wallets"].merge(scope["cases"][["case_id", "benchmark_group_id"]], on="case_id", how="left")
+    wallet_to_grp = wc.groupby("wallet")["benchmark_group_id"].first().to_dict()
+
+    fe_grps = fe_df["wallet_to"].map(wallet_to_grp)
+    cl_grps = cl_df["case_id"].map(case_to_grp)
+
+    def ablate_counts(df_in: pd.DataFrame, grp_series: pd.Series) -> dict[str, Any]:
+        out_ab = {}
+        for label, mask in [
+            ("all", pd.Series(True, index=df_in.index)),
+            ("excl_bubblemaps_military_cluster", grp_series != "bubblemaps-military-cluster"),
+            ("excl_zachxbt_axiom", grp_series != "zachxbt-axiom-2026-02"),
+            ("excl_both_major_clusters", ~grp_series.isin(EXCLUDED_CLUSTERS)),
+        ]:
+            sub = df_in[mask]
+            sub_g = grp_series[mask]
+            out_ab[label] = {
+                "n_rows": int(len(sub)),
+                "n_case_groups": int(sub_g.nunique()),
+            }
+            if "status" in sub.columns:
+                out_ab[label]["status_counts"] = sub["status"].value_counts().to_dict()
+        return out_ab
 
     coverage = {
         "run_utc": run_utc,
@@ -871,14 +1173,18 @@ def main() -> int:
             "start_utc": mg.iso_utc(start_ts),
             "end_block": end_block,
             "end_utc": mg.iso_utc(end_ts),
+            "unscanned_before_start_block": f"blocks 0..{start_block - 1} (prior to {mg.iso_utc(start_ts)}) not scanned",
             "n_skipped_ranges": len(skipped_ranges),
             "skipped_ranges": skipped_ranges,
         },
         "limitations": [
-            "No ETHERSCAN_API_KEY or private archive RPC secret was provisioned; used A74 public Polygon JSON-RPC fallback.",
-            "ERC-20 USDC and USDC.e Transfer logs are covered over the full scanned block range [35_000_000, head].",
+            "No ETHERSCAN_API_KEY or private archive RPC secret was provisioned; run_moneygraph_v21.py implements the A74 public Polygon JSON-RPC fallback.",
+            "ERC-20 USDC and USDC.e Transfer logs are scanned over [35_000_000, head]; blocks before 35_000_000 (2022-10-30 UTC) were not scanned.",
             "Native POL/MATIC transfers are verified for known claimed Polygon tx hashes in edges.parquet, but unclaimed native-POL-only transfers between flagged wallets cannot be enumerated by standard JSON-RPC.",
-            "Per A74, only USDC, USDC.e, and POL transfers are scanned. All 5 labelled rows with covered_no_prior_inbound_usdc (3 in world-cup-2026-06, 1 in eurovision-2027-host-city-0xe9bc, 1 in ballon-dor-2026; June-October 2026) traded using Polymarket USD (pUSD, 0xc011a7e12a19f7b1f670d46f03b03f3342e82dfb), which is outside A74's token scope.",
+            "Per A74, only USDC, USDC.e, and POL transfers are scanned; 5 labelled rows (June-October 2026) had 0 prior USDC/USDC.e transfers and remain covered_no_prior_inbound_usdc with NULL funding metrics.",
+            "14 cross-chain relay claimed links are confirmed on their Polygon leg only (tx_receipt_relay_single_leg_partial_on_polygon); off-Polygon legs are outside chainid=137 scope.",
+            "total_inbound_usdc_before_first_buy sums gross prior inbound USDC/USDC.e (including any prior exchange payouts/redemptions); bet_share_of_deposit has no upper bound of 1.0 in general.",
+            "funding_edges.csv and wallet_funding.csv publish zero unflagged third-party addresses; claimed_links_checked.csv echoes the 45 unflagged counterparty addresses already published in dataset/release/data/edges.parquet (zero newly expanded third-party addresses).",
             "funding_edges.csv and wallet_funding.csv exist only for flagged/labelled wallets and must never be used as model inputs or score features.",
         ],
         "scope": {
@@ -893,14 +1199,17 @@ def main() -> int:
         "funding_edges_summary": {
             "n_edges": int(len(fe_df)),
             "n_distinct_pairs": int(fe_df[["wallet_from", "wallet_to"]].drop_duplicates().shape[0]) if len(fe_df) else 0,
-            "n_direct_funder_edges": int(fe_df["is_direct_funder"].sum()) if len(fe_df) else 0,
+            "n_earliest_flagged_inbound_edges": int(fe_df["is_direct_funder"].sum()) if len(fe_df) else 0,
             "by_token": fe_df["token"].value_counts().to_dict() if len(fe_df) else {},
+            "by_case_group": fe_grps.value_counts().to_dict() if len(fe_df) else {},
             "by_claimed_edge_status": fe_df["claimed_edge_status"].value_counts().to_dict() if len(fe_df) else {},
+            "cluster_ablations": ablate_counts(fe_df, fe_grps),
         },
         "claimed_links_summary": {
             "status_counts": status_counts,
             "status_detail_counts": cl_df["status_detail"].value_counts().to_dict() if len(cl_df) else {},
             "n_contradictions_proposed": len(contradictions_rows),
+            "cluster_ablations": ablate_counts(cl_df, cl_grps),
         },
         "wallet_funding_summary": {
             "all_labelled": summarize_funding_subset(wf_df),
