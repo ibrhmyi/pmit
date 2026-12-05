@@ -49,6 +49,14 @@ def trade_key(t):
     return hashlib.sha256(canonical({k: t[k] for k in fields}).encode()).hexdigest()
 
 
+def first_scores(rows):
+    """Evaluate the first frozen score only; never rewrite legacy repeats."""
+    first = {}
+    for row in rows:
+        first.setdefault(row["trade_id"], row)
+    return list(first.values())
+
+
 def clean_trade(t):
     keys = ["transaction_hash", "proxy_wallet", "condition_id", "token_id", "side", "size", "price", "timestamp"]
     row = {k: t[k] for k in keys}
@@ -152,7 +160,9 @@ def poll_once(directory, batch=8, max_pages=2, fetch=get_json):
     started = utc()
     page = fetch(DATA, limit=100, taker_only="false")
     trades = [clean_trade(t) for t in page["data"]]
-    candidates = [t for t in trades if t["side"] == "BUY" and trade_key(t) not in seen]
+    # The feed can repeat a trade within this very response, not just polls.
+    candidates = list({trade_key(t): t for t in trades
+                       if t["side"] == "BUY" and trade_key(t) not in seen}.values())
     # Deliberately bounded, latest-feed convenience sample, not a full firehose.
     selected = candidates[:batch]
     counts = Counter()
@@ -179,6 +189,7 @@ def poll_once(directory, batch=8, max_pages=2, fetch=get_json):
             append(directory / "events.jsonl", dict(kind="error", at=utc(), trade_id=trade_key(trade),
                                                      error_type=type(exc).__name__, message=str(exc)[:300]))
     report = dict(kind="poll", started_at=started, ended_at=utc(), feed_rows=len(trades),
+                  duplicate_feed_rows=len(trades) - len({trade_key(t) for t in trades}),
                   candidate_rows=len(candidates), selected_rows=len(selected), counts=dict(counts),
                   feed_has_more=page["pagination"]["has_more"],
                   coverage="latest 100 rows sampled; skipped rows are NOT scored; not a full firehose")

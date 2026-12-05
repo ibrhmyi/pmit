@@ -4,7 +4,7 @@ import json
 from collections import defaultdict
 from pathlib import Path
 
-from .forward import epoch, get_json, market_snapshot, utc
+from .forward import epoch, first_scores, get_json, market_snapshot, utc
 from .ledger import append, read_log
 
 
@@ -37,7 +37,7 @@ def resolution(market, score):
 
 def join(directory, fetch=get_json):
     directory = Path(directory)
-    scores = read_log(directory / "scores.jsonl")
+    scores = first_scores(read_log(directory / "scores.jsonl"))
     joined = read_log(directory / "resolutions.jsonl")
     done = {r["score_sha256"] for r in joined}
     grouped = defaultdict(list)
@@ -65,7 +65,8 @@ def join(directory, fetch=get_json):
 
 def report(directory, placebo=None):
     directory = Path(directory)
-    scores = read_log(directory / "scores.jsonl")
+    ledger_scores = read_log(directory / "scores.jsonl")
+    scores = first_scores(ledger_scores)
     resolutions = {r["score_sha256"]: r for r in read_log(directory / "resolutions.jsonl")}
     resolved = [s for s in scores if s["sha256"] in resolutions]
     results = {}
@@ -121,6 +122,7 @@ def report(directory, placebo=None):
     baseline["auc_null_reason"] = None if positives and negatives else "requires resolved scored winners and losers"
     baseline["evaluation_warning"] = "Descriptive outcome ranking, not detection of informed trading; market price and sampling confound it. No fitted threshold."
     return dict(version="pmit-forward-v1", generated_at=utc(), total_scores=len(scores),
+                ledger_score_rows=len(ledger_scores), duplicate_score_rows_ignored=len(ledger_scores) - len(scores),
                 baseline_scored=sum(s["baseline_score"] is not None for s in scores),
                 resolved_scores=len(resolved), distinct_markets=len({s["trigger"]["condition_id"] for s in scores}),
                 independent_case_groups=None,

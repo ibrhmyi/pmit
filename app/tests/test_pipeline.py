@@ -80,6 +80,40 @@ def test_join_is_delayed_idempotent_and_never_rewrites_scores(tmp_path):
     assert len(read_log(tmp_path / "resolutions.jsonl")) == 1
 
 
+def test_feed_repeats_within_batch_cannot_append_duplicate_scores(monkeypatch, tmp_path):
+    monkeypatch.setattr(forward.time, "time", lambda: 1000000)
+    def fetch(url, **params):
+        if url == forward.DATA:
+            rows = [trade(1)] if "user" in params else [trade(), trade()]
+            return dict(data=rows, pagination=dict(has_more=False))
+        return [dict(conditionId=trade()["condition_id"], active=True, closed=False,
+                     endDate="2030-01-01T00:00:00Z")]
+    poll = forward.poll_once(tmp_path, batch=8, fetch=fetch)
+    assert poll["duplicate_feed_rows"] == 1
+    assert poll["counts"]["logged"] == 1
+    forward.poll_once(tmp_path, batch=8, fetch=fetch)
+    assert len(read_log(tmp_path / "scores.jsonl")) == 1
+
+
+def test_legacy_duplicate_scores_keep_first_snapshot_without_rewriting_ledger(tmp_path):
+    first = score(tmp_path, market=trade()["condition_id"], won=None)
+    append(tmp_path / "scores.jsonl", {k: v for k, v in first.items() if k not in ["sha256", "previous_sha256"]} |
+           {"recorded_at": "2026-12-05T22:01:00Z", "baseline_score": -123})
+    original = (tmp_path / "scores.jsonl").read_bytes()
+    market = settled() | {"conditionId": trade()["condition_id"]}
+    assert join(tmp_path, lambda *a, **kw: [market])["new_resolutions"] == 1
+    result = report(tmp_path)
+    assert result["total_scores"] == 1 and result["ledger_score_rows"] == 2
+    assert result["duplicate_score_rows_ignored"] == 1
+    assert result["baseline"]["resolved_scores"] == 1
+    public = tmp_path / "public"
+    summary = export(tmp_path, public)
+    assert summary["distinct_trade_scores"] == 1 and summary["duplicate_score_rows"] == 1
+    assert summary["live_score_span_seconds_lower_bound"] == 0
+    assert summary["meets_two_hour_requirement"] is False  # repeat cannot extend the span
+    assert (tmp_path / "scores.jsonl").read_bytes() == original
+
+
 def test_closed_market_lookup_leaves_open_or_unavailable_scores_unknown(tmp_path):
     score(tmp_path, won=None)
     counts = join(tmp_path, lambda *a, **kw: [])

@@ -147,6 +147,9 @@ market-weighted AUC (NULL without both resolved winners and losers); no new
 screen threshold is fitted. Live markets have no PMIT
 case-group assignment, so **no independent-case sample size or detector accuracy
 claim is made**. Repeat trades are not treated as independent samples.
+Exact repeated trade IDs in legacy ledgers are reported separately and only the
+first frozen score is evaluated; the original log is never rewritten. Each new
+feed batch is deduplicated before selection as well as against earlier polls.
 
 Historical placebo flag rates come from the **unmodified released positions**:
 
@@ -196,5 +199,7 @@ aggregate evidence of the two-hour run, not the raw private trade-level log.
 Run export after collection stops for consistent counts. The raw local log is
 required to independently verify its original hash chain; aggregate exports
 cannot recreate it.
+The two-hour span uses distinct trades only, so a repeated snapshot cannot
+artificially extend it. Timestamp invariant checks still cover every raw row.
 See `DECISIONS.md` for conservative scope choices and `RESULTS.md` for scripts,
 outputs, failures, review and limitations of the completed run.
