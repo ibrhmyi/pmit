@@ -23,7 +23,7 @@ function draw() {
   const y = v => 286 - v*250;
   for (const value of [0,.25,.5,.75,1]) { node("line",{x1:56,x2:976,y1:y(value),y2:y(value),stroke:"#e6ebe5"}); node("text",{x:43,y:y(value)+4,"text-anchor":"end"},`${Math.round(value*100)}¢`); }
   const ticks = isKalshi ? [lo, (lo+hi)/2, hi] : [...new Set([lo,-1440,0,hi])];
-  ticks.forEach(t => node("text",{x:x(t),y:310,"text-anchor":"middle"},isKalshi ? new Date(t*1000).toISOString().slice(5,16).replace("T"," ") : `${t/60}h`));
+  ticks.forEach(t => node("text",{x:x(t),y:310,"text-anchor":t===lo?"start":t===hi?"end":"middle"},isKalshi ? new Date(t*1000).toISOString().slice(5,16).replace("T"," ") : `${Number((t/60).toFixed(1))}h`));
   if (!isKalshi && market.cutoff) { node("rect",{x:x(0),y:24,width:x(hi)-x(0),height:262,fill:"#f7f2e9",opacity:".6"}); node("line",{x1:x(0),x2:x(0),y1:24,y2:286,stroke:"#b65f50","stroke-dasharray":"5 5"}); node("text",{x:x(0)+8,y:18},"News cutoff"); }
   function path(data, color, dashed=false) { const visible=data.filter(p=>p[0]>=lo&&p[0]<=hi); if(!visible.length)return; node("polyline",{points:visible.map(p=>`${x(p[0])},${y(p[1])}`).join(" "),fill:"none",stroke:color,"stroke-width":2,"stroke-dasharray":dashed?"4 3":"none"}); }
   path(points,"#176957");
