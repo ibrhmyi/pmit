@@ -116,6 +116,8 @@ def test_public_evidence_is_aggregate_not_linkable_rows(tmp_path):
     first = score(private, won=None)
     last = score(private, won=None, at="2026-12-05T22:00:01.123456Z")
     append(private / "events.jsonl", dict(kind="poll", started_at=first["recorded_at"], counts={"logged": 2}))
+    output.mkdir()
+    (output / "placebo-rates.json").write_text(json.dumps({"source": "synthetic historical fixture"}))
     result = export(private, output)
     assert result["meets_two_hour_requirement"] is True
     assert result["live_score_span_seconds_lower_bound"] == 7200
@@ -125,6 +127,7 @@ def test_public_evidence_is_aggregate_not_linkable_rows(tmp_path):
                    first["trigger"]["transaction_hash"], "private_row_sha256", "features_cutoff_timestamp"]:
         assert secret not in published
     assert "market-1" not in published
+    assert json.loads((output / "forward-report.json").read_text())["historical_placebo"]["source"] == "synthetic historical fixture"
 
 
 def test_historical_placebo_fixture_uses_case_groups_and_exclusion(tmp_path):

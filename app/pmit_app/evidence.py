@@ -46,7 +46,9 @@ def export(directory, output):
         bucket["polls"] += 1
         bucket["logged"] += poll["counts"].get("logged", 0)
     (output / "live-hourly-counts.json").write_text(json.dumps(dict(sorted(hourly.items())), indent=2) + "\n")
-    (output / "forward-report.json").write_text(json.dumps(report(directory), indent=2) + "\n")
+    placebo_path = output / "placebo-rates.json"
+    placebo = json.loads(placebo_path.read_text()) if placebo_path.exists() else None
+    (output / "forward-report.json").write_text(json.dumps(report(directory, placebo), indent=2) + "\n")
     print(json.dumps(summary, indent=2))
     return summary
 
