@@ -61,13 +61,24 @@ def ensure_hf_table(filename: str, cache_dir: Path | None = None) -> Path:
     url = f"{HF_BASE_URL}/{filename}"
     tmp_path = target_dir / f".{filename}.{os.getpid()}.part"
     req = urllib.request.Request(url, headers={"User-Agent": "pmit-research/1.0"})
-    with urllib.request.urlopen(req, timeout=300) as resp, open(tmp_path, "wb") as out:
-        while True:
-            chunk = resp.read(8 * 1024 * 1024)
-            if not chunk:
-                break
-            out.write(chunk)
-    tmp_path.replace(local_path)
+    try:
+        written = 0
+        with urllib.request.urlopen(req, timeout=300) as resp, open(tmp_path, "wb") as out:
+            expected = resp.headers.get("Content-Length")
+            while True:
+                chunk = resp.read(8 * 1024 * 1024)
+                if not chunk:
+                    break
+                out.write(chunk)
+                written += len(chunk)
+        if expected is not None and written != int(expected):
+            raise OSError(f"Truncated download for {filename}: expected {expected} bytes, got {written}")
+        import pyarrow.parquet as pq
+        pq.ParquetFile(tmp_path)
+        tmp_path.replace(local_path)
+    except Exception:
+        tmp_path.unlink(missing_ok=True)
+        raise
     return local_path
 
 
