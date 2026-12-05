@@ -1,0 +1,104 @@
+"""Reserve human check rows, then publish frozen model tags and coverage."""
+
+import argparse
+import hashlib
+from collections import Counter, defaultdict
+from pathlib import Path
+from statistics import mean
+
+from build_extractor_inputs import LLM, read_csv, write_csv
+from reporting import EXTRACTOR, FALLBACK, case_groups, frozen_csv, market_groups, write_json
+
+OUT = LLM / "know_early"
+FIELDS = ("input_id", "tag", "basis")
+TAGS = ("none", "crowd", "small group", "single person")
+SEED = 192
+
+
+def checked_sample(inputs, n=200, seed=SEED):
+    if n > len(inputs):
+        raise ValueError("sample cannot exceed market universe")
+    order = sorted(inputs, key=lambda row: (hashlib.sha256(
+        f"{seed}:{row['input_id']}".encode(),
+    ).digest(), row["input_id"]))
+    return [dict(input_id=row["input_id"], venue=row["venue"], human_tag="", human_notes="") for row in order[:n]]
+
+
+def build_table(inputs, answers, extractor):
+    table = []
+    for row in inputs:
+        key = row["input_id"]
+        answer = answers.get(key)
+        tag, basis = (answer["tag"].strip(), answer["basis"].strip()) if answer else ("", "")
+        if tag and (tag not in TAGS or not row["public_text"] or not basis):
+            raise ValueError(f"Invalid or unsupported tag for market {key}")
+        if answer and not basis:
+            raise ValueError(f"Missing explanation or abstention reason for market {key}")
+        status = "tagged" if tag else "abstained" if answer else "not_attempted"
+        table.append(dict(input_id=key, venue=row["venue"], tag=tag, basis=basis, status=status,
+                          extractor=extractor if answer else ""))
+    return table
+
+
+def summarize(table, groups, sample_ids, excluded):
+    selected = [row for row in table if not (groups[row["input_id"]] & excluded)]
+    by_group = defaultdict(list)
+    for row in selected:
+        for group in groups[row["input_id"]]:
+            by_group[group].append(row)
+    tagged_groups = [[row["tag"] for row in rows if row["tag"]] for rows in by_group.values()]
+    tagged_groups = [tags for tags in tagged_groups if tags]
+    sample = [row for row in selected if row["input_id"] in sample_ids]
+    return {
+        "n_case_groups": len(by_group),
+        "n_case_groups_with_tags": len(tagged_groups),
+        "market_coverage": dict(Counter(row["status"] for row in selected)),
+        "markets_by_tag": {tag: sum(row["tag"] == tag for row in selected) for tag in TAGS},
+        "case_group_mean_tag_share": {
+            tag: mean(tags.count(tag) / len(tags) for tags in tagged_groups) if tagged_groups else None
+            for tag in TAGS
+        },
+        "human_sample_market_coverage": dict(Counter(row["status"] for row in sample)),
+        "n_human_sample_case_groups": len({group for row in sample for group in groups[row["input_id"]]}),
+        "n_unmapped_markets": sum(not groups[row["input_id"]] for row in selected),
+    }
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--sample-only", action="store_true")
+    mode.add_argument("--freeze", help="Git commit with extractor answers")
+    parser.add_argument("--extractor", choices=(EXTRACTOR, FALLBACK), default=EXTRACTOR)
+    args = parser.parse_args()
+    inputs = read_csv(OUT / "inputs/markets.csv")
+    sample = checked_sample(inputs)
+    fields = ("input_id", "venue", "human_tag", "human_notes")
+    sample_file = OUT / "human_sample.csv"
+    if args.sample_only:
+        write_csv(sample_file, fields, sample)
+        print(f"Reserved {len(sample)} markets at seed {SEED}")
+        return
+    if [row["input_id"] for row in read_csv(sample_file)] != [row["input_id"] for row in sample]:
+        raise ValueError("pre-reserved human sample is missing or has changed")
+    answers, provenance = frozen_csv(args.freeze, OUT / "answers.csv", FIELDS, "input_id",
+                                     {row["input_id"] for row in inputs})
+    table = build_table(inputs, answers, args.extractor)
+    cases, _, excluded = case_groups()
+    groups = market_groups(cases)
+    sample_ids = {row["input_id"] for row in sample}
+    stats = {
+        "extractor": args.extractor,
+        "frozen_answers": provenance,
+        "seed": SEED,
+        "all": summarize(table, groups, sample_ids, set()),
+        "without_named_groups": summarize(table, groups, sample_ids, excluded),
+    }
+    write_csv(OUT / "tags.csv", ("input_id", "venue", "tag", "basis", "status", "extractor"), table)
+    write_json(OUT / "coverage.json", stats)
+    for scope in ("all", "without_named_groups"):
+        print(scope, stats[scope]["n_case_groups"], "case groups;", stats[scope]["market_coverage"])
+
+
+if __name__ == "__main__":
+    main()
