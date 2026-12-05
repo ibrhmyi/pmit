@@ -17,3 +17,16 @@
 - Apply A71's day bound to the frozen per-market day cut. Do not promote a
   later UTC day even if sources agree. For an earlier day, record the
   contradiction; retain earlier structural cuts per A25.1.
+- Treat copies of an issuer release or a filing as one source. Accept
+  independently written results coverage in the same minute as the filing
+  when both report the actual results, not when one only gives a scheduled
+  call or a planned release.
+- Do not round distinct publication minutes into an hour to manufacture
+  agreement. Record the published hour where one source explicitly reports
+  that hour for the same announcement and a primary record supports it.
+- Distinguish reports of an actual event from predictions, previews,
+  premature notices that were withdrawn, and retrospective stories whose
+  original publication time preceded the result.
+- Treat a conditional statement from one party and public confirmation of
+  a mutual agreement as different facts. Do not promote the earlier time
+  merely because two sources agree about when the statement was made.
