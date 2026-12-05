@@ -7,9 +7,7 @@ Proposed for the lead's A78–A85 range, before source searches or verdicts:
 - Apply the A62 no-later-move rule conservatively on the A72 market-specific
   path. If both sources establish a timestamp later than the existing cut and
   outside its precision, preserve the cut and its unreliable flag; report the
-  candidate as `later`, not as a usable replacement. The per-market audit can
-  say `later_than_cut` to distinguish this from A72's five no-evidence codes;
-  it is not a new code in `no_cut_reasons.csv`. This does not constrain a
+  candidate as `later`, not as a usable replacement. This does not constrain a
   separate A71 cut that actually sets the cut under the preregistered rule.
 - If a search for the exact predicate yields no credible report that states a
   finer-than-day time, log `no_public_time`, describing search limitations
@@ -21,3 +19,12 @@ Proposed for the lead's A78–A85 range, before source searches or verdicts:
   in the window. Positive event questions that cannot yet be evaluated, and
   ranked/categorical markets that can be answered by one definitive list,
   do not qualify solely because they have a deadline.
+
+## 2026-12-05 — Reason for an unchanged early cut
+
+When a candidate is documented as `later`, use `no_public_time` in the
+required per-market reason table if no public time fine enough to support the
+retained cut was found. Keep the later candidate and its source clocks in the
+verification log; the reason does not mean that the later disclosure was
+undated. Compare against the first source clock before any flooring to a
+coarser interval, so flooring alone cannot confirm an unreliable cut.
