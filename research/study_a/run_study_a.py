@@ -31,6 +31,7 @@ METRICS = (*DRIFTS, *SHARES, *VOLUMES)
 MATCHED = (*DRIFTS, *VOLUMES)
 SAMPLES = {
     "primary_precise": ("precise", "positive"),
+    "primary_precise_no_day_fallback": ("precise", "no_day_fallback"),
     "all_reliable_precise": ("precise", "all"),
     "claim_positions_precise": ("precise", "claim"),
     "positive_day": ("day", "positive"),
@@ -52,7 +53,10 @@ def inputs():
     cases = common.load_local_table("cases", ["case_id", GROUP, "case_grade", "is_positive",
                                             "family"])
     cases["positive"] = common.is_eligible_positive_case(cases)
-    markets = common.load_local_table("markets", KEY + ["outcomes", "outcome", "t_news_reliable"])
+    markets = common.load_local_table("markets", KEY + [
+        "outcomes", "outcome", "t_news_reliable",
+        "t_news_market_method", "t_news_precise_precision",
+    ])
     markets = markets.merge(cases[["case_id", GROUP, "case_grade", "positive"]],
                             on="case_id", validate="many_to_one")
     claims = common.load_local_table("claim_positions", KEY).drop_duplicates()
@@ -309,7 +313,13 @@ def select(markets, scalar, hourly, links):
         for version in ("precise", "day")
     }
     positive = markets.positive
-    predicates = dict(positive=positive, all=np.ones(len(markets), dtype=bool),
+    is_day_fallback = (
+        markets.t_news_market_method.eq("case_time")
+        & markets.t_news_precise_precision.eq("day_fallback")
+    )
+    predicates = dict(positive=positive,
+                      no_day_fallback=positive & ~is_day_fallback,
+                      all=np.ones(len(markets), dtype=bool),
                       claim=positive & markets.claim,
                       e1_e4=positive & markets.case_grade.isin(["E1", "E2", "E3", "E4"]),
                       e5=positive & markets.case_grade.eq("E5"))
