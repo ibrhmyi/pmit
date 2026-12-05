@@ -39,8 +39,10 @@ stay visibly missing. A build manifest records input hashes.
 
 - Polymarket's released `market_minutes` pools outcome tokens: the line is a
   **pooled-token trade-price VWAP, not a YES probability**. No fabricated YES path
-  is inferred. Alleged first-buy markers are token-specific and may not be
-  comparable to that line. The adjacent table gives side and first price.
+  is inferred. Gold timing ticks sit at the foot of the chart, not on its pooled
+  price axis. The adjacent table gives token side and first price. The time
+  window includes all released alleged first buys, even outside −48 h..+24 h;
+  the released price series may cover less of that window.
 - Kalshi bars are genuine YES-price VWAP. No wallet identity, alleged-buy marker
   or verified pre-news cutoff is invented for Kalshi: those are not released.
 - At most 300 actual minute observations are displayed per series; lines join
@@ -55,7 +57,8 @@ stay visibly missing. A build manifest records input hashes.
 
 Independent samples are **case groups**, not rows or wallets. Index counts are
 shown with and without `bubblemaps-military-cluster` and
-`zachxbt-axiom-2026-02`. Non-positive/disputed case records are retained.
+`zachxbt-axiom-2026-02`. All case-record groups (including non-positive and
+undecided records) and positive-only groups are labelled separately.
 
 ## GitHub Pages
 
@@ -135,8 +138,13 @@ storage. No such trust guarantee is claimed by the included real-data run.
 
 ### Resolution report & placebo context
 
-The report gives unresolved/eligible/flagged counts and the resolved hit rate,
-averaging first within wallet-token, then market. Live markets have no PMIT
+The report gives unresolved/eligible/flagged counts, resolved hit rate, an
+unflagged comparator and mean trigger-price expectation on the same
+wallet-token/market weights. Observed minus price is descriptive, not proof of
+signal: market prices need not be calibrated. Trigger prices enter only the
+later report, never scoring. It also evaluates the continuous baseline with a
+market-weighted AUC (NULL without both resolved winners and losers); no new
+screen threshold is fitted. Live markets have no PMIT
 case-group assignment, so **no independent-case sample size or detector accuracy
 claim is made**. Repeat trades are not treated as independent samples.
 
@@ -156,6 +164,18 @@ by independent matched case group, with and without the two dominant groups.
 shows context side by side, not a spurious difference or general detector result.
 Historical economic-view screens also differ from live raw-view diagnostics.
 Without a placebo file the report explicitly shows missing context, not zero.
+There is **no comparable prospective placebo cohort** in this worker, and no
+claim to have demonstrated the requested live detector-versus-placebo effect.
+
+The conservative resolver accepts **only UMA-status-resolved** markets. Many
+sports and short-crypto markets have no such status even after closing; they
+remain unknown, not losses. Consequently, any hit rate has resolution-coverage
+selection bias and cannot represent all sampled markets. Relaxing this requires
+separately verified final on-chain payouts, not trusting a near-one price or a
+missing status. New-token first buys (including brand-new wallets) also abstain:
+under the strict pre-trade contract no prior buy exists from which to reconstruct
+the released first-buy feature. Trigger-time age would be a different feature;
+this workstream has no amendment range and does not silently substitute it.
 
 ## Reproduce evidence and existing release checks
 
@@ -167,9 +187,14 @@ PYTHONPATH=app python -m pmit_app.evidence \
 PMITC_RELEASE="$PWD/app/.private/release-test" python -m pytest -q dataset/tests
 ```
 
-`app/evidence/` contains real timestamps, scores with live identities removed,
-poll counts, private-log hash anchors and machine-readable reports. It is **not**
-part of the static build. The raw local log is required to independently verify
-its original hash chain; redacted exports cannot recreate original row hashes.
+`app/evidence/` contains real collection **aggregates**, coarsened hourly counts,
+whole-log hash anchors and machine-readable reports. It is **not** part of the
+static build. There are no exported per-score timestamps, scores, history
+features, IDs or row hashes: even without addresses those could re-identify
+wallets by joining the public feed. This privacy boundary means the PR carries
+aggregate evidence of the two-hour run, not the raw private trade-level log.
+Run export after collection stops for consistent counts. The raw local log is
+required to independently verify its original hash chain; aggregate exports
+cannot recreate it.
 See `DECISIONS.md` for conservative scope choices and `RESULTS.md` for scripts,
 outputs, failures, review and limitations of the completed run.

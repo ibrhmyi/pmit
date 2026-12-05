@@ -2,11 +2,12 @@
 import argparse
 import hashlib
 import json
-from collections import Counter
+from collections import Counter, defaultdict
+from datetime import datetime, timezone
 from pathlib import Path
 
 from .forward import epoch
-from .ledger import canonical, read_log
+from .ledger import read_log
 from .resolve import report
 
 
@@ -16,8 +17,11 @@ def export(directory, output):
     polls = [e for e in events if e["kind"] == "poll"]
     times = [epoch(r["recorded_at"]) for r in scores]
     duration = max(times) - min(times) if times else 0
-    summary = dict(score_rows=len(scores), first_score_at=scores[0]["recorded_at"] if scores else None,
-                   last_score_at=scores[-1]["recorded_at"] if scores else None, live_score_span_seconds=duration,
+    def hour(timestamp):
+        return datetime.fromtimestamp(timestamp, timezone.utc).strftime("%Y-%m-%dT%H:00:00Z")
+    summary = dict(score_rows=len(scores), first_score_hour_utc=hour(min(times)) if times else None,
+                   last_score_hour_utc=hour(max(times)) if times else None,
+                   live_score_span_seconds_lower_bound=int(duration // 60) * 60,
                    meets_two_hour_requirement=duration >= 7200,
                    poll_rows=len(polls), baseline_scored=sum(s["baseline_score"] is not None for s in scores),
                    abstentions=dict(Counter(s["abstention_reason"] for s in scores if s["abstention_reason"])),
@@ -25,15 +29,23 @@ def export(directory, output):
                    events_head_sha256=events[-1]["sha256"] if events else None,
                    scores_head_sha256=scores[-1]["sha256"] if scores else None,
                    private_files={name: hashlib.sha256((directory / name).read_bytes()).hexdigest() for name in ["scores.jsonl", "events.jsonl"] if (directory / name).exists()},
-                   evidence_policy="Timestamps and scores are real. Wallets, market IDs, tokens, tx hashes and trade IDs are omitted; no reversible identity map is exported.",
+                   evidence_policy="Real collection aggregates only. No per-score timestamps, values, feature vectors, IDs or row hashes: those could be linked to public trades. Exact raw logs remain private. Hours are coarsened.",
                    integrity_limit="Local hash chain, not trusted external timestamping or a WORM filesystem.")
     output.mkdir(parents=True, exist_ok=True)
     (output / "live-summary.json").write_text(json.dumps(summary, indent=2) + "\n")
-    selected = ["recorded_at", "features_cutoff_timestamp", "eligibility_checked_at", "baseline_name", "baseline_domain", "baseline_score", "gate1", "gate1_score", "gate2a_raw", "acdc_longshot_preresolution_raw", "history_complete", "history_rows", "max_input_trade_timestamp", "abstention_reason"]
-    with (output / "live-scores-redacted.jsonl").open("w") as out:
-        for row in scores:
-            out.write(canonical({k: row[k] for k in selected} | {"private_row_sha256": row["sha256"]}) + "\n")
-    (output / "live-polls.jsonl").write_text("".join(canonical({k: v for k, v in p.items() if k not in ["sha256", "previous_sha256"]}) + "\n" for p in polls))
+    # Never produce a public row-level log: exact seconds + history features can
+    # re-identify a wallet even with all address columns removed.
+    for unsafe_legacy_name in ["live-scores-redacted.jsonl", "live-polls.jsonl"]:
+        if (output / unsafe_legacy_name).exists():
+            raise ValueError("unsafe legacy evidence exists; move it to private storage before exporting")
+    hourly = defaultdict(Counter)
+    for row in scores:
+        hourly[hour(epoch(row["recorded_at"]))]["score_rows"] += 1
+    for poll in polls:
+        bucket = hourly[hour(epoch(poll["started_at"]))]
+        bucket["polls"] += 1
+        bucket["logged"] += poll["counts"].get("logged", 0)
+    (output / "live-hourly-counts.json").write_text(json.dumps(dict(sorted(hourly.items())), indent=2) + "\n")
     (output / "forward-report.json").write_text(json.dumps(report(directory), indent=2) + "\n")
     print(json.dumps(summary, indent=2))
     return summary

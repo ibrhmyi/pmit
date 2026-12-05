@@ -109,6 +109,9 @@ def test_hash_chain_detects_edits_and_truncated_lines(tmp_path):
     path.write_text(original[:-3])
     with pytest.raises(ValueError):
         append(path, {"score": 4})
+    path.write_text(original[:-1])  # valid JSON but missing the append boundary
+    with pytest.raises(ValueError, match="incomplete final"):
+        append(path, {"score": 4})
 
 
 def settled():

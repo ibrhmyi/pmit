@@ -5,6 +5,7 @@ import hashlib
 import json
 import math
 import os
+import re
 import time
 import urllib.parse
 import urllib.request
@@ -24,7 +25,12 @@ def utc():
 
 
 def epoch(value):
-    return datetime.fromisoformat(value.replace("Z", "+00:00")).timestamp()
+    # Gamma also emits PostgreSQL timestamps ending '+00' (Python 3.10 rejects it).
+    value = re.sub(r"([+-]\d{2})$", r"\1:00", value.replace("Z", "+00:00"))
+    result = datetime.fromisoformat(value)
+    if result.tzinfo is None:
+        raise ValueError("timezone required")
+    return result.timestamp()
 
 
 def get_json(url, **params):

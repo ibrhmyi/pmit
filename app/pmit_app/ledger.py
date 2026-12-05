@@ -12,11 +12,23 @@ def canonical(value):
 
 def read_log(path):
     path = Path(path)
+    if not path.exists():
+        return []
+    # Readers must not observe a writer's partial last write.
+    with path.with_suffix(path.suffix + ".lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_SH)
+        return _read_log(path)
+
+
+def _read_log(path):
     previous = "0" * 64
     if not path.exists():
         return []
     rows = []
-    for line in path.read_text().splitlines():
+    content = path.read_text()
+    if content and not content.endswith("\n"):
+        raise ValueError("incomplete final log line")
+    for line in content.splitlines():
         row = json.loads(line)
         digest = row.pop("sha256")
         if row.get("previous_sha256") != previous:
@@ -35,7 +47,7 @@ def append(path, record):
     path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
     with path.with_suffix(path.suffix + ".lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
-        rows = read_log(path)
+        rows = _read_log(path)
         row = dict(record, previous_sha256=rows[-1]["sha256"] if rows else "0" * 64)
         row["sha256"] = hashlib.sha256(canonical(row).encode()).hexdigest()
         fd = os.open(path, os.O_WRONLY | os.O_APPEND | os.O_CREAT, 0o600)
