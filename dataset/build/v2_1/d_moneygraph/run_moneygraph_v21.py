@@ -345,6 +345,38 @@ def summarize_funding_subset(df: pd.DataFrame) -> dict[str, Any]:
     }
 
 
+def verify_claimed_edge_v21(
+    edge: dict[str, Any],
+    by_pair: dict[tuple[str, str], list[dict[str, Any]]],
+    client: PublicPolygonRpcClient,
+) -> dict[str, Any]:
+    """Run shipped moneygraph.verify_claimed_edge, plus safe_owner calldata/receipt verification.
+
+    Shipped moneygraph.py only inspects tx.from/tx.to and ERC-20 Transfer logs, which misses
+    Gnosis Safe proxy-creation transactions (kind == 'safe_owner') where src (owner) and dst
+    (Safe proxy) appear in tx.input calldata and ProxyCreation/SafeSetup receipt logs.
+    """
+    res = mg.verify_claimed_edge(edge, by_pair, client)
+    if (
+        res["status"] == "contradicted"
+        and res["status_detail"] == "tx_exists_on_polygon_but_endpoints_not_present"
+        and str(edge.get("kind") or "").strip().lower() == "safe_owner"
+        and res["matched_tx_hash"]
+    ):
+        tx, rcpt, ts = client.get_tx_and_receipt(res["matched_tx_hash"])
+        if isinstance(rcpt, dict) and str(rcpt.get("status", "0x1")).lower() == "0x1":
+            src_hex = res["src"][2:].lower()
+            dst_hex = res["dst"][2:].lower()
+            tx_blob = json.dumps(tx).lower() if isinstance(tx, dict) else ""
+            rcpt_blob = json.dumps(rcpt).lower()
+            combined = tx_blob + " " + rcpt_blob
+            if src_hex and dst_hex and src_hex in combined and dst_hex in combined:
+                res["status"] = "confirmed"
+                res["status_detail"] = "tx_calldata_and_receipt_safe_owner_verified"
+                res["block_time"] = mg.iso_utc(ts)
+    return res
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="Run PMIT v2.1 A74 money-graph scan and build output tables.")
     ap.add_argument("--cache-dir", default="/tmp/pmit_moneygraph_cache", help="Disk cache dir (outside git)")
@@ -542,7 +574,7 @@ def main() -> int:
     extra_pol_edges: list[dict[str, Any]] = []
 
     for idx, edge in enumerate(scope["claimed_edges"], start=1):
-        res = mg.verify_claimed_edge(edge, by_pair, client)
+        res = verify_claimed_edge_v21(edge, by_pair, client)
         claimed_results.append(res)
         status_counts[res["status"]] = status_counts.get(res["status"], 0) + 1
 
@@ -846,6 +878,7 @@ def main() -> int:
             "No ETHERSCAN_API_KEY or private archive RPC secret was provisioned; used A74 public Polygon JSON-RPC fallback.",
             "ERC-20 USDC and USDC.e Transfer logs are covered over the full scanned block range [35_000_000, head].",
             "Native POL/MATIC transfers are verified for known claimed Polygon tx hashes in edges.parquet, but unclaimed native-POL-only transfers between flagged wallets cannot be enumerated by standard JSON-RPC.",
+            "Per A74, only USDC, USDC.e, and POL transfers are scanned. All 5 labelled rows with covered_no_prior_inbound_usdc (3 in world-cup-2026-06, 1 in eurovision-2027-host-city-0xe9bc, 1 in ballon-dor-2026; June-October 2026) traded using Polymarket USD (pUSD, 0xc011a7e12a19f7b1f670d46f03b03f3342e82dfb), which is outside A74's token scope.",
             "funding_edges.csv and wallet_funding.csv exist only for flagged/labelled wallets and must never be used as model inputs or score features.",
         ],
         "scope": {
