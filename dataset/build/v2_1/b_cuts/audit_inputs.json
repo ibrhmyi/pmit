@@ -2,11 +2,12 @@
   "access_date": "2026-12-05",
   "groups": [
     {
-      "group": "ballon-winner", "id": "U001", "precision": "minute",
+      "group": "ballon-winner", "id": "U001", "reason": "single_source",
       "fact": "Winner of the men's 2026 Ballon d'Or, shared by the award-winner questions",
-      "note": "Two independently written result reports appeared at 22:50 UTC, one minute before W001. Le Figaro places the on-stage reveal in the same minute. Premature winner material is not a credible final result.",
+      "note": "Final A71 review found a Flashscore winner entry at 22:47 UTC. No independent source corroborates that minute. The two 22:50 reports arrive after the earliest credible report, so neither 22:50 nor the withdrawn W001 cut can be used.",
       "sources": [
-        {"role": "cited", "publisher": "Ouest-France / MadeInFoot", "time": "2026-10-26T22:50:00Z", "precision": "minute", "stated": "Publication timestamp 2026-10-26 22:50 UTC", "url": "https://madeinfoot.ouest-france.fr/infos/article-ballon-d-or-2026-harry-kane-est-elu-ballon-d-or-2026-543689.html", "quote": "est élu Ballon d'Or 2026"},
+        {"role": "cited", "publisher": "Flashscore", "time": "2026-10-26T22:47:00Z", "precision": "minute", "stated": "22:47 GMT, October 26, winner live entry", "url": "https://www.flashscore.co.uk/news/ballon-d-or-ceremony-live-harry-kane-lamine-yamal-kylian-mbappe-award-winners/dpo7Th5t/", "quote": "Men's Ballon d'Or is unveiled as England and Bayern striker Harry Kane"},
+        {"role": "independent", "publisher": "Ouest-France / MadeInFoot", "time": "2026-10-26T22:50:00Z", "precision": "minute", "stated": "Publication timestamp 2026-10-26 22:50 UTC", "url": "https://madeinfoot.ouest-france.fr/infos/article-ballon-d-or-2026-harry-kane-est-elu-ballon-d-or-2026-543689.html", "quote": "est élu Ballon d'Or 2026"},
         {"role": "independent", "publisher": "Maxifoot", "time": "2026-10-26T22:50:00Z", "precision": "minute", "stated": "Publication timestamp 2026-10-26 22:50 UTC", "url": "https://news.maxifoot.fr/ballon-d-or-h/le-titre-pour-kane-foot-466558.htm", "quote": "qui remporte le Ballon d'Or 2026"},
         {"role": "context", "publisher": "Le Figaro", "url": "https://www.lefigaro.fr/sports/football/detresse-de-yamal-mbappe-stoique-sourire-d-olise-en-video-revivez-l-annonce-du-ballon-d-or-decerne-a-harry-kane-et-les-reactions-diverses-20261027"},
         {"role": "context", "publisher": "Associated Press", "url": "https://apnews.com/article/ballon-dor-mistake-published-early-1c0a03f80e9310d3bbae296ae316ad7b", "quote": "‘winners’ published by mistake hours before men’s award"}

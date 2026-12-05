@@ -34,6 +34,13 @@ def test_reproduce_audit(tmp_path, monkeypatch):
         key(r): r["reason_code"] for r in decisions if r["status"] == "unreliable"
     }
     assert all(bool(r["cut_utc"]) == (r["status"] == "verified") for r in decisions)
+    winners = [r for r in decisions if r["verification_id"] == "U001"]
+    assert len(winners) == 89
+    assert all(r["status"] == "unreliable" and r["reason_code"] == "single_source"
+               and not r["a71_verification_id"] for r in winners)
+    assert {r["a71_verification_id"] for r in decisions if r["a71_verification_id"]} == {
+        "W016", "W080",
+    }
 
 
 @pytest.mark.parametrize(("column", "value"), [

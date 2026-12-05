@@ -20,7 +20,7 @@ REASONS = {
     "sources_disagree", "single_source",
 }
 PRECISION = {"minute": 1, "quarter_hour": 15, "hour": 60}
-A71_REVISION = "4ad6786d1d3c0391b4d00c2c8a8ad0b53dfe1f47"
+A71_REVISION = "cb54ce80d2b99e3c4df6eed856c3b2dd637ec19e"
 A71_PATH = "dataset/build/v2_1/a_times/market_time_updates.csv"
 KEY = ("case_id", "condition_id")
 AUDIT_FIELDS = (*KEY, "question_group", "status", "reason_code", "cut_utc",
@@ -184,16 +184,17 @@ def validate_study(study):
                     f"Missing raw clock or precision: {source['url']}")
 
 
-def load_a71_updates(path):
-    if path is not None:
-        return read_csv(path)
+def read_git_csv(revision, path):
     result = subprocess.run(
-        ["git", "show", f"{A71_REVISION}:{A71_PATH}"],
+        ["git", "show", f"{revision}:{path}"],
         cwd=HERE, capture_output=True, text=True,
     )
-    require(result.returncode == 0,
-            f"Missing A71 snapshot {A71_REVISION}; fetch item (a) or pass --a71-updates")
+    require(result.returncode == 0, f"Missing snapshot {revision}:{path}")
     return list(csv.DictReader(StringIO(result.stdout)))
+
+
+def load_a71_updates(path):
+    return read_csv(path) if path is not None else read_git_csv(A71_REVISION, A71_PATH)
 
 
 def validate_a71(assessment, study, updates):

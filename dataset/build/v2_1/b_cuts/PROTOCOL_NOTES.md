@@ -37,3 +37,12 @@ A71 W001's 22:51 UTC winner cut appears late: Ouest-France/MadeInFoot and
 Maxifoot report the winner at 22:50 UTC, and Le Figaro places the reveal in
 that minute. Do not reuse W001 for these A72 rows. The workstream lead
 should raise W001 with item (a); this folder does not amend A71's output.
+
+## 2026-12-05 — Reconcile with the final A71 hostile review
+
+The earlier U001 note is superseded where it implies 22:50 UTC is the first
+public report. Final A71 review `cb54ce8` documents a credible 22:47 UTC
+winner report. Later same-minute matches do not corroborate the earliest
+report. If only one source supports that first report at its stated
+precision, use `single_source` and retain the frozen cut; do not widen the
+precision of the candidate to make later reports agree.

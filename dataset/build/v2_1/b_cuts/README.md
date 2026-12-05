@@ -16,9 +16,10 @@ conditions, 12 cases, and 11 independent groups. Of those rows, 285 are
 Apply only `status=verified` rows, using `cut_utc` and `cut_precision`.
 For the two A71 overlaps (W016 and W080), retain the W ID in
 `a71_verification_id`; apply each cut only once. Use the U ID in
-`verification_id` for other verified rows. In particular, apply U001 at
-22:50 UTC instead of A71 W001 at 22:51 UTC; do not let W001 overwrite it.
-All other rows keep their frozen cut and remain unreliable.
+`verification_id` for other verified rows. Do not apply U001 or W001:
+the final A71 review found an earlier 22:47 UTC winner report, and no
+independent source corroborates that minute. Those 89 rows and all other
+non-verified rows keep their frozen cut and remain unreliable.
 
 - [cut_verification_v21.csv](cut_verification_v21.csv): evidence with U IDs
   and the A62 log columns. Context-only sources remain in
@@ -29,24 +30,25 @@ All other rows keep their frozen cut and remain unreliable.
   they do not qualify for an upgrade. See [PROTOCOL_NOTES.md](PROTOCOL_NOTES.md).
 - [audit_counts.csv](audit_counts.csv): counts by disposition and A72 reason,
   including both headline-group variants.
-- [w001_trade_impact.csv](w001_trade_impact.csv): on the frozen v2.0.0 case
-  tape, **1,753 distinct trades in 10 of the 89 conditions** fell in
+- [w001_trade_impact.csv](w001_trade_impact.csv): historical comparison of
+  the two withdrawn cuts, not a release impact. On the v2.0.0 case tape,
+  **1,753 distinct trades in 10 of the 89 conditions** fell in
   `[22:50:00, 22:51:00)` UTC on October 26, 2026. The count deduplicates
-  maker/taker legs by `(source, fill_id)` and was run after fixing U001.
+  maker/taker legs by `(source, fill_id)`.
 
 ### Counts and null results
 
 | Subset | Disposition | Case-market rows | Conditions | Cases | Independent groups |
 | --- | --- | ---: | ---: | ---: | ---: |
-| All | Verified | 129 | 129 | 6 | 5 |
-| All | Remain unreliable | 227 | 226 | 9 | 8 |
-| Without both headline groups | Verified | 129 | 129 | 6 | 5 |
-| Without both headline groups | Remain unreliable | 227 | 226 | 9 | 8 |
+| All | Verified | 40 | 40 | 5 | 4 |
+| All | Remain unreliable | 316 | 315 | 9 | 8 |
+| Without both headline groups | Verified | 40 | 40 | 5 | 4 |
+| Without both headline groups | Remain unreliable | 316 | 315 | 9 | 8 |
 
 The exclusions are `bubblemaps-military-cluster` and
-`zachxbt-axiom-2026-02`. Of the verified rows, 37 reuse A71 and 92 use
+`zachxbt-axiom-2026-02`. Of the verified rows, 37 reuse A71 and 3 use
 A72-specific evidence. Of the retained rows, 132 are rolling counts, 76
-have no public time found, 8 resolve on absence, 3 have a single source,
+have no public time found, 8 resolve on absence, 92 have a single source,
 and 8 have only a corroborated time later than the retained cut. No rows
 were assigned `sources_disagree`. Cases and independent groups overlap
 across dispositions and reasons; do not add category counts.
@@ -66,7 +68,7 @@ python3.13 -B dataset/build/v2_1/b_cuts/count_w001_trades.py --data-dir /path/to
 The builder regenerates the four audit CSVs from the frozen scope, groups and
 manually reviewed source records. It validates reused rows against the
 actual A71 `market_time_updates.csv` at commit
-`4ad6786d1d3c0391b4d00c2c8a8ad0b53dfe1f47`. Pass `--a71-updates PATH`
+`cb54ce80d2b99e3c4df6eed856c3b2dd637ec19e`. Pass `--a71-updates PATH`
 to validate against a different A71 export. The builder does not fetch live
 pages or read outcomes, fills, prices or trades. The separate trade count
 uses the v2.0.0 Hugging Face release at revision
@@ -79,6 +81,6 @@ search-result evidence from direct reads. No hidden questions were
 reconstructed. In particular, incomplete clemency-registry matches are not
 proof a grant never occurred. No release table or reliability flag was
 changed; the workstream lead applies the decisions and rebuilds downstream
-tables and raises the W001 correction with item (a). The external Vercel
+tables. The external Vercel
 deployment check also fails on the base branch `devin/pmit-v2.1` (as checked
 at `a7c3729`); deployment build logs were not available.

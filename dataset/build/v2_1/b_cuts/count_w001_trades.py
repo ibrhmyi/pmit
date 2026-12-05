@@ -1,4 +1,4 @@
-"""Count released trades reclassified by the already-fixed U001 cut."""
+"""Reproduce the historical impact of the withdrawn 22:50 U001 proposal."""
 
 import argparse
 import csv
@@ -7,15 +7,16 @@ from pathlib import Path
 
 import duckdb
 
-from build_audit import HERE, load_a71_updates, read_csv, require, row_key, utc
+from build_audit import A71_PATH, read_git_csv, require, row_key, utc
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data-dir", required=True, type=Path)
     args = parser.parse_args()
-    markets = [r for r in read_csv(HERE / "cut_decisions.csv") if r["verification_id"] == "U001"]
-    old = {row_key(r): r["t_news_market_utc"] for r in load_a71_updates(None)
+    historical = read_git_csv("0c00974", "dataset/build/v2_1/b_cuts/cut_decisions.csv")
+    markets = [r for r in historical if r["verification_id"] == "U001"]
+    old = {row_key(r): r["t_news_market_utc"] for r in read_git_csv("4ad6786", A71_PATH)
            if r["t_news_verification_id"] == "W001"}
     require(markets and {row_key(r) for r in markets} == old.keys(), "U001/W001 scope mismatch")
     require(all(r["status"] == "verified" and not r["a71_verification_id"] for r in markets),

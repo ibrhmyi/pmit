@@ -33,3 +33,15 @@
   family pardons for the two former U009 rows. Both qualify as timed reports
   but neither supports the frozen noon cut. Use `later_than_cut` for all
   corroborated later candidates, never `no_public_time`.
+- 2026-12-05 — Reconcile with A71's final hostile review at `cb54ce8`.
+  Withdraw U001's 22:50 cut for all 89 winner markets: Flashscore's 22:47
+  winner entry has no independent corroboration to the minute. Eurosport's
+  apparent 22:47 match is a different award; its winner entry is later.
+  Keep U001 as `single_source`. The U001/W001 trade count compares two
+  withdrawn proposals and does not describe any cut being applied.
+- 2026-12-05 — Checked every previously verified study against the four
+  withdrawn A71 findings. Neither Google Year in Search (W026), Home
+  Depot adjusted EPS (W043), nor T-Mobile GAAP EPS (W059) shares a fact,
+  source or clock with those studies. Beyond U001, the A72-only OpenAI
+  launch, FTX sentence and outgoing pardon cuts are unaffected. The
+  37 reused rows are W016 and W080 only, and match the final A71 export.
