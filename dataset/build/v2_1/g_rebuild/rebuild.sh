@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # A77 rebuild driver: from the data/ inputs (and the pinned tape / Data API pulls) to every release table, baselines and P4.
 # Usage: rebuild.sh [stage ...]   (no stage = all, in order). Each stage logs to $LOGD/<stage>.log and stops the run on error.
-# Stages: inputs tape pull wl fills labels mm_dir coord episodes positions post tables bench p4 tests
+# Stages: inputs v21 tape pull wl fills labels mm_dir coord episodes positions post tables bench p4 tests
 # Env (defaults in brackets):
 #   DS     dataset dir of the checkout to build in [the dataset/ this script lives in]
 #   HF     Polymarket-v1 cleaned layers @ 6d1bcd52 (daily_aligned/, daily_aligned_multi/) [~/work/hf]
@@ -26,6 +26,10 @@ st_inputs() {  # A66/A68 frozen v2 inputs -> out/v2/tables (aggregate disclosure
   $PY build/v2/integrate.py "out/v2/inputs/$FREEZE"
   $PY build/v2/kalshi_ingest.py "out/v2/inputs/$FREEZE"
   if [ -n "${KALSHI_EXTRA:-}" ]; then $PY "$KALSHI_EXTRA"; fi  # v2.1 hook: A75 twin/placebo bars, if the merged branch ships a merge step
+}
+st_v21() {  # v2.1 A71/A72: verified times / cuts into data/markets.csv and data/contradictions.csv (idempotent). Runs where
+  # build/v1/market_times.py + build/v2/keep_v1_cuts.py would run; those two are not rerun here (data/ is the input, DECISIONS.md).
+  if [ -f build/v2_1/apply_v21.py ]; then $PY build/v2_1/apply_v21.py; else echo "no build/v2_1/apply_v21.py (v2.0.0 inputs)"; fi
 }
 st_tape() {  # catalog, main pass (A/B/C/P), twin pass (B9)
   $PY build/hf_catalog.py "$HF"
@@ -65,7 +69,7 @@ st_bench() { (cd release/benchmarks && $PY pmitc_bench.py --data ../data --out b
 st_p4() { $PY build/v2/p4_determinism.py "$WORK" "$TMP/p4"; }
 st_tests() { $PY -m pytest -q tests; }
 
-ALL="inputs tape pull wl fills labels mm_dir coord episodes positions post tables bench"
+ALL="inputs v21 tape pull wl fills labels mm_dir coord episodes positions post tables bench"
 for s in ${@:-$ALL}; do
   echo "[$(date -u +%FT%TZ)] start $s" | tee -a "$LOGD/timings.log"
   t0=$(date +%s); "st_$s" > "$LOGD/$s.log" 2>&1 || { echo "[$(date -u +%FT%TZ)] FAIL $s (see $LOGD/$s.log)" | tee -a "$LOGD/timings.log"; exit 1; }
