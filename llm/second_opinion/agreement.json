@@ -34,9 +34,9 @@
             "n_case_groups": 8
           },
           "market": {
-            "case_group_mean_agreement": 0.07954545454545454,
+            "case_group_mean_agreement": 0.10227272727272728,
             "comparable_rows": 41,
-            "matching_rows": 21,
+            "matching_rows": 27,
             "n_case_groups": 8
           },
           "platform": {

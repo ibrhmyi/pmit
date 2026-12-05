@@ -26,6 +26,25 @@ def kit_scorer(kit):
     return module
 
 
+def compare_v15_market(scorer, observed, reference):
+    answers = [text.strip() for text in observed.split(";") if text.strip()]
+    titles = [text.strip() for text in reference["market"].split(";") if text.strip()]
+    condition_ids = {text.strip().lower() for text in reference.get("condition_id", "").split(";")
+                     if text.strip()}
+    if any(answer.lower() in condition_ids for answer in answers):
+        return True, "condition_id_match"
+    if len(answers) <= 1 and len(titles) <= 1:
+        return scorer.compare_market(observed, reference["market"], {})
+    if not answers or not titles:
+        return False, "one_empty"
+    for answer in answers:
+        for title in titles:
+            match, reason = scorer.compare_market(answer, title, {})
+            if match:
+                return True, reason
+    return False, "market_alternatives_mismatch"
+
+
 def compare(kit, scorer, field, observed, reference):
     if field == "what_source_alleges":
         expected = reference[field].strip()
@@ -37,6 +56,8 @@ def compare(kit, scorer, field, observed, reference):
         union = left | right
         return bool(union and len(left & right) / len(union) >= 0.40), "summary_token_overlap"
     if kit == "v15":
+        if field == "market":
+            return compare_v15_market(scorer, observed, reference)
         # Source-only wallet comparison deliberately does not credit linked wallets.
         return scorer.compare_field(field, observed, reference[field], {}, 0.05)
     return scorer.compare_field(field, observed, reference[field], 0.05)

@@ -10,6 +10,8 @@
       "abstained": 3,
       "tagged": 197
     },
+    "human_sample_n_tagged_by_template": 197,
+    "human_sample_share_tagged_by_template": 0.985,
     "market_coverage": {
       "abstained": 145,
       "tagged": 9415
@@ -33,6 +35,7 @@
     "commit": "b9a152d10673f3540aadbd1c710da156ce8677a3",
     "sha256": "3b525c6118d8273b34fb3e19f7e1daf61a10e37ed61e4c8ae7f54f2df225370e"
   },
+  "method": "category-level heuristic",
   "seed": 192,
   "without_named_groups": {
     "case_group_mean_tag_share": {
@@ -45,6 +48,8 @@
       "abstained": 3,
       "tagged": 155
     },
+    "human_sample_n_tagged_by_template": 155,
+    "human_sample_share_tagged_by_template": 0.9810126582278481,
     "market_coverage": {
       "abstained": 143,
       "tagged": 7769

@@ -59,6 +59,35 @@ class ReportingTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "unsupported tag"):
             tags.build_table(inputs, {"b": {"tag": "none", "basis": "Title withheld"}}, "model")
 
+    def test_v15_market_alternatives_do_not_dilute_or_pool_tokens(self):
+        scorer = agreement.kit_scorer("v15")
+        reference = {"market": "US strikes Iran by March 6, 2026?"}
+        observed = "Death or removal of Iran supreme leader; US strike on Iran"
+        self.assertFalse(scorer.compare_market(observed, reference["market"], {})[0])
+        self.assertTrue(agreement.compare("v15", scorer, "market", observed, reference)[0])
+        self.assertFalse(agreement.compare("v15", scorer, "market",
+                                           "Mars landing; candidate wins election", reference)[0])
+        reference = {"market": "", "condition_id": "0x" + "f" * 64}
+        self.assertEqual(agreement.compare("v15", scorer, "market", reference["condition_id"], reference),
+                         (True, "condition_id_match"))
+
+    def test_template_shares_distinguish_tags_from_abstentions(self):
+        inputs = [dict(input_id=key, venue="kalshi", public_text="Example" if key != "d" else "")
+                  for key in "abcde"]
+        answers = {
+            "a": {"tag": "none", "basis": "Public measurement"},
+            "b": {"tag": "none", "basis": "Public measurement"},
+            "c": {"tag": "", "basis": "Insufficient text"},
+            "d": {"tag": "", "basis": "Insufficient text"},
+            "e": {"tag": "small group", "basis": "Private decision"},
+        }
+        table = tags.build_table(inputs, answers, "model")
+        self.assertEqual([row["template_basis"] for row in table], [True, True, True, True, False])
+        groups = {key: {"excluded"} if key == "b" else {"group"} for key in answers}
+        stats = tags.summarize(table, groups, {"a", "b", "c", "d", "e"}, {"excluded"})
+        self.assertEqual(stats["human_sample_n_tagged_by_template"], 1)
+        self.assertEqual(stats["human_sample_share_tagged_by_template"], 0.25)
+
     def test_frozen_sample_and_market_group_crosswalk(self):
         inputs = read_csv(LLM / "know_early/inputs/markets.csv")
         sample = read_csv(LLM / "know_early/human_sample.csv")

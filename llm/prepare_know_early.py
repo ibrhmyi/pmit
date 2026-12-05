@@ -1,4 +1,4 @@
-"""Reserve human check rows, then publish frozen model tags and coverage."""
+"""Reserve human check rows, then publish frozen category-level heuristics and coverage."""
 
 import argparse
 import hashlib
@@ -37,6 +37,9 @@ def build_table(inputs, answers, extractor):
         status = "tagged" if tag else "abstained" if answer else "not_attempted"
         table.append(dict(input_id=key, venue=row["venue"], tag=tag, basis=basis, status=status,
                           extractor=extractor if answer else ""))
+    bases = Counter(row["basis"] for row in table if row["basis"])
+    for row in table:
+        row["template_basis"] = bases[row["basis"]] > 1
     return table
 
 
@@ -49,6 +52,7 @@ def summarize(table, groups, sample_ids, excluded):
     tagged_groups = [[row["tag"] for row in rows if row["tag"]] for rows in by_group.values()]
     tagged_groups = [tags for tags in tagged_groups if tags]
     sample = [row for row in selected if row["input_id"] in sample_ids]
+    sample_tagged_by_template = sum(row["status"] == "tagged" and row["template_basis"] for row in sample)
     bases = Counter(row["basis"] for row in selected if row["basis"])
     return {
         "n_case_groups": len(by_group),
@@ -63,6 +67,8 @@ def summarize(table, groups, sample_ids, excluded):
             for tag in TAGS
         },
         "human_sample_market_coverage": dict(Counter(row["status"] for row in sample)),
+        "human_sample_n_tagged_by_template": sample_tagged_by_template,
+        "human_sample_share_tagged_by_template": sample_tagged_by_template / len(sample) if sample else None,
         "n_human_sample_case_groups": len({group for row in sample for group in groups[row["input_id"]]}),
         "n_unmapped_markets": sum(not groups[row["input_id"]] for row in selected),
     }
@@ -94,11 +100,12 @@ def main():
     stats = {
         "extractor": args.extractor,
         "frozen_answers": provenance,
+        "method": "category-level heuristic",
         "seed": SEED,
         "all": summarize(table, groups, sample_ids, set()),
         "without_named_groups": summarize(table, groups, sample_ids, excluded),
     }
-    write_csv(OUT / "tags.csv", ("input_id", "venue", "tag", "basis", "status", "extractor"), table)
+    write_csv(OUT / "tags.csv", ("input_id", "venue", "tag", "basis", "template_basis", "status", "extractor"), table)
     write_json(OUT / "coverage.json", stats)
     for scope in ("all", "without_named_groups"):
         print(scope, stats[scope]["n_case_groups"], "case groups;", stats[scope]["market_coverage"])
