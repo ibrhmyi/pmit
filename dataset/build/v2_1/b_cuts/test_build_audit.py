@@ -1,4 +1,8 @@
-from build_audit import HERE, evaluate, main, read_csv, utc
+import json
+
+import pytest
+
+from build_audit import HERE, audit, evaluate, load_a71_updates, main, read_csv, utc
 
 
 def test_later_report_does_not_confirm_by_rounding():
@@ -8,7 +12,7 @@ def test_later_report_does_not_confirm_by_rounding():
     study = {"id": "U001", "precision": "hour", "note": "later report"}
     result = evaluate(row, study, utc("2026-10-26T22:00:00Z"), utc("2026-10-26T22:13:00Z"))
     assert result["status"] == "later"
-    assert result["reason_code"] == "no_public_time"
+    assert result["reason_code"] == "later_than_cut"
     assert not result["cut_utc"]
 
 
@@ -27,6 +31,20 @@ def test_reproduce_audit(tmp_path, monkeypatch):
     assert len(decisions) == len({key(r) for r in decisions}) == 356
     assert {key(r) for r in decisions} == {key(r) for r in read_csv(HERE / "scope.csv")}
     assert {key(r): r["reason_code"] for r in nulls} == {
-        key(r): r["reason_code"] for r in decisions if r["status"] != "verified"
+        key(r): r["reason_code"] for r in decisions if r["status"] == "unreliable"
     }
     assert all(bool(r["cut_utc"]) == (r["status"] == "verified") for r in decisions)
+
+
+@pytest.mark.parametrize(("column", "value"), [
+    ("t_news_verification_id", "W999"),
+    ("t_news_market_utc", "2025-12-19T13:01:00Z"),
+    ("t_news_market_method", "market_deadline"),
+])
+def test_a71_record_must_match(column, value):
+    updates = load_a71_updates(None)
+    draftkings = next(r for r in updates if r["t_news_verification_id"] == "W016")
+    draftkings[column] = value
+    inputs = json.loads((HERE / "audit_inputs.json").read_text())
+    with pytest.raises(ValueError, match="A71 mismatch.*W016"):
+        audit(read_csv(HERE / "scope.csv"), inputs, updates)

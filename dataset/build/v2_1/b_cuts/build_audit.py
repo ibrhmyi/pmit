@@ -4,8 +4,10 @@ import argparse
 import csv
 import json
 import re
+import subprocess
 from collections import Counter, defaultdict
 from datetime import datetime, timezone
+from io import StringIO
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -18,6 +20,8 @@ REASONS = {
     "sources_disagree", "single_source",
 }
 PRECISION = {"minute": 1, "quarter_hour": 15, "hour": 60}
+A71_REVISION = "4ad6786d1d3c0391b4d00c2c8a8ad0b53dfe1f47"
+A71_PATH = "dataset/build/v2_1/a_times/market_time_updates.csv"
 KEY = ("case_id", "condition_id")
 AUDIT_FIELDS = (*KEY, "question_group", "status", "reason_code", "cut_utc",
                 "cut_precision", "verification_id", "a71_verification_id",
@@ -99,7 +103,7 @@ def evaluate(row, study, verified, earliest):
     if verified is None:
         result.update(status="unreliable", reason_code=study["reason"])
     elif earliest > current:
-        result.update(status="later", reason_code="no_public_time")
+        result.update(status="later", reason_code="later_than_cut")
     else:
         result.update(status="verified", cut_utc=iso(verified), cut_precision=study["precision"])
     return result
@@ -180,7 +184,38 @@ def validate_study(study):
                     f"Missing raw clock or precision: {source['url']}")
 
 
-def audit(scope, inputs):
+def load_a71_updates(path):
+    if path is not None:
+        return read_csv(path)
+    result = subprocess.run(
+        ["git", "show", f"{A71_REVISION}:{A71_PATH}"],
+        cwd=HERE, capture_output=True, text=True,
+    )
+    require(result.returncode == 0,
+            f"Missing A71 snapshot {A71_REVISION}; fetch item (a) or pass --a71-updates")
+    return list(csv.DictReader(StringIO(result.stdout)))
+
+
+def validate_a71(assessment, study, updates):
+    key = row_key(assessment)
+    record = updates.get(key, {})
+    cited = next(s["url"] for s in study["sources"] if s["role"] == "cited")
+    cut = assessment["cut_utc"]
+    expected = {
+        "t_news_verification_id": study["a71_id"],
+        "t_news_precise_verified": "true",
+        "t_news_market_method": "case_time",
+        "t_news_market_utc": cut,
+        "t_news_precise_utc": cut,
+        "t_news_precise_precision": assessment["cut_precision"],
+        "t_news_precise_source": cited,
+    }
+    require(assessment["status"] == "verified" and
+            all(record.get(k) == v for k, v in expected.items()),
+            f"A71 mismatch for {key}: expected {study['a71_id']} to set the verified cut")
+
+
+def audit(scope, inputs, a71_updates):
     require(len(unique(scope, row_key, "scope key")) == 356, "Unexpected baseline scope size")
     official_groups = unique(read_csv(HERE / "question_groups.csv"), row_key, "frozen group key")
     require({row_key(r): question_group(r) for r in scope} ==
@@ -189,18 +224,18 @@ def audit(scope, inputs):
     unique((s for s in studies if "id" in s), lambda s: s["id"], "verification ID")
     for study in studies:
         validate_study(study)
+    updates = unique(a71_updates, row_key, "A71 market key")
     assessments, used, verifications = [], defaultdict(list), []
     for row, study in match_studies(scope, inputs):
         verified, earliest = verify_sources(study)
         assessment = evaluate(row, study, verified, earliest)
+        if study.get("a71_id"):
+            validate_a71(assessment, study, updates)
         assessments.append(assessment)
         used[study.get("id", "")].append(assessment)
     for study in sorted(studies, key=lambda s: s.get("id", "")):
         if study.get("id"):
             require(study["id"] in used, f"Unused verification ID: {study['id']}")
-            if study.get("a71_id"):
-                require(all(r["status"] == "verified" for r in used[study["id"]]),
-                        f"A71 evidence does not set the cut: {study['a71_id']}")
             verified, _ = verify_sources(study)
             verifications.extend(source_rows(study, used[study["id"]], verified, inputs["access_date"]))
     by_condition = defaultdict(list)
@@ -225,6 +260,8 @@ def counts(rows, cases):
                 bins[(row["status"], row["reason_code"])].append(row)
                 if row["status"] == "verified":
                     bins[("verified_a71" if row["a71_verification_id"] else "verified_a72", "")].append(row)
+                else:
+                    bins[("retained_unreliable", "")].append(row)
         for (status, reason), selected in sorted(bins.items()):
             ids = {r["case_id"] for r in selected}
             output.append(dict(zip(fields, (
@@ -245,11 +282,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output-dir", type=Path, default=HERE)
     parser.add_argument("--cases", type=Path, default=HERE.parents[2] / "release/data/cases.csv")
+    parser.add_argument("--a71-updates", type=Path)
     args = parser.parse_args()
     with (HERE / "audit_inputs.json").open(encoding="utf-8") as stream:
         inputs = json.load(stream)
-    rows, verifications = audit(read_csv(HERE / "scope.csv"), inputs)
-    no_cut = [r for r in rows if r["status"] != "verified"]
+    rows, verifications = audit(read_csv(HERE / "scope.csv"), inputs, load_a71_updates(args.a71_updates))
+    no_cut = [r for r in rows if r["status"] == "unreliable"]
     fields, summary = counts(rows, read_csv(args.cases))
     write(args.output_dir / "cut_decisions.csv", AUDIT_FIELDS, rows)
     write(args.output_dir / "no_cut_reasons.csv", NO_CUT_FIELDS, no_cut)

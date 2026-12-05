@@ -23,3 +23,13 @@
 - 2026-12-05 — The SEC's filing clock does not timestamp the sale; other
   reports that cite the filing do not independently establish its release
   clock. A delayed retelling does not establish an earlier public cut.
+- 2026-12-05 — Hostile review supersedes the W001 decision above. Use the
+  two independent 22:50 UTC winner reports for U001; reject the pre-reveal
+  Radio France clock for U002 and use two reports of the actual ranking.
+  Count trades only after fixing the new U001 cut, not as evidence for it.
+- 2026-12-05 — Use the CNN and Guardian result-entry clocks for U006, not
+  the time of the courtroom pronouncement. The quarter-hour stays the same.
+- 2026-12-05 — Distinguish the morning committee pardons from the afternoon
+  family pardons for the two former U009 rows. Both qualify as timed reports
+  but neither supports the frozen noon cut. Use `later_than_cut` for all
+  corroborated later candidates, never `no_public_time`.

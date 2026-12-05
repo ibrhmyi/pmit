@@ -10,44 +10,67 @@ without the two headline A37 groups: 356 case-market rows, 355 distinct
 conditions, 12 cases, and 11 independent groups. Of those rows, 285 are
 `market_deadline` and 71 are `case_time` fallbacks.
 
-## Apply the audit
+## Done: cut decisions and evidence
 
 [cut_decisions.csv](cut_decisions.csv) has one row per `(case_id, condition_id)`.
 Apply only `status=verified` rows, using `cut_utc` and `cut_precision`.
-For the A71 overlaps, retain the W ID in `a71_verification_id`: the three
-mapped groups select `case_time` in A71's `market_time_updates.csv` at
-commit `4ad6786d1d3c0391b4d00c2c8a8ad0b53dfe1f47`. Apply the same cut only
-once. For the remaining verified rows use the U ID in `verification_id`.
-All other rows keep the frozen cut and remain unreliable.
+For the two A71 overlaps (W016 and W080), retain the W ID in
+`a71_verification_id`; apply each cut only once. Use the U ID in
+`verification_id` for other verified rows. In particular, apply U001 at
+22:50 UTC instead of A71 W001 at 22:51 UTC; do not let W001 overwrite it.
+All other rows keep their frozen cut and remain unreliable.
 
 - [cut_verification_v21.csv](cut_verification_v21.csv): evidence with U IDs
   and the A62 log columns. Context-only sources remain in
   [audit_inputs.json](audit_inputs.json).
-- [no_cut_reasons.csv](no_cut_reasons.csv): one A72 reason per non-upgraded
-  row, including candidates logged as `later`. A later candidate is not a
-  new cut; see [PROTOCOL_NOTES.md](PROTOCOL_NOTES.md).
+- [no_cut_reasons.csv](no_cut_reasons.csv): one A72 reason per row without
+  corroborated time. Corroborated reports that postdate the frozen cut
+  instead have `later_than_cut` in [cut_decisions.csv](cut_decisions.csv);
+  they do not qualify for an upgrade. See [PROTOCOL_NOTES.md](PROTOCOL_NOTES.md).
 - [audit_counts.csv](audit_counts.csv): counts by disposition and A72 reason,
   including both headline-group variants.
+- [w001_trade_impact.csv](w001_trade_impact.csv): on the frozen v2.0.0 case
+  tape, **1,753 distinct trades in 10 of the 89 conditions** fell in
+  `[22:50:00, 22:51:00)` UTC on October 26, 2026. The count deduplicates
+  maker/taker legs by `(source, fill_id)` and was run after fixing U001.
 
-With or without the two headline groups: **129 rows in 6 cases and 5
-independent groups verified** (126 via A71 and 3 via A72-specific evidence).
-**227 rows remain unreliable**, including 6 with corroborated reports after
-the retained cut. The scope is 11 independent groups, not 356 independent
-observations.
+### Counts and null results
+
+| Subset | Disposition | Case-market rows | Conditions | Cases | Independent groups |
+| --- | --- | ---: | ---: | ---: | ---: |
+| All | Verified | 129 | 129 | 6 | 5 |
+| All | Remain unreliable | 227 | 226 | 9 | 8 |
+| Without both headline groups | Verified | 129 | 129 | 6 | 5 |
+| Without both headline groups | Remain unreliable | 227 | 226 | 9 | 8 |
+
+The exclusions are `bubblemaps-military-cluster` and
+`zachxbt-axiom-2026-02`. Of the verified rows, 37 reuse A71 and 92 use
+A72-specific evidence. Of the retained rows, 132 are rolling counts, 76
+have no public time found, 8 resolve on absence, 3 have a single source,
+and 8 have only a corroborated time later than the retained cut. No rows
+were assigned `sources_disagree`. Cases and independent groups overlap
+across dispositions and reasons; do not add category counts.
 
 ## Reproduce
 
-From the repository root, using Python 3.13:
+From the repository root, using Python 3.13 and the project dependencies:
 
 ```sh
+git fetch origin devin/pmit-v2.1-a
 python3.13 -B dataset/build/v2_1/b_cuts/scope_counts.py
 python3.13 -B dataset/build/v2_1/b_cuts/build_audit.py
 python3.13 -B -m pytest -q dataset/build/v2_1/b_cuts/test_build_audit.py
+python3.13 -B dataset/build/v2_1/b_cuts/count_w001_trades.py --data-dir /path/to/release/data
 ```
 
 The builder regenerates the four audit CSVs from the frozen scope, groups and
-manually reviewed source records. It does not fetch live pages or read
-outcomes, fills, prices or trades.
+manually reviewed source records. It validates reused rows against the
+actual A71 `market_time_updates.csv` at commit
+`4ad6786d1d3c0391b4d00c2c8a8ad0b53dfe1f47`. Pass `--a71-updates PATH`
+to validate against a different A71 export. The builder does not fetch live
+pages or read outcomes, fills, prices or trades. The separate trade count
+uses the v2.0.0 Hugging Face release at revision
+`f35f93bd7fd2a1ba20dcfbe21fab965b66daa584`.
 
 ## Limitations and not done
 
@@ -56,4 +79,6 @@ search-result evidence from direct reads. No hidden questions were
 reconstructed. In particular, incomplete clemency-registry matches are not
 proof a grant never occurred. No release table or reliability flag was
 changed; the workstream lead applies the decisions and rebuilds downstream
-tables.
+tables and raises the W001 correction with item (a). The external Vercel
+deployment check also fails on the base branch `devin/pmit-v2.1` (as checked
+at `a7c3729`); deployment build logs were not available.

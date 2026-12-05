@@ -2,22 +2,23 @@
   "access_date": "2026-12-05",
   "groups": [
     {
-      "group": "ballon-winner", "id": "U001", "a71_id": "W001", "precision": "minute",
+      "group": "ballon-winner", "id": "U001", "precision": "minute",
       "fact": "Winner of the men's 2026 Ballon d'Or, shared by the award-winner questions",
-      "note": "A71 W001 supplies the winner time and sets the cut. Prematurely published winner material was not a credible final result. The winner's reveal is distinct from publication of the final relative ranking.",
+      "note": "Two independently written result reports appeared at 22:50 UTC, one minute before W001. Le Figaro places the on-stage reveal in the same minute. Premature winner material is not a credible final result.",
       "sources": [
-        {"role": "cited", "publisher": "BBC Sport", "time": "2026-10-26T22:51:00Z", "precision": "minute", "stated": "22:51 GMT 26 October", "url": "https://www.bbc.com/sport/football/live/cmd7qz7xrwe3t", "quote": "is the Ballon d'Or winner", "via": "search_result_text"},
-        {"role": "independent", "publisher": "Goal", "time": "2026-10-26T22:51:00Z", "precision": "minute", "stated": "<time> 2026-10-26T22:51:33.302Z", "url": "https://www.goal.com/en/news/harry-kane-wins-the-2026-ballon-d-or/bltaee44917b582c7c9", "quote": "wins the 2026 Ballon d'Or"},
+        {"role": "cited", "publisher": "Ouest-France / MadeInFoot", "time": "2026-10-26T22:50:00Z", "precision": "minute", "stated": "Publication timestamp 2026-10-26 22:50 UTC", "url": "https://madeinfoot.ouest-france.fr/infos/article-ballon-d-or-2026-harry-kane-est-elu-ballon-d-or-2026-543689.html", "quote": "est élu Ballon d'Or 2026"},
+        {"role": "independent", "publisher": "Maxifoot", "time": "2026-10-26T22:50:00Z", "precision": "minute", "stated": "Publication timestamp 2026-10-26 22:50 UTC", "url": "https://news.maxifoot.fr/ballon-d-or-h/le-titre-pour-kane-foot-466558.htm", "quote": "qui remporte le Ballon d'Or 2026"},
+        {"role": "context", "publisher": "Le Figaro", "url": "https://www.lefigaro.fr/sports/football/detresse-de-yamal-mbappe-stoique-sourire-d-olise-en-video-revivez-l-annonce-du-ballon-d-or-decerne-a-harry-kane-et-les-reactions-diverses-20261027"},
         {"role": "context", "publisher": "Associated Press", "url": "https://apnews.com/article/ballon-dor-mistake-published-early-1c0a03f80e9310d3bbae296ae316ad7b", "quote": "‘winners’ published by mistake hours before men’s award"}
       ]
     },
     {
       "group": "ballon-head-to-head", "id": "U002", "precision": "quarter_hour",
       "fact": "Official relative final ranking of both players named in the head-to-head award question",
-      "note": "Official final men's ranking and independently reported podium are in the same quarter-hour. The sourced ranking is later than the frozen year-start cut, so the conservative A62 rule leaves it unused.",
+      "note": "Use the 22:53 and 22:55 full rankings, not the 22:45 Radio France timestamp that precedes the reveal. Both ranking reports postdate the frozen year-start cut.",
       "sources": [
         {"role": "cited", "publisher": "Ballon d’Or", "time": "2026-10-26T22:55:00Z", "precision": "minute", "stated": "Published 2026-10-26 22:55 UTC; publication time of full ranking", "url": "https://ballondor.com/news/posts/mens-ballon-dor-discover-the-full-ranking-of-the-ballon-dor-2026", "quote": "See the Winner and the full ranking of the Men's Ballon d'Or 2026!"},
-        {"role": "independent", "publisher": "Radio France", "time": "2026-10-26T22:45:00Z", "precision": "minute", "stated": "Published 2026-10-26 22:45 UTC; publication time of reported podium", "url": "https://www.radiofrance.fr/franceinfo/podcasts/les-documents-franceinfo/ballon-d-or-2026-harry-kane-couronne-a-londres-devant-kylian-mbappe-et-lamine-yamal-3409025", "quote": "devançant Kylian Mbappé et Lamine Yamal"}
+        {"role": "independent", "publisher": "Olympics.com", "time": "2026-10-26T22:53:00Z", "precision": "minute", "stated": "Published 2026-10-26 22:53 UTC; full ranking", "url": "https://www.olympics.com/fr/infos/ballon-d-or-2026-classement-complet-liste-vainqueurs-recompenses", "quote": "classement complet"}
       ]
     },
     {
@@ -52,9 +53,9 @@
     {
       "group": "ftx-sentence-length", "id": "U006", "precision": "quarter_hour",
       "fact": "Public report of the actual sentence length, which settles the 50-year threshold",
-      "note": "A courtroom timeline states the sentence at 11:46 EDT; an independent live result also reaches the public in that quarter-hour. The opening time of the hearing is not the result.",
+      "note": "CNN and the Guardian publicly reported the actual sentence at 11:47 and 11:49 EDT, supporting the start of the 15:45 UTC quarter-hour. The 11:46 EDT courtroom pronouncement is not a public report timestamp.",
       "sources": [
-        {"role": "cited", "publisher": "Unchained", "time": "2024-03-28T15:46:00Z", "precision": "minute", "stated": "11:46 a.m. ET, March 28, 2024", "url": "https://unchainedcrypto.com/?p=23128", "quote": "25 years in prison"},
+        {"role": "cited", "publisher": "CNN", "time": "2024-03-28T15:47:00Z", "precision": "minute", "stated": "Result live entry updated Mar 28, 2024, 11:47 AM ET", "url": "https://www.cnn.com/business/live-news/sam-bankman-fried-sentencing-03-28-24", "quote": "has been sentenced to 25 years in federal prison"},
         {"role": "independent", "publisher": "The Guardian", "time": "2024-03-28T15:49:00Z", "precision": "minute", "stated": "11:49 EDT, March 28, 2024 live entry", "url": "https://www.theguardian.com/p/q92hh", "quote": "25 years in prison"}
       ]
     },
@@ -174,12 +175,12 @@
       ]
     },
     {
-      "group": "outgoing-presidential-pardon", "conditions": ["0x072acaa7dd", "0x0ba6d0a2f3", "0xcb1745eeb2"], "id": "U018", "precision": "hour",
+      "group": "outgoing-presidential-pardon", "conditions": ["0x072acaa7dd", "0x0ba6d0a2f3", "0x8a66756dae", "0xcb1745eeb2"], "id": "U018", "precision": "hour",
       "fact": "Public report of the Jan. 6 committee and public-health pardons",
       "note": "Two independent reports fall in the 12:00 UTC hour, but the earliest exact public report found is after the frozen 12:00 UTC cut. A date-only grant record is not contemporaneous public time.",
       "sources": [
         {"role": "cited", "publisher": "Associated Press", "time": "2025-01-20T12:13:00Z", "precision": "minute", "stated": "Published 2025-01-20 12:13:18 UTC; January pardons", "url": "https://apnews.com/article/3cba287f89051513fb48d7ae700ae747", "quote": "members of the House committee", "via": "search_result_text"},
-        {"role": "independent", "publisher": "CNN", "time": "2025-01-20T12:19:00Z", "precision": "minute", "stated": "Published Jan 20, 2025, 7:19 AM ET", "url": "https://www.cnn.com/2025/01/20/politics/joe-biden-preemptive-pardons", "quote": "was announced early Monday morning"},
+        {"role": "independent", "publisher": "NBC News", "time": "2025-01-20T12:27:00Z", "precision": "minute", "stated": "Published 2025-01-20 12:27:37 UTC; identifies the committee members and public-health official", "url": "https://www.nbcnews.com/politics/joe-biden/biden-issues-preemptive-pardons-milley-fauci-jan-6-panel-members-polic-rcna188368", "quote": "members of the House Jan. 6 committee"},
         {"role": "context", "publisher": "US Department of Justice", "url": "https://www.justice.gov/pardon/media/1385751/dl"}
       ]
     },
@@ -201,6 +202,15 @@
         {"role": "cited", "publisher": "Trump’s Truth archive", "time": "2026-01-30T11:48:00Z", "precision": "minute", "stated": "January 30, 2026, 06:48 AM EST", "url": "https://www.trumpstruth.org/statuses/36361", "quote": "I am pleased to announce that I am nominating"},
         {"role": "independent", "publisher": "CNBC", "time": "2026-01-30T11:52:00Z", "precision": "minute", "stated": "Published Jan 30, 2026, 6:52 AM EST", "url": "https://www.cnbc.com/2026/01/30/trump-nominates-kevin-warsh-for-federal-reserve-chair-to-succeed-jerome-powell.html", "quote": "Federal Reserve chair"},
         {"role": "context", "publisher": "GovInfo", "url": "https://www.govinfo.gov/content/pkg/DCPD-202600073/pdf/DCPD-202600073.pdf"}
+      ]
+    },
+    {
+      "group": "outgoing-presidential-pardon", "conditions": ["0xcde81adc8f"], "id": "U021", "precision": "quarter_hour",
+      "fact": "Public report of the specified outgoing presidential family pardon",
+      "note": "AP and the New York Times report this family pardon in the same quarter-hour, after the frozen 12:00 UTC cut. The morning committee-pardon report is a different event.",
+      "sources": [
+        {"role": "cited", "publisher": "Associated Press", "time": "2025-01-20T16:53:00Z", "precision": "minute", "stated": "Published 2025-01-20 16:53:33 UTC", "url": "https://apnews.com/article/caee326c4723a4ba6d972f7daf750a0b", "quote": "pardoned his siblings and their spouses", "via": "search_result_text"},
+        {"role": "independent", "publisher": "The New York Times", "time": "2025-01-20T16:55:00Z", "precision": "minute", "stated": "Published 2025-01-20 16:55:10 UTC", "url": "https://www.nytimes.com/2025/01/20/us/politics/biden-pardons-family.html", "quote": "pardoned five members of his family", "via": "search_result_text"}
       ]
     }
   ]

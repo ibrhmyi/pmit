@@ -22,9 +22,18 @@ Proposed for the lead's A78–A85 range, before source searches or verdicts:
 
 ## 2026-12-05 — Reason for an unchanged early cut
 
-When a candidate is documented as `later`, use `no_public_time` in the
-required per-market reason table if no public time fine enough to support the
-retained cut was found. Keep the later candidate and its source clocks in the
-verification log; the reason does not mean that the later disclosure was
-undated. Compare against the first source clock before any flooring to a
-coarser interval, so flooring alone cannot confirm an unreliable cut.
+Superseded by the hostile-review clarification below.
+
+## 2026-12-05 — Hostile review: later reports and A71 W001
+
+A corroborated candidate that postdates the frozen cut is not
+`no_public_time` and does not fit any of the five A72 evidence-failure codes.
+Record `later_than_cut` in the per-market decisions and preserve the
+`later` verdict and source clocks in the verification log. Do not add it as
+a sixth A72 code in the evidence-failure table. Compare the first source clock
+before flooring so a later report cannot confirm a cut by rounding.
+
+A71 W001's 22:51 UTC winner cut appears late: Ouest-France/MadeInFoot and
+Maxifoot report the winner at 22:50 UTC, and Le Figaro places the reveal in
+that minute. Do not reuse W001 for these A72 rows. The workstream lead
+should raise W001 with item (a); this folder does not amend A71's output.
