@@ -1,0 +1,4 @@
+verification_id,claim_id,case_id,field,claimed_value,observed_value,evidence,evidence_file,phase,found_utc
+W001,CL0060,ballon-dor-2026,t_news_precise,2026-10-27T00:00:00Z,2026-10-26T22:51:00Z,A71 W001: the independently verified time moves the UTC day cut to 2026-10-26T00:00:00Z.,https://www.bbc.com/sport/football/live/cmd7qz7xrwe3t,A71,2026-12-05
+W016,CL0053,draftkings-pm-launch,t_news_precise,2025-12-31T00:00:00Z,2025-12-19T13:00:00Z,A71 W016: the independently verified time moves the UTC day cut to 2025-12-19T00:00:00Z.,https://www.globenewswire.com/news-release/2025/12/19/3208467/0/en/draftkings-debuts-predictions-app-entering-prediction-markets.html,A71,2026-12-05
+W080,CL0050,spotify-wrapped-2025,t_news_precise,2025-12-31T00:00:00Z,2025-12-03T13:00:00Z,A71 W080: the independently verified time moves the UTC day cut to 2025-12-03T00:00:00Z.,https://newsroom.spotify.com/2025-12-03/wrapped-top-artists-songs-albums-podcasts-audiobooks/,A71,2026-12-05

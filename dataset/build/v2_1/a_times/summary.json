@@ -1,0 +1,32 @@
+{
+  "all": {
+    "scope_independent_groups": 26,
+    "scope_cases": 27,
+    "scope_question_groups": 145,
+    "scope_case_market_rows": 745,
+    "verified_independent_groups": 5,
+    "verified_cases": 5,
+    "unverified_only_cases": 6,
+    "pending_cases": 16,
+    "verified_question_groups": 6,
+    "null_question_groups": 32,
+    "verified_case_market_rows": 165,
+    "changed_cut_case_market_rows": 165,
+    "changed_day_cut_case_market_rows": 126
+  },
+  "without_two_groups": {
+    "scope_independent_groups": 25,
+    "scope_cases": 26,
+    "scope_question_groups": 133,
+    "scope_case_market_rows": 733,
+    "verified_independent_groups": 5,
+    "verified_cases": 5,
+    "unverified_only_cases": 6,
+    "pending_cases": 15,
+    "verified_question_groups": 6,
+    "null_question_groups": 32,
+    "verified_case_market_rows": 165,
+    "changed_cut_case_market_rows": 165,
+    "changed_day_cut_case_market_rows": 126
+  }
+}
