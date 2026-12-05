@@ -55,7 +55,7 @@ def inputs():
     cases["positive"] = common.is_eligible_positive_case(cases)
     markets = common.load_local_table("markets", KEY + [
         "outcomes", "outcome", "t_news_reliable",
-        "t_news_market_method", "t_news_precise_precision",
+        "t_news_market_method", "t_news_market_source_case", "t_news_precise_precision",
     ])
     markets = markets.merge(cases[["case_id", GROUP, "case_grade", "positive"]],
                             on="case_id", validate="many_to_one")
@@ -313,9 +313,12 @@ def select(markets, scalar, hourly, links):
         for version in ("precise", "day")
     }
     positive = markets.positive
+    source_precision = markets.t_news_market_source_case.map(
+        markets.groupby("case_id").t_news_precise_precision.first()
+    )
     is_day_fallback = (
         markets.t_news_market_method.eq("case_time")
-        & markets.t_news_precise_precision.eq("day_fallback")
+        & source_precision.eq("day_fallback")
     )
     predicates = dict(positive=positive,
                       no_day_fallback=positive & ~is_day_fallback,
