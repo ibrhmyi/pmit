@@ -1,5 +1,5 @@
 query_id,source_date,read_level,read_via,case_key,decision,reason_code,notes
-D01,2026-12-03,page,page_reader,israel-rising-lion-2025-06,exclude,KNOWN_V1_NO_NEW_INFO,New attribution and funding analysis of the existing proxy; only truncated addresses for other accounts and no claimed case-market fill by the second account. Not an independent case.
+D01,2026-12-03,page,page_reader,israel-rising-lion-2025-06,include,INC_EXISTING_NEW_INFO,The June 11 22:03–22:05 UTC bridging and funding times are not in released claims for this case. CL0016 already maps the published proxy; no wallet or market is added.
 D02,2026-12-05,page,page_reader,,exclude,NOT_INSIDER_CONDUCT,Publishes an address and directional BTC betting performance but makes no allegation of privileged information or outcome control.
 D03,2026-11-13,page,http_html,,,,Historical claim about trading around short-duration BTC markets; no in-window allegation.
 D04,2026-11-30,page,http_pdf_text,maduro-2026-01,exclude,KNOWN_V1_NO_NEW_INFO,Existing prosecution's filing addresses admissibility of supplement; counterparties described are not alleged new informed traders and no new full wallet or case-market ID is supplied.
@@ -24,3 +24,25 @@ D22,,profile,,,,,Only a historical highlighted post and public profile metadata 
 D23,,profile,,,,,One December 1 market-news post does not describe informed trading; no complete unauthenticated timeline.
 D24,,profile,,,,,Public profile metadata without a reliable timeline; no new case evidence.
 F03,2026-08-28,page,page_reader,,,,Public settlement notice dated before the A73 window; URL hidden because its filename contains a personal name.
+H01,2026-08-28,page,http_html,,,,Queue row 40: release 9289-26 matches the $65000 penalty and $107539.02 disgorgement. Pre-freeze; not staged.
+H02,2026-08-28,page,http_pdf_text,,,,Queue row 40: linked CFTC consent order 26-06 confirms the settlement; pre-freeze and not staged.
+H03,,,,,,,D04 exhibit 76-1 returned public RECAP HTTP 404; the filing does not establish what is in the unread exhibit.
+H04,,,,,,,Kalshi Notice Search HTTP 429. Public archive coverage is incomplete; not a zero.
+H05,2026-12-01,page,http_html,,exclude,KNOWN_V1_NO_NEW_INFO,TV4 adds a platform non-comment to allegations already reported in November (J11). No new material claim.
+J01,,snippet,http_pdf_text,,,,Public docket document reachable. An indexed hit in the existing docket is not an independent case.
+J02,2026-11-30,page,http_pdf_text,,,,Court proceedings calendar; not new trading allegations.
+J03,,snippet,http_pdf_text,,,,Motion in a known prosecution. Public alternative to a blocked docket index; no independent case verified.
+J04,,,,,,,Official December 4 newsletter blocked by HTTP 403; not counted as read.
+J05,,,,,,,Original analyst X URL requested; generic HTTP extraction alone does not verify the complete thread.
+J06,,,,,,,Analyst feed timed out. No primary article body verified from this attempt.
+J07,,,,,,,Original ceasefire X URL requested; generic HTTP extraction alone does not verify the complete thread.
+J08,,,,,,,Original Axiom X URL requested; generic HTTP extraction alone does not verify the complete thread.
+J09,2025-10-10,page,http_html,,,,Official award announcement; does not substantiate an investigation.
+J10,2026-11-24,page,http_html,,,,Pre-freeze advocacy request to investigate; not an agency finding.
+J11,2026-11-28,page,http_html,,,,Earlier TV4 allegation establishes the pre-freeze provenance of H05.
+J12,2026-04-23,page,http_html,,,,Pre-freeze CFTC enforcement release; not a new A73 case.
+J13,2026-05-27,page,http_html,,,,Pre-freeze CFTC enforcement release; not a new A73 case.
+J14,2026-08-28,page,http_pdf_text,,,,Neutral alias for the H02 consent order; linked to queue row 40 and not staged.
+J15,2026-11-30,page,http_pdf_text,,,,Repeat of D04; filing in the existing prosecution.
+J16,,,,,,,HTTP 200 did not expose the referenced article body; index results are not evidence.
+J17,2026-12-01,page,http_html,,,,Legislative proposal and historical examples; not a new case.

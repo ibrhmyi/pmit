@@ -7,7 +7,7 @@ import io
 import re
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
-from urllib.parse import urlsplit
+from urllib.parse import urljoin, urlsplit
 
 import requests
 from bs4 import BeautifulSoup
@@ -83,12 +83,13 @@ def first_date(soup):
 def fetch(url):
     result = {"attempted_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
               "http_status": "", "fetch_status": "", "read_via": "",
-              "published_date": "", "text": ""}
+              "published_date": "", "response_sha256": "", "document_links": [], "text": ""}
     if not direct(url):
         return result | {"fetch_status": "no_direct_url"}
     try:
         res = requests.get(url, timeout=(12, 25))
         result["http_status"] = res.status_code
+        result["response_sha256"] = hashlib.sha256(res.content).hexdigest()
         if res.status_code != 200:
             return result | {"fetch_status": f"http_{res.status_code}"}
         content_type = res.headers.get("content-type", "")
@@ -99,6 +100,11 @@ def fetch(url):
         elif "html" in content_type:
             soup = BeautifulSoup(res.content, "html.parser")
             result["published_date"] = first_date(soup)
+            result["document_links"] = [
+                urljoin(res.url, a["href"]) for a in soup.find_all("a", href=True)
+                if re.search(r"\border\b", a.get_text(" ", strip=True), re.I)
+                and "/media/" in a["href"]
+            ]
             title = soup.title.get_text(" ", strip=True) if soup.title else ""
             for tag in soup.select("script, style, header, footer, nav, noscript, svg"):
                 tag.decompose()
@@ -125,8 +131,15 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--inspect", nargs="*", type=int, help="print transient redacted evidence for selected rows (empty means all)")
     parser.add_argument("--apply-review", action="store_true", help="join review observations onto an existing fetch ledger without retrying")
+    parser.add_argument("--snapshot", help="new filename stem for an immutable live fetch snapshot")
     args = parser.parse_args()
     ledger = STAGING / "page_reads_v21.csv"
+    if not args.apply_review:
+        if not re.fullmatch(r"[a-z0-9_-]+", args.snapshot or ""):
+            parser.error("live retries require --snapshot with a new filename stem")
+        ledger = HERE / f"{args.snapshot}.csv"
+        if ledger.exists():
+            parser.error("snapshot already exists")
     with QUEUE.open(newline="", encoding="utf-8") as stream:
         queue = list(enumerate(csv.DictReader(stream), 1))
     reviews = {}
@@ -134,8 +147,15 @@ def main():
         with REVIEW.open(newline="", encoding="utf-8") as stream:
             reviews = {int(r["queue_row"]): r for r in csv.DictReader(stream)}
     if args.apply_review:
-        with ledger.open(newline="", encoding="utf-8") as stream:
+        with (HERE / "page_reads_original.csv").open(newline="", encoding="utf-8") as stream:
             records = list(csv.DictReader(stream))
+        with (HERE / "queue_followup_review.csv").open(newline="", encoding="utf-8") as stream:
+            followups = {int(r["queue_row"]): r for r in csv.DictReader(stream)}
+        with (HERE / "review_http.csv").open(newline="", encoding="utf-8") as stream:
+            primary = {r["query_id"] for r in csv.DictReader(stream)
+                       if r["fetch_status"] == "text_retrieved" and r["response_sha256"]}
+        with (HERE / "page_reader_attempts.csv").open(newline="", encoding="utf-8") as stream:
+            reader_checks = {int(r["target"]): r for r in csv.DictReader(stream) if r["query_id"] == "P01"}
         for row, (i, source) in zip(records, queue, strict=True):
             digest = url_hash(source["url"])
             if int(row["queue_row"]) != i or row["url_sha256"] != digest:
@@ -145,6 +165,18 @@ def main():
                 row["observation"] = "Grouped lead has no supplied page URL."
             review = reviews.get(i, {})
             apply_review(row, review, source["url"])
+            if i in followups:
+                followup = followups[i]
+                row["observation"] = f"{followup['attempts']}: {followup['observation']}"
+            if i == 40:
+                if not {"H01", "H02"} <= primary:
+                    raise ValueError("row 40 public alternative evidence is incomplete")
+                row.update(read_status="read", read_via="public_alternative", published_date="2026-08-28")
+            if i in reader_checks:
+                reader = reader_checks[i]
+                if reader["url_sha256"] != digest or reader["status"] != "read" or not reader["rendered_sha256"]:
+                    raise ValueError(f"stale page-reader evidence at queue row {i}")
+                row["observation"] += " Verified separately in page_reader_attempts.csv (P01)."
         write_csv(ledger, FIELDS, records)
         print(f"{sum(r['read_status'] == 'read' for r in records)} verified page-read rows")
         return
@@ -155,7 +187,6 @@ def main():
     for i, row in queue:
         url = row["url"]
         data = fetched[url]
-        review = reviews.get(i, {})
         status = data["fetch_status"]
         if args.inspect is not None and (not args.inspect or i in args.inspect):
             print(f"[{i}] {data['http_status']} {status} {data['published_date']}", flush=True)
@@ -163,12 +194,10 @@ def main():
                 print(redact(data["text"])[:3500], flush=True)
         records.append({"queue_row": i, "claim_id_or_lead": lead_ref(i, row["claim_id_or_lead"]),
                         "url_sha256": url_hash(url),
-                        **{k: data[k] for k in ("attempted_utc", "http_status", "fetch_status", "read_via", "published_date")},
+                        **{k: data[k] for k in ("attempted_utc", "http_status", "fetch_status", "read_via", "published_date", "response_sha256")},
                         "read_status": "pending_review" if status == "text_retrieved" else status,
                         "observation": "Grouped lead has no supplied page URL." if status == "no_direct_url" else ""})
-        apply_review(records[-1], review, url)
-    STAGING.mkdir(exist_ok=True)
-    write_csv(ledger, FIELDS, records)
+    write_csv(ledger, [*FIELDS, "response_sha256"], records)
     print(f"{len(records)} queue rows; {sum(map(direct, urls))} distinct direct URLs")
 
 
