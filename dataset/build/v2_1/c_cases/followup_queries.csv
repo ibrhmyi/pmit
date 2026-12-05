@@ -1,0 +1,25 @@
+query_id,block,order,source,channel,query,queue_rows
+H01,core,1,CFTC release 9289-26,direct,https://www.cftc.gov/PressRoom/PressReleases/9289-26,40
+H02,core,2,CFTC teleprompter settlement order,anchor,H01: public CFTC order linked by release 9289-26,40
+H03,core,3,Public RECAP exhibit 76-1,direct,https://storage.courtlistener.com/recap/gov.uscourts.nysd.662484/gov.uscourts.nysd.662484.76.1.pdf,
+H04,core,4,Kalshi Notice Search,direct,https://kalshi.com/market-integrity/notices,42
+H05,core,5,TV4 December follow-up,direct,https://www.tv4.se/artikel/1BOWrURzhl1ZllzjDoDBb5/speljaetten-duckar-fragor-om-insiderhandel-kraever-utredning,
+H06,core,6,Swedish primary and local-language sources,web_search,"Polymarket insiderhandel statsminister TV4 utredning efter november 2026 after:2026-11-27 before:2026-12-06",
+H07,core,7,Hebrew court and local-language sources,web_search,"פולימרקט מידע פנים הימורים איראן חקירה דצמבר 2026 after:2026-11-29 before:2026-12-06",
+H08,core,8,Public docket case-number follow-up,web_search,"(site:courtlistener.com OR site:justice.gov OR site:uscourts.gov) (26-cr-156 OR 26-cr-00278 OR 26-cv-3308) Polymarket after:2026-11-29 before:2026-12-06",34;35;36
+H09,core,9,Public docket case-number follow-up,web_search,"(site:courtlistener.com OR site:cftc.gov OR site:justice.gov) Polymarket (9237-26 OR 9217-26) docket motion December 2026",34;35;36
+H10,core,10,Kalshi notice-number and archive follow-up,web_search,"(site:kalshi.com OR site:kalshi-public-docs.s3.amazonaws.com OR site:cftc.gov) ('disciplinary action' OR 'notice of settlement' OR KDA) Kalshi after:2026-11-29 before:2026-12-06",42
+H11,core,11,Polymarket official public post date search,web_search,"(site:x.com/Polymarket/status OR site:x.com/PolymarketMoney/status OR site:polymarket.com) (inside information OR referred OR market integrity) after:2026-11-29 before:2026-12-06",
+H12,core,12,Public analyst date-bounded X search,direct,https://x.com/search?q=%28from%3Abubblemaps%20OR%20from%3Azachxbt%20OR%20from%3Alookonchain%29%20Polymarket%20since%3A2026-11-30%20until%3A2026-12-06&f=live,
+H13,core,13,Public official date-bounded X search,direct,https://x.com/search?q=%28from%3APolymarket%20OR%20from%3APolymarketMoney%29%20since%3A2026-11-30%20until%3A2026-12-06&f=live,
+H14,core,14,Lookonchain original Venezuela thread,web_search,"site:x.com/lookonchain/status Polymarket Venezuela 33000 400000 January 2026 Maduro",1;13
+H15,core,15,Public original ceasefire and military threads,web_search,"site:x.com/status Polymarket ceasefire wallet 463000 88900 Iran Bubblemaps Lookonchain 2026",5;11;12
+H16,core,16,Original Axiom deposit thread and case source,web_search,"site:x.com ZachXBT Axiom Polymarket 70000 USDC deposit Defioasis February 2026",10
+H17,core,17,Original social-media bets and market thread,web_search,"Polymarket tweet count insider bets March 2026 original analyst thread 2026",8
+H18,core,18,University and original poll analysis,web_search,"(site:vanderbilt.edu OR site:nytimes.com OR site:x.com) Polymarket Nebraska Michigan Siena November 2026 wallet polling investigation",19;23
+H19,core,19,Norwegian public primary alternative,web_search,"site:politiet.no OR site:nobelpeaceprize.org Nobel fredspris 2025 etterforskning Polymarket oktober lekkasje",22;26
+H20,core,20,Public Citizen primary source,web_search,"site:citizen.org Nvidia Polymarket investigation insider trading 2026",30
+H21,core,21,Historical grouped lead claim source URLs,claim_urls,CL0098-CL0106 source URLs in release/data/claims.csv and logs/run5_report.md,22
+H22,core,22,Existing Nominis case source comparison,local_snapshot,Published release claims and wallets for israel-rising-lion-2025-06 and D01 article observations,
+H23,reserve,23,Public enforcement and court docket backstop,web_search,"new prediction market insider trading filing December 1 2 3 4 5 2026 Polymarket Kalshi after:2026-11-29 before:2026-12-06",
+H24,reserve,24,Regional case backstop,web_search,"marché prédictif Polymarket délit d'initié décembre 2026 mercado predicción información privilegiada after:2026-11-29 before:2026-12-06",

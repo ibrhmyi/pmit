@@ -1,5 +1,7 @@
 # A73 decisions
 
+- **2026-12-05 — Preregister the review follow-ups.** The first matrix was written before C01 but committed after C01 ran; it is not retroactively preregistered. Commit the expanded matrix before any follow-up requests. Keep original observations immutable and record new attempts separately.
+
 - **2026-12-05 — Run weekly intake in dry-run mode.** The shipped runner's default writes to two CSVs next to the tool. Dry-run executes the same public queries without writing into the tool directory, which is outside this workstream's write scope. Record query results, failures and candidate URLs in the A73 outputs instead.
 - **2026-12-05 — Track the page-read queue by input row.** Multiple rows can point to the same page; reuse a verified read where appropriate, but record a disposition for each row. A row without a direct page URL needs a documented disposition, not a successful-read entry.
 - **2026-12-05 — Publish queue URL digests instead of repeating slugs.** Some source URLs contain personal names; the row and digest preserve provenance without copying those names. The original queue is unchanged.
