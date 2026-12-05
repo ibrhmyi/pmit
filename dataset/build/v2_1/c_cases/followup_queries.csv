@@ -23,3 +23,6 @@ H21,core,21,Historical grouped lead claim source URLs,claim_urls,CL0098-CL0106 s
 H22,core,22,Existing Nominis case source comparison,local_snapshot,Published release claims and wallets for israel-rising-lion-2025-06 and D01 article observations,
 H23,reserve,23,Public enforcement and court docket backstop,web_search,"new prediction market insider trading filing December 1 2 3 4 5 2026 Polymarket Kalshi after:2026-11-29 before:2026-12-06",
 H24,reserve,24,Regional case backstop,web_search,"marché prédictif Polymarket délit d'initié décembre 2026 mercado predicción información privilegiada after:2026-11-29 before:2026-12-06",
+QRETRY,verification,25,Original queue,queue_urls,Recheck original public URLs while preserving the historical ledger,
+P01,verification,26,Page-reader evidence retry,page_reader,Rows 6 15 25 45 from the original page queue; only after an accessible HTTP response,6;15;25;45
+P02,verification,27,Nominis primary analysis,page_reader,Reopen D01 article and compare with released claims for the existing case,
