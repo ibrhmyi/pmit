@@ -21,6 +21,7 @@ The most relevant findings were a freeze-day evidentiary filing in an existing p
 - The Polymarket newsroom and Kalshi regulatory/market-integrity pages were blocked or rate-limited. Public Polymarket integrity/transparency sources and the public Kalshi S3 index were checked instead. The settlement notice found in the web index was pre-freeze.
 - Public X profile views exposed limited posts, not date-bounded timelines. The analyst web search, public posts and site indexes do not cover unindexed, login-gated or deleted threads.
 - Queued pages with access failures, missing content or no URL were not counted as reads. Historical pages were not promoted to post-freeze cases. The reserve was exhausted with a blocked tail query, so the stopping rule was **not verified**.
+- No independent reviewer ran: this session did not have a child-session creation tool. The local audit checked queue provenance, staging headers, screening dates and the repository's withheld-name hashes.
 
 Source/query details are in [`query_log.csv`](query_log.csv), [`source_review.csv`](source_review.csv) and [the queue ledger](../../../v2/staging/v2_1/page_reads_v21.csv). [`DECISIONS.md`](DECISIONS.md) records the conservative calls.
 
@@ -34,3 +35,9 @@ python -B dataset/build/v2_1/c_cases/read_queue.py --apply-review
 ```
 
 The recorded observations and manual review decisions are the reproducible snapshot. To run a new live check, use `run_intake.py`, `read_queue.py` (without `--apply-review`), and `sweep_direct.py`; these may change the observation timestamps or availability. Replay the [query matrix](sweep_queries.csv) in a public web search and update the web/index observation CSVs and reviewed decisions before recompiling. Query strings and dates are fixed for this sweep; a later window needs a new matrix. Source URLs with personal names are not copied into the new ledger: a queue row is traceable to the original input by row number and URL SHA-256, and individually withheld web hits are identified by digest.
+
+## Verification
+
+`PMITC_RELEASE=/path/to/full/release python -B -m pytest -q -p no:cacheprovider dataset/tests` reported `148 passed in 40.74s`. The local fixture used the checkout's release and its missing Parquet files from Hugging Face, outside the checkout. This run used the available Python 3.10 rather than the documented Python 3.13.
+
+The external Vercel preview check also failed on the unchanged base commit. No deployment or CI configuration was changed in this staging-only branch.
