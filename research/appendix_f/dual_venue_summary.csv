@@ -1,0 +1,5 @@
+case_id,linked_split_cases,title,case_grade,event_type,n_claims_total,n_claims_polymarket,n_claims_kalshi,max_amount_claimed_usd,n_polymarket_markets,polymarket_gamma_vol_usdc,polymarket_precise_minute_bars,n_kalshi_markets,kalshi_contracts,kalshi_minute_bars,both_venues_have_minute_bars
+coinbase-earnings-mentions,,Earnings-call mention markets read aloud by a CEO,E5,corporate_disclosure,2,1,2,84000.0,0,0.0,0,0,0.0,0,False
+nvidia-ceo-return-2026-11,nvidia-ceo-return-kalshi-2026-11,"Nvidia CEO return markets, November 2026 (16 new accounts)",E5,corporate_disclosure,10,7,3,878680.56,4,12424205.020461999,3805,3,36773137.44,8710,True
+survivor-50-2026,,Survivor 50 winner (pre-taped show),E5,,1,1,1,,40,1900107.906035,421,0,0.0,0,False
+tariff-decisions-2026,,Tariff decision markets,E5,political_decision,2,2,1,413000000.0,0,0.0,0,0,0.0,0,False
