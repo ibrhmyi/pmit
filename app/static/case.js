@@ -27,7 +27,7 @@ function draw() {
   svg.replaceChildren();
   inspection = null;
   node("title", {id:"chart-title"}, `Historical trade-price path: ${market?.title || "No released market"}`);
-  node("desc", {id:"chart-description"}, `${market?.title || "No released market"}. Historical observed prices, matched paths, alleged first-buy timing ticks and the released pre-news cutoff. Exact observations are available in the table below.`);
+  node("desc", {id:"chart-description"}, !market ? "No released market or price observations." : market.venue === "Kalshi" ? `${market.title}. Historical UTC YES-token VWAP observations. No verified news cutoff or trader attribution is released. An accessible observation table follows.` : `${market.title}. Historical pooled-token VWAP, not a YES probability. Gold ticks, when present, show alleged-buy timing only, not prices. ${market.cutoff ? `The dashed line marks the released cutoff (${market.precision}; ${market.reliable ? "marked reliable" : "not marked reliable"}).` : "No verified news cutoff is released."} Exact displayed observations are in the table below.`);
   document.getElementById("chart-empty").hidden = !!market?.points.length;
   svg.toggleAttribute("hidden", !market?.points.length);
   document.querySelector(".legend").hidden = !market?.points.length;
@@ -69,8 +69,13 @@ function draw() {
   const shownBuys = market.buys.filter(b => b.x >= lo && b.x <= hi);
   shownBuys.forEach(b => {const mark=node("line",{x1:x(b.x),x2:x(b.x),y1:275,y2:287,stroke:"#b27722","stroke-width":3});const title=document.createElementNS(ns,"title");title.textContent=`Alleged first-buy time: ${(b.x/60).toFixed(1)} hours from cut. Token price ${(b.y*100).toFixed(1)}¢ is NOT comparable to the pooled line. Total pre-news buys: $${b.amount?.toLocaleString() || "unknown"}`;mark.appendChild(title);});
   const outside = market.buys.length - shownBuys.length;
-  document.getElementById("window-note").textContent = isKalshi ? "UTC calendar time; no verified news cutoff released." : outside ? `${outside} of ${market.buys.length} alleged first-buy times lie outside this view. Choose “All alleged buy times” to include them.` : `All ${market.buys.length} released alleged first-buy times are inside this view.`;
-  document.getElementById("cutoff").textContent = market.cutoff ? `Pre-news cutoff: ${market.cutoff} · ${market.precision} precision · ${market.reliable ? "Reliable" : "Unreliable — descriptive only; excluded from default benchmarks"}` : "No verified cutoff in released Kalshi tables; the x-axis shows UTC calendar time.";
+  document.getElementById("window-note").textContent = !points.length ? "No price observations released. See the attribution table below for released buy information." : isKalshi ? "UTC calendar time; no verified news cutoff released." : outside ? `${outside} of ${market.buys.length} alleged first-buy times lie outside this view. Choose “All alleged buy times” to include them.` : `All ${market.buys.length} released alleged first-buy times are inside this view.`;
+  document.getElementById("market-line-label").textContent = isKalshi ? "YES-token VWAP" : "Pooled market VWAP";
+  document.getElementById("legend-buys").hidden = !shownBuys.length;
+  document.getElementById("legend-twin").hidden = !matched || matched.kind !== "Twin" || !matched.points.some(p => p[0] >= lo && p[0] <= hi);
+  document.getElementById("legend-placebo").hidden = !matched || matched.kind !== "Placebo" || !matched.points.some(p => p[0] >= lo && p[0] <= hi);
+  document.getElementById("legend-cutoff").hidden = isKalshi || !market.cutoff;
+  document.getElementById("cutoff").textContent = market.cutoff ? `Pre-news cutoff: ${market.cutoff} · ${market.precision} precision · ${market.reliable ? "Reliable" : "Unreliable — descriptive only; excluded from default benchmarks"}` : isKalshi ? "No verified cutoff in released Kalshi tables; the x-axis shows UTC calendar time." : "No verified cutoff released for this market; do not infer a news time.";
   document.getElementById("price-note").textContent = `${market.title} · ${market.price_note} ${market.original_minutes.toLocaleString()} released trading minutes; ${points.length} sampled observations. Use the slider or observation table for exact displayed values.`;
   document.getElementById("comparison-note").textContent = matched ? `${matched.kind}: ${matched.title} · matching: ${matched.relaxation}. ${matched.points.length ? "" : "No released precise price path for this match."}` : "No comparison selected. Only released matches are offered.";
   const body = document.getElementById("price-table"); body.replaceChildren();
