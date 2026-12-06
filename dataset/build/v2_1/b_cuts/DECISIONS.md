@@ -1,5 +1,19 @@
 # A72 decisions
 
+## Round 2
+
+- Use U001 at 22:47 UTC for the men's winner only. Flashscore and SIC Notícias
+  independently report the same fact in that minute; the SIC article's
+  original publication timestamp is distinct from its later revision.
+  Reject the prematurely published multiple-winner drafts and leave W001
+  withdrawn. See [ROUND2.md](ROUND2.md) for the source and null checks.
+- Retain the other 79 reopened rows. Filing-derived stories do not verify
+  the Strategy clock, register grant dates do not verify clemency publication
+  times, and nomination or election coverage of a different fact cannot set
+  the cut. Do not infer the withheld question.
+
+## Round 1
+
 - 2026-12-05 — Key the audit by `(case_id, condition_id)`, as preregistered.
   One condition appears in two cases, so deduplicating by condition would
   silently omit a release row. Count independent groups using the frozen

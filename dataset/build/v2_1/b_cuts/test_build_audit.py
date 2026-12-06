@@ -3,6 +3,7 @@ import json
 import pytest
 
 from build_audit import HERE, audit, evaluate, load_a71_updates, main, read_csv, utc
+from round2 import compare_counts, snowflake_time
 
 
 def test_later_report_does_not_confirm_by_rounding():
@@ -36,11 +37,23 @@ def test_reproduce_audit(tmp_path, monkeypatch):
     assert all(bool(r["cut_utc"]) == (r["status"] == "verified") for r in decisions)
     winners = [r for r in decisions if r["verification_id"] == "U001"]
     assert len(winners) == 89
-    assert all(r["status"] == "unreliable" and r["reason_code"] == "single_source"
+    assert all(r["status"] == "verified" and not r["reason_code"]
+               and r["cut_utc"] == "2026-10-26T22:47:00Z"
+               and r["cut_precision"] == "minute"
                and not r["a71_verification_id"] for r in winners)
     assert {r["a71_verification_id"] for r in decisions if r["a71_verification_id"]} == {
         "W016", "W080",
     }
+
+
+def test_round2_counts(tmp_path):
+    output = tmp_path / "round2_counts.csv"
+    compare_counts(output)
+    assert output.read_bytes() == (HERE / output.name).read_bytes()
+
+
+def test_snowflake_time():
+    assert snowflake_time(2114852397130596538) == "2026-10-26T22:51:18.190+00:00"
 
 
 @pytest.mark.parametrize(("column", "value"), [
