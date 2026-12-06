@@ -65,7 +65,10 @@ def classify(r):
         return "withheld question", "Question unavailable in the frozen release"
     if c in SHARED:
         return SHARED[c]
-    if c in ("biden-pardons", "trump-pardon-cz-2025") or (
+    if c == "trump-pardon-cz-2025":
+        return (f"individual pardon ({r['condition_id'][-8:]})",
+                "Grant of the specified presidential pardon, commutation or reprieve")
+    if c == "biden-pardons" or (
         c == "ftx-sbf" and "pardon" in q.lower()
     ):
         return f"individual pardon ({r['condition_id'][-8:]})", "Grant of the specific pardon"
@@ -246,8 +249,13 @@ def summaries(grouped, statuses, updates):
 
 def evidence_outputs(grouped, catalog, allow_partial):
     scope = {r["case_id"]: r for r in read("scope.csv")}
-    research = {r["key"]: r for r in read("research.csv")}
-    assert research.keys() <= (scope.keys() | grouped.keys())
+    research_rows = read("research.csv")
+    research = {r["key"]: r for r in research_rows}
+    assert len(research) == len(research_rows), "Duplicate research key"
+    assert research.keys() <= grouped.keys(), "Research keys must be question group IDs"
+    if not allow_partial:
+        missing = grouped.keys() - research.keys()
+        assert not missing, f"Missing research rows: {', '.join(sorted(missing))}"
     sources = sources_by_id(grouped)
     claims = defaultdict(list)
     for c in csv.DictReader(io.StringIO(frozen("dataset/data/claims.csv"))):
@@ -256,7 +264,7 @@ def evidence_outputs(grouped, catalog, allow_partial):
     log_fields = next(csv.reader(io.StringIO(frozen("dataset/logs/event_time_verification.csv"))))
     for wid, base in zip(grouped, catalog):
         (case, kind, _, day), rows = grouped[wid]
-        check = research.get(wid, research.get(case))
+        check = research.get(wid)
         if not check and allow_partial:
             statuses[wid] = "pending"
             continue

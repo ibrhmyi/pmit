@@ -46,6 +46,36 @@ The second pass verified W138 and W142 (World Cup full-time results).
 Their six market rows retain their earlier scheduled starts under A25.1,
 so this pass adds no changed cuts or contradiction candidates.
 
+## Round 2
+
+`research.csv` now contains exactly one row for each of the 145 frozen W
+IDs (previously 87 rows total: 80 W IDs and seven case-level entries).
+Normal regeneration rejects a missing, duplicate or case-level key.
+
+| Result | All: before → after | Without the two named benchmark groups: before → after |
+| --- | ---: | ---: |
+| Independent case groups with a verified time | 6/26 → 6/26 | 6/25 → 6/25 |
+| Cases with a verified time | 6/27 → 6/27 | 6/26 → 6/26 |
+| Question groups with individual research rows | 80/145 → 145/145 | 76/133 → 133/133 |
+| Verified question groups | 8 → 8 | 8 → 8 |
+| Null question groups | 137 → 137 | 125 → 125 |
+| Market rows with a verified time | 71 → 71 | 71 → 71 |
+| Market rows with a changed cut | 65 → 65 | 65 → 65 |
+| Market rows with a changed UTC day cut | 37 → 37 | 37 → 37 |
+
+No new verification survived the Round 2 review.
+
+Reproduce the post timestamp checks from the repository root:
+
+```sh
+python3 dataset/build/v2_1/a_times/post_times.py dataset/build/v2_1/a_times/reviewed_posts.csv
+```
+
+For Telegram use the linked post's own HTML `time[datetime]` value;
+a channel listing's metadata may belong to a different post. The decoder
+does not authenticate accounts or verify claims. None of these posts
+independently corroborated the earliest minute for its W group.
+
 ## Hostile review
 
 All four objections resulted in a return to day fallback. The reviewed
@@ -58,6 +88,16 @@ Times below are UTC.
 | W059 — T-Mobile | The independent source gave adjusted EPS of $2.14, not GAAP EPS of $1.88. | The issuer newsroom gave GAAP EPS at 12:36 and the SEC exhibit at 12:37. No independent GAAP confirmation at either minute. |
 | W001 — Ballon d'Or | ESPN Colombia reported the winner at 22:50, before the 22:51 cut. | Tribuna also reported at 22:50, but Flashscore's live entry reported the winner at 22:47. No independent match at 22:47; the organizer's winner post ID dates to 22:51:40. |
 | W026 — Google Year in Search | The Verge linked the ranked lists at 08:00, before the 08:01 cut. | Google and Search Engine Land both date to 08:01. No independent match at or before 08:00. |
+
+### Round 2 hostile review (PR #14)
+
+| Objection | Resolution |
+| --- | --- |
+| W067 — EDGAR acceptance is not proof of public availability. | Restored day fallback. Reuters reported the $0.62 adjusted EPS at 11:58; Benzinga credits Reuters, and Walmart's Business Wire release is at 12:01. The early CNBC capture is a preview, and the later capture retains that preview's timestamp. No second independent public report matched 11:58. |
+| W025 — CNN, The New York Times and Inner City Press report the 25-year sentence at 15:47. | Confirmed that the reports concern the actual sentence. NBC News reported the same sentence at 15:46; its byline and publication metadata agree. No independent 15:46 match was found, so the 15:47 reports cannot set a cut under A71. Kept day fallback. |
+| W089 — An earlier judicial resentencing was misidentified as a commutation, and the market covers more than pardons. | The event's rules count a presidential pardon, commutation or reprieve; the catalog now reflects that rule without changing the W IDs. Judicial resentencing and a pardon request do not qualify. Kept day fallback. |
+| W003, W017, W019 and W041 — Some search claims were uncited or had an unrelated source. | W003 and W019 now state only the roster check; W017 cites Adweek and AP; W041 cites the Bloomberg and AP articles and distinguishes the filing timestamp from public availability. W012 and W013 also no longer imply a grant to either subject. |
+| A80 appeared missing from the feature branch. | Merged the target branch to inherit A80 unchanged. No protocol amendment was authored here. |
 
 ## Null results and limitations
 
@@ -72,8 +112,10 @@ in attributed search-result text; the log distinguishes it from page reads.
 Second-pass leads included Wayback captures, X post IDs, public Telegram,
 CourtListener and SEC pages, and wire or live coverage. An archive
 capture, a repost, or a live-blog landing time is not an independently
-timed first report. This was a targeted follow-up, not a fresh search
-for every null question group.
+timed first report. Round 2 added individual verdicts but did not obtain
+fresh page evidence for every null. Withheld questions were not inferred.
+The archived Bloomberg page for W043 returned HTTP 403 and could not
+establish the required adjusted EPS.
 
 ## Not done
 
