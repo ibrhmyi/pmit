@@ -1,0 +1,34 @@
+{
+ "rows": 78308933,
+ "wallets": 1467475,
+ "label_broad_wallets": 152,
+ "rows_pre_cut": 61782615,
+ "by_market_set": {
+  "case": 30102984,
+  "placebo": 31214628,
+  "twin": 16991321
+ },
+ "by_cut_precision": {
+  "day_start_fallback": 27836798,
+  "deadline": 6921620,
+  "hour": 4321910,
+  "minute": 9500509,
+  "quarter_hour": 24820714,
+  "scheduled": 2923228,
+  "window": 1984154
+ },
+ "markets_by_set": {
+  "placebo": 4885,
+  "twin": 3589,
+  "case": 1287
+ },
+ "markets_by_cut_precision": {
+  "day_start_fallback": 2773,
+  "quarter_hour": 1876,
+  "minute": 1519,
+  "deadline": 1471,
+  "hour": 1009,
+  "scheduled": 1001,
+  "window": 112
+ }
+}
