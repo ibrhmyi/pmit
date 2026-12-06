@@ -2,6 +2,7 @@
 
 import csv
 from datetime import datetime
+from decimal import Decimal
 import re
 import unittest
 from urllib.parse import parse_qs, urlsplit
@@ -71,6 +72,9 @@ class StrongCasesTests(unittest.TestCase):
             self.assertEqual(claim["url"], source["url"])
             self.assertEqual(claim["claim_date"], source["published_utc"][:10])
             datetime.fromisoformat(source["published_utc"].replace("Z", "+00:00"))
+        interview = urlsplit(claims["SC-CL0004"]["url"])
+        self.assertEqual(interview.netloc, "keyt.com")
+        self.assertNotIn("%", interview.path)
 
         evidence = read_csv(SUPPLEMENT / "evidence_v21.csv")
         self.assertCountEqual([r["case_id"] for r in evidence],
@@ -116,3 +120,42 @@ class StrongCasesTests(unittest.TestCase):
         for reason in {r["reason"] for r in rows}:
             count = sum(r["reason"] == reason for r in rows)
             self.assertRegex(readme, rf"(?m)^  - `{re.escape(reason)}`: {count}$")
+
+    def test_unverified_news_remains_day_fallback(self):
+        markets = read_csv(SUPPLEMENT / "markets_v21.csv")
+        mapping = read_csv(SUPPLEMENT / "event_time_verification_markets_v21.csv")
+        key = lambda r: (r["case_id"], r["condition_id"], r["ticker"])
+        self.assertCountEqual(list(map(key, markets)), list(map(key, mapping)))
+        cuts = {r["verification_id"]: r for r in read_csv(SUPPLEMENT / "news_cuts_v21.csv")}
+        log = read_csv(SUPPLEMENT / "event_time_verification_v21.csv")
+        self.assertEqual(set(cuts), {r["verification_id"] for r in mapping})
+        self.assertEqual(set(cuts), {r["verification_id"] for r in log})
+        for verification_id, cut in cuts.items():
+            self.assertEqual(cut["precision"], "day_fallback")
+            self.assertEqual(cut["t_news_precise_verified"], "false")
+            self.assertTrue(cut["cut_utc"].endswith("T00:00:00Z"))
+            sources = [r for r in log if r["verification_id"] == verification_id]
+            self.assertCountEqual([r["source_role"] for r in sources], ["cited", "independent"])
+            for row in sources:
+                self.assertEqual(row["verdict"], "unverified")
+                self.assertEqual(row["current_cut_utc"], cut["cut_utc"])
+                self.assertFalse(row["verified_time_utc"] or row["new_cut_utc"])
+
+    def test_polygon_deposit_hops_match(self):
+        trace = read_csv(SUPPLEMENT / "funding_trace_v21.csv")
+        self.assertEqual(len({(r["transaction_hash"], r["log_index"]) for r in trace}), len(trace))
+        wallets = {r["wallet"] for r in self.inputs["wallets"]}
+        total = Decimal(0)
+        for deposit_id in {r["deposit_id"] for r in trace}:
+            inbound, wrap, mint = [r for r in trace if r["deposit_id"] == deposit_id]
+            self.assertEqual([r["hop"] for r in (inbound, wrap, mint)],
+                             ["inbound_usdc_e", "wrap_collateral", "mint_to_inferred_wallet"])
+            self.assertEqual(inbound["to_address"], wrap["from_address"])
+            self.assertEqual(inbound["token_contract"], wrap["token_contract"])
+            self.assertEqual(wrap["to_address"], mint["token_contract"])
+            self.assertEqual(wrap["transaction_hash"], mint["transaction_hash"])
+            self.assertLess(inbound["block_time_utc"], mint["block_time_utc"])
+            self.assertIn(mint["to_address"], wallets)
+            self.assertEqual({r["amount"] for r in (inbound, wrap, mint)}, {mint["amount"]})
+            total += Decimal(mint["amount"])
+        self.assertEqual(total, Decimal("11612.16"))
