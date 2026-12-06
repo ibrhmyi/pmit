@@ -50,7 +50,7 @@
       "build (3.13)": "passed",
       "pmit-v2-integrity": "passed",
       "pilot-checks": "passed",
-      "Vercel": "pre-existing failure on main and PR; lead excluded it from this workstream",
+      "Vercel": "passed (earlier main/PR failure recovered without deployment changes)",
       "Vercel Preview Comments": "passed",
       "Pages deploy": "skipped on PR by design"
     }
