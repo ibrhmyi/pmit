@@ -50,7 +50,17 @@ function draw() {
   const y = v => 286 - v*250;
   for (const value of [0,.25,.5,.75,1]) { node("line",{x1:48,x2:width-18,y1:y(value),y2:y(value),stroke:"#e6ebe5"}); node("text",{x:40,y:y(value)+4,"text-anchor":"end"},`${Math.round(value*100)}¢`); }
   const ticks = isKalshi ? (width < 500 ? [lo, hi] : [lo, (lo+hi)/2, hi]) : [...new Set(width < 650 ? [lo,0,hi] : [lo,-1440,0,hi])];
-  ticks.forEach(t => node("text",{x:x(t),y:310,"text-anchor":t===lo?"start":t===hi?"end":"middle"},isKalshi ? new Date(t*1000).toISOString().slice(5,width<500?10:16).replace("T"," ") : `${Number((t/60).toFixed(1))}h`));
+  const labels = ticks.map(t => ({t, el:node("text",{x:x(t),y:310,"text-anchor":t===lo?"start":t===hi?"end":"middle"},isKalshi ? new Date(t*1000).toISOString().slice(5,width<500?10:16).replace("T"," ") : `${Number((t/60).toFixed(1))}h`)}));
+  // Preserve both boundary labels. An interior cutoff tick can be too close to
+  // the right boundary in an all-times mobile view; its dashed line remains.
+  labels.filter(label => label.t !== lo && label.t !== hi).forEach(label => {
+    const box = label.el.getBBox();
+    if (labels.some(other => {
+      if (other === label || !other.el.isConnected) return false;
+      const adjacent = other.el.getBBox();
+      return box.x < adjacent.x + adjacent.width + 6 && box.x + box.width + 6 > adjacent.x;
+    })) label.el.remove();
+  });
   if (!isKalshi && market.cutoff) { node("rect",{x:x(0),y:24,width:x(hi)-x(0),height:262,fill:"#f7f2e9",opacity:".6"}); node("line",{x1:x(0),x2:x(0),y1:24,y2:286,stroke:"#b65f50","stroke-dasharray":"5 5"}); node("text",{x:Math.min(x(0)+8,width-90),y:18},"News cutoff"); }
   function path(data, color, dashed=false) { const visible=data.filter(p=>p[0]>=lo&&p[0]<=hi); if(!visible.length)return; node("polyline",{points:visible.map(p=>`${x(p[0])},${y(p[1])}`).join(" "),fill:"none",stroke:color,"stroke-width":2,"stroke-dasharray":dashed?"4 3":"none"}); }
   path(points,"#176957");
