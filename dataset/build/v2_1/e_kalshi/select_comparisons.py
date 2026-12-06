@@ -23,6 +23,7 @@ DATASET = HERE.parents[2]
 DAY = timedelta(days=1)
 BANDS = ("<1d", "1-7d", "7-30d", "30-90d", "90-365d", ">=365d")
 SETS = ("twin", "placebo")
+WINDOW_DAYS = (7, 30, 90, 180, 365)
 EXCLUDED_GROUPS = {"bubblemaps-military-cluster", "zachxbt-axiom-2026-02"}
 CRYPTO, WEATHER = "Crypto", "Climate and Weather"
 ASSETS = "bitcoin|btc|ethereum|eth|solana|sol|xrp|doge|dogecoin|bnb|cardano|ada|avax|link|ltc|litecoin|hype|sui"
@@ -150,12 +151,7 @@ class Market:
     opened: datetime
     closed: datetime
     band: str
-    resolved: datetime | None
     placebo: str | None = None
-
-    @property
-    def end(self):
-        return self.resolved or self.closed
 
 
 @dataclass(frozen=True, slots=True)
@@ -167,7 +163,6 @@ class Case:
     opened: datetime
     closed: datetime
     group: str
-    deadline: datetime | None = None
     day_cut: datetime | None = None
     day_precision: str | None = None
 
@@ -190,10 +185,8 @@ def masked_identifier(value, blocked_hashes):
 
 def read_cases(release, case_dates_path):
     groups = {
-        r["case_id"]: (r["benchmark_group_id"], r["market_deadline_utc"])
-        for r in pq.read_table(
-            release / "cases.parquet", columns=["case_id", "benchmark_group_id", "market_deadline_utc"]
-        ).to_pylist()
+        r["case_id"]: r["benchmark_group_id"]
+        for r in pq.read_table(release / "cases.parquet", columns=["case_id", "benchmark_group_id"]).to_pylist()
     }
     with case_dates_path.open(encoding="utf-8", newline="") as stream:
         case_dates = {
@@ -207,7 +200,7 @@ def read_cases(release, case_dates_path):
     columns = ["case_id", "ticker", "series_ticker", "event_ticker", "open_time_utc", "close_time_utc"]
     cases = [
         Case(r["case_id"], r["ticker"], r["series_ticker"], r["event_ticker"], r["open_time_utc"],
-             r["close_time_utc"], *groups[r["case_id"]], *case_dates[r["case_id"]])
+             r["close_time_utc"], groups[r["case_id"]], *case_dates[r["case_id"]])
         for r in pq.read_table(release / "kalshi_markets.parquet", columns=columns).to_pylist()
     ]
     if len({c.key for c in cases}) != len(cases) or any(not (c.event and c.group and c.band) for c in cases):
@@ -236,19 +229,11 @@ def read_cuts(path, cases):
     return cuts
 
 
-def reference_time(case, comparison, cut, case_end=None):
-    end = case_end or case.deadline or case.closed
-    if cut is None or end <= case.opened or comparison.end <= comparison.opened:
-        return None
-    f = max(0, min(1, (cut - case.opened) / (end - case.opened)))
-    return comparison.opened + (comparison.end - comparison.opened) * f
-
-
-def fetch_markets(client, series, blocked_hashes, needed_bands):
+def filter_markets(rows, series, blocked_hashes, needed_bands):
     markets = {}
     blocked = set()
     ticker = series["ticker"]
-    for row in client.settled_markets(ticker):
+    for row in rows:
         if row.get("status") not in ("finalized", "settled"):
             continue
         key, event = row.get("ticker"), row.get("event_ticker")
@@ -259,10 +244,13 @@ def fetch_markets(client, series, blocked_hashes, needed_bands):
         if any(masked_identifier(x, blocked_hashes) for x in (key, event, ticker)):
             blocked.add(key)
             continue
-        resolved = utc(row.get("settlement_ts"))
-        markets[key] = Market(key, ticker, event, series["category"], opened, closed, band, resolved,
+        markets[key] = Market(key, ticker, event, series["category"], opened, closed, band,
                               placebo_rule(series, row) if series["category"] in (CRYPTO, WEATHER) else None)
     return markets, len(blocked)
+
+
+def fetch_markets(client, series, blocked_hashes, needed_bands):
+    return filter_markets(client.settled_markets(series["ticker"]), series, blocked_hashes, needed_bands)
 
 
 def primary_candidates(case, markets, case_tickers):
@@ -270,6 +258,119 @@ def primary_candidates(case, markets, case_tickers):
         m for m in markets if m.ticker not in case_tickers and m.event != case.event
         and m.series == case.series and abs(m.closed - case.closed) <= 365 * DAY
     ]
+
+
+def merge_windows(windows):
+    merged = []
+    for lower, upper in sorted(windows):
+        if merged and lower <= merged[-1][1] + 1:
+            merged[-1] = merged[-1][0], max(upper, merged[-1][1])
+        else:
+            merged.append((lower, upper))
+    return merged
+
+
+def new_windows(windows, covered):
+    for lower, upper in merge_windows(windows):
+        for start, end in covered:
+            if end < lower:
+                continue
+            if start > upper:
+                break
+            if lower < start:
+                yield lower, start - 1
+            lower = end + 1
+            if lower > upper:
+                break
+        if lower <= upper:
+            yield lower, upper
+
+
+def event_series(event, series):
+    while event:
+        if event in series:
+            return event
+        event, _, _ = event.rpartition("-")
+    return None
+
+
+def live_fallback(client, cases, fallback, categories, markets, info, needed, blocked_hashes, workers, snapshot=None):
+    if not fallback:
+        return {}, 0
+    inventory = {s["ticker"] for s in client.pages("/series", "series")}
+    if not needed.keys() <= {info[t]["category"] for t in inventory if t in info}:
+        raise ValueError("Missing fallback categories in the official series inventory")
+    covered, searched, unmatched = [], [], set()
+    winners = defaultdict(list)
+    pending = sorted(fallback, key=lambda c: c.key)
+    live = {}
+    blocked = 0
+
+    limits = {
+        (w["lower_unix_seconds"], w["upper_unix_seconds"]): w["pages"] for w in snapshot or ()
+    }
+
+    def read_window(bounds):
+        lower, upper = bounds
+        batch = defaultdict(list)
+        unknown = set()
+        for row in client.live_window(lower, upper, max_pages=limits.get(bounds)):
+            closed = utc(row.get("close_time"))
+            if closed is None or not lower <= closed.timestamp() < upper + 1:
+                raise ValueError("Live Kalshi window returned a close outside its requested bounds")
+            event = row.get("event_ticker")
+            ticker = event_series(event, inventory) if event else None
+            category = info[ticker]["category"] if ticker in info else None
+            if category in needed:
+                if duration_band(utc(row.get("open_time")), closed) in needed[category]:
+                    batch[ticker].append(row)
+            elif ticker is None and duration_band(utc(row.get("open_time")), closed) in bands_needed:
+                unknown.add(event)
+        return batch, unknown
+
+    bands_needed = set().union(*needed.values())
+    for radius in WINDOW_DAYS:
+        delta = radius * 86400
+        windows = [
+            (int(c.closed.timestamp()) - delta, int(c.closed.timestamp()) + delta + 1)
+            for c in pending
+        ]
+        uncovered = sorted(limits) if snapshot is not None else list(new_windows(windows, covered))
+        print(f"Fallback live ±{radius}d: {len(pending)} rows, {len(uncovered)} new close windows",
+              file=sys.stderr, flush=True)
+        for batch, unknown in workers.map(read_window, uncovered):
+            unmatched.update(unknown)
+            for ticker, rows in batch.items():
+                accepted, rejected = filter_markets(rows, info[ticker], blocked_hashes, needed[info[ticker]["category"]])
+                live.update(accepted)
+                blocked += rejected
+        covered = merge_windows(covered + windows) if snapshot is None else merge_windows(
+            (w["lower_unix_seconds"], w["upper_unix_seconds"]) for w in snapshot if w["complete"]
+        )
+        winners.clear()
+        rows, _ = select(cases, markets | live, categories, {})
+        for row in rows:
+            if row["rule"] == "same_category_duration_band":
+                winners[row["case_id"], row["case_ticker"]].append(row["comparison_close_time_utc"])
+        # Recheck earlier rows: adding options can change global round-robin allocation.
+        pending = []
+        for case in fallback:
+            picks = winners[case.key]
+            if len(picks) == 3:
+                distance = max(abs((closed - case.closed).total_seconds()) for closed in picks)
+                center = case.closed.timestamp()
+                if any(lower < center - distance and center + distance < upper for lower, upper in covered):
+                    continue
+            pending.append(case)
+        searched.append({"radius_days": radius, "new_close_windows_unix_seconds": uncovered,
+                         "rows_without_three_proven_live_window_matches": len(pending)})
+        if not pending or snapshot is not None:
+            break
+    markets.update(live)
+    return {"endpoint": "/markets", "window_rounds": searched,
+            "frozen_page_scope": snapshot,
+            "unassigned_series_events_in_needed_bands": len(unmatched),
+            "series_assignment": "longest official series ticker at an event ticker hyphen boundary"}, blocked
 
 
 def collect(client, cases, blocked_hashes):
@@ -297,31 +398,70 @@ def collect(client, cases, blocked_hashes):
                 raise ValueError(f"Invalid official series metadata for {ticker}")
             info[ticker] = series
         load(case_series)
-        fallback = {
-            info[c.series]["category"] for c in cases
-            if not primary_candidates(c, markets[c.series].values(), case_tickers)
-        }
-        categories = sorted(fallback | {CRYPTO, WEATHER})
-        pending = set()
+        case_categories = {s: info[s]["category"] for s in case_series}
+        fallback = [c for c in cases if not primary_candidates(c, markets[c.series].values(), case_tickers)]
+        needed = defaultdict(set)
+        for case in fallback:
+            needed[case_categories[case.series]].add(case.band)
+        categories = sorted(needed.keys() | {CRYPTO, WEATHER})
+        placebo_tickers = set()
+        inventories = {}
         for category, entries in zip(categories, workers.map(client.category_series, categories), strict=True):
             if not entries:
                 raise ValueError(f"No series metadata returned for category {category}")
+            inventories[category] = set()
             for series in entries:
                 if series.get("category") != category:
                     continue
                 ticker = series["ticker"]
+                inventories[category].add(ticker)
                 info.setdefault(ticker, series)
-                if category in fallback or placebo_series(info[ticker]):
-                    pending.add(ticker)
-        print(f"Reading full live/archive listings for {len(pending | completed)} series", file=sys.stderr, flush=True)
-        load(pending)
-    all_markets = {}
-    for s in sorted(markets):
-        for ticker, market in markets[s].items():
-            if ticker in all_markets and market != all_markets[ticker]:
-                raise ValueError("Conflicting series for a market ticker")
-            all_markets[ticker] = market
-    return all_markets, {s: info[s]["category"] for s in case_series}, sum(blocked.values()), len(completed)
+                if placebo_series(info[ticker]):
+                    placebo_tickers.add(ticker)
+        print(f"Reading full live/archive listings for {len(placebo_tickers)} screened placebo series",
+              file=sys.stderr, flush=True)
+        load(placebo_tickers)
+        all_markets = {}
+        for s in sorted(markets):
+            for ticker, market in markets[s].items():
+                if ticker in all_markets and market != all_markets[ticker]:
+                    raise ValueError("Conflicting series for a market ticker")
+                all_markets[ticker] = market
+        manifest = json.loads((HERE / "fallback_archive_series.json").read_text())
+        archive = {
+            category: sorted(set(manifest[category]) & inventories[category] - completed)
+            for category in sorted(needed)
+        }
+        archive_tickers = sorted(set().union(*archive.values()))
+        print(f"Reading {len(archive_tickers)} frozen fallback archive series", file=sys.stderr, flush=True)
+
+        def read_archive(ticker):
+            series = info[ticker]
+            return filter_markets(client.archive_markets(ticker), series, blocked_hashes, needed[series["category"]])
+
+        for ticker, (rows, n_blocked) in zip(archive_tickers, workers.map(read_archive, archive_tickers), strict=True):
+            for key, market in rows.items():
+                all_markets.setdefault(key, market)
+            blocked[ticker] = n_blocked
+        live_scope, live_blocked = live_fallback(
+            client, cases, fallback, case_categories, all_markets, info, needed, blocked_hashes, workers,
+            snapshot=json.loads((HERE / "fallback_live_scope.json").read_text()),
+        )
+    scope = {
+        "case_series_fully_paged": len(case_series),
+        "placebo_series_fully_paged": dict(sorted(Counter(info[t]["category"] for t in placebo_tickers).items())),
+        "fallback_archive": {
+            "exhaustive": False, "endpoint": "/historical/markets", "manifest": "fallback_archive_series.json",
+            "scope": "Official-category series with complete archived pagination in the stopped run's cache",
+            "categories": {
+                c: {"duration_bands": sorted(needed[c]), "official_series": len(inventories[c]),
+                    "manifest_series": len(archive[c]), "already_fully_paged_series": len(inventories[c] & completed)}
+                for c in sorted(needed)
+            },
+        },
+        "fallback_live": live_scope,
+    }
+    return all_markets, case_categories, sum(blocked.values()) + live_blocked, scope
 
 
 def select(cases, markets, categories, cuts):
@@ -361,9 +501,7 @@ def select(cases, markets, categories, cuts):
                 used.add(comp.ticker)
                 counts[kind, case.key] += 1
                 rule = twin_rule if kind == "twin" else comp.placebo
-                frozen = markets.get(case.ticker)
-                cut, precision = cuts.get(case.key, (case.day_cut, case.day_precision))
-                t_ref = reference_time(case, comp, cut, frozen.resolved if frozen else None)
+                t_ref, precision = cuts.get(case.key, (case.day_cut, case.day_precision))
                 rows.append(dict(
                     case_id=case.case_id, case_ticker=case.ticker, comparison_ticker=comp.ticker,
                     market_set=kind, rule=rule,
@@ -430,7 +568,7 @@ def counts_for_set(cases, selected, shortfalls):
     }
 
 
-def write_outputs(out, cases, rows, shortfalls, blocked, scanned):
+def write_outputs(out, cases, rows, shortfalls, blocked, scope):
     out.mkdir(parents=True, exist_ok=True)
     table = pa.Table.from_pylist(rows, schema=SCHEMA)
     pq.write_table(table, out / "kalshi_comparison_markets.parquet", compression="zstd")
@@ -441,7 +579,7 @@ def write_outputs(out, cases, rows, shortfalls, blocked, scanned):
             writer.writerow({k: v.isoformat(timespec="milliseconds").replace("+00:00", "Z") if isinstance(v, datetime) else v
                              for k, v in row.items()})
     summary = {
-        "series_fully_paged": scanned, "markets_excluded_by_identifier_name_gate": blocked,
+        "candidate_scope": scope, "markets_excluded_by_identifier_name_gate": blocked,
         "all": summarize(cases, rows, shortfalls, set()),
         "excluded_groups": sorted(EXCLUDED_GROUPS),
         "without_named_groups": summarize(cases, rows, shortfalls, EXCLUDED_GROUPS),
@@ -461,9 +599,9 @@ def main():
     cuts = read_cuts(args.cuts_csv, cases)
     blocked_hashes = set((DATASET / "tests/name_hashes.txt").read_text().splitlines())
     client = KalshiClient(args.cache_dir, no_cache=args.no_cache)
-    markets, categories, blocked, scanned = collect(client, cases, blocked_hashes)
+    markets, categories, blocked, scope = collect(client, cases, blocked_hashes)
     rows, shortfalls = select(cases, markets, categories, cuts)
-    write_outputs(args.output_dir, cases, rows, shortfalls, blocked, scanned)
+    write_outputs(args.output_dir, cases, rows, shortfalls, blocked, scope)
     print(dict(Counter(r["market_set"] for r in rows)))
 
 

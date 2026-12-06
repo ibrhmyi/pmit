@@ -21,9 +21,9 @@ Comparisons must have status `finalized` or `settled` and valid UTC timestamps w
 
 ## Reference time
 
-**2026-12-05 — revised day-level reference rule, proposed for ratification.** For Kalshi, use 00:00 UTC on the matched case's `event_date_earliest` from `dataset/data/cases.csv` as the A6.6/A7 day-level cut. Do not search claim dates for a substitute. Map it through the A14 formula below. Copy `event_date_precision` into `t_ref_precision`; `t_ref_reliable` is false for month, quarter, year, range, unknown precision, or any missing reference, and true for exact, day, hour or minute precision with a valid reference (A29.2). Without a date or override, keep a typed null (`timestamp[ms, tz=UTC]`) and an unreliable flag.
+**2026-12-06 — ratified in [A80](../../../PROTOCOL.md).** Copy the case market's reference timestamp directly to each comparison, without A14 rescaling or clipping. It is 00:00 UTC on the case's `event_date_earliest` from `dataset/data/cases.csv`. Copy `event_date_precision` into `t_ref_precision`; `t_ref_reliable` is false for month, quarter, year, range, unknown precision, or a missing reference. Without a date or override, keep a typed null (`timestamp[ms, tz=UTC]`) and an unreliable flag.
 
-The `--cuts-csv` hook accepts `case_id,case_ticker,t_news_utc` for verified, timezone-aware cuts that override the day-level cut, with optional `t_news_precision` of exact, hour or minute (defaults to exact). Apply A14 exactly: `f = clip((case_cut - case_open) / (case_end - case_open), 0, 1)`; `t_ref = comp_open + f * (comp_end - comp_open)`. Use the A14/A14.1 endpoint convention (resolution when available, otherwise case deadline or comparison close); the frozen Kalshi market close is the available endpoint proxy when neither resolution nor deadline is available. A missing cut or invalid endpoints leave the reference null.
+The `--cuts-csv` hook accepts `case_id,case_ticker,t_news_utc` for verified, timezone-aware cuts that override the case market's day-level cut, with optional `t_news_precision` of exact, hour or minute (defaults to exact).
 
 ## One-minute bars and availability
 

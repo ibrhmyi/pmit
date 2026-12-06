@@ -1,4 +1,5 @@
 from dataclasses import replace
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from unittest.mock import Mock
 
@@ -6,7 +7,10 @@ import pyarrow.parquet as pq
 import pytest
 
 from kalshi_client import KalshiClient
-from select_comparisons import Case, Market, duration_band, placebo_rule, read_cuts, reference_time, select, write_outputs
+from select_comparisons import (
+    Case, Market, duration_band, event_series, live_fallback, merge_windows, new_windows, placebo_rule, read_cuts,
+    select, write_outputs,
+)
 
 START = datetime(2026, 1, 1, tzinfo=timezone.utc)
 DAY = timedelta(days=1)
@@ -18,7 +22,7 @@ def case(key, series, event):
 
 def market(key, series="S", event="B", close=1, band="1-7d", placebo=None):
     end = START + DAY * close
-    return Market(key, series, event, "test", end - DAY, end, band, end, placebo)
+    return Market(key, series, event, "test", end - DAY, end, band, placebo)
 
 
 def test_round_robin_fallback_and_unique_controls():
@@ -66,20 +70,14 @@ def test_placebo_market_screen(category, series, title, result):
     assert placebo_rule({"category": category, "ticker": ticker, "title": series_title}, {"title": title}) == result
 
 
-def test_reference_time_and_typed_null(tmp_path):
+def test_reference_time_typed_null(tmp_path):
     c, m = case("a", "S", "A"), market("match", close=4)
-    assert reference_time(c, m, None) is None
-    assert reference_time(c, m, START + DAY / 4) == m.opened + DAY / 4
-    assert reference_time(c, m, START - DAY) == m.opened
-    assert reference_time(c, m, START + DAY * 2) == m.end
-    deadline_case = replace(c, deadline=START + DAY * 2)
-    assert reference_time(deadline_case, m, START + DAY) == m.opened + DAY / 2
-    assert reference_time(deadline_case, m, START + DAY, case_end=c.closed) == m.end
     rows, missing = select([c], {m.ticker: m}, {"S": "test"}, {})
-    write_outputs(tmp_path, [c], rows, missing, 0, 1)
+    write_outputs(tmp_path, [c], rows, missing, 0, {})
     table = pq.read_table(tmp_path / "kalshi_comparison_markets.parquet")
     assert str(table.schema.field("t_ref_utc").type) == "timestamp[ms, tz=UTC]"
     assert table["t_ref_utc"].to_pylist() == [None]
+    assert table["t_ref_reliable"].to_pylist() == [False]
 
 
 def test_pagination_and_repeated_cursor():
@@ -101,6 +99,35 @@ def test_market_pagination_resumes_cached_pages(tmp_path):
     assert [c.kwargs["limit"] for c in client.get.call_args_list] == [200, 1000, 1000]
 
 
+def test_window_shells_and_official_event_prefix():
+    covered = merge_windows([(3, 5), (5, 7), (11, 12)])
+    assert list(new_windows([(1, 13), (12, 14)], covered)) == [(1, 2), (8, 10), (13, 14)]
+    assert event_series("KXS-SUB-26MAR05", {"KXS", "KXS-SUB"}) == "KXS-SUB"
+    assert event_series("KXS2-26MAR05", {"KXS"}) is None
+
+
+def test_live_fallback_stops_after_three_globally_available_nearby_matches():
+    c = case("a", "S", "A")
+    series = {"ticker": "F", "category": "test"}
+    live_rows = [
+        {"ticker": f"F-{i}", "status": "finalized", "event_ticker": "F-26",
+         "open_time": START.isoformat(), "close_time": (START + DAY * i).isoformat()}
+        for i in range(1, 4)
+    ]
+    client = Mock()
+    client.pages.return_value = [series]
+    client.live_window.return_value = live_rows
+    markets = {}
+    with ThreadPoolExecutor() as workers:
+        scope, blocked = live_fallback(
+            client, [c], [c], {"S": "test"}, markets, {"F": series}, {"test": {"1-7d"}}, set(), workers,
+        )
+    assert list(markets) == ["F-1", "F-2", "F-3"]
+    assert blocked == 0
+    assert [r["radius_days"] for r in scope["window_rounds"]] == [7]
+    assert scope["window_rounds"][0]["rows_without_three_proven_live_window_matches"] == 0
+
+
 @pytest.mark.parametrize(("precision", "reliable"), [
     ("day", True), ("month", False), ("quarter", False), ("year", False), ("range", False),
 ])
@@ -109,11 +136,11 @@ def test_day_cut_and_verified_override(tmp_path, precision, reliable):
     m = market("match", close=4)
     rows, _ = select([c], {m.ticker: m}, {"S": "test"}, {})
     assert (rows[0]["t_ref_utc"], rows[0]["t_ref_precision"], rows[0]["t_ref_reliable"]) == (
-        m.opened, precision, reliable,
+        START, precision, reliable,
     )
     path = tmp_path / "cuts.csv"
     path.write_text("case_id,case_ticker,t_news_utc,t_news_precision\na,case-a,2026-01-01T06:00:00Z,hour\n")
     rows, _ = select([c], {m.ticker: m}, {"S": "test"}, read_cuts(path, [c]))
     assert (rows[0]["t_ref_utc"], rows[0]["t_ref_precision"], rows[0]["t_ref_reliable"]) == (
-        m.opened + DAY / 4, "hour", True,
+        START + DAY / 4, "hour", True,
     )

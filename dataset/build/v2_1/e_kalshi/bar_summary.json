@@ -1,0 +1,58 @@
+{
+  "all": {
+    "case": {
+      "independent_case_groups": 12,
+      "independent_case_groups_with_bars": 11,
+      "selected": 42,
+      "total_bars": 48677,
+      "unavailable": 5,
+      "with_bars": 37
+    },
+    "placebo": {
+      "independent_case_groups": 11,
+      "independent_case_groups_with_bars": 11,
+      "selected": 108,
+      "total_bars": 150288,
+      "unavailable": 14,
+      "with_bars": 94
+    },
+    "twin": {
+      "independent_case_groups": 12,
+      "independent_case_groups_with_bars": 12,
+      "selected": 115,
+      "total_bars": 23381,
+      "unavailable": 1,
+      "with_bars": 114
+    }
+  },
+  "excluded_groups": [
+    "bubblemaps-military-cluster",
+    "zachxbt-axiom-2026-02"
+  ],
+  "without_named_groups": {
+    "case": {
+      "independent_case_groups": 12,
+      "independent_case_groups_with_bars": 11,
+      "selected": 42,
+      "total_bars": 48677,
+      "unavailable": 5,
+      "with_bars": 37
+    },
+    "placebo": {
+      "independent_case_groups": 11,
+      "independent_case_groups_with_bars": 11,
+      "selected": 108,
+      "total_bars": 150288,
+      "unavailable": 14,
+      "with_bars": 94
+    },
+    "twin": {
+      "independent_case_groups": 12,
+      "independent_case_groups_with_bars": 12,
+      "selected": 115,
+      "total_bars": 23381,
+      "unavailable": 1,
+      "with_bars": 114
+    }
+  }
+}

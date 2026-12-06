@@ -113,15 +113,21 @@ class KalshiClient:
         cached = self._cache_path(path + "?" + legacy_query)
         return 200 if cached is not None and cached.is_file() else 1000
 
-    def pages(self, path, field, *, market_pages=False, **params):
+    def pages(self, path, field, *, market_pages=False, max_pages=None, deadline=None, **params):
         seen = set()
+        count = 0
         while True:
+            if deadline is not None and time.monotonic() >= deadline:
+                raise TimeoutError("Pagination deadline exceeded")
             page_params = params | {"limit": self._market_page_limit(path, params)} if market_pages else params
             data = self.get(path, **page_params)
             rows = data.get(field)
             if not isinstance(rows, list):
                 raise ValueError(f"Missing {field} list in {path}")
             yield from rows
+            count += 1
+            if count == max_pages:
+                return
             cursor = data.get("cursor")
             if not cursor:
                 return
@@ -136,6 +142,15 @@ class KalshiClient:
     def category_series(self, category):
         return list(self.pages("/series", "series", category=category))
 
+    def archive_markets(self, ticker):
+        return self.pages("/historical/markets", "markets", market_pages=True, series_ticker=ticker)
+
+    def live_window(self, lower, upper, max_pages=None):
+        return self.pages(
+            "/markets", "markets", status="settled", min_close_ts=lower, max_close_ts=upper, limit=1000,
+            max_pages=max_pages,
+        )
+
     def settled_markets(self, ticker):
         yield from self.pages("/markets", "markets", market_pages=True, series_ticker=ticker, status="settled")
-        yield from self.pages("/historical/markets", "markets", market_pages=True, series_ticker=ticker)
+        yield from self.archive_markets(ticker)
