@@ -155,8 +155,9 @@ def test_public_evidence_is_aggregate_not_linkable_rows(tmp_path):
     last = score(private, won=None, at="2026-12-05T22:00:01.123456Z")
     for minute in range(0, 121, 2):
         at = datetime(2026, 12, 5, 20, tzinfo=timezone.utc) + timedelta(minutes=minute)
-        append(private / "events.jsonl", dict(kind="poll", started_at=at.isoformat(), counts={"logged": 0}))
-    append(private / "events.jsonl", dict(kind="stop", at=last["recorded_at"]))
+        append(private / "events.jsonl", dict(kind="poll", started_at=at.isoformat(),
+               ended_at=(at + timedelta(seconds=2)).isoformat(), counts={"logged": 0}))
+    append(private / "events.jsonl", dict(kind="stop", at="2026-12-05T22:00:03Z"))
     output.mkdir()
     (output / "placebo-rates.json").write_text(json.dumps({"source": "synthetic historical fixture"}))
     result = export(private, output)
@@ -198,6 +199,33 @@ def test_ineligible_feed_rotates_without_fetching_history(monkeypatch, tmp_path)
     forward.poll_once(tmp_path, batch=1, fetch=fetch)
     forward.poll_once(tmp_path, batch=1, fetch=fetch)
     assert checked == ["m1", "m2"]
+
+
+def test_scores_must_span_the_same_continuous_polling_segment(tmp_path):
+    score(tmp_path, won=None)
+    score(tmp_path, won=None, at="2026-12-06T20:00:01Z")
+    for minute in range(0, 121, 2):
+        at = datetime(2026, 12, 5, 21, tzinfo=timezone.utc) + timedelta(minutes=minute)
+        append(tmp_path / "events.jsonl", dict(kind="poll", started_at=at.isoformat(), counts={}))
+    append(tmp_path / "events.jsonl", dict(kind="stop", at="2026-12-06T20:00:02Z"))
+    result = export(tmp_path, tmp_path / "public")
+    assert result["longest_contiguous_poll_span_seconds"] == 7200
+    assert result["longest_contiguous_scored_span_seconds_lower_bound"] == 0
+    assert result["meets_two_hour_requirement"] is False
+
+
+def test_restarted_collection_does_not_inherit_an_old_stop(tmp_path):
+    score(tmp_path, won=None)
+    score(tmp_path, won=None, at="2026-12-05T22:00:00Z")
+    for minute in range(0, 121, 2):
+        at = datetime(2026, 12, 5, 20, tzinfo=timezone.utc) + timedelta(minutes=minute)
+        append(tmp_path / "events.jsonl", dict(kind="poll", started_at=at.isoformat(), counts={}))
+    append(tmp_path / "events.jsonl", dict(kind="stop", at="2026-12-05T22:00:01Z"))
+    append(tmp_path / "events.jsonl", dict(kind="start", at="2026-12-05T22:01:00Z",
+           version="synthetic", configuration={}, source_sha256="synthetic"))
+    result = export(tmp_path, tmp_path / "public")
+    assert result["collection_stopped"] is False
+    assert result["meets_two_hour_requirement"] is False
 
 
 def test_export_refuses_same_second_or_future_features(tmp_path):

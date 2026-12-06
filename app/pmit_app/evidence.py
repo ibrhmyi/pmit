@@ -18,7 +18,8 @@ def export(directory, output):
     distinct = first_scores(scores)
     times = [epoch(r["recorded_at"]) for r in distinct]
     duration = max(times) - min(times) if times else 0
-    poll_times = sorted(epoch(p["started_at"]) for p in polls)
+    ordered_polls = sorted(polls, key=lambda p: epoch(p["started_at"]))
+    poll_times = [epoch(p["started_at"]) for p in ordered_polls]
     contiguous = observed = longest = 0
     large_gaps = 0
     for before, after in zip(poll_times, poll_times[1:]):
@@ -30,7 +31,22 @@ def export(directory, output):
         else:
             large_gaps += 1
             contiguous = 0
-    stopped = any(e["kind"] == "stop" for e in events)
+    # Scores must span the SAME uninterrupted polling segment, not two sparse
+    # scores around an unrelated two-hour segment containing only abstentions.
+    segments = []
+    for poll in ordered_polls:
+        start, end = epoch(poll["started_at"]), epoch(poll.get("ended_at", poll["started_at"]))
+        if not segments or start - segments[-1][1] > 300:
+            segments.append([start, start, end])
+        else:
+            segments[-1][1:] = [start, end]
+    segment_spans = []
+    for start, last_start, end in segments:
+        inside = [t for t in times if start <= t <= end]
+        segment_spans.append((last_start - start, max(inside) - min(inside) if inside else 0))
+    lifecycle = [e for e in events if e["kind"] in ("start", "stop")]
+    stopped = bool(lifecycle and lifecycle[-1]["kind"] == "stop" and lifecycle[-1].get("at") and
+                   epoch(lifecycle[-1]["at"]) >= max(times + [s[2] for s in segments], default=0))
     invalid = [s for s in scores if
         s["features_cutoff_timestamp"] != s["trigger"]["timestamp"] or
         (s["max_input_trade_timestamp"] is not None and s["max_input_trade_timestamp"] >= s["features_cutoff_timestamp"]) or
@@ -46,9 +62,10 @@ def export(directory, output):
                    first_score_hour_utc=hour(min(times)) if times else None,
                    last_score_hour_utc=hour(max(times)) if times else None,
                    live_score_span_seconds_lower_bound=int(duration // 60) * 60,
-                   meets_two_hour_requirement=duration >= 7200 and longest >= 7200 and stopped,
+                   meets_two_hour_requirement=stopped and any(p >= 7200 and s >= 7200 for p, s in segment_spans),
                    observed_poll_seconds_excluding_gaps=int(observed),
                    longest_contiguous_poll_span_seconds=int(longest),
+                   longest_contiguous_scored_span_seconds_lower_bound=int(max((s for _, s in segment_spans), default=0) // 60) * 60,
                    gaps_over_five_minutes=large_gaps,
                    coverage_policy="A completed run must span >=2h in both distinct scores and polling, with no poll gap >300s in that continuous segment. Suspension gaps never count.",
                    poll_rows=len(polls), baseline_scored=sum(s["baseline_score"] is not None for s in distinct),
