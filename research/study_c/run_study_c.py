@@ -525,10 +525,10 @@ def make_figure(records, amounts):
     right.xaxis.set_minor_formatter(plt.NullFormatter())
     right.set_yticks([])
     right.set_ylabel(f"18 scope-matched claims (sorted by ratio)")
-    right.set_xlabel("Observed USD / Claimed USD (log scale)")
+    right.set_xlabel("Claimed USD / Observed USD (log scale)")
     right.set_title("B   Type-matched amount checks (n = 18 / 178)", loc="left", pad=10, color="#1A202C")
     right.grid(axis="x", color="#E4E7EB", linewidth=.7, zorder=0)
-    right.text(0.98, 0.06, "13/18 observed < claimed\nMean log ratio: −0.036\n95% CI [−0.159, 0.042]",
+    right.text(0.98, 0.06, "13/18 claimed > observed\nMean log(claimed/obs): −0.036\n95% CI [−0.159, 0.042]",
                transform=right.transAxes, ha="right", va="bottom", fontsize=7.8, color="#2D3748",
                bbox=dict(boxstyle="round,pad=0.35", facecolor="white", edgecolor="#CBD5E0", alpha=0.92))
     right.legend(handles=[
