@@ -1,0 +1,46 @@
+query_id,channel,query
+U1,browser,https://nitter.gq/TheDonPoly/status/2127810438150963379
+U2,browser,https://x.com/TheDonPoly/status/2127810438150963379
+U3,browser,https://nitter.gq/TheDonPoly/status/2128517984511549765
+U4,browser,https://x.com/TheDonPoly/status/2128517984511549765
+U5,browser,https://nitter.gq/TheDonPoly/status/2127810880486187129
+U6,browser,https://x.com/TheDonPoly/status/2127810880486187129
+U7,browser,https://nitter.gq/TheDonPoly/status/2128669661172465856
+U8,browser,https://x.com/TheDonPoly/status/2128669661172465856
+U9,browser,https://nitter.gq/TheDonPoly/status/2128669804273995979
+U10,browser,https://x.com/TheDonPoly/status/2128669804273995979
+U11,browser,https://nitter.gq/TheDonPoly/status/2129290281254023429
+U12,browser,https://x.com/TheDonPoly/status/2129290281254023429
+U13,browser,https://nitter.gq/TheDonPoly/status/2129299006417195368
+U14,browser,https://x.com/TheDonPoly/status/2129299006417195368
+U15,browser,https://nitter.gq/TheDonPoly/status/2128242610418463065
+U16,browser,https://x.com/TheDonPoly/status/2128242610418463065
+U17,browser,https://nitter.gq/TheDonPoly/status/2128242741381390436
+U18,browser,https://x.com/TheDonPoly/status/2128242741381390436
+U19,browser,https://nitter.gq/TheDonPoly/status/2129583825432830453
+U20,browser,https://x.com/TheDonPoly/status/2129583825432830453
+U21,pdf,https://storage.courtlistener.com/recap/gov.uscourts.nysd.662484/gov.uscourts.nysd.662484.77.0.pdf
+U22,pdf,https://storage.courtlistener.com/recap/gov.uscourts.nysd.662485/gov.uscourts.nysd.662485.1.0_1.pdf
+U23,pdf,https://storage.courtlistener.com/recap/gov.uscourts.nysd.667058/gov.uscourts.nysd.667058.41.0.pdf
+U24,search,(Polymarket OR Kalshi) (tennis OR sports) (fixing OR insider OR retirement) wallet after:2026-11-29 before:2026-12-07
+U25,search,(Polymarket OR Kalshi) tennis suspicious wallet (Nonthaburi OR Hua Hin OR Sharm El Sheikh) after:2026-11-29 before:2026-12-07
+U26,browser,https://www.courtlistener.com/?type=r&q=Polymarket%20OR%20Kalshi&filed_after=2026-11-29&filed_before=2026-12-07
+U27,browser,https://kalshi.com/market-integrity/notices
+U28,browser,https://www.cftc.gov/PressRoom/PressReleases
+U29,gamma,https://gamma-api.polymarket.com/public-search
+U30,trades,https://data-api.polymarket.com/v2/trades
+U31,trades,https://data-api.polymarket.com/trades
+U32,search,(Polymarket OR Kalshi) (match fixing OR suspicious trading OR injury leak) (soccer OR basketball OR tennis) after:2026-11-29 before:2026-12-07
+U33,browser,https://www.courtlistener.com/?type=r&q=%22prediction%20market%22%20OR%20%22event%20contract%22&filed_after=2026-11-29&filed_before=2026-12-07
+U34,gamma,https://gamma-api.polymarket.com/events
+U35,browser,"https://www.courtlistener.com/?q=%28Polymarket+OR+Kalshi+OR+%22event+contracts%22%29&type=r&filed_after=2026-11-30&filed_before=2026-12-05"
+U36,browser,https://www.nominis.io/insights/nominis-maps-13-6-million-polymarket-accounts-to-metamask-and-non-custodial-wallets-and-traces-a-suspected-insider
+U37,trades,https://data-api.polymarket.com/v2/trades
+U38,trades,https://data-api.polymarket.com/v2/trades
+U39,search,ITF Hua Hin November 15 2026 qualifying second set retirement public score time
+U40,search,Polymarket tennis courtsiding match fixing prediction market analyst onchain after:2026-11-29 before:2026-12-07
+U41,queue_replay,Revisit the exact-source queue rows without saved excerpts using normal public HTTP
+U42,queue_reader,Revisit exact-source rows 25 and 45 with the public page reader
+U43,browser,https://nitter.gq/search?f=tweets&q=%28from%3Abubblemaps%20OR%20from%3Azachxbt%20OR%20from%3Alookonchain%29%20Polymarket%20since%3A2026-11-30%20until%3A2026-12-07
+U44,browser,https://nitter.gq/search?f=tweets&q=%28from%3APolymarket%20OR%20from%3APolymarketMoney%29%20since%3A2026-11-30%20until%3A2026-12-07
+U45,browser,https://news.polymarket.com/archive

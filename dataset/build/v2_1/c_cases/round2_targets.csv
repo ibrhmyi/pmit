@@ -1,0 +1,40 @@
+query_id,parent_query_id,source,url
+T01,B11,Vanderbilt institutional post,https://www.linkedin.com/posts/vanderbilt-university-institute-of-national-security_researchers-identify-suspicious-prediction-activity-7526789042382852096-l94N
+T02,B12,NRK interview report,https://www.nrk.no/nyheter/nobeldirektoren-til-dn_-har-gjort-funn-som-kan-vaere-interessante-for-politiet-1.17778469
+T03,B13,Public Citizen request,https://www.citizen.org/news/prediction-market-bets-on-huangs-reinstatement-at-nvidia-must-be-investigated/
+T04,B14,Public RECAP complaint,https://storage.courtlistener.com/recap/gov.uscourts.nysd.662485/gov.uscourts.nysd.662485.1.0_1.pdf
+T05,B17,Public RECAP evidentiary filing,https://storage.courtlistener.com/recap/gov.uscourts.nysd.662484/gov.uscourts.nysd.662484.77.0.pdf
+T06,B18,Automated tracker report,https://basisdesk.news/analysis/polymarket-insider-negrisk-telemetry-december-2026
+T07,B18,Industry report index,https://sectorwire.news/company/polymarket/reports/
+T08,B10,Public Lookonchain posts,https://x.com/lookonchain
+T09,B10,Public Bubblemaps mirror,https://nitter.rdrama.net/bubblemaps/media
+T10,B09,Polymarket December 4 newsletter,https://news.polymarket.com/p/prime-suspects
+T11,B10,Public analyst unroll,https://threadreaderapp.com/thread/2027718004193300791.html
+T12,B10,Public Bubblemaps blog,https://blog.bubblemaps.io/
+T13,B16,Public Bubblemaps published analysis,https://blog.bubblemaps.io/timely-placed-bets-onchain-vampirism-immoral-greed/
+T14,B15,Public Kalshi newsroom,https://news.kalshi.com/
+T15,B10,Public Lookonchain index,https://www.lookonchain.com/
+T16,B05,CFTC December 4 press release,https://www.cftc.gov/PressRoom/PressReleases/9334-26
+T17,B05,CFTC December press release,https://www.cftc.gov/PressRoom/PressReleases/9333-26
+T18,B05,CFTC December press release,https://www.cftc.gov/PressRoom/PressReleases/9332-26
+T19,B19,Headline market announcement,https://blockonomi.com/kalshi-files-to-launch-new-york-times-headline-market-bars-newsroom-staff-from-trading/
+T20,B19,Sports contract risk reporting,https://rg.org/news/prediction-markets/kalshi-polymarket-mlb-lockout-markets-insider-trading
+T21,B19,Bitcoin identity market reporting,https://shattered.io/satoshi-bitcoin-polymarket-odds-arkham-label-spike/
+T22,B19,December 6 market radar roundup,https://www.predicts.guru/radar/stories/2026-12-06
+T23,B20,DOJ document,https://www.justice.gov/usao-sdny/media/1461271/dl
+T24,B20,DOJ document,https://www.justice.gov/usao-sdny/media/1442621/dl
+T25,B12,NRK institutional investigation reporting,https://www.nrk.no/nyheter/nobelinstituttet-skal-undersoke-mistanker-om-lekkasje-1.17606944
+T26,B10,Public analyst profile,https://x.com/bubblemaps
+T27,B10,Public analyst profile,https://x.com/zachxbt
+T28,B09,Public platform profile,https://x.com/Polymarket
+T29,B09,Public platform profile,https://x.com/PolymarketMoney
+T30,B05,CFTC official release feed,https://www.cftc.gov/RSS/RSSGP/rssgp.xml
+T31,B05,CFTC official press index HTTP,https://www.cftc.gov/PressRoom/PressReleases
+T32,B23,Publisher regional copy for the gone queue URL,https://www.mexc.co/en-IN/news/402493
+T33,B23,Original analyst report for gone queue URL,https://www.lookonchain.com/feeds/42416
+T34,B22,Publisher follow-up on Axiom wallets,https://beincrypto.com/polymarket-insiders-axiom-zachxbt-profit/
+T35,B22,Original public Axiom deposit thread,https://x.com/defioasis/status/2027250246582227341
+T36,B21,Public SDNY docket attachment,https://storage.courtlistener.com/recap/gov.uscourts.nysd.674258/gov.uscourts.nysd.674258.1.1.pdf
+T37,B24,DOJ public release for T23,https://www.justice.gov/usao-sdny/pr/two-robinhood-employees-charged-fraud
+T38,B10,Second public analyst mirror,https://nitter.net/search?f=tweets&q=Polymarket%20%28from%3Abubblemaps%20OR%20from%3Azachxbt%20OR%20from%3Alookonchain%29%20since%3A2026-11-30%20until%3A2026-12-07
+T39,B09,Second public official-post mirror,https://nitter.net/search?f=tweets&q=%28from%3APolymarket%20OR%20from%3APolymarketMoney%29%20since%3A2026-11-30%20until%3A2026-12-07
