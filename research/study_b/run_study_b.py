@@ -397,46 +397,58 @@ def export_rows(results):
 def make_figure(results):
     results_full = results["samples"]["full"]["cohorts"]
     results_excl = results["samples"]["excl_dominant"]["cohorts"]
-    plt.rcParams.update({"font.size": 9, "axes.spines.top": False, "axes.spines.right": False,
-                         "pdf.fonttype": 42, "axes.titleweight": "bold"})
-    fig, (left, right) = plt.subplots(1, 2, figsize=(11.5, 4.9), layout="constrained")
-    populations = {"placebo": ("Placebo", "#0072B2", "o"), "twin": ("Twin", "#626971", "s"),
+    plt.rcParams.update({"font.size": 9, "font.family": "DejaVu Sans",
+                         "axes.spines.top": False, "axes.spines.right": False,
+                         "axes.edgecolor": "#8A929A", "pdf.fonttype": 42,
+                         "axes.titleweight": "bold"})
+    fig, (left, right) = plt.subplots(1, 2, figsize=(11.6, 5.0), layout="constrained",
+                                      gridspec_kw={"width_ratios": [1.18, 1.0]})
+    populations = {"placebo": ("Placebo", "#00669B", "o"), "twin": ("Twin", "#718096", "s"),
                    "alleged_standard": ("Alleged (standard)", "#C75116", "D")}
     y = np.arange(len(FIGURE_RULES))
     for shift, (pop, (label, color, marker)) in zip((-.22, 0, .22), populations.items()):
         metrics = [matched(results_full, pop, "position", h) for h in FIGURE_RULES]
-        values = np.array([m["estimate"] for m in metrics])
-        left.errorbar(values, y + shift, xerr=[
-            np.maximum(0, values - [m["ci_low"] for m in metrics]),
-            np.maximum(0, [m["ci_high"] for m in metrics] - values),
-        ], color=color, fmt=marker, markersize=4.5, capsize=2, label=label)
-    left.set(title="A  |  How often rules fire", xlabel="Positions flagged · full sample",
-             yticks=y, yticklabels=list(FIGURE_RULES.values()))
+        values = np.array([max(m["estimate"], 1e-5) for m in metrics])
+        lows = np.array([max(m["ci_low"], 1e-5) for m in metrics])
+        highs = np.array([max(m["ci_high"], 1e-5) for m in metrics])
+        left.errorbar(values, y + shift, xerr=[np.maximum(0, values - lows), np.maximum(0, highs - values)],
+                      color=color, fmt=marker, markersize=4.6, capsize=2.2, lw=1.2, label=label)
+    for idx, h in enumerate(FIGURE_RULES):
+        fpr = matched(results_full, "placebo", "position", h)["estimate"]
+        wins = matched(results_full, "placebo", "position", h, "winners")["numerator"]
+        left.text(max(fpr, 1e-5) * 1.45, idx - 0.25, f"{fpr:.2%} ({wins:,} wins)",
+                  fontsize=7.3, color="#004C75", va="center")
+    left.set(title="A   Firing rates on log scale (full sample)", xlabel="Share of positions flagged (log scale)",
+             yticks=y, yticklabels=list(FIGURE_RULES.values()), xscale="log")
     left.invert_yaxis()
-    left.set_xlim(left=0)
-    left.xaxis.set_major_formatter(PercentFormatter(1, decimals=0))
-    left.legend(loc="lower right", frameon=False, ncols=3, fontsize=8)
-    left.grid(axis="x", alpha=.2)
+    left.set_xlim(1e-4, 1.35)
+    left.set_xticks([1e-4, 1e-3, 1e-2, 1e-1, 1.0])
+    left.set_xticklabels(["0.01%", "0.1%", "1%", "10%", "100%"])
+    left.legend(loc="lower left", frameon=False, ncols=3, fontsize=8.0, bbox_to_anchor=(0, -0.01))
+    left.grid(axis="x", color="#E4E7EB", linewidth=.7)
 
     prior_grid = np.geomspace(min(PRIORS), max(PRIORS), 125)
-    focus = ("fresh_7d", "classic_flags", "classic_directional", "gate1_no_f2")
-    colors = ("#626971", "#0072B2", "#C75116", "#00806B")
+    focus = ("fresh_7d", "classic_flags", "classic_directional", "gate1_no_f2", "gate1_no_f2_gate2a")
+    colors = ("#718096", "#00669B", "#C75116", "#007D61", "#7B52A0")
     for h, color in zip(focus, colors):
         for cohorts, style in ((results_full, "-"), (results_excl, "--")):
             fpr = matched(cohorts, "placebo", "position", h)["estimate"]
             tpr = matched(cohorts, "alleged_standard", "position", h)["estimate"]
             curve = [bayes_ppv(p, tpr, fpr) for p in prior_grid]
-            right.plot(prior_grid, curve, style, color=color, linewidth=1.7,
+            right.plot(prior_grid, curve, style, color=color, linewidth=1.75 if style == "-" else 1.25,
+                       alpha=0.95 if style == "-" else 0.72,
                        label=FIGURE_RULES[h] if style == "-" else None)
-    right.set(title="B  |  Precision depends on prevalence", xlabel="Assumed prevalence per position",
-              ylabel="Implied precision · standard allegations", xscale="log", xticks=PRIORS)
-    right.set_ylim(bottom=0)
+    for px in (1e-4, 1e-3):
+        right.axvline(px, color="#CBD5E0", ls=":", lw=1.0, zorder=0)
+    right.set(title="B   Illustrative Bayes precision vs. prevalence", xlabel="Assumed insider-trading prevalence per position",
+              ylabel="Implied precision (standard alleged TPR)", xscale="log", xticks=PRIORS)
+    right.set_ylim(0, 1.0)
     right.xaxis.set_major_formatter(PercentFormatter(1, decimals=None))
     right.set_xticklabels(["0.001%", "0.01%", "0.1%", "1%"])
     right.yaxis.set_major_formatter(PercentFormatter(1, decimals=0))
-    right.grid(alpha=.2)
-    right.legend(loc="upper left", frameon=False, title="Solid: full   Dashed: excl. dominant")
-    fig.suptitle("Luck look-alikes in prediction markets", fontsize=15, fontweight="bold")
+    right.grid(color="#E4E7EB", linewidth=.7)
+    right.legend(loc="upper left", frameon=False, fontsize=8.0, title="Solid: full   Dashed: excl. dominant", title_fontsize=8.0)
+    fig.suptitle("Luck look-alikes and base-rate risk in prediction markets", fontsize=13.5, fontweight="bold", color="#1A202C")
     for fmt in ("pdf", "png"):
         metadata = {"CreationDate": None} if fmt == "pdf" else None
         fig.savefig(HERE / f"fig_luck_base_rate.{fmt}", dpi=300, metadata=metadata)

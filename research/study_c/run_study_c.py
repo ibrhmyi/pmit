@@ -473,60 +473,71 @@ def metric(records, sample, unit, dimension, stratum, name, design):
 
 def make_figure(records, amounts):
     plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 9, "axes.spines.top": False,
-                         "axes.spines.right": False, "axes.titleweight": "bold", "pdf.fonttype": 42})
-    fig, (left, right) = plt.subplots(1, 2, figsize=(11, 4.35), layout="constrained",
-                                      gridspec_kw={"width_ratios": [1.6, 1]})
-    blue, red = "#0072B2", "#C04B2C"
+                         "axes.spines.right": False, "axes.edgecolor": "#8A929A",
+                         "axes.titleweight": "bold", "pdf.fonttype": 42})
+    fig, (left, right) = plt.subplots(1, 2, figsize=(11.4, 4.5), layout="constrained",
+                                      gridspec_kw={"width_ratios": [1.35, 1.0]})
+    red, slate = "#C75116", "#4A5568"
     xs = np.r_[np.arange(6), np.arange(7, 12)]
-    for i, (sample, unit) in enumerate(product(SAMPLES, ["wallet", "claim"])):
-        color = blue if unit == "wallet" else red
-        field, design = (("trade_confirmed", "suspected_mapped_wallets") if unit == "wallet"
-                         else ("contradiction_any", "all_claims"))
-        for x, val in zip(xs, GRADES + CLASSES):
-            dim = "evidence_grade" if val.startswith("E") else "source_class"
-            m = metric(records, sample, unit, dim, val, field, design)
+    xlabels = []
+    for x, val in zip(xs, GRADES + CLASSES):
+        dim = "evidence_grade" if val.startswith("E") else "source_class"
+        mf = metric(records, "full", "claim", dim, val, "contradiction_any", "all_claims")
+        me = metric(records, "excl_dominant", "claim", dim, val, "contradiction_any", "all_claims")
+        xlabels.append(f"{val}\n(n={mf['n_claims']})")
+        for dx, m, filled in [(-0.14, mf, True), (0.14, me, False)]:
             if m["mean"] is None:
                 continue
-            x = x + [-.24, -.08, .08, .24][i]
-            face = color if sample == "full" else "white"
-            left.vlines(x, m["ci_low"] * 100, m["ci_high"] * 100, color=color, lw=1, alpha=.74)
-            left.plot(x, m["mean"] * 100, "o", ms=4, mfc=face, mec=color)
-    left.axvline(6, color="#cccccc", lw=1)
-    left.set(xticks=xs, xticklabels=GRADES + CLASSES, ylim=(-5, 105), ylabel="Group-weighted share (%)",
+            left.vlines(x + dx, m["ci_low"] * 100, m["ci_high"] * 100, color=red, lw=1.35, alpha=.78)
+            left.plot(x + dx, m["mean"] * 100, "o", ms=5.2,
+                      mfc=red if filled else "white", mec=red, mew=1.3)
+    left.axvline(6, color="#CBD5E0", lw=1.0, ls="--")
+    left.set(xticks=xs, xticklabels=xlabels, ylim=(-3, 88),
+             ylabel="Claims with recorded contradiction (%)",
              xlabel="Evidence grade (E1–E6) and claim source class (S1–S5)")
-    left.set_title("A  Trade confirmation and recorded contradictions", loc="left", pad=43)
-    left.grid(axis="y", color="#e4e4e4", zorder=0)
+    left.set_title("A   Recorded contradiction rate by grade & source class", loc="left", pad=10, color="#1A202C")
+    left.grid(axis="y", color="#E4E7EB", linewidth=.7, zorder=0)
+    left.text(11.3, 84, "On-chain trade confirmation\n(linkable Polymarket wallets):\n98.2% [94.9, 100.0] (156/169)",
+              ha="right", va="top", fontsize=7.8, color="#004C75",
+              bbox=dict(boxstyle="round,pad=0.35", facecolor="#EEF4F8", edgecolor="#CBD5E0"))
     left.legend(handles=[
-        Line2D([], [], marker="o", color=blue, ls="", label="Suspected wallets: trade confirmed"),
-        Line2D([], [], marker="o", color=red, ls="", label="Claims: recorded contradiction"),
-        Line2D([], [], marker="o", color="#454545", ls="", mfc="white", label="Excluding dominant groups"),
-    ], loc="lower left", bbox_to_anchor=(0, 1.01), ncols=2, frameon=False, fontsize=8)
+        Line2D([], [], marker="o", color=red, ls="", ms=5.2, label="Full sample (95% cluster CI)"),
+        Line2D([], [], marker="o", color=red, ls="", ms=5.2, mfc="white", mew=1.3, label="Excl. dominant clusters"),
+    ], loc="upper center", bbox_to_anchor=(0.48, 0.99), ncol=1, frameon=True,
+       facecolor="white", edgecolor="#E2E8F0", framealpha=0.92, fontsize=8.0)
 
-    a = amounts[amounts.design.eq("typed_scope_limited") & amounts.ratio.notna()]
-    palette = dict(zip(GRADES, ["#0072B2", "#009E73", "#7B52A0", "#B97400", "#CC3311", "#545454"]))
-    markers = dict(zip(CLASSES, ["o", "s", "^", "D", "P"]))
-    bounds = a[["observed_usd", "claimed_usd"]].to_numpy()
-    lo, hi = bounds.min() / 1.5, bounds.max() * 1.5
-    right.fill_between([lo, hi], [.9 * lo, .9 * hi], [1.1 * lo, 1.1 * hi], color="#dddddd", label="±10%")
-    right.plot([lo, hi], [lo, hi], color="#777777", lw=.9, ls="--", label="1:1")
-    for (grade, source_class), f in a.groupby(["evidence_grade", "source_class"]):
-        inside = ~f[GROUP].isin(DOMINANT_GROUPS)
-        for mask, filled in [(inside, True), (~inside, False)]:
-            if mask.any():
-                right.scatter(f.loc[mask, "observed_usd"], f.loc[mask, "claimed_usd"], s=29,
-                              facecolors=palette[grade] if filled else "none",
-                              edgecolors=palette[grade], marker=markers[source_class], linewidths=1)
-    right.set(xscale="log", yscale="log", xlim=(lo, hi), ylim=(lo, hi),
-              xlabel="Observed amount (USD)", ylabel="Claimed amount (USD)", aspect="equal")
-    right.set_title("B  Type-matched amount checks", loc="left", pad=43)
-    handles = [Line2D([], [], marker="o", color=palette[g], ls="", label=g)
-               for g in GRADES if g in set(a.evidence_grade)]
-    handles += [Line2D([], [], marker=markers[s], color="#454545", ls="", label=s)
-                for s in CLASSES if s in set(a.source_class)]
-    right.legend(handles=handles + right.get_legend_handles_labels()[0] + [
-        Line2D([], [], marker="o", color="#454545", mfc="none", ls="", label="Dominant group")
-    ], loc="lower left", bbox_to_anchor=(0, 1.01), frameon=False, ncols=4, fontsize=8,
-       columnspacing=.7, handletextpad=.4, handlelength=1.35)
+    a = amounts[amounts.design.eq("typed_scope_limited") & amounts.ratio.notna()].copy()
+    a = a.sort_values("ratio").reset_index(drop=True)
+    y = np.arange(len(a))
+    palette = {"E4": "#00669B", "E5": "#C75116"}
+    right.axvspan(0.9, 1.1, color="#E4E7EB", alpha=.75, zorder=0, label="±10% band")
+    right.axvline(1.0, color="#2D3748", lw=1.0, ls="--", zorder=1, label="1:1 (exact match)")
+    for i, row in a.iterrows():
+        col = palette.get(row["evidence_grade"], slate)
+        dom = row[GROUP] in DOMINANT_GROUPS
+        right.hlines(i, 1.0, row["ratio"], color=col, lw=1.3, alpha=0.7)
+        right.plot(row["ratio"], i, "o" if row["source_class"] == "S4" else "^",
+                   ms=5.6, mfc="white" if dom else col, mec=col, mew=1.2)
+    right.set_xscale("log")
+    right.set_xlim(0.38, 2.0)
+    right.set_xticks([0.4, 0.5, 0.75, 1.0, 1.25, 1.5, 2.0])
+    right.set_xticklabels(["0.4×", "0.5×", "0.75×", "1.0×", "1.25×", "1.5×", "2.0×"])
+    right.xaxis.set_minor_formatter(plt.NullFormatter())
+    right.set_yticks([])
+    right.set_ylabel(f"18 scope-matched claims (sorted by ratio)")
+    right.set_xlabel("Observed USD / Claimed USD (log scale)")
+    right.set_title("B   Type-matched amount checks (n = 18 / 178)", loc="left", pad=10, color="#1A202C")
+    right.grid(axis="x", color="#E4E7EB", linewidth=.7, zorder=0)
+    right.text(0.98, 0.06, "13/18 observed < claimed\nMean log ratio: −0.036\n95% CI [−0.159, 0.042]",
+               transform=right.transAxes, ha="right", va="bottom", fontsize=7.8, color="#2D3748",
+               bbox=dict(boxstyle="round,pad=0.35", facecolor="white", edgecolor="#CBD5E0", alpha=0.92))
+    right.legend(handles=[
+        Line2D([], [], marker="o", color="#00669B", ls="", ms=5, label="E4"),
+        Line2D([], [], marker="o", color="#C75116", ls="", ms=5, label="E5"),
+        Line2D([], [], marker="^", color=slate, ls="", ms=5, label="S3 (press)"),
+        Line2D([], [], marker="o", color=slate, ls="", ms=5, label="S4 (on-chain)"),
+        Line2D([], [], marker="o", color=slate, mfc="white", ls="", ms=5, label="Dominant"),
+    ], loc="upper left", frameon=False, fontsize=7.6, ncols=2, columnspacing=0.8)
     return fig
 
 

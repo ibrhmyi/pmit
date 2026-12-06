@@ -368,50 +368,57 @@ def select(markets, scalar, hourly, links):
 
 
 def draw(path):
-    colors = {"case": "#00669B", "twin": "#BC5100", "placebo": "#007D61"}
+    colors = {"case": "#00669B", "twin": "#C75116", "placebo": "#007D61"}
     styles = {"case": "-", "twin": "--", "placebo": "-."}
-    labels = {"case": "Case", "twin": "Matched twin", "placebo": "Matched placebo"}
-    plt.rcParams.update({"font.size": 10, "font.family": "DejaVu Sans", "pdf.fonttype": 42,
+    labels = {"case": "Case markets", "twin": "Matched twins", "placebo": "Matched placebos"}
+    plt.rcParams.update({"font.size": 9.5, "font.family": "DejaVu Sans", "pdf.fonttype": 42,
                          "axes.spines.top": False, "axes.spines.right": False,
                          "axes.edgecolor": "#8A929A", "axes.labelcolor": "#222832",
                          "xtick.color": "#222832", "ytick.color": "#222832"})
-    fig, axes = plt.subplots(2, 1, figsize=(8.2, 6.4), sharex=True)
-    fig.subplots_adjust(left=.115, right=.975, top=.785, bottom=.15, hspace=.40)
-    fig.text(.115, .943, "Price and volume around public news", fontsize=18, weight="bold")
-    fig.text(.115, .905, "Reliable precise cuts · eligible positive-allegation sample", fontsize=10)
+    fig, axes = plt.subplots(2, 1, figsize=(8.4, 6.2), sharex=True)
+    fig.subplots_adjust(left=.11, right=.97, top=.80, bottom=.13, hspace=.34)
+    fig.text(.11, .945, "Pre-news price drift and hourly trading volume", fontsize=14.5, weight="bold", color="#1A202C")
+    fig.text(.11, .905, "Reliable precise-version cuts · eligible positive-allegation sample (30 groups, 494 markets)", fontsize=9.2, color="#4A5568")
     initial = path[(path["sample"] == "primary_precise") & (path["split"] == "full")]
     for ax, metric, title, ylabel in (
-        (axes[0], "price", "A   Price of eventual winning outcome", "Outcome-aligned price"),
-        (axes[1], "relative_volume", "B   Hourly trading volume", "Multiple of baseline rate"),
+        (axes[0], "price", "A   Outcome-aligned price path", "Price of eventual winner"),
+        (axes[1], "relative_volume", "B   Hourly tracked-token volume", "Multiple of baseline rate"),
     ):
-        ax.set_title(title, loc="left", fontsize=12, weight="bold", pad=9)
+        ax.set_title(title, loc="left", fontsize=11, weight="bold", pad=7, color="#1A202C")
         ax.set_ylabel(ylabel)
         ax.set_xlim(-48, 24)
         ax.set_xticks(range(-48, 25, 12))
         ax.grid(axis="y", color="#E4E7EB", linewidth=.7)
         ax.set_axisbelow(True)
-        ax.axvline(0, color="#525B64", lw=1, alpha=.7)
+        ax.axvspan(-24, 0, color="#EEF4F8", alpha=.65, zorder=0)
+        ax.axvline(0, color="#2D3748", lw=1.1, ls=":", alpha=.85)
         for arm in SETS:
             series = initial[initial.arm.eq(arm) & initial.metric.eq(metric)]
             ax.plot(series.hour, series.estimate, color=colors[arm], linestyle=styles[arm],
-                    label=labels[arm], lw=1.65)
+                    label=labels[arm], lw=1.9 if arm == "case" else 1.45, alpha=1.0 if arm == "case" else 0.88)
             if metric == "price":
                 ax.fill_between(series.hour, series.ci_low, series.ci_high,
-                                where=series.n_groups.ge(2), color=colors[arm], alpha=.14,
+                                where=series.n_groups.ge(2), color=colors[arm], alpha=.13,
                                 linewidth=0)
         if metric == "price":
-            ax.set_ylim(0, 1)
+            ax.set_ylim(0.25, 1.02)
+            ax.text(-12, 0.31, "Pre-news window\n24h case drift: +12.2 pp\n(vs. twin +9.8, placebo +8.8)",
+                    ha="center", va="bottom", fontsize=8.3, color="#004C75",
+                    bbox=dict(boxstyle="round,pad=0.35", facecolor="white", edgecolor="#CBD5E0", alpha=0.92))
+            ax.text(0.8, 0.30, "News cut (t = 0)", fontsize=8.2, color="#2D3748", va="bottom")
         else:
             ax.set_yscale("symlog", linthresh=1)
             ax.set_ylim(bottom=0)
-            ax.axhline(1, color="#525B64", linestyle=":", linewidth=.8)
+            ax.axhline(1, color="#718096", linestyle=":", linewidth=.85)
+            ax.text(-47, 1500, "Raw placebo multiples spike due to thin baseline volume",
+                    fontsize=8.0, color="#4A5568", va="top")
         ax.tick_params(length=3)
     handles, names = axes[0].get_legend_handles_labels()
-    fig.legend(handles, names, loc="upper left", bbox_to_anchor=(.109, .893),
-               ncol=3, frameon=False)
-    axes[1].set_xlabel("Hours from news or matched reference cut")
-    fig.text(.115, .055, "Price bands: pointwise 95% group-bootstrap intervals. "
-             "Panel B uses a symmetric log scale.", fontsize=8.5, color="#525B64")
+    fig.legend(handles, names, loc="upper left", bbox_to_anchor=(.104, .890),
+               ncol=3, frameon=False, fontsize=9.2)
+    axes[1].set_xlabel("Hours from news cut or matched reference cut")
+    fig.text(.11, .042, "Shaded bands: pointwise 95% cluster-bootstrap CIs over benchmark groups. Unobserved hours are not carried forward.",
+             fontsize=8.1, color="#525B64")
     fig.canvas.draw()
     figure_text = "\n".join(item.get_text() for item in fig.findobj(Text))
     base = OUT / "fig_leakage_event_study"

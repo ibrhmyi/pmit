@@ -566,8 +566,12 @@ def plot(results):
     role_colors = {"maker": "#285578", "taker": "#db9251"}
     display_types = ("Market\nmaker", "High\nactivity", "Casual")
     amounts = results["counterparties"]["standard"]
+    col_titles = {
+        "full": "Full ($5.57M loss · 6 groups)",
+        "excl_dominant": "Excl. dominant ($554K · −90.1%, 4 grps)",
+    }
     for col, (sample, display) in enumerate(SAMPLES.items()):
-        axes[0, col].set_title(display, fontweight="bold")
+        axes[0, col].set_title(col_titles[sample], fontweight="bold", fontsize=9.8)
         for row, (table, key, axis_name) in enumerate((
             ("type_by_role_notional", "notional_usdc", "Buy notional"),
             ("type_by_role_loss", "loss_usdc", "Net seller loss"),
@@ -579,8 +583,14 @@ def plot(results):
             scale, unit = (1e6, "USD millions") if maximum >= 1e6 else (1e3, "USD thousands")
             for role_idx, role in enumerate(ROLES):
                 x = np.arange(len(TYPES)) + (role_idx - 0.5) * 0.34
-                ax.bar(x, values[role_idx] / scale, width=0.32, color=role_colors[role])
+                bars = ax.bar(x, values[role_idx] / scale, width=0.32, color=role_colors[role])
+                for b, raw_val in zip(bars, values[role_idx]):
+                    if abs(raw_val) >= 0.04 * maximum:
+                        lbl = f"${raw_val/1e6:.2f}M" if abs(raw_val) >= 1e6 else f"${raw_val/1e3:.0f}K"
+                        ax.text(b.get_x() + b.get_width() / 2, b.get_height() + 0.03 * (maximum / scale),
+                                lbl, ha="center", va="bottom", fontsize=7.2, color="#2D3748")
             ax.axhline(0, color="#495363", linewidth=0.8)
+            ax.set_ylim(top=1.24 * (maximum / scale))
             ax.set_ylabel(f"{axis_name}\n({unit})")
             ax.yaxis.set_major_formatter(StrMethodFormatter("{x:g}"))
             ax.grid(axis="y", color="#e6ebf0", linewidth=0.8)
@@ -588,7 +598,7 @@ def plot(results):
     left.supxlabel("Counterparty activity type  ·  Bars show counterparty role", fontsize=10)
     axes[0, 0].legend(
         handles=[Patch(color=role_colors[r], label=r.title()) for r in ROLES],
-        frameon=False, fontsize=9, loc="best",
+        frameon=False, fontsize=9, loc="upper left",
     )
 
     axs = right.subplots(2, 1)

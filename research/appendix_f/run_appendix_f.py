@@ -144,14 +144,18 @@ def main() -> None:
     )
 
     # Plot synchronized price and volume comparison
-    fig, axes = plt.subplots(2, 1, figsize=(9.0, 5.4), sharex=True)
+    plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 9.2,
+                         "axes.spines.top": False, "axes.spines.right": False,
+                         "axes.edgecolor": "#8A929A", "pdf.fonttype": 42,
+                         "axes.titleweight": "bold"})
+    fig, axes = plt.subplots(2, 1, figsize=(9.2, 5.4), sharex=True, layout="constrained")
     ax = axes[0]
     if len(pm_hr) > 0:
         ax.plot(
             pm_hr.index,
             pm_hr["pm_last_price"],
             label="Polymarket (Nov 30 contract)",
-            color="#1f77b4",
+            color="#00669B",
             linewidth=2.0,
         )
     if len(km_hr) > 0:
@@ -159,44 +163,50 @@ def main() -> None:
             km_hr.index,
             km_hr["km_last_price"],
             label="Kalshi (KXNVDACEO-29JAN-JENS)",
-            color="#ff7f0e",
-            linewidth=2.0,
+            color="#C75116",
+            linewidth=1.9,
             linestyle="--",
         )
-    ax.axvline(0, color="#d62728", linestyle=":", linewidth=1.4, label="t_news (13:55 UTC)")
+    ax.axvline(0, color="#2D3748", linestyle=":", linewidth=1.3, label="News cut (13:55 UTC)")
     ax.set_ylabel("Yes price (USD)")
-    ax.set_title("Dual-venue price & volume path: Nvidia CEO return (Nov 2026)")
-    ax.legend(loc="best", frameon=True, fontsize=8.5)
-    ax.grid(alpha=0.25)
+    ax.set_ylim(-0.02, 1.05)
+    ax.set_title("A   Hourly last-print price path (r = 0.991 across 46 overlapping hours)", loc="left", color="#1A202C")
+    ax.legend(loc="upper left", frameon=False, fontsize=8.5)
+    ax.grid(axis="y", color="#E4E7EB", linewidth=0.7)
 
     ax2 = axes[1]
     if len(pm_hr) > 0:
         ax2.bar(
-            pm_hr.index - 0.18,
+            pm_hr.index - 0.2,
             pm_hr["pm_usdc"] / 1e3,
-            width=0.36,
-            color="#1f77b4",
-            alpha=0.7,
-            label="Polymarket volume ($k)",
+            width=0.38,
+            color="#00669B",
+            alpha=0.82,
+            label=r"Polymarket volume (pre: \$13.5K, post: \$2.44M)",
         )
     if len(km_hr) > 0:
         ax2.bar(
-            km_hr.index + 0.18,
+            km_hr.index + 0.2,
             km_hr["km_notional"] / 1e3,
-            width=0.36,
-            color="#ff7f0e",
-            alpha=0.7,
-            label="Kalshi notional ($k)",
+            width=0.38,
+            color="#C75116",
+            alpha=0.82,
+            label=r"Kalshi notional (pre: \$591K, post: \$5.67M)",
         )
-    ax2.axvline(0, color="#d62728", linestyle=":", linewidth=1.4)
-    ax2.set_xlabel("Hours relative to t_news (2026-11-23 13:55 UTC)")
-    ax2.set_ylabel("Hourly volume ($k USD)")
-    ax2.legend(loc="best", frameon=True, fontsize=8.5)
-    ax2.grid(alpha=0.25)
+    ax2.axvline(0, color="#2D3748", linestyle=":", linewidth=1.3)
+    ax2.set_yscale("symlog", linthresh=1.0)
+    ax2.set_ylim(0, 12000)
+    ax2.set_yticks([0, 1, 10, 100, 1000, 5000])
+    ax2.set_yticklabels(["0", "$1K", "$10K", "$100K", "$1M", "$5M"])
+    ax2.set_xlabel("Hours relative to news cut (2026-11-23 13:55 UTC)")
+    ax2.set_ylabel("Hourly volume (symlog)")
+    ax2.set_title("B   Hourly trading volume (symmetric log scale reveals pre-news activity)", loc="left", color="#1A202C")
+    ax2.legend(loc="upper left", frameon=False, fontsize=8.3)
+    ax2.grid(axis="y", color="#E4E7EB", linewidth=0.7)
+    fig.suptitle("Dual-venue descriptive comparison: NVIDIA CEO return (Nov 2026)", fontsize=12.5, fontweight="bold", color="#1A202C")
 
-    fig.tight_layout()
-    fig.savefig(OUT_DIR / "fig_dual_venue_nvidia.pdf", bbox_inches="tight")
-    fig.savefig(OUT_DIR / "fig_dual_venue_nvidia.png", dpi=200, bbox_inches="tight")
+    fig.savefig(OUT_DIR / "fig_dual_venue_nvidia.pdf", bbox_inches="tight", metadata={"CreationDate": None, "ModDate": None})
+    fig.savefig(OUT_DIR / "fig_dual_venue_nvidia.png", dpi=220, bbox_inches="tight")
     plt.close(fig)
 
     results = {

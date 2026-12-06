@@ -177,64 +177,71 @@ def main() -> None:
         OUT_DIR / "latency_by_source_class.csv", index=False
     )
 
-    # Plot 2-panel descriptive figure
-    fig, axes = plt.subplots(1, 2, figsize=(10.5, 4.2))
+    # Plot 2-panel descriptive figure in unified house style (strip + median/IQR)
+    plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 9.2,
+                         "axes.spines.top": False, "axes.spines.right": False,
+                         "axes.edgecolor": "#8A929A", "pdf.fonttype": 42,
+                         "axes.titleweight": "bold"})
+    fig, axes = plt.subplots(1, 2, figsize=(10.8, 4.3), layout="constrained",
+                             gridspec_kw={"width_ratios": [0.75, 1.35]})
+    rng = np.random.default_rng(common.DEFAULT_SEED)
     c_day = cases[cases["both_day_precision"]].copy()
+
+    def _draw_strip_iqr(ax, groups_data, tick_labels, colors):
+        for idx, (vals, col) in enumerate(zip(groups_data, colors)):
+            vals = np.asarray(vals, dtype=float)
+            jitter = rng.uniform(-0.16, 0.16, size=len(vals))
+            ax.scatter(np.full(len(vals), idx) + jitter, vals, s=22, color=col,
+                       alpha=0.52, edgecolors="white", linewidths=0.4, zorder=2)
+            if len(vals) > 0:
+                q25, med, q75 = np.percentile(vals, [25, 50, 75])
+                ax.vlines(idx, q25, q75, color="#1A202C", lw=3.0, zorder=3)
+                ax.scatter([idx], [med], s=48, marker="D", color="#1A202C",
+                           edgecolors="white", linewidths=0.7, zorder=4)
+                ax.text(idx + 0.22, med, f"{med:.0f}d", va="center", ha="left",
+                        fontsize=8.0, fontweight="bold", color="#1A202C")
+        ax.axhline(0, color="#718096", linestyle="--", linewidth=0.9, zorder=1)
+        ax.set_xticks(range(len(tick_labels)), tick_labels)
+        ax.set_xlim(-0.5, len(tick_labels) - 0.3)
+        ax.grid(axis="y", color="#E4E7EB", linewidth=0.7, zorder=0)
 
     # Panel A: By venue (Polymarket vs Kalshi)
     ax = axes[0]
     venues = ["polymarket", "kalshi"]
     v_labels = ["Polymarket", "Kalshi"]
     v_data = [c_day[c_day["venue_clean"] == v]["latency_days"].values for v in venues]
-    bp = ax.boxplot(
-        v_data,
-        tick_labels=[f"{lbl}\n(n={len(d)})" for lbl, d in zip(v_labels, v_data)],
-        patch_artist=True,
-        showfliers=True,
-        widths=0.45,
-        medianprops={"color": "#111111", "linewidth": 2},
+    _draw_strip_iqr(
+        ax, v_data,
+        [f"{lbl}\n(n={len(d)})" for lbl, d in zip(v_labels, v_data)],
+        ["#00669B", "#C75116"],
     )
-    colors = ["#1f77b4", "#ff7f0e"]
-    for patch, col in zip(bp["boxes"], colors):
-        patch.set_facecolor(col)
-        patch.set_alpha(0.65)
-    ax.axhline(0, color="#666666", linestyle="--", linewidth=0.9)
-    ax.set_ylabel("Days from event to first claim")
-    ax.set_title("A. Case latency by venue (day-precision)")
-    ax.grid(axis="y", alpha=0.25)
+    ax.set_ylabel("Days from event to first recorded claim")
+    ax.set_title("A   Case latency by venue", loc="left", color="#1A202C")
 
     # Panel B: Claim-level latency by source class S1-S5
     ax = axes[1]
     cl_day = claims[claims["both_day_precision"]].copy()
-    sc_order = ["S1", "S2", "S3", "S4", "S5"]
+    sc_order = ["S3", "S4", "S1", "S5", "S2"]
     sc_names = {
         "S1": "S1\nOfficial",
         "S2": "S2\nResearch",
         "S3": "S3\nPress",
         "S4": "S4\nOn-chain",
-        "S5": "S5\nCode/Data",
+        "S5": "S5\nSecondary",
     }
     sc_data = [cl_day[cl_day["source_class"] == sc]["claim_latency_days"].values for sc in sc_order]
-    bp2 = ax.boxplot(
-        sc_data,
-        tick_labels=[f"{sc_names[sc]}\n(n={len(d)})" for sc, d in zip(sc_order, sc_data)],
-        patch_artist=True,
-        showfliers=True,
-        widths=0.5,
-        medianprops={"color": "#111111", "linewidth": 2},
+    _draw_strip_iqr(
+        ax, sc_data,
+        [f"{sc_names[sc]}\n(n={len(d)})" for sc, d in zip(sc_order, sc_data)],
+        ["#007D61", "#C75116", "#00669B", "#718096", "#7B52A0"],
     )
-    pal = ["#2b5c8f", "#6a51a3", "#2ca02c", "#d62728", "#8c564b"]
-    for patch, col in zip(bp2["boxes"], pal):
-        patch.set_facecolor(col)
-        patch.set_alpha(0.65)
-    ax.axhline(0, color="#666666", linestyle="--", linewidth=0.9)
     ax.set_ylabel("Days from event to claim")
-    ax.set_title("B. Claim latency by source class (day-precision)")
-    ax.grid(axis="y", alpha=0.25)
+    ax.set_title("B   Claim latency by source class (sorted by median)", loc="left", color="#1A202C")
+    fig.suptitle("Event-to-claim latency on exact day-precision pairs (diamonds = median, bars = IQR)",
+                 fontsize=11.5, fontweight="bold", color="#1A202C")
 
-    fig.tight_layout()
-    fig.savefig(OUT_DIR / "fig_event_to_claim_latency.pdf", bbox_inches="tight")
-    fig.savefig(OUT_DIR / "fig_event_to_claim_latency.png", dpi=200, bbox_inches="tight")
+    fig.savefig(OUT_DIR / "fig_event_to_claim_latency.pdf", bbox_inches="tight", metadata={"CreationDate": None, "ModDate": None})
+    fig.savefig(OUT_DIR / "fig_event_to_claim_latency.png", dpi=220, bbox_inches="tight")
     plt.close(fig)
 
     # Personal name check

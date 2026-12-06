@@ -1,6 +1,6 @@
 \documentclass[11pt,letterpaper]{article}
 
-\usepackage[margin=1in]{geometry}
+\usepackage[margin=0.95in]{geometry}
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
 \usepackage[expansion=false]{microtype}
@@ -18,8 +18,9 @@
 \usepackage{enumitem}
 \usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
 
-\captionsetup{font=small,labelfont=bf}
-\setlength{\parskip}{0.4em}
+\captionsetup{font=small,labelfont=bf,skip=6pt}
+\renewcommand{\arraystretch}{1.16}
+\setlength{\parskip}{0.45em}
 \setlength{\parindent}{0pt}
 \sloppy
 
@@ -170,8 +171,8 @@ Estimand & Full sample & Excl.\ dominant clusters \\
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.90\textwidth]{../study_a/fig_leakage_event_study.pdf}
-\caption{Study (a) hourly event-time path of outcome-aligned prices (Panel A) and relative hourly tracked-token volume (Panel B, symlog scale) around $t_{\text{news}}$ (vertical line at $0$) for reliable \texttt{precise}-version Polymarket case markets versus matched twin and placebo controls (full sample). Shaded bands show pointwise 95\% group-bootstrap intervals; unobserved hours are not carried forward, so hourly composition varies.}
+\includegraphics[width=0.94\textwidth]{../study_a/fig_leakage_event_study.pdf}
+\caption{Study (a) hourly event-time path of outcome-aligned prices (Panel A, with $[-24\text{h}, 0)$ pre-news band shaded) and relative hourly tracked-token volume (Panel B, symlog scale) around $t_{\text{news}}$ (vertical dotted line at $0$) for reliable \texttt{precise}-version Polymarket case markets versus matched twin and placebo controls (full sample). Shaded bands show pointwise 95\% group-bootstrap intervals; unobserved hours are not carried forward, so hourly composition varies.}
 \label{fig:study_a}
 \end{figure}
 
@@ -264,8 +265,8 @@ Gate 1 + 2a (frozen) & $0.030\%$ $[0.017, 0.044]$ & 41 & $11.46\%$ & $30.90\%$ &
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.90\textwidth]{../study_b/fig_luck_base_rate.pdf}
-\caption{Study (b) placebo firing rates and illustrative plug-in Bayes PPV curves across prior prevalences (plotted using strictly pre-news \texttt{Gate 1, no F2} alongside classic and single-feature rules).}
+\includegraphics[width=0.96\textwidth]{../study_b/fig_luck_base_rate.pdf}
+\caption{Study (b) firing rates on a log scale with ex-post winning placebo alert counts (Panel A, full sample) and illustrative plug-in Bayes PPV curves across prior prevalences (Panel B, solid = full sample, dashed = excluding dominant clusters), including strictly pre-news \texttt{Gate 1, no F2} and \texttt{Gate 1, no F2 + 2a} alongside classic and single-feature rules.}
 \label{fig:study_b}
 \end{figure}
 
@@ -341,8 +342,8 @@ E6 (contextual) & 30 & 43 & $3.3\%$ $[0.0, 10.0]$ & Unrecorded (v1 legacy) & 37 
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.90\textwidth]{../study_c/fig_allegation_reliability.pdf}
-\caption{Study (c) trade confirmation for linkable suspected Polymarket wallets versus claim contradiction rates (Panel A) and type-matched claimed versus observed USD amounts for the 18 eligible claims (Panel B; hollow points removed when excluding dominant clusters).}
+\includegraphics[width=0.96\textwidth]{../study_c/fig_allegation_reliability.pdf}
+\caption{Study (c) recorded claim contradiction rates by evidence grade (E1--E6) and source class (S1--S5) with 95\% cluster-bootstrap intervals and linkable Polymarket on-chain trade confirmation callout (Panel A), alongside sorted observed-to-claimed USD ratios on a log scale for the 18 type-matched claims (Panel B; shaded band shows $\pm 10\%$, hollow points are removed when excluding dominant clusters).}
 \label{fig:study_c}
 \end{figure}
 
@@ -386,7 +387,7 @@ Broad / Excl.\ dom. & 11 / 13 / 14 / 1,939 & \$829.6K / \$825.2K & \$1,987,707 [
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.92\textwidth]{../study_d/fig_who_pays.pdf}
+\includegraphics[width=0.96\textwidth]{../study_d/fig_who_pays.pdf}
 \caption{Study (d) standard-label counterparty composition and marked resolution losses (Panel A, left) and open-market post-news volume (symlog scale) and wallet-minute ratios relative to baseline for case, twin, and placebo markets (Panel B, right), shown for both full and dominant-excluded splits.}
 \label{fig:study_d}
 \end{figure}
@@ -487,8 +488,8 @@ S2 (watchdog / research) & 10 & 6 & 390.0 & 323.5--510.5 & 406.5 & 0.0\% & 0.0\%
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.88\textwidth]{../appendix_e/fig_event_to_claim_latency.pdf}
-\caption{Appendix (e) distribution of event-to-claim latency across venues (case-level) and claim source classes (claim-level).}
+\includegraphics[width=0.94\textwidth]{../appendix_e/fig_event_to_claim_latency.pdf}
+\caption{Appendix (e) strip plots of event-to-claim latency on exact day-precision pairs across venues (Panel A, case-level) and claim source classes sorted by median (Panel B, claim-level). Diamonds mark sample medians and thick vertical bars mark interquartile ranges.}
 \label{fig:app_e}
 \end{figure}
 
@@ -504,6 +505,7 @@ Appendix~(f) examines the four PMIT cases whose platform tags span both Kalshi a
 \caption{Appendix (f) structural coverage of the four dual-venue cases in PMIT v2.0.0. PM bars count \texttt{market\_set == 'case'} precise-cut rows only (excluding twin controls). Claim platform counts can overlap on dual-venue claims.}
 \label{tab:app_f}
 \scriptsize
+\resizebox{\textwidth}{!}{%
 \begin{tabular}{@{}lrrrrrrr@{}}
 \toprule
 Case ID & Grade & Total claims & PM / Kalshi tags & PM mkts & PM case bars & Kalshi mkts & Kalshi bars \\
@@ -514,15 +516,16 @@ Case ID & Grade & Total claims & PM / Kalshi tags & PM mkts & PM case bars & Kal
 \texttt{tariff-decisions-2026} & E5 & 2 & 2 / 1 & 0 & 0 & 0 & 0 \\
 \bottomrule
 \multicolumn{8}{@{}l}{\scriptsize $^\dagger$Joined with linked split case \texttt{nvidia-ceo-return-kalshi-2026-11}. Only this case has synchronized dual-venue minute bars.}
-\end{tabular}
+\end{tabular}%
+}
 \end{table}
 
 On the synchronized NVIDIA case (cut \texttt{2026-11-23 13:55 UTC}; Polymarket highest-volume Nov~30 contract versus Kalshi ticker \texttt{KXNVDACEO-29JAN-JENS}), Figure~\ref{fig:app_f} compares hourly last prints and volume across \([-48\text{h}, +24\text{h}]\). The window contains 307 Polymarket bars across 47 active hours and 1,355 Kalshi bars across 50 active hours, with 46 overlapping active hours. Hourly last prints correlate closely (Pearson $r = 0.991$), while recorded notional is larger on Kalshi both before the cut ($\$591.3\text{K}$ vs.\ $\$13.5\text{K}$) and after ($\$5.67\text{M}$ vs.\ $\$2.44\text{M}$). Because the two contracts carry different named expiration horizons, last-of-hour prints are asynchronous, notional conventions differ across exchanges, and $r = 0.991$ reflects shared public news across a single case ($n=1$), this comparison is strictly descriptive and does not establish venue parity or lead-lag.
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.88\textwidth]{../appendix_f/fig_dual_venue_nvidia.pdf}
-\caption{Appendix (f) descriptive hourly price and volume comparison between Polymarket (Nov~30 contract) and Kalshi (\texttt{KXNVDACEO-29JAN-JENS}) on the NVIDIA CEO return case ($r = 0.991$ across 46 overlapping active hours).}
+\includegraphics[width=0.94\textwidth]{../appendix_f/fig_dual_venue_nvidia.pdf}
+\caption{Appendix (f) descriptive hourly last-print price path (Panel A, $r = 0.991$ across 46 overlapping active hours) and hourly trading volume on a symmetric log scale (Panel B, exposing pre-news activity alongside post-cut totals) for Polymarket (Nov~30 contract) versus Kalshi (\texttt{KXNVDACEO-29JAN-JENS}) on the NVIDIA CEO return case.}
 \label{fig:app_f}
 \end{figure}
 
