@@ -24,6 +24,10 @@ def poll_segments(polls):
 
 def export(directory, output):
     directory, output = Path(directory), Path(output)
+    # Validate the destination before touching any existing public artifacts.
+    for unsafe_legacy_name in ["live-scores-redacted.jsonl", "live-polls.jsonl"]:
+        if (output / unsafe_legacy_name).exists():
+            raise ValueError("unsafe legacy evidence exists; move it to private storage before exporting")
     scores, events = [read_log(directory / name) for name in ["scores.jsonl", "events.jsonl"]]
     polls = [e for e in events if e["kind"] == "poll"]
     distinct = first_scores(scores)
@@ -107,11 +111,6 @@ def export(directory, output):
                    integrity_limit="Local hash chain, not trusted external timestamping or a WORM filesystem.")
     output.mkdir(parents=True, exist_ok=True)
     (output / "live-summary.json").write_text(json.dumps(summary, indent=2) + "\n")
-    # Never produce a public row-level log: exact seconds + history features can
-    # re-identify a wallet even with all address columns removed.
-    for unsafe_legacy_name in ["live-scores-redacted.jsonl", "live-polls.jsonl"]:
-        if (output / unsafe_legacy_name).exists():
-            raise ValueError("unsafe legacy evidence exists; move it to private storage before exporting")
     hourly = defaultdict(Counter)
     for row in scores:
         hourly[hour(epoch(row["recorded_at"]))]["score_rows"] += 1

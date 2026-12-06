@@ -262,6 +262,17 @@ def test_export_refuses_same_second_or_future_features(tmp_path):
         export(private, tmp_path / "public")
 
 
+def test_rejected_legacy_export_leaves_previous_artifacts_unchanged(tmp_path):
+    public = tmp_path / "public"
+    public.mkdir()
+    for name in ["live-summary.json", "live-hourly-counts.json", "forward-report.json", "live-polls.jsonl"]:
+        (public / name).write_text("previous output\n")
+    before = {p.name: p.read_bytes() for p in public.iterdir()}
+    with pytest.raises(ValueError, match="unsafe legacy"):
+        export(tmp_path / "private", public)
+    assert {p.name: p.read_bytes() for p in public.iterdir()} == before
+
+
 def test_historical_placebo_fixture_uses_case_groups_and_exclusion(tmp_path):
     positions = tmp_path / "positions.parquet"
     pd.DataFrame([dict(case_id=case, condition_id=market, asset_id="yes", wallet=wallet,
