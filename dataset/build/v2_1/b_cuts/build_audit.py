@@ -45,7 +45,7 @@ def row_key(row):
 
 
 def utc(value):
-    result = datetime.fromisoformat(value)
+    result = datetime.fromisoformat(value.removesuffix("Z") + "+00:00" if value.endswith("Z") else value)
     require(result.utcoffset() == timezone.utc.utcoffset(None), f"Not UTC: {value}")
     return result.astimezone(timezone.utc)
 

@@ -2,15 +2,18 @@
 
 ## Round 2
 
-- Use U001 at 22:47 UTC for the men's winner only. Flashscore and SIC Notícias
-  independently report the same fact in that minute; the SIC article's
-  original publication timestamp is distinct from its later revision.
-  Reject the prematurely published multiple-winner drafts and leave W001
-  withdrawn. See [ROUND2.md](ROUND2.md) for the source and null checks.
-- Retain the other 79 reopened rows. Filing-derived stories do not verify
-  the Strategy clock, register grant dates do not verify clemency publication
-  times, and nomination or election coverage of a different fact cannot set
-  the cut. Do not infer the withheld question.
+- Retain all 89 U001 winner rows as `single_source`. The 22:47 Flashscore
+  candidate lacks independent first-revision confirmation. SIC and Radio
+  France metadata do not date the winner text in their revised pages; the
+  earlier AP indexing also does not date its winner text. Do not substitute
+  22:50 or W001. Use `single_source` rather than `sources_disagree` because
+  the alternatives do not establish competing clocks for the same public
+  report. Keep the separate U002 placement question unchanged.
+- The confirmed clemency disclosure (U023) is later than its frozen cut.
+  The three nomination-related rows U013/U020 use the March formal
+  submission, not January selection; the earliest clock lacks independent
+  corroboration. No new cut qualifies. See [ROUND2.md](ROUND2.md) for the
+  Strategy, Romania and remaining clemency nulls.
 
 ## Round 1
 

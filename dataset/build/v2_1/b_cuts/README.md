@@ -16,11 +16,9 @@ conditions, 12 cases, and 11 independent groups. Of those rows, 285 are
 Apply only `status=verified` rows, using `cut_utc` and `cut_precision`.
 For the two A71 overlaps (W016 and W080), retain the W ID in
 `a71_verification_id`; apply each cut only once. Use the U ID in
-`verification_id` for other verified rows. Apply U001 at 22:47 UTC for
-the 89 men's Ballon d'Or winner markets: archived SIC Notícias coverage
-independently corroborates Flashscore's winner entry in that minute.
-Do not reuse W001. All non-verified rows keep their frozen cut and remain
-unreliable.
+`verification_id` for other verified rows. Do not apply U001 or reuse
+W001: none of the 89 men's winner rows has an independently verified
+earliest public minute. All non-verified rows keep their frozen cut.
 
 - [cut_verification_v21.csv](cut_verification_v21.csv): evidence with U IDs
   and the A62 log columns. Context-only sources remain in
@@ -44,15 +42,16 @@ unreliable.
 
 | Subset | Disposition | Case-market rows | Conditions | Cases | Independent groups |
 | --- | --- | ---: | ---: | ---: | ---: |
-| All | Verified | 129 | 129 | 6 | 5 |
-| All | Remain unreliable | 227 | 226 | 9 | 8 |
-| Without both headline groups | Verified | 129 | 129 | 6 | 5 |
-| Without both headline groups | Remain unreliable | 227 | 226 | 9 | 8 |
+| All | Verified | 40 | 40 | 5 | 4 |
+| All | Remain unreliable | 316 | 315 | 9 | 8 |
+| Without both headline groups | Verified | 40 | 40 | 5 | 4 |
+| Without both headline groups | Remain unreliable | 316 | 315 | 9 | 8 |
 
 The exclusions are `bubblemaps-military-cluster` and
-`zachxbt-axiom-2026-02`. Of the verified rows, 37 reuse A71 and 92 use
-A72-specific evidence. Of the retained rows, 132 are rolling counts, 76
-have no qualifying public time found, 8 resolve on absence, 3 have a single source,
+`zachxbt-axiom-2026-02`. Round 2 changes reasons, not the verified total.
+Of the verified rows, 37 reuse A71 and 3 use A72-specific evidence.
+Of the retained rows, 132 are rolling counts, 73 have no qualifying public
+time found, 8 resolve on absence, 95 have uncorroborated candidate clocks,
 and 8 have only a corroborated time later than the retained cut. No rows
 were assigned `sources_disagree`. Cases and independent groups overlap
 across dispositions and reasons; do not add category counts.
@@ -79,16 +78,21 @@ pages or read outcomes, fills, prices or trades. The separate trade count
 uses the v2.0.0 Hugging Face release at revision
 `f35f93bd7fd2a1ba20dcfbe21fab965b66daa584`.
 
-Run `round2.py --archive` to replay the decisive SIC HTML with Beautiful
-Soup. The default run is offline and reproduces the comparison counts,
+Run `round2.py --archive` to inspect SIC's archived HTML and compare its
+metadata clock to the later posts embedded in the body. The default run is
+offline and reproduces the comparison counts,
 W067 scope check, and Snowflake conversions.
 
 ## Limitations and not done
 
 Some publishers blocked direct access; the log distinguishes attributed
 search-result evidence from direct reads. No hidden questions were
-reconstructed. In particular, incomplete clemency-registry matches are not
-proof a grant never occurred. No release table or reliability flag was
+reconstructed. No first-revision Flashscore, SIC, Radio France or AP
+evidence resolved the winner-clock conflict; later live reports cannot
+substitute for an earlier unresolved candidate. The formal Fed submission
+minute lacks independent corroboration, and Strategy's later filing-derived
+reports do not independently verify the filing clock. Incomplete
+clemency-registry matches are not proof a grant never occurred. No release table or reliability flag was
 changed; the workstream lead applies the decisions and rebuilds downstream
 tables. The external Vercel
 deployment check also fails on the base branch `devin/pmit-v2.1` (as checked

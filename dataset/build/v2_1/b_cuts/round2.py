@@ -1,11 +1,12 @@
-"""Reproduce Round 2 counts and optionally replay the decisive archived page."""
+"""Reproduce Round 2 counts and optionally inspect the archived SIC revision."""
 
 import argparse
 import json
+import re
 from datetime import datetime, timezone
 from urllib.request import urlopen
 
-from build_audit import A71_PATH, HERE, read_csv, read_git_csv, row_key, write
+from build_audit import A71_PATH, HERE, read_csv, read_git_csv, row_key, utc, write
 
 
 ROUND1 = "f1d575c99477c34a04a0b7791686f93def147c5e"
@@ -40,6 +41,11 @@ def snowflake_time(post_id):
     return datetime.fromtimestamp(ms / 1000, timezone.utc).isoformat(timespec="milliseconds")
 
 
+def later_embeds(publication, post_ids):
+    return sorted(t for post_id in set(post_ids)
+                  if utc(t := snowflake_time(post_id)) > utc(publication))
+
+
 def read_archive():
     from bs4 import BeautifulSoup
 
@@ -52,8 +58,17 @@ def read_archive():
                     if '"datePublished"' in s.get_text())
     print("SIC:", metadata["datePublished"], metadata["dateModified"], metadata["headline"])
     print("SIC byline:", page.select_one('meta[property="impresa:author"]')["content"])
+    times = [tag.get_text(strip=True) for tag in page.find_all("time")
+             if tag.get("datetime") == metadata["datePublished"]]
+    post_ids = [int(post_id) for block in page.select("blockquote.twitter-tweet")
+                for post_id in re.findall(r"/status/(\d+)", str(block))]
+    later = later_embeds(metadata["datePublished"], post_ids)
+    print("SIC visible publication labels:", times)
+    print("SIC later embeds:", ", ".join(later))
     assert metadata["datePublished"] == source["time"]
     assert source["quote"] in page.get_text(" ", strip=True)
+    assert times == [""] and later
+    assert utc(later[-1]) <= utc(metadata["dateModified"])
 
 
 def main():
@@ -65,7 +80,8 @@ def main():
     w067 = {row_key(r) for r in read_git_csv(ROUND2_A71, A71_PATH)
             if r["t_news_verification_id"] == "W067"}
     print(f"W067: {len(w067)} A71 row(s), {len(w067 & scope)} A72 keys")
-    for post_id in (2114852397130596538, 2114852585723273400, 2114858773101601042):
+    for post_id in (2114852397130596538, 2114852585723273400, 2114858773101601042,
+                    1987730498374828252):
         print(f"X {post_id}: {snowflake_time(post_id)}")
     if args.archive:
         read_archive()
