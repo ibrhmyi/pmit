@@ -1,5 +1,22 @@
 # A72 decisions
 
+## Round 2
+
+- Retain all 89 U001 winner rows as `single_source`. The 22:47 Flashscore
+  candidate lacks independent first-revision confirmation. SIC and Radio
+  France metadata do not date the winner text in their revised pages; the
+  earlier AP indexing also does not date its winner text. Do not substitute
+  22:50 or W001. Use `single_source` rather than `sources_disagree` because
+  the alternatives do not establish competing clocks for the same public
+  report. Keep the separate U002 placement question unchanged.
+- The confirmed clemency disclosure (U023) is later than its frozen cut.
+  The three nomination-related rows U013/U020 use the March formal
+  submission, not January selection; the earliest clock lacks independent
+  corroboration. No new cut qualifies. See [ROUND2.md](ROUND2.md) for the
+  Strategy, Romania and remaining clemency nulls.
+
+## Round 1
+
 - 2026-12-05 — Key the audit by `(case_id, condition_id)`, as preregistered.
   One condition appears in two cases, so deduplicating by condition would
   silently omit a release row. Count independent groups using the frozen
