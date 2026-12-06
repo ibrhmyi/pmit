@@ -1,9 +1,11 @@
 import unittest
 from collections import defaultdict
+from hashlib import sha256
 
 import prepare_know_early as tags
 import prepare_retag_pilot as retag
 import score_model_agreement as agreement
+import score_retag_pilot as retag_score
 from build_extractor_inputs import LLM, read_csv, source_id
 from reporting import case_groups, market_groups, merge_market_components
 
@@ -14,6 +16,48 @@ def market_input(key, public_text, opened="2025-01-01", cutoff="2025-01-02"):
 
 
 class ReportingTest(unittest.TestCase):
+    def test_retag_validation_and_near_duplicate_bases(self):
+        inputs = {key: market_input(key, True) for key in ("a", "b")}
+        answers = {
+            "a": dict(tag="small group", basis="Private directors select a finalist."),
+            "b": dict(tag="", basis="Private directors select a nominee."),
+        }
+        retag_score.validate_answers(answers, inputs, set())
+        audit = retag_score.basis_audit(answers)
+        self.assertEqual(audit["distinct_bases"], 2)
+        self.assertEqual(audit["near_duplicate_pairs"], [{"input_ids": ["a", "b"], "similarity": 0.8}])
+        with self.assertRaisesRegex(ValueError, "cover exactly"):
+            retag_score.validate_answers({"a": answers["a"]}, inputs, set())
+        with self.assertRaisesRegex(ValueError, "Withheld-name"):
+            retag_score.validate_answers(answers, inputs, {sha256(b"directors").hexdigest()})
+        with self.assertRaisesRegex(ValueError, "Invalid tag"):
+            retag_score.validate_answers({**answers, "b": dict(tag="other", basis="Unclear")}, inputs, set())
+        inputs["b"]["news_cutoff_utc"] = inputs["b"]["market_open_utc"]
+        with self.assertRaisesRegex(ValueError, "Ineligible"):
+            retag_score.validate_answers(answers, inputs, set())
+
+    def test_retag_paired_agreement_and_sensitivity(self):
+        groups = {"a": {"first"}, "b": {"second"}, "c": {"second"}, "d": {"second"}}
+        inputs = {key: market_input(key, True) for key in groups}
+        answers = {key: dict(tag=tag, basis="Pilot") for key, tag in zip(groups, ("none", "crowd", "none", ""))}
+        template = {
+            key: dict(tag="none", basis="Category", cutoff_reason="", status="tagged") for key in groups
+        }
+        review = retag_score.compare_rows(answers, template, inputs, groups, {"first"})
+        self.assertTrue(all(row["human_adjudication"] == "" for row in review))
+        result = retag_score.summarize(review, groups)
+        self.assertEqual(result["paired_tag_agreement"], {
+            "markets": 3, "n_case_groups": 2, "matching_markets": 2,
+            "row_agreement": 2 / 3, "case_group_mean_agreement": 0.75,
+        })
+        self.assertEqual(result["comparison_counts"], {"match": 2, "disagree": 1, "template_only": 1})
+        self.assertEqual(result["tag_distribution"]["abstained"]["pilot_minus_template_markets"], 1)
+        sensitivity = retag_score.summarize(
+            [row for row in review if row["included_without_named_groups"]], groups,
+        )
+        self.assertEqual(sensitivity["n_case_groups"], 1)
+        self.assertEqual(sensitivity["paired_tag_agreement"]["case_group_mean_agreement"], 0.5)
+
     def test_blind_inputs_contain_only_item_metadata(self):
         for kit, count in {"v15": 54, "v2": 40}.items():
             rows = read_csv(LLM / "second_opinion" / "inputs" / f"{kit}.csv")

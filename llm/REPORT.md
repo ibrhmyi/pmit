@@ -49,12 +49,21 @@ For v2 side, wallet and date, fewer than ten disagreements existed before the cr
 
 The [market index builder](build_extractor_inputs.py) uses per-market news cutoff, control reference cutoff, or case event/claim timing for Kalshi where no market-level cutoff exists. Shared IDs use the earliest known applicable cutoff. The table builder suppresses frozen tags and basis text when opening is missing or not strictly before a known cutoff. This removes 366 frozen tags (354 at/after cutoff, 12 unknown cutoff, none unknown creation); after exclusions it removes 292 (280 at/after cutoff, 12 unknown cutoff, none unknown creation). [Coverage](know_early/coverage.json) backs the counts and case-group-weighted shares. The sensitivity sample filters the rebuilt sample without resampling.
 
-**Recommendation:** Do not retag the entire table yet. The [retag pilot builder](prepare_retag_pilot.py) reserved 200 text-bearing, cutoff-eligible markets across 49 groups (192 across 47 after exclusions), balanced across groups with rotation by venue and text format. See the [manifest coverage](know_early/retag_pilot_coverage.json) and [child brief](know_early/RETAG_BRIEF.md). The eight committed chunks contain opaque IDs, not text or old tags; a coordinator must privately attach role-redacted market wording before a non-Claude model or blind human checks them. Correctly abstaining and grounding each nonblank tag in a market condition matter more than generating unique wording.
+### Market-specific Gemini pilot
+
+Gemini 4 Neon completed the [stratified pilot](prepare_retag_pilot.py), separate from the seeded human-check sample. The [frozen answers](know_early/retag_answers.csv) contain exactly the 200 manifest markets. The [pilot scorer](score_retag_pilot.py) verified the header, allowed tags, nonblank bases, withheld-name hashes (zero hits), and that each market opened before its known cutoff. Reviewing capitalized terms found no personal names; these checks do not prove that every name was caught or that the private wording was correct. There are 200 distinct bases even after case and punctuation normalization, but three near-duplicate pairs involving six rows (ordered word-token similarity ≥ 0.80). For example, two bases describe the same selection mechanism and differ mainly by the host city.
+
+| Scope | Markets | Paired matches | Case-group mean agreement | Template → pilot counts (none / crowd / small group / single person / abstained) |
+|---|---:|---:|---:|---|
+| All | 200 | 190/198 (96.0%) | 96.0% (n=49) | 93 / 0 / 97 / 10 / 0 → 87 / 0 / 98 / 13 / 2 |
+| Without named groups | 192 | 182/190 (95.8%) | 95.9% (n=47) | 90 / 0 / 92 / 10 / 0 → 84 / 0 / 93 / 13 / 2 |
+
+In both scopes, eight paired tags differ and the pilot abstains on two markets the template tagged. Abstentions are shown in the distribution, not counted as agreement or disagreement. See the [JSON](know_early/retag_pilot.json) for denominators and the answer digest and the [comparison sheet](know_early/retag_human_review.csv) for all 200 pairs and blank adjudications. To reproduce, fetch `devin/pmit-llm-retag` from origin and run `python llm/score_retag_pilot.py`. A human should assess the privately prepared wording before seeing the paired answers; see the [child brief](know_early/RETAG_BRIEF.md).
 
 ## Not done
 
 - Human checks have not been performed, and no release data, claim, label, news time or feature was changed.
-- No non-Claude retag has been run. The category-level table is not an individualized assessment and should not be used as one.
+- No human has adjudicated the Gemini pilot, and it has not replaced any full-table tag. Keep the full table a category-level heuristic pending human review.
 - The scheduled write path has not opened a live GitHub intake PR. The real discovery run was local; the branch run intentionally verifies without opening a staging PR. GitHub must allow Actions to create PRs for the default-branch publishing job. No live provider-key extraction was possible; that path uses a mocked response in [the intake tests](../dataset/tools/intake/test_weekly_intake.py).
 
 ## Limitations
@@ -62,7 +71,8 @@ The [market index builder](build_extractor_inputs.py) uses per-market news cutof
 - The three discovery feeds are a narrow, rolling official-source sample, not a comprehensive search. A feed match is not a verified allegation; the CFTC candidate still needs human screening. An S3 modification date only indicates a listing update, not verified publication. The SEC general feed is not a substitute for a litigation docket search.
 - Gemini 4 Neon is a different family from the documented Anthropic Claude extraction. Exact original model provenance is not recorded for all later rows. The freeze verifies bytes, not blindness: the original key files were accessible, and non-use is extractor-reported. See [decisions](DECISIONS.md).
 - The [blind scorer](score_model_agreement.py) uses heuristic kit comparisons, including amount tolerance, compatible date precision, and text token overlap. Missing/ambiguous pages, multi-market sources, redacted names, and alternate wording can all lower comparability. The agreement rates do not measure extraction accuracy; neither answer set is ground truth.
-- The [tag table](know_early/tags.csv) is a category-level heuristic, not an individualized market assessment. [Coverage](know_early/coverage.json) records 34 distinct basis texts and 9,557 rows reusing a basis in the freeze; after the cutoff gate, those counts are 33 and 9,190 (33 and 7,616 in the sensitivity view). This is consistent with bulk template use; it does not establish whether the extractor ran a keyword script. Abstention differs from `none`. No model or score uses the tags, and no human has yet validated them.
+- The [tag table](know_early/tags.csv) is a category-level heuristic, not an individualized market assessment. [Coverage](know_early/coverage.json) records 34 distinct basis texts and 9,557 rows reusing a basis in the freeze; after the cutoff gate, those counts are 33 and 9,190 (33 and 7,616 in the sensitivity view). This is consistent with bulk template use; it does not establish whether the extractor ran a keyword script. Abstention differs from `none`. Neither set of tags is a release label, feature, or ground truth.
+- The retag pilot is per-market model output, not an accuracy or prevalence estimate. Agreement with templates and distinct wording do not establish that the bases are grounded in the market text or correctly explain who could know early. Neither comparison returned a `crowd` tag in the pilot, so this pilot cannot assess that category.
 
 ## Verification
 
