@@ -22,23 +22,24 @@ function inspectPoint() {
 }
 function draw() {
   const market = markets[Number(select.value)];
+  const matched = comparison.value === "" ? null : market?.matched[Number(comparison.value)];
+  const hasChart = !!(market?.points.length || matched?.points.length || market?.buys.length);
   const width = Math.max(280, Math.min(1000, svg.parentElement.clientWidth));
   svg.setAttribute("viewBox", `0 0 ${width} 330`);
   svg.replaceChildren();
   inspection = null;
   node("title", {id:"chart-title"}, `Historical trade-price path: ${market?.title || "No released market"}`);
   node("desc", {id:"chart-description"}, !market ? "No released market or price observations." : market.venue === "Kalshi" ? `${market.title}. Historical UTC YES-token VWAP observations. No verified news cutoff or trader attribution is released. An accessible observation table follows.` : `${market.title}. Historical pooled-token VWAP, not a YES probability. Gold ticks, when present, show alleged-buy timing only, not prices. ${market.cutoff ? `The dashed line marks the released cutoff (${market.precision}; ${market.reliable ? "marked reliable" : "not marked reliable"}).` : "No verified news cutoff is released."} Exact displayed observations are in the table below.`);
-  document.getElementById("chart-empty").hidden = !!market?.points.length;
-  svg.toggleAttribute("hidden", !market?.points.length);
-  document.querySelector(".legend").hidden = !market?.points.length;
+  document.getElementById("chart-empty").hidden = hasChart;
+  svg.toggleAttribute("hidden", !hasChart);
+  document.querySelector(".legend").hidden = !hasChart;
   document.getElementById("price-inspector").hidden = !market?.points.length;
   document.getElementById("price-table").replaceChildren();
   comparison.disabled = !market?.matched.length;
-  windowPicker.disabled = !market?.points.length || market.venue === "Kalshi";
+  windowPicker.disabled = !hasChart || market.venue === "Kalshi";
   document.getElementById("window-note").textContent = "";
   document.getElementById("comparison-note").textContent = "No comparison selected. Only released matches are offered.";
   if (!market) { document.getElementById("cutoff").textContent = "No released market or verified cutoff. Sources and case information remain below."; document.getElementById("price-note").textContent="No released market price data."; return; }
-  const matched = comparison.value === "" ? null : market.matched[Number(comparison.value)];
   const points = market.points;
   const isKalshi = market.venue === "Kalshi";
   const all = windowPicker.value === "all";
@@ -69,7 +70,8 @@ function draw() {
   const shownBuys = market.buys.filter(b => b.x >= lo && b.x <= hi);
   shownBuys.forEach(b => {const mark=node("line",{x1:x(b.x),x2:x(b.x),y1:275,y2:287,stroke:"#b27722","stroke-width":3});const title=document.createElementNS(ns,"title");title.textContent=`Alleged first-buy time: ${(b.x/60).toFixed(1)} hours from cut. Token price ${(b.y*100).toFixed(1)}¢ is NOT comparable to the pooled line. Total pre-news buys: $${b.amount?.toLocaleString() || "unknown"}`;mark.appendChild(title);});
   const outside = market.buys.length - shownBuys.length;
-  document.getElementById("window-note").textContent = !points.length ? "No price observations released. See the attribution table below for released buy information." : isKalshi ? "UTC calendar time; no verified news cutoff released." : outside ? `${outside} of ${market.buys.length} alleged first-buy times lie outside this view. Choose “All alleged buy times” to include them.` : `All ${market.buys.length} released alleged first-buy times are inside this view.`;
+  document.getElementById("window-note").textContent = isKalshi ? "UTC calendar time; no verified news cutoff released." : `${points.length ? "" : "No primary price observations released; any comparison and buy-time ticks are independent released observations. "}${outside ? `${outside} of ${market.buys.length} alleged first-buy times lie outside this view. Choose “All alleged buy times” to include them.` : `All ${market.buys.length} released alleged first-buy times are inside this view.`}`;
+  document.getElementById("legend-market").hidden = !points.some(p => p[0] >= lo && p[0] <= hi);
   document.getElementById("market-line-label").textContent = isKalshi ? "YES-token VWAP" : "Pooled market VWAP";
   document.getElementById("legend-buys").hidden = !shownBuys.length;
   document.getElementById("legend-twin").hidden = !matched || matched.kind !== "Twin" || !matched.points.some(p => p[0] >= lo && p[0] <= hi);
