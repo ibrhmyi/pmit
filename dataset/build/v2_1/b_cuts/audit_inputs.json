@@ -2,13 +2,14 @@
   "access_date": "2026-12-05",
   "groups": [
     {
-      "group": "ballon-winner", "id": "U001", "reason": "single_source",
+      "group": "ballon-winner", "id": "U001", "precision": "minute",
       "fact": "Winner of the men's 2026 Ballon d'Or, shared by the award-winner questions",
-      "note": "Final A71 review found a Flashscore winner entry at 22:47 UTC. No independent source corroborates that minute. The two 22:50 reports arrive after the earliest credible report, so neither 22:50 nor the withdrawn W001 cut can be used.",
+      "note": "Flashscore's 22:47 GMT winner entry and SIC Notícias' independently published winner report at 22:47:39 UTC corroborate the earliest credible minute. The SIC archive distinguishes original publication from the later update. Do not reuse W001.",
       "sources": [
         {"role": "cited", "publisher": "Flashscore", "time": "2026-10-26T22:47:00Z", "precision": "minute", "stated": "22:47 GMT, October 26, winner live entry", "url": "https://www.flashscore.co.uk/news/ballon-d-or-ceremony-live-harry-kane-lamine-yamal-kylian-mbappe-award-winners/dpo7Th5t/", "quote": "Men's Ballon d'Or is unveiled as England and Bayern striker Harry Kane"},
-        {"role": "independent", "publisher": "Ouest-France / MadeInFoot", "time": "2026-10-26T22:50:00Z", "precision": "minute", "stated": "Publication timestamp 2026-10-26 22:50 UTC", "url": "https://madeinfoot.ouest-france.fr/infos/article-ballon-d-or-2026-harry-kane-est-elu-ballon-d-or-2026-543689.html", "quote": "est élu Ballon d'Or 2026"},
-        {"role": "independent", "publisher": "Maxifoot", "time": "2026-10-26T22:50:00Z", "precision": "minute", "stated": "Publication timestamp 2026-10-26 22:50 UTC", "url": "https://news.maxifoot.fr/ballon-d-or-h/le-titre-pour-kane-foot-466558.htm", "quote": "qui remporte le Ballon d'Or 2026"},
+        {"role": "independent", "publisher": "SIC Notícias", "time": "2026-10-26T22:47:39.157Z", "precision": "minute", "stated": "Article JSON-LD datePublished 2026-10-26T22:47:39.157Z", "url": "https://web.archive.org/web/20261027062852/https://sicnoticias.pt/desporto/futebol-internacional/2026-10-26-bola-de-ouro-2026-todos-os-vencedores-da-noite-f569b881", "quote": "O avançado inglês Harry Kane, do Bayern Munique, conquistou esta segunda-feira pela primeira vez", "note": "Archived publisher byline SIC Notícias; dateModified is 23:48:04.768Z, not the first publication clock."},
+        {"role": "context", "publisher": "Ouest-France / MadeInFoot", "time": "2026-10-26T22:50:00Z", "precision": "minute", "stated": "Publication timestamp 2026-10-26 22:50 UTC", "url": "https://madeinfoot.ouest-france.fr/infos/article-ballon-d-or-2026-harry-kane-est-elu-ballon-d-or-2026-543689.html", "quote": "est élu Ballon d'Or 2026"},
+        {"role": "context", "publisher": "Maxifoot", "time": "2026-10-26T22:50:00Z", "precision": "minute", "stated": "Publication timestamp 2026-10-26 22:50 UTC", "url": "https://news.maxifoot.fr/ballon-d-or-h/le-titre-pour-kane-foot-466558.htm", "quote": "qui remporte le Ballon d'Or 2026"},
         {"role": "context", "publisher": "Le Figaro", "url": "https://www.lefigaro.fr/sports/football/detresse-de-yamal-mbappe-stoique-sourire-d-olise-en-video-revivez-l-annonce-du-ballon-d-or-decerne-a-harry-kane-et-les-reactions-diverses-20261027"},
         {"role": "context", "publisher": "Associated Press", "url": "https://apnews.com/article/ballon-dor-mistake-published-early-1c0a03f80e9310d3bbae296ae316ad7b", "quote": "‘winners’ published by mistake hours before men’s award"}
       ]
@@ -91,9 +92,9 @@
     {
       "group": "2025-presidential-pardon", "reason": "no_public_time", "id": "U010",
       "fact": "Grant of the specific presidential pardon during calendar year 2025",
-      "note": "No fine-grained report was established for these exact predicates. Direct access to the clemency register was blocked; abbreviated and placeholder questions could not all be matched confidently to the available 2025 list. A failed match is not evidence of absence.",
+      "note": "The official register is now readable, but register grant dates and the register's own publication timestamp do not establish public disclosure times for individual grants. Abbreviated and placeholder questions cannot all be resolved confidently; no qualifying fine-grained report was established.",
       "sources": [
-        {"role": "cited", "publisher": "US Department of Justice", "url": "https://www.justice.gov/pardon/clemency-grants-president-donald-j-trump-2025-present", "via": "search_result_text", "note": "Direct official page returned HTTP 401; supplement with the congressional record and press list."},
+        {"role": "cited", "publisher": "US Department of Justice", "url": "https://www.justice.gov/pardon/clemency-grants-president-donald-j-trump-2025-present", "note": "Full register read; headings record grant dates, not public disclosure clocks."},
         {"role": "context", "publisher": "US House of Representatives", "url": "https://docs.house.gov/meetings/JU/JU00/20260113/118833/HMKP-119-JU00-20260113-SD007.pdf"},
         {"role": "context", "publisher": "Newsweek", "url": "https://www.newsweek.com/full-list-of-donald-trump-pardons-for-2025-11151896"}
       ]
