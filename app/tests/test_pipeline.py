@@ -153,6 +153,8 @@ def test_public_evidence_is_aggregate_not_linkable_rows(tmp_path):
     private.mkdir()
     first = score(private, won=None)
     last = score(private, won=None, at="2026-12-05T22:00:01.123456Z")
+    append(private / "events.jsonl", dict(kind="start", at="2026-12-05T20:00:00Z",
+           version="synthetic", configuration={}, source_sha256="synthetic"))
     for minute in range(0, 121, 2):
         at = datetime(2026, 12, 5, 20, tzinfo=timezone.utc) + timedelta(minutes=minute)
         append(private / "events.jsonl", dict(kind="poll", started_at=at.isoformat(),
@@ -226,6 +228,27 @@ def test_restarted_collection_does_not_inherit_an_old_stop(tmp_path):
     result = export(tmp_path, tmp_path / "public")
     assert result["collection_stopped"] is False
     assert result["meets_two_hour_requirement"] is False
+
+
+def test_later_stop_cannot_certify_interrupted_run(tmp_path):
+    score(tmp_path, won=None)
+    score(tmp_path, won=None, at="2026-12-05T22:00:01Z")
+    for hour, minutes in [(20, range(0, 121, 2)), (23, range(0, 6))]:
+        append(tmp_path / "events.jsonl", dict(kind="start", at=f"2026-12-05T{hour}:00:00Z",
+               version="synthetic", configuration={}, source_sha256="synthetic"))
+        for minute in minutes:
+            at = datetime(2026, 12, 5, hour, tzinfo=timezone.utc) + timedelta(minutes=minute)
+            append(tmp_path / "events.jsonl", dict(kind="poll", started_at=at.isoformat(),
+                   ended_at=(at + timedelta(seconds=2)).isoformat(), counts={}))
+    append(tmp_path / "events.jsonl", dict(kind="stop", at="2026-12-05T23:05:03Z"))
+    assert export(tmp_path, tmp_path / "public")["meets_two_hour_requirement"] is False
+
+
+def test_mid_poll_suspension_does_not_bridge_start_to_start_gap():
+    from pmit_app.evidence import poll_segments
+    polls = [dict(started_at="2026-12-05T20:50:00Z", ended_at="2026-12-05T20:59:00Z"),
+             dict(started_at="2026-12-05T21:00:00Z", ended_at="2026-12-05T21:00:02Z")]
+    assert len(poll_segments(polls)) == 2
 
 
 def test_export_refuses_same_second_or_future_features(tmp_path):

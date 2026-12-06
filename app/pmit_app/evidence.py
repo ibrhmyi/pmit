@@ -11,6 +11,17 @@ from .ledger import read_log
 from .resolve import report
 
 
+def poll_segments(polls):
+    segments = []
+    for poll in sorted(polls, key=lambda p: epoch(p["started_at"])):
+        start, end = epoch(poll["started_at"]), epoch(poll.get("ended_at", poll["started_at"]))
+        if not segments or start - segments[-1][1] > 300:
+            segments.append([start, start, end])
+        else:
+            segments[-1][1:] = [start, end]
+    return segments
+
+
 def export(directory, output):
     directory, output = Path(directory), Path(output)
     scores, events = [read_log(directory / name) for name in ["scores.jsonl", "events.jsonl"]]
@@ -33,13 +44,7 @@ def export(directory, output):
             contiguous = 0
     # Scores must span the SAME uninterrupted polling segment, not two sparse
     # scores around an unrelated two-hour segment containing only abstentions.
-    segments = []
-    for poll in ordered_polls:
-        start, end = epoch(poll["started_at"]), epoch(poll.get("ended_at", poll["started_at"]))
-        if not segments or start - segments[-1][1] > 300:
-            segments.append([start, start, end])
-        else:
-            segments[-1][1:] = [start, end]
+    segments = poll_segments(ordered_polls)
     segment_spans = []
     for start, last_start, end in segments:
         inside = [t for t in times if start <= t <= end]
@@ -47,6 +52,25 @@ def export(directory, output):
     lifecycle = [e for e in events if e["kind"] in ("start", "stop")]
     stopped = bool(lifecycle and lifecycle[-1]["kind"] == "stop" and lifecycle[-1].get("at") and
                    epoch(lifecycle[-1]["at"]) >= max(times + [s[2] for s in segments], default=0))
+    # A later stop cannot certify an earlier interrupted run. Restarts discard
+    # the unfinished run for acceptance, without discarding its evidence rows.
+    completed_segments, run_polls, run_start = [], [], None
+    for event in events:
+        if event["kind"] == "start":
+            run_start, run_polls = epoch(event["at"]), []
+        elif event["kind"] == "poll" and run_start is not None:
+            run_polls.append(event)
+        elif event["kind"] == "stop" and run_start is not None:
+            if event.get("at"):
+                end = epoch(event["at"])
+                completed_segments.extend(poll_segments([
+                    p for p in run_polls if run_start <= epoch(p["started_at"])
+                    <= epoch(p.get("ended_at", p["started_at"])) <= end]))
+            run_start, run_polls = None, []
+    qualifies = any(last - start >= 7200 and
+                    max(inside) - min(inside) >= 7200
+                    for start, last, end in completed_segments
+                    if (inside := [t for t in times if start <= t <= end]))
     invalid = [s for s in scores if
         s["features_cutoff_timestamp"] != s["trigger"]["timestamp"] or
         (s["max_input_trade_timestamp"] is not None and s["max_input_trade_timestamp"] >= s["features_cutoff_timestamp"]) or
@@ -62,7 +86,7 @@ def export(directory, output):
                    first_score_hour_utc=hour(min(times)) if times else None,
                    last_score_hour_utc=hour(max(times)) if times else None,
                    live_score_span_seconds_lower_bound=int(duration // 60) * 60,
-                   meets_two_hour_requirement=stopped and any(p >= 7200 and s >= 7200 for p, s in segment_spans),
+                   meets_two_hour_requirement=stopped and qualifies,
                    observed_poll_seconds_excluding_gaps=int(observed),
                    longest_contiguous_poll_span_seconds=int(longest),
                    longest_contiguous_scored_span_seconds_lower_bound=int(max((s for _, s in segment_spans), default=0) // 60) * 60,
