@@ -1,5 +1,5 @@
 {
-  "run_utc": "2026-12-05T21:32:02Z",
+  "run_utc": "2026-12-06T17:15:39Z",
   "amendment": "A74",
   "backend": "public_polygon_rpc_fallback",
   "chain_id": "137",
@@ -73,24 +73,20 @@
   },
   "claimed_links_summary": {
     "status_counts": {
-      "confirmed": 98,
-      "not_found": 186,
+      "confirmed": 283,
+      "not_found": 1,
       "contradicted": 0
     },
     "status_detail_counts": {
-      "no_matching_polygon_transfer_found": 106,
+      "relay_intent_both_legs_verified_onchain": 172,
       "tx_receipt_both_endpoints_present": 68,
-      "tx_not_found_on_polygon_137": 30,
-      "non_polygon_chain:1 (chainid 137 scope only)": 19,
       "tx_receipt_relay_single_leg_partial_on_polygon": 14,
-      "non_polygon_chain:42161 (chainid 137 scope only)": 11,
-      "non_polygon_chain:8453 (chainid 137 scope only)": 10,
-      "non_polygon_chain:10 (chainid 137 scope only)": 8,
+      "relay_intent_same_chain_atomic_verified_onchain": 12,
       "safe_getOwners_verified_on_polygon": 8,
       "direct_flagged_transfer_tx_match": 5,
       "tx_receipt_endpoints_and_transfer_matched": 3,
-      "non_polygon_chain:143 (chainid 137 scope only)": 1,
-      "tx_exists_on_polygon_no_a74_token_transfer": 1
+      "tx_exists_on_polygon_no_a74_token_transfer": 1,
+      "relay_intent_single_leg_partial_onchain": 1
     },
     "n_contradictions_proposed": 0,
     "cluster_ablations": {
@@ -98,8 +94,8 @@
         "n_rows": 284,
         "n_case_groups": 4,
         "status_counts": {
-          "not_found": 186,
-          "confirmed": 98
+          "confirmed": 283,
+          "not_found": 1
         }
       },
       "excl_bubblemaps_military_cluster": {
@@ -113,8 +109,8 @@
         "n_rows": 284,
         "n_case_groups": 4,
         "status_counts": {
-          "not_found": 186,
-          "confirmed": 98
+          "confirmed": 283,
+          "not_found": 1
         }
       },
       "excl_both_major_clusters": {
