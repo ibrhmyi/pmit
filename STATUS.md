@@ -2,7 +2,7 @@
 
 Branch: `devin/pmit-status`. Updated hourly by the orchestrator. Do not merge to main.
 
-Last updated: 2026-12-06 17:10 UTC (after critique round)
+Last updated: 2026-12-06 17:25 UTC (WS4 review fixes)
 
 | # | Workstream | Branch | PR | State |
 |---|------------|--------|----|-------|
@@ -38,13 +38,20 @@ Last updated: 2026-12-06 17:10 UTC (after critique round)
 - Done:
   - Agreement comparison artifacts fixed: market event 65%, date 87%, side 67%, over only 3 groups. Wallet can't be scored.
   - Paraphrase metric dropped.
-  - SEC RSS intake added; a live rerun found no new candidates.
+  - SEC RSS intake added (a live rerun found no new candidates); now off by default because it isn't preregistered.
   - A 200-market one-by-one pilot retag agrees 96.0% with the template tags.
+  - Devin Review found 6 bugs, all fixed:
+    - Intake no longer loses new candidates while an intake PR is open.
+    - Intake no longer requeues candidates a reviewer moved.
+    - Rebuilds keep human review entries.
+    - Event dates no longer count as contract deadlines, so v1.5 exact-contract agreement is now 0/9 comparable rows.
+  - GitHub CI passes.
 - Not done: human review of the pilot, so the full early-knowledge table stays a category-level heuristic
-- Blockers: none. **Human check: SQUASH MERGE ONLY**, because earlier commits contain URLs with names in them.
+- Blockers: none. Vercel still fails, and it fails on main too. **Human check: SQUASH MERGE ONLY**, because earlier commits contain URLs with names in them.
 
 ## Update log
 - 2026-12-05 19:57 UTC: skeleton created.
 - 2026-12-05 20:02 UTC: hour 0 update; all four draft PRs open.
 - 2026-12-05 21:00 UTC: hour 1 update; WS2 PR out of draft.
 - 2026-12-06 17:10 UTC: post-critique update for WS2 and WS4; WS1 and WS3 still in progress, unchanged.
+- 2026-12-06 17:25 UTC: WS4 Devin Review fixes (6 bugs) recorded.
