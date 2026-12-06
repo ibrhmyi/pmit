@@ -1,0 +1,19 @@
+query_id,block,channel,source,query
+B01,verification,queue_browser,Original queue,Rows 1 5 8 10 11 12 13 19 23 26 30 34 35 36 42
+B02,verification,wayback,Public archived queue,Wayback availability and capture for unresolved B01 rows
+B03,verification,archive_today,Public archived queue,Existing archive.today captures for unresolved B01 rows
+B04,core,browser,CourtListener,https://www.courtlistener.com/?q=Polymarket%20OR%20Kalshi&type=r&filed_after=2026-11-30
+B05,core,browser,CFTC,https://www.cftc.gov/PressRoom/PressReleases
+B06,core,browser,Kalshi Notice Search,https://kalshi.com/market-integrity/notices
+B07,core,wayback,Kalshi Notice Search,https://kalshi.com/market-integrity/notices
+B08,core,browser,Polymarket newsroom,https://news.polymarket.com/
+B09,core,browser,Official posts on X,https://x.com/search?q=%28from%3APolymarket%20OR%20from%3APolymarketMoney%29%20since%3A2026-11-30&f=live
+B10,core,browser,Analyst threads on X,https://x.com/search?q=%28from%3Abubblemaps%20OR%20from%3Azachxbt%20OR%20from%3Alookonchain%29%20Polymarket%20since%3A2026-11-30&f=live
+B11,core,web_search,H18 poll primary,Polymarket Nebraska Michigan Times Siena poll Vanderbilt researchers Polymarket investigation statement wallet November December 2026
+B12,core,web_search,H19 Norwegian primary,Polymarket Nobel fredspris lekkasje 2025 oktober etterforsker politiet Norsk Nobelinstitutt site:politiet.no OR site:nobelpeaceprize.org OR site:nrk.no
+B13,core,web_search,H20 corporate primary,Nvidia prediction markets insider trading reinstatement Public Citizen CFTC Polymarket wallet November December 2026
+B14,core,web_search,CourtListener and CFTC cases,site:courtlistener.com OR site:justice.gov OR site:cftc.gov Polymarket Kalshi prediction market insider charged settlement after:2026-11-29
+B15,core,web_search,Kalshi notices,site:kalshi-public-docs.s3.amazonaws.com OR site:kalshi.com Kalshi disciplinary action notice settlement December 2026 KDA
+B16,core,web_search,Polymarket official and public analysts,Polymarket Lookonchain Bubblemaps ZachXBT insider wallet suspicious new account after:2026-11-29
+B17,reserve,web_search,H23 enforcement tail,December 2026 prediction market insider trading fresh allegations wallet filing enforcement after:2026-11-29
+B18,reserve,web_search,H24 regional tail,"Polymarket décembre 2026 délit initié, diciembre información privilegiada cartera, דצמבר פולימרקט מידע פנים after:2026-11-29"
