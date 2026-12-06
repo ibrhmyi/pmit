@@ -36,3 +36,4 @@ U34,gamma,https://gamma-api.polymarket.com/events
 U35,browser,"https://www.courtlistener.com/?q=%28Polymarket+OR+Kalshi+OR+%22event+contracts%22%29&type=r&filed_after=2026-11-30&filed_before=2026-12-05"
 U36,browser,https://www.nominis.io/insights/nominis-maps-13-6-million-polymarket-accounts-to-metamask-and-non-custodial-wallets-and-traces-a-suspected-insider
 U37,trades,https://data-api.polymarket.com/v2/trades
+U38,trades,https://data-api.polymarket.com/v2/trades
