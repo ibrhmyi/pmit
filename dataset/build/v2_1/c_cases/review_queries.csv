@@ -32,3 +32,6 @@ U30,trades,https://data-api.polymarket.com/v2/trades
 U31,trades,https://data-api.polymarket.com/trades
 U32,search,(Polymarket OR Kalshi) (match fixing OR suspicious trading OR injury leak) (soccer OR basketball OR tennis) after:2026-11-29 before:2026-12-07
 U33,browser,https://www.courtlistener.com/?type=r&q=%22prediction%20market%22%20OR%20%22event%20contract%22&filed_after=2026-11-29&filed_before=2026-12-07
+U34,gamma,https://gamma-api.polymarket.com/events
+U35,browser,"https://www.courtlistener.com/?q=%28Polymarket+OR+Kalshi+OR+%22event+contracts%22%29&type=r&filed_after=2026-11-30&filed_before=2026-12-05"
+U36,browser,https://www.nominis.io/insights/nominis-maps-13-6-million-polymarket-accounts-to-metamask-and-non-custodial-wallets-and-traces-a-suspected-insider
