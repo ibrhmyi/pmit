@@ -11,6 +11,7 @@ import urllib.parse
 import urllib.request
 from collections import Counter
 from datetime import datetime, timezone
+from decimal import Decimal
 from pathlib import Path
 
 from .ledger import append, canonical, read_log
@@ -116,7 +117,8 @@ def score_pretrade(trade, history, complete):
     amount = sum(t["price"] * t["size"] for t in hourly)
     shares = sum(t["size"] for t in hourly)
     longshot = amount >= 2500 and amount / shares <= .35 if shares and complete else (False if complete else None)
-    signal_a = any(t["timestamp"] > buys[0]["timestamp"] and t["price"] >= 1.5 * buys[0]["price"]
+    signal_a = any(t["timestamp"] > buys[0]["timestamp"] and
+                   2 * Decimal(str(t["price"])) >= 3 * Decimal(str(buys[0]["price"]))
                    for t in buys) if buys and complete else None
     return dict(baseline_name="account_age_heuristic", baseline_domain="public_v2_raw_history_reconstruction",
                 baseline_score=-age if age is not None else None,

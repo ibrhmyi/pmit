@@ -60,7 +60,9 @@ def test_acdc_clock_hour_boundary_and_gate2a():
     score = score_pretrade(trigger, [old, current], True)
     assert score["acdc_longshot_preresolution_raw"] is True
     assert score_pretrade(trigger, [old], True)["acdc_longshot_preresolution_raw"] is False
-    assert score_pretrade(trigger, [old, current | {"price": .3}], True)["gate2a_raw"] is False  # float .3 < 1.5*.2
+    assert score_pretrade(trigger, [old, current | {"price": .2999}], True)["gate2a_raw"] is False
+    assert score_pretrade(trigger, [old, current | {"price": .3}], True)["gate2a_raw"] is True
+    assert score_pretrade(trigger, [old, current | {"price": .3001}], True)["gate2a_raw"] is True
     assert score_pretrade(trigger, [old, current | {"price": .31}], True)["gate2a_raw"] is True
     assert score["acdc_longshot"] is None
 
