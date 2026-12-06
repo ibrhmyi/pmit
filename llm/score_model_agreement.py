@@ -18,8 +18,9 @@ FIELDS = {
 }
 STATUSES = {"read", "blocked", "unavailable", "ambiguous"}
 MONTHS = "january february march april may june july august september october november december".split()
-DEADLINE = re.compile(r"\b(" + "|".join(MONTHS + ["feb", "apr", "jun", "jul", "sep", "oct", "nov", "dec", "jan", "aug", "mar"]) +
-                      r")\.?\s+(\d{1,2})(?:st|nd|rd|th)?(?:,?\s+(20\d\d))?\b", re.I)
+DATE = re.compile(r"\b(" + "|".join(MONTHS + ["feb", "apr", "jun", "jul", "sep", "oct", "nov", "dec", "jan", "aug", "mar"]) +
+                  r")\.?\s+(\d{1,2})(?:st|nd|rd|th)?(?:,?\s+(20\d\d))?\b", re.I)
+DEADLINE = re.compile(r"\b(?:by|before|prior to|no later than)\s+" + DATE.pattern, re.I)
 EVENTS = {
     "engagement": r"\bengag\w*\b",
     "ceasefire": r"\b(?:cease[ -]?fire|truce)\b",
@@ -40,7 +41,7 @@ def market_parts(text):
 
 
 def event_text(text):
-    return re.sub(r"\b20\d\d\b|\(\+\d+\s+ladder rungs\)", "", DEADLINE.sub("", text.lower()))
+    return re.sub(r"\b20\d\d\b|\(\+\d+\s+ladder rungs\)", "", DATE.sub("", text.lower()))
 
 
 def v2_event_tokens(scorer, text):
@@ -90,8 +91,8 @@ def event_pair(scorer, answer, title):
     return bool(a and b and len(a & b) >= 2 and len(a & b) / len(a | b) >= 0.45)
 
 
-def deadlines(text):
-    return {(month[:3].lower(), int(day), year) for month, day, year in DEADLINE.findall(text)}
+def dates(text, pattern=DATE):
+    return {(month[:3].lower(), int(day), year) for month, day, year in pattern.findall(text)}
 
 
 def compare_market(scorer, field, observed, reference, kit):
@@ -111,17 +112,18 @@ def compare_market(scorer, field, observed, reference, kit):
     if field == "market_event":
         return (True, "event_match") if pairs else (False, "event_mismatch" if answers and titles else "one_empty")
     if len(titles) == 1 and len(condition_ids) <= 1 and not re.search(r"\(\+\d+\s+ladder", titles[0]):
-        expected = deadlines(titles[0])
-        observed_dates = [deadlines(answer) for answer, _ in pairs]
-        if len(condition_ids) == 1 and len(expected) == 1:
+        title_dates = dates(titles[0])
+        if len(condition_ids) == 1 and len(title_dates) == 1:
             def proposition(text):
                 tokens = re.findall(r"[a-z0-9]+", event_text(text))
                 return tuple("strike" if token == "strikes" else token for token in tokens
                              if token not in {"date", "will", "on", "the"})
 
             exact = proposition(titles[0])
-            if len(exact) >= 3 and any(deadlines(a) == expected and proposition(a) == exact for a in answers):
+            if len(exact) >= 3 and any(dates(a) == title_dates and proposition(a) == exact for a in answers):
                 return True, "same_dated_proposition"
+        expected = dates(titles[0], DEADLINE)
+        observed_dates = [dates(answer, DEADLINE) for answer, _ in pairs]
         if len(expected) == 1 and observed_dates and all(len(dates) == 1 for dates in observed_dates):
             day_b, = expected
             if all(day_a[:2] != day_b[:2] or (day_a[2] and day_b[2] and day_a[2] != day_b[2])

@@ -151,6 +151,13 @@ class ReportingTest(unittest.TestCase):
                                            "Mars landing; candidate wins election", reference)[0])
         self.assertEqual(agreement.compare("v15", scorer, "market_exact", "US strike on Iran by March 9",
                                            reference), (False, "contract_deadline_mismatch"))
+        self.assertEqual(agreement.compare("v15", scorer, "market_exact", "US strike on Iran on February 28",
+                                           reference), (None, "unidentifiable_contract"))
+        self.assertEqual(agreement.compare("v15", scorer, "market_exact", "US strike on Iran (February 28)",
+                                           reference), (None, "unidentifiable_contract"))
+        self.assertEqual(agreement.compare("v15", scorer, "market_exact", "US strike on Iran by March 9",
+                                           {"market": "US strikes Iran on March 6, 2026?"}),
+                         (None, "unidentifiable_contract"))
         reference = {"market": "", "condition_id": "0x" + "f" * 64}
         self.assertEqual(agreement.compare("v15", scorer, "market_exact", reference["condition_id"], reference),
                          (True, "condition_id_match"))

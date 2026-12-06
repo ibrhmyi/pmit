@@ -18,7 +18,7 @@ Percentages are means of within-group agreement rates. [Case grouping](reporting
 | Platform | 84.1% (n=8) | 85.7% (n=7) | 70.0% (n=20) | 70.0% (n=20) |
 | Event date (compatible precision) | 100.0% (n=8) | 100.0% (n=7) | 86.7% (n=15) | 86.7% (n=15) |
 | Market event (text heuristic) | 37.1% (n=8) | 28.6% (n=7) | 65.0% (n=20) | 65.0% (n=20) |
-| Exact contract | 0.0% (n=1) | — (n=0) | 1/1 row (n=1) | 1/1 row (n=1) |
+| Exact contract | 0/9 rows (n=1) | — (n=0) | 1/1 row (n=1) | 1/1 row (n=1) |
 | Side | 68.8% (n=7) | 66.7% (n=6) | 66.7% (n=3) | 66.7% (n=3) |
 | USD stake | — (n=0) | — (n=0) | — (n=0) | — (n=0) |
 | Wallet as printed | 26.2% (n=5) | 25.0% (n=4) | — (n=0) | — (n=0) |
@@ -33,7 +33,7 @@ The v1.5 kit has 54 rows in 15 components, including 41 read rows across 8 compo
 - **Wallet:** The former 0.0% reflects two extractor-only and three reference-only rows, not five conflicting wallets. None has both values, so there is no v2 score. No prefix matcher or inferred linkage can fix missing evidence.
 - **Date:** v2 still has the same 19 compatible matches. Four dates were extractor-only and one key year conflicted with the year printed in its own market title. Removing these from the denominator raises 65.8% to 86.7%; the remaining two paired discrepancies involve different target events or temporal scope. A year or range that overlaps is compatible, not an exact-date match.
 - **Paraphrase:** The 3.3–14.3% headline measured shared vocabulary and penalized role-level rewriting, not factual agreement. Removed from automatic scoring; all nonblank paraphrases now go to the review queue.
-- **Exact contract:** The earlier v1.5 10.2% was title similarity, not contract identity. v1.5 still has 0/15 exact-contract matches, with 26 unidentifiable (all 8 unidentifiable after exclusions). In v2, matching an ordered, date-specific proposition against a single identified market recovers one match (`V2-C27`); the other 26 are still unidentifiable. One matched contract is not a meaningful rate.
+- **Exact contract:** The earlier v1.5 10.2% was title similarity, not contract identity. Requiring explicit deadline language on both sides moves six v1.5 rows from disagreements to exclusions: the answer gave an event date, not a conflicting contract deadline. v1.5 now has 0/9 exact-contract matches (n=1), with 32 unidentifiable; all 8 rows after exclusions are unidentifiable. In v2, matching an ordered, date-specific proposition against a single identified market recovers one match (`V2-C27`); the other 26 are still unidentifiable. One matched contract is not a meaningful rate.
 - **Stake:** [Agreement JSON](second_opinion/agreement.json) breaks down both sides. Of 41 v1.5 read rows, the extractor supplied 29 mixed fields, 10 apparent non-stakes and 2 blanks; the key supplied 15 apparent non-stakes, 12 unverified amounts and 14 blanks. Of 27 v2 read rows, the extractor supplied 1 apparent stake, 2 mixed fields, 9 apparent non-stakes, 4 unverified amounts and 11 blanks; the key supplied 4 apparent non-stakes, 13 unverified amounts and 10 blanks. No row has one explicitly attributable stake on both sides. Amount exclusions remain 40 v1.5 (7 after exclusion) and 19 v2 (unchanged). This rule is conservative; it is not proof that the documents never mention stakes.
 
 For v2 side, wallet and date, fewer than ten disagreements existed before the critique (9, 5 and 7); the review also checked read rows with paired or blank fields to distinguish coverage from formatting.
