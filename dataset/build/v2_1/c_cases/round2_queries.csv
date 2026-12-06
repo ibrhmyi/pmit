@@ -17,3 +17,5 @@ B15,core,web_search,Kalshi notices,site:kalshi-public-docs.s3.amazonaws.com OR s
 B16,core,web_search,Polymarket official and public analysts,Polymarket Lookonchain Bubblemaps ZachXBT insider wallet suspicious new account after:2026-11-29
 B17,reserve,web_search,H23 enforcement tail,December 2026 prediction market insider trading fresh allegations wallet filing enforcement after:2026-11-29
 B18,reserve,web_search,H24 regional tail,"Polymarket décembre 2026 délit initié, diciembre información privilegiada cartera, דצמבר פולימרקט מידע פנים after:2026-11-29"
+B19,core,web_search,December 6 wallet-bearing candidates,"(Polymarket OR Kalshi) (wallet OR contract OR market) (insider OR suspicious OR manipulation) after:2026-12-04 before:2026-12-07"
+B20,core,web_search,December 6 dated regulator and platform coverage,"(site:cftc.gov OR site:kalshi.com OR site:polymarket.com OR site:justice.gov OR site:courtlistener.com) (disciplinary OR complaint OR insider OR wallet) after:2026-12-04 before:2026-12-07"
