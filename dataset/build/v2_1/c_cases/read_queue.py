@@ -19,6 +19,11 @@ from run_intake import DATASET, HERE, write_csv
 QUEUE = DATASET / "logs" / "needs_page_read.csv"
 STAGING = DATASET / "v2" / "staging" / "v2_1"
 REVIEW = HERE / "page_review.csv"
+ROUND2_SNAPSHOTS = (
+    "archive_check", "browser_observed", "cftc_observed", "confirm_observed",
+    "doj_observed", "last_observed", "mirror_observed", "official_observed",
+    "remaining_observed", "review_observed", "target_observed",
+)
 FIELDS = [
     "queue_row", "claim_id_or_lead", "url_sha256", "attempted_utc", "http_status",
     "fetch_status", "read_via", "published_date", "read_status", "observation",
@@ -65,11 +70,20 @@ def apply_review(row, review, url):
     row.update({k: review[k] for k in ("published_date", "read_via", "read_status", "observation") if review[k]})
 
 
-def apply_round2_review(records):
+def round2_reviews():
     with (HERE / "round2_queue_review.csv").open(newline="", encoding="utf-8") as stream:
-        reviews = list(csv.DictReader(stream))
+        return list(csv.DictReader(stream))
+
+
+def reviewed_round2_paths():
+    return {HERE / f"round2_{name}.csv" for name in ROUND2_SNAPSHOTS} | {
+        HERE / f"{review['snapshot']}.csv" for review in round2_reviews()
+    }
+
+
+def apply_round2_review(records):
     snapshots = {}
-    for review in reviews:
+    for review in round2_reviews():
         snapshot = review["snapshot"]
         if snapshot not in snapshots:
             with (HERE / f"{snapshot}.csv").open(newline="", encoding="utf-8") as stream:
@@ -119,7 +133,7 @@ def apply_evidence(records, queue, primary, reader_checks):
         40: ("H01", "CFTC release 9289-26 and linked order H02; pre-freeze and not staged."),
     }
     failures = {i: set() for i, _ in queue}
-    for path in sorted(HERE.glob("round2_*.csv")):
+    for path in sorted(reviewed_round2_paths()):
         with path.open(newline="", encoding="utf-8") as stream:
             for attempt in csv.DictReader(stream):
                 if "rendered_sha256" not in attempt or not attempt["target"].isdigit():

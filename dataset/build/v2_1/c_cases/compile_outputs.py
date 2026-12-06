@@ -7,7 +7,7 @@ import math
 from collections import Counter, defaultdict
 from datetime import datetime
 
-from read_queue import url_hash
+from read_queue import reviewed_round2_paths, url_hash
 from run_intake import DATASET, HERE, write_csv
 
 STAGING = DATASET / "v2" / "staging" / "v2_1"
@@ -17,11 +17,6 @@ SCREEN_FIELDS = ["url", "query_id", "decision", "reason_code", "case_key",
                  "claim_date", "read_level", "read_via", "evidence_query_id", "notes"]
 DOMINANT_GROUPS = {"bubblemaps-military-cluster", "zachxbt-axiom-2026-02"}
 FREEZE = "2026-11-30"
-ROUND2_SNAPSHOTS = (
-    "archive_check", "browser_observed", "cftc_observed", "confirm_observed",
-    "doj_observed", "last_observed", "mirror_observed", "official_observed",
-    "remaining_observed", "review_observed", "target_observed",
-)
 RETRY_OF = {
     "B05": "B05", "T31": "B05", "U28": "B05",
     "H04": "H04", "B06": "H04", "B07": "H04", "U27": "H04",
@@ -71,12 +66,18 @@ def screen(review, urls, first):
     return screened
 
 
-def round2_observations():
+def round2_observations(paths):
     grouped = defaultdict(list)
-    for snapshot in ROUND2_SNAPSHOTS:
-        for row in read_csv(HERE / f"round2_{snapshot}.csv"):
-            grouped[row["query_id"]].append(row)
+    for path in sorted(paths):
+        for row in read_csv(path):
+            if {"target", "method", "rendered_sha256"} <= row.keys():
+                grouped[row["query_id"]].append(row)
     return grouped
+
+
+def round2_attempt_counts():
+    paths = reviewed_round2_paths() | set(HERE.glob("round2_*.csv"))
+    return dict(Counter(row["method"] for rows in round2_observations(paths).values() for row in rows))
 
 
 def query_log(review):
@@ -174,7 +175,7 @@ def query_log(review):
         hit_file = "round2_search_hits.csv" if part == "search" else f"round2_{part}_hits.csv"
         for row in read_csv(HERE / hit_file):
             hits[row["query_id"]].append(row["url_sha256"])
-    round2_http = round2_observations()
+    round2_http = round2_observations(reviewed_round2_paths())
     round2_review = by_id("round2_source_review.csv")
     for q, row in by_id("round2_queries.csv").items():
         records = round2_http[q]
@@ -476,9 +477,7 @@ def main():
         "round2_queue_rows": len(round2_queue),
         "round2_queue_outcomes": dict(Counter(r["read_status"] for r in round2_queue)),
         "round2_queue_reads_by_method": dict(Counter(r["method"] for r in round2_queue if r["read_status"] == "read")),
-        "round2_attempts_by_method": dict(Counter(
-            row["method"] for rows in round2_observations().values() for row in rows
-        )),
+        "round2_attempts_by_method": round2_attempt_counts(),
         "intake_candidates": len(read_csv(HERE / "intake_candidates.csv")),
         "intake_queries": len(read_csv(HERE / "intake_query_log.csv")),
         "queries_logged": len(log),

@@ -2,12 +2,35 @@
 
 import json
 import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
 
-from compile_outputs import HERE, by_id, logical_queries, query_log, read_csv, stopping, validate_staging
+from compile_outputs import (HERE, by_id, logical_queries, query_log, read_csv,
+                             round2_attempt_counts, stopping, validate_staging)
 from read_queue import QUEUE, apply_evidence, apply_round2_review
 
 
 class ReplayTests(unittest.TestCase):
+    def test_unreviewed_round_two_attempt_is_counted_but_not_replayed(self):
+        def replay():
+            rows = read_csv(HERE / "page_reads_original.csv")
+            apply_round2_review(rows)
+            apply_evidence(rows, list(enumerate(read_csv(QUEUE), 1)), by_id_subset("H01"), {})
+            return rows
+
+        expected = replay()
+        reviewed_log = query_log(by_id("source_review.csv"))
+        baseline = round2_attempt_counts()
+        with TemporaryDirectory() as directory:
+            capture = Path(directory) / "round2_fresh.csv"
+            capture.write_text("query_id,target,method,status,rendered_sha256\nB01,1,chrome,http_503,\n",
+                               encoding="utf-8")
+            with patch.object(type(HERE), "glob", return_value=[*HERE.glob("round2_*.csv"), capture]):
+                self.assertEqual(replay(), expected)
+                self.assertEqual(query_log(by_id("source_review.csv")), reviewed_log)
+                self.assertEqual(round2_attempt_counts(), baseline | {"chrome": baseline["chrome"] + 1})
+
     def test_round_two_does_not_promote_partial_reads_or_indexes(self):
         rows = read_csv(HERE / "page_reads_original.csv")
         apply_round2_review(rows)
