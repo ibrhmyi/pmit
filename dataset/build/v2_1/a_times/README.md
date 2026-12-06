@@ -46,6 +46,44 @@ The second pass verified W138 and W142 (World Cup full-time results).
 Their six market rows retain their earlier scheduled starts under A25.1,
 so this pass adds no changed cuts or contradiction candidates.
 
+## Round 2
+
+`research.csv` now contains exactly one row for each of the 145 frozen W
+IDs (previously 87 rows total: 80 W IDs and seven case-level entries).
+Normal regeneration rejects a missing, duplicate or case-level key.
+
+| Result | All: before → after | Without the two named benchmark groups: before → after |
+| --- | ---: | ---: |
+| Independent case groups with a verified time | 6/26 → 7/26 | 6/25 → 7/25 |
+| Cases with a verified time | 6/27 → 7/27 | 6/26 → 7/26 |
+| Question groups with individual research rows | 80/145 → 145/145 | 76/133 → 133/133 |
+| Verified question groups | 8 → 9 | 8 → 9 |
+| Null question groups | 137 → 136 | 125 → 124 |
+| Market rows with a verified time | 71 → 72 | 71 → 72 |
+| Market rows with a changed cut | 65 → 66 | 65 → 66 |
+| Market rows with a changed UTC day cut | 37 → 37 | 37 → 37 |
+
+W067 (Walmart Q3 adjusted EPS of $0.62) is the only new verification.
+The [EDGAR filing](https://www.sec.gov/Archives/edgar/data/104169/000010416925000177/0000104169-25-000177-index.htm)
+was accepted at 06:58:46 EST (11:58:46 UTC), and
+[Reuters](https://www.reuters.com/business/walmart-boosts-outlook-again-plans-move-nasdaq-2025-11-20/)
+reported the result in the same minute (11:58:48 UTC original metadata).
+A [CNBC snapshot before the release](https://web.archive.org/web/20251120091010/https://www.cnbc.com/2025/11/20/walmart-wmt-q3-2026-earnings.html)
+is a preview; the [later capture](https://web.archive.org/web/20251121073747/https://www.cnbc.com/2025/11/20/walmart-wmt-q3-2026-earnings.html)
+has results but retains the preview's timestamp. The Benzinga flash
+attributes its report to Reuters, so it does not count separately.
+
+Reproduce the post timestamp checks from the repository root:
+
+```sh
+python3 dataset/build/v2_1/a_times/post_times.py dataset/build/v2_1/a_times/reviewed_posts.csv
+```
+
+For Telegram use the linked post's own HTML `time[datetime]` value;
+a channel listing's metadata may belong to a different post. The decoder
+does not authenticate accounts or verify claims. None of these posts
+independently corroborated the earliest minute for its W group.
+
 ## Hostile review
 
 All four objections resulted in a return to day fallback. The reviewed
@@ -58,6 +96,13 @@ Times below are UTC.
 | W059 — T-Mobile | The independent source gave adjusted EPS of $2.14, not GAAP EPS of $1.88. | The issuer newsroom gave GAAP EPS at 12:36 and the SEC exhibit at 12:37. No independent GAAP confirmation at either minute. |
 | W001 — Ballon d'Or | ESPN Colombia reported the winner at 22:50, before the 22:51 cut. | Tribuna also reported at 22:50, but Flashscore's live entry reported the winner at 22:47. No independent match at 22:47; the organizer's winner post ID dates to 22:51:40. |
 | W026 — Google Year in Search | The Verge linked the ranked lists at 08:00, before the 08:01 cut. | Google and Search Engine Land both date to 08:01. No independent match at or before 08:00. |
+
+Round 2 self-review challenged W067's earliest minute, metric and publisher
+independence. The archived CNBC preview does not report the result.
+EDGAR and Reuters agree on adjusted EPS, not the $0.77 GAAP EPS. The
+Reuters syndication and Benzinga flash do not count as extra sources.
+The four prior rejected groups remain null. An independent reviewer
+was unavailable.
 
 ## Null results and limitations
 
@@ -72,8 +117,10 @@ in attributed search-result text; the log distinguishes it from page reads.
 Second-pass leads included Wayback captures, X post IDs, public Telegram,
 CourtListener and SEC pages, and wire or live coverage. An archive
 capture, a repost, or a live-blog landing time is not an independently
-timed first report. This was a targeted follow-up, not a fresh search
-for every null question group.
+timed first report. Round 2 added individual verdicts but did not obtain
+fresh page evidence for every null. Withheld questions were not inferred.
+The archived Bloomberg page for W043 returned HTTP 403 and could not
+establish the required adjusted EPS.
 
 ## Not done
 

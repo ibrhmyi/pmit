@@ -65,3 +65,27 @@
 - W026: Remove the 08:01 UTC cut. The Verge linked the live lists a minute
   earlier. Neither the issuer nor another independent source establishes
   the 08:00 UTC minute or an earlier one. Retain day fallback.
+
+## 2026-12-06 — Round 2
+
+- Replace case-level entries with W-level verdicts. A group whose question
+  is withheld cannot be researched from nearby markets. Reports of a
+  different grant, a future payout, an announced meeting or negotiations
+  do not establish the resolving fact.
+- A62 already permits a dated primary publisher post. Use the Snowflake
+  time for X and the post-specific HTML datetime for Telegram, not channel
+  metadata. For W078 the official Telegram entry reports a later launch.
+  For the April ceasefire groups the foreign minister's X statement
+  follows earlier reporting, and the reviewed IRNA Telegram post relays
+  one side's statement on the following UTC day. None supplies an
+  independently matched first minute for the resolving fact.
+- W067: Accept 11:58 UTC for adjusted EPS. Eastern Standard Time adds
+  five hours to the EDGAR acceptance time. The same-minute Reuters report
+  is separately authored. Wayback distinguishes the earlier CNBC preview
+  from the results revision, but capture times do not date publication.
+  The issuer's wire release follows at 12:01 UTC; Benzinga's flash and
+  the syndicated Reuters story are not additional independent sources.
+- Keep W043 null: the Bloomberg archive is blocked, and readable
+  reporting does not independently establish the earliest adjusted EPS.
+  Keep W059 null: independently reported GAAP EPS was found later, not in
+  the issuer's release minute.
