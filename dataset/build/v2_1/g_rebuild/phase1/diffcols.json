@@ -1,0 +1,46 @@
+{
+ "contradictions": {
+  "joined": 40,
+  "mismatch": {
+   "observed_value": 1,
+   "evidence": 1
+  }
+ },
+ "weak_labels": {
+  "joined": 2651672,
+  "mismatch": {
+   "triggering_suspect": 13
+  }
+ },
+ "episodes": {
+  "joined": 64963,
+  "mismatch": {
+   "directional_shares_pre": 421,
+   "full_sets_pre_shares": 61,
+   "directional_cost_usdc_pre": 335,
+   "redemption_delay_hours_post": 120
+  }
+ },
+ "controls": {
+  "joined": 60847,
+  "mismatch": {}
+ },
+ "market_minutes": {
+  "joined": 2210333,
+  "mismatch": {}
+ },
+ "positions": {
+  "joined": 16994666,
+  "mismatch": {
+   "full_sets_pre_shares": 16366,
+   "directional_shares_pre": 26076,
+   "directional_cost_usdc_pre": 7861,
+   "directional_first_buy_utc": 4,
+   "directional_first_buy_price": 4,
+   "directional_vwap_price_usdc_pre": 4,
+   "directional_hours_first_buy_to_cut": 4,
+   "is_directional_position": 4,
+   "triggering_suspect": 30
+  }
+ }
+}
