@@ -1,0 +1,125 @@
+name: PMIT weekly intake
+
+on:
+  schedule:
+    - cron: '23 10 * * 1'
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/weekly-intake.yml'
+      - 'dataset/tools/intake/**'
+      - 'llm/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pmit-weekly-intake-${{ github.event_name == 'pull_request' && github.ref || 'default' }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python dataset/tools/intake/weekly_intake.py --offline --stage dataset/tools/intake/staging
+      - run: python -m unittest discover -s dataset/tools/intake -p 'test_*.py'
+      - run: python -m unittest discover -s llm -p 'test_*.py'
+
+  dependencies:
+    needs: verify
+    if: github.event_name != 'pull_request' && github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: |
+          python -m pip download --only-binary=:all: --no-deps pypdf==6.13.2 --dest wheels
+      - uses: actions/upload-artifact@v4
+        with:
+          name: intake-wheels
+          path: wheels/
+
+  extract:
+    needs: dependencies
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/download-artifact@v4
+        with:
+          name: intake-wheels
+          path: wheels
+      - run: python -m pip install --no-index --no-deps --find-links wheels pypdf==6.13.2
+      - name: Search and extract proposals for human review
+        env:
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+          LLM_API_URL: ${{ vars.LLM_API_URL }}
+          LLM_MODEL: ${{ vars.LLM_MODEL }}
+        run: |
+          python dataset/tools/intake/weekly_intake.py --stage dataset/tools/intake/staging
+      - name: Validate staged tables
+        run: |
+          python dataset/tools/intake/weekly_intake.py --validate --stage dataset/tools/intake/staging
+      - uses: actions/upload-artifact@v4
+        with:
+          name: weekly-intake-staging
+          path: |
+            dataset/tools/intake/staging/pending.csv
+            dataset/tools/intake/staging/claim_proposals.csv
+            dataset/tools/intake/staging/query_log.csv
+          if-no-files-found: error
+
+  publish:
+    needs: extract
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: weekly-intake-staging
+          path: intake-artifact
+      - name: Open or update a staged-candidates PR only if there are new rows
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE: ${{ github.event.repository.default_branch }}
+        run: |
+          stage=dataset/tools/intake/staging
+          open=$(gh pr list --base "$BASE" --state open --limit 1000 \
+            --json headRefName,isCrossRepository --jq '[.[] | select((.isCrossRepository | not) and (.headRefName | startswith("automation/pmit-weekly-intake-"))) | .headRefName][0] // ""')
+          branch="${open:-automation/pmit-weekly-intake-$GITHUB_RUN_ID}"
+          gh auth setup-git
+          target=.
+          if [[ -n "$open" ]]; then
+            git fetch origin "refs/heads/$branch"
+            target="$RUNNER_TEMP/intake-review"
+            git worktree add --detach "$target" FETCH_HEAD
+          else
+            git switch -c "$branch"
+          fi
+          python3 dataset/tools/intake/merge_staging.py "$target/$stage" intake-artifact
+          python3 dataset/tools/intake/weekly_intake.py --validate --stage "$target/$stage"
+          test -n "$(git -C "$target" status --porcelain -- "$stage/pending.csv")" || exit 0
+          git -C "$target" add -- "$stage/pending.csv" "$stage/claim_proposals.csv" "$stage/query_log.csv"
+          git -C "$target" -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            -c commit.gpgsign=false commit -m 'Stage weekly PMIT intake candidates'
+          git -C "$target" push origin "HEAD:refs/heads/$branch"
+          if [[ -z "$open" ]]; then
+            gh pr create --base "$BASE" --head "$branch" --title 'Review weekly PMIT intake candidates' \
+              --body 'Unapproved candidates only. Verify each readable source and screen these rows before any later release build.'
+          fi
