@@ -53,11 +53,14 @@ class StrongCasesTests(unittest.TestCase):
                  decision="include", reason_code="INC_PATTERN", query_id=r["claim_id"])
             for r in self.inputs["claims"]
         ]
-        self.assertEqual(validate_staging(self.inputs, screening)[0], cases)
+        claim_linked = [r for r in self.inputs["wallets"] if r["claim_id"]]
+        self.assertEqual(validate_staging(dict(self.inputs, wallets=claim_linked), screening)[0], cases)
         market_keys = {(m["case_id"], m["condition_id"]) for m in markets if m["condition_id"]}
         for wallet in self.inputs["wallets"]:
             self.assertIn((wallet["case_key"], wallet["condition_id"]), market_keys)
             self.assertRegex(wallet["wallet"], r"^0x[0-9a-f]{40}$")
+            self.assertEqual(wallet["address_read_via"], "fill_pattern_inference")
+            self.assertFalse(wallet["claim_id"])
 
     def test_sources_evidence_and_training_guard(self):
         claims = {r["claim_id"]: r for r in self.inputs["claims"]}
@@ -94,6 +97,9 @@ class StrongCasesTests(unittest.TestCase):
             [(w["wallet"], w["condition_id"]) for w in self.inputs["wallets"]],
         )
         for row in observed:
+            wallet = next(w for w in self.inputs["wallets"] if
+                          (w["wallet"], w["condition_id"]) == (row["wallet"], row["condition_id"]))
+            self.assertEqual(wallet["source_url"], row["trades_url"])
             self.assertLessEqual(row["window_start_utc"], row["first_matching_fill_utc"])
             self.assertLess(row["first_matching_fill_utc"], row["window_end_exclusive_utc"])
             query = parse_qs(urlsplit(row["trades_url"]).query)
