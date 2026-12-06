@@ -2,14 +2,14 @@
 
 Branch: `devin/pmit-status`. Updated hourly by the orchestrator. Do not merge to main.
 
-Last updated: 2026-12-05 21:00 UTC (hour 1)
+Last updated: 2026-12-06 17:10 UTC (after critique round)
 
 | # | Workstream | Branch | PR | State |
 |---|------------|--------|----|-------|
 | 1 | Dataset v2.1 | `devin/pmit-v2.1` | [#2](https://github.com/ibrhmyi/pmit/pull/2) | draft |
 | 2 | Research paper | `devin/pmit-paper` | [#5](https://github.com/ibrhmyi/pmit/pull/5) | ready for review |
 | 3 | Case explorer and forward-test logger | `devin/pmit-app` | [#4](https://github.com/ibrhmyi/pmit/pull/4) | draft |
-| 4 | LLM intake and second opinion | `devin/pmit-llm` | [#3](https://github.com/ibrhmyi/pmit/pull/3) | draft |
+| 4 | LLM intake and second opinion | `devin/pmit-llm` | [#3](https://github.com/ibrhmyi/pmit/pull/3) | ready for review |
 
 ## 1. Dataset v2.1
 - Branch / folder: `devin/pmit-v2.1`, `dataset/build/v2_1`, amendments A71-A85
@@ -20,10 +20,10 @@ Last updated: 2026-12-05 21:00 UTC (hour 1)
 
 ## 2. Research paper
 - Branch / folder: `devin/pmit-paper`, `research/`
-- PR: [#5](https://github.com/ibrhmyi/pmit/pull/5) (ready for review, out of draft)
-- Done: registry written before analysis. Studies a-d and appendices e-f use a cluster bootstrap over `benchmark_group_id`, with and without the two dominant clusters. 18-page PDF at `research/paper/pmit_paper.pdf`. A hostile-referee audit raised 12 major and 6 minor objections, all addressed. 0 personal-name hash hits. 7 local tests pass. The PR body is in final done/not done/limitations form, and GitHub CI is green.
-- Not done: final numbers not yet rerun on the WS1 v2.1 branch (pending WS1)
-- Blockers: none. Vercel fails on main too (listed under limitations).
+- PR: [#5](https://github.com/ibrhmyi/pmit/pull/5) (ready for review at `265b0c4`)
+- Done: all 6 figures redesigned. Study C ratio label fixed (Claimed/Observed). 18-page PDF rebuilt. Scripts, tests and name scans pass, and GitHub Actions is green.
+- Not done: final numbers not yet rerun on v2.1 (waiting on WS1)
+- Blockers: none. Limitation: Vercel fails, and it fails on main too.
 
 ## 3. Case explorer and forward-test logger
 - Branch / folder: `devin/pmit-app`, `app/`
@@ -34,18 +34,17 @@ Last updated: 2026-12-05 21:00 UTC (hour 1)
 
 ## 4. LLM intake and second opinion
 - Branch / folder: `devin/pmit-llm`, `llm/` and `dataset/tools/intake`, amendments A86-A95
-- PR: [#3](https://github.com/ibrhmyi/pmit/pull/3) (draft)
-- Done: Gemini re-extraction of the 54 + 40 blind-kit rows.
-  - Evidence-grade agreement: 69.7% for v1.5, 92.9% for v2.
-  - Market agreement: 10.2% for v1.5 (after a scorer fix; 0.0% without the excluded groups), 54.8% for v2.
-  - 213 disagreements filed for human review.
-  - The early-knowledge table ships as a category-level heuristic (98.5% of the 200-row sample is template-tagged).
-  - The weekly intake Action is in place. It ran once for real and staged 1 CFTC candidate.
-  - Hostile-review fixes pushed for all 4 blockers.
-- Not done: PR body, CI check and moving out of draft (pending the rate-limit reset)
-- Blockers: GitHub API rate limit. **Human check:** earlier commits contain source URLs with names in them, so the PR must be squash-merged or the branch rewritten.
+- PR: [#3](https://github.com/ibrhmyi/pmit/pull/3) (out of draft, final body written)
+- Done:
+  - Agreement comparison artifacts fixed: market event 65%, date 87%, side 67%, over only 3 groups. Wallet can't be scored.
+  - Paraphrase metric dropped.
+  - SEC RSS intake added; a live rerun found no new candidates.
+  - A 200-market one-by-one pilot retag agrees 96.0% with the template tags.
+- Not done: human review of the pilot, so the full early-knowledge table stays a category-level heuristic
+- Blockers: none. **Human check: SQUASH MERGE ONLY**, because earlier commits contain URLs with names in them.
 
 ## Update log
 - 2026-12-05 19:57 UTC: skeleton created.
 - 2026-12-05 20:02 UTC: hour 0 update; all four draft PRs open.
 - 2026-12-05 21:00 UTC: hour 1 update; WS2 PR out of draft.
+- 2026-12-06 17:10 UTC: post-critique update for WS2 and WS4; WS1 and WS3 still in progress, unchanged.
