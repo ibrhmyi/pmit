@@ -1,0 +1,53 @@
+name: PMIT app
+on:
+  push:
+    branches: [main, devin/pmit-app]
+    paths: ['app/**', 'dataset/release/**', '.github/workflows/pmit-app.yml']
+  pull_request:
+    paths: ['app/**', 'dataset/release/**', '.github/workflows/pmit-app.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: pmit-app-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ['3.10', '3.13']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: app/requirements.txt
+      - run: python -m pip install -r app/requirements.txt
+      - run: PYTHONPATH=app python -m pytest -q app/tests
+      - run: PYTHONPATH=app python -m pmit_app.build
+      - name: Verify public output privacy and links
+        run: PYTHONPATH=app python -m pmit_app.audit_site
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pmit-case-explorer-${{ matrix.python }}
+          path: app/dist
+      - uses: actions/upload-pages-artifact@v3
+        if: matrix.python == '3.13' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        with:
+          path: app/dist
+  deploy:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy static case explorer
+        id: deployment
+        uses: actions/deploy-pages@v4
