@@ -1,0 +1,26 @@
+{
+  "2026-12-06T16:00:00Z": {
+    "score_rows": 38,
+    "distinct_trade_scores": 38,
+    "polls": 9,
+    "logged": 38
+  },
+  "2026-12-06T17:00:00Z": {
+    "score_rows": 463,
+    "distinct_trade_scores": 463,
+    "polls": 105,
+    "logged": 463
+  },
+  "2026-12-06T18:00:00Z": {
+    "score_rows": 413,
+    "distinct_trade_scores": 413,
+    "polls": 106,
+    "logged": 413
+  },
+  "2026-12-06T19:00:00Z": {
+    "score_rows": 1,
+    "distinct_trade_scores": 1,
+    "polls": 1,
+    "logged": 1
+  }
+}
