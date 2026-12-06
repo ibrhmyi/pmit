@@ -65,7 +65,10 @@ def classify(r):
         return "withheld question", "Question unavailable in the frozen release"
     if c in SHARED:
         return SHARED[c]
-    if c in ("biden-pardons", "trump-pardon-cz-2025") or (
+    if c == "trump-pardon-cz-2025":
+        return (f"individual pardon ({r['condition_id'][-8:]})",
+                "Grant of the specified presidential pardon, commutation or reprieve")
+    if c == "biden-pardons" or (
         c == "ftx-sbf" and "pardon" in q.lower()
     ):
         return f"individual pardon ({r['condition_id'][-8:]})", "Grant of the specific pardon"

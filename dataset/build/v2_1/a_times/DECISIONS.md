@@ -79,9 +79,8 @@
   follows earlier reporting, and the reviewed IRNA Telegram post relays
   one side's statement on the following UTC day. None supplies an
   independently matched first minute for the resolving fact.
-- W067: Accept 11:58 UTC for adjusted EPS. Eastern Standard Time adds
-  five hours to the EDGAR acceptance time. The same-minute Reuters report
-  is separately authored. Wayback distinguishes the earlier CNBC preview
+- W067: The initial candidate used EDGAR acceptance (06:58 EST) with
+  Reuters at 11:58 UTC. Wayback distinguishes the earlier CNBC preview
   from the results revision, but capture times do not date publication.
   The issuer's wire release follows at 12:01 UTC; Benzinga's flash and
   the syndicated Reuters story are not additional independent sources.
@@ -99,3 +98,13 @@
 - An earlier article timestamp or an in-play score can be relevant without
   establishing the precise launch time or the final result. Distinguish
   thresholds established in play from those that depend on full time.
+- W067: Revert the initial candidate. EDGAR acceptance does not show
+  when the public could see the results, and the public reporting found
+  does not corroborate the 11:58 UTC Reuters minute independently.
+- W025: Keep day fallback despite the matching 15:47 UTC reports.
+  The earlier NBC News article at 15:46 UTC gives the same sentence,
+  with matching visible byline and structured publication time. No
+  independent source corroborated that earlier minute.
+- W089: Apply the event's explicit presidential clemency rule: pardon,
+  commutation or reprieve. A judicial resentencing changes a sentence
+  but is not presidential clemency. Keep the existing W IDs.

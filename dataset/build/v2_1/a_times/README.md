@@ -54,24 +54,16 @@ Normal regeneration rejects a missing, duplicate or case-level key.
 
 | Result | All: before → after | Without the two named benchmark groups: before → after |
 | --- | ---: | ---: |
-| Independent case groups with a verified time | 6/26 → 7/26 | 6/25 → 7/25 |
-| Cases with a verified time | 6/27 → 7/27 | 6/26 → 7/26 |
+| Independent case groups with a verified time | 6/26 → 6/26 | 6/25 → 6/25 |
+| Cases with a verified time | 6/27 → 6/27 | 6/26 → 6/26 |
 | Question groups with individual research rows | 80/145 → 145/145 | 76/133 → 133/133 |
-| Verified question groups | 8 → 9 | 8 → 9 |
-| Null question groups | 137 → 136 | 125 → 124 |
-| Market rows with a verified time | 71 → 72 | 71 → 72 |
-| Market rows with a changed cut | 65 → 66 | 65 → 66 |
+| Verified question groups | 8 → 8 | 8 → 8 |
+| Null question groups | 137 → 137 | 125 → 125 |
+| Market rows with a verified time | 71 → 71 | 71 → 71 |
+| Market rows with a changed cut | 65 → 65 | 65 → 65 |
 | Market rows with a changed UTC day cut | 37 → 37 | 37 → 37 |
 
-W067 (Walmart Q3 adjusted EPS of $0.62) is the only new verification.
-The [EDGAR filing](https://www.sec.gov/Archives/edgar/data/104169/000010416925000177/0000104169-25-000177-index.htm)
-was accepted at 06:58:46 EST (11:58:46 UTC), and
-[Reuters](https://www.reuters.com/business/walmart-boosts-outlook-again-plans-move-nasdaq-2025-11-20/)
-reported the result in the same minute (11:58:48 UTC original metadata).
-A [CNBC snapshot before the release](https://web.archive.org/web/20251120091010/https://www.cnbc.com/2025/11/20/walmart-wmt-q3-2026-earnings.html)
-is a preview; the [later capture](https://web.archive.org/web/20251121073747/https://www.cnbc.com/2025/11/20/walmart-wmt-q3-2026-earnings.html)
-has results but retains the preview's timestamp. The Benzinga flash
-attributes its report to Reuters, so it does not count separately.
+No new verification survived the Round 2 review.
 
 Reproduce the post timestamp checks from the repository root:
 
@@ -97,12 +89,15 @@ Times below are UTC.
 | W001 — Ballon d'Or | ESPN Colombia reported the winner at 22:50, before the 22:51 cut. | Tribuna also reported at 22:50, but Flashscore's live entry reported the winner at 22:47. No independent match at 22:47; the organizer's winner post ID dates to 22:51:40. |
 | W026 — Google Year in Search | The Verge linked the ranked lists at 08:00, before the 08:01 cut. | Google and Search Engine Land both date to 08:01. No independent match at or before 08:00. |
 
-Round 2 self-review challenged W067's earliest minute, metric and publisher
-independence. The archived CNBC preview does not report the result.
-EDGAR and Reuters agree on adjusted EPS, not the $0.77 GAAP EPS. The
-Reuters syndication and Benzinga flash do not count as extra sources.
-The four prior rejected groups remain null. An independent reviewer
-was unavailable.
+### Round 2 hostile review (PR #14)
+
+| Objection | Resolution |
+| --- | --- |
+| W067 — EDGAR acceptance is not proof of public availability. | Restored day fallback. Reuters reported the $0.62 adjusted EPS at 11:58; Benzinga credits Reuters, and Walmart's Business Wire release is at 12:01. The early CNBC capture is a preview, and the later capture retains that preview's timestamp. No second independent public report matched 11:58. |
+| W025 — CNN, The New York Times and Inner City Press report the 25-year sentence at 15:47. | Confirmed that the reports concern the actual sentence. NBC News reported the same sentence at 15:46; its byline and publication metadata agree. No independent 15:46 match was found, so the 15:47 reports cannot set a cut under A71. Kept day fallback. |
+| W089 — An earlier judicial resentencing was misidentified as a commutation, and the market covers more than pardons. | The event's rules count a presidential pardon, commutation or reprieve; the catalog now reflects that rule without changing the W IDs. Judicial resentencing and a pardon request do not qualify. Kept day fallback. |
+| W003, W017, W019 and W041 — Some search claims were uncited or had an unrelated source. | W003 and W019 now state only the roster check; W017 cites Adweek and AP; W041 cites the Bloomberg and AP articles and distinguishes the filing timestamp from public availability. W012 and W013 also no longer imply a grant to either subject. |
+| A80 appeared missing from the feature branch. | Merged the target branch to inherit A80 unchanged. No protocol amendment was authored here. |
 
 ## Null results and limitations
 
