@@ -89,3 +89,13 @@
   reporting does not independently establish the earliest adjusted EPS.
   Keep W059 null: independently reported GAAP EPS was found later, not in
   the issuer's release minute.
+
+### PR #14 evidence review
+
+- Check the null notes against their own frozen questions. A grantee on
+  another warrant, a clemency request and a deferred prosecution agreement
+  do not establish the pardon asked about. Record the roster or relevant
+  reporting that was actually checked, rather than inferring a grant.
+- An earlier article timestamp or an in-play score can be relevant without
+  establishing the precise launch time or the final result. Distinguish
+  thresholds established in play from those that depend on full time.
