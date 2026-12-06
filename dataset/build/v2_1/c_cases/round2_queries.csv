@@ -19,3 +19,6 @@ B17,reserve,web_search,H23 enforcement tail,December 2026 prediction market insi
 B18,reserve,web_search,H24 regional tail,"Polymarket décembre 2026 délit initié, diciembre información privilegiada cartera, דצמבר פולימרקט מידע פנים after:2026-11-29"
 B19,core,web_search,December 6 wallet-bearing candidates,"(Polymarket OR Kalshi) (wallet OR contract OR market) (insider OR suspicious OR manipulation) after:2026-12-04 before:2026-12-07"
 B20,core,web_search,December 6 dated regulator and platform coverage,"(site:cftc.gov OR site:kalshi.com OR site:polymarket.com OR site:justice.gov OR site:courtlistener.com) (disciplinary OR complaint OR insider OR wallet) after:2026-12-04 before:2026-12-07"
+B21,core,web_search,SDNY in-window docket follow-up,Polymarket 26-cv-10496 26-cv-08501 complaint underlying allegations arbitration trading SDNY December 2026
+B22,core,web_search,Queue Axiom lead alternatives,Polymarket Axiom 70000 deposit BeinCrypto February 26 2026 original analyst evidence deposit
+B23,core,web_search,Queue gone wallet report alternatives,Lookonchain MEXC 402493 Polymarket January 2026 wallet 400000 betting analysis
