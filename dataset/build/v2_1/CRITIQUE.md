@@ -12,3 +12,13 @@ Owner verdict on the first outputs: not good enough. Findings, beyond the per-it
 | f handles | 0 of 5 resolved; this is a correct null. | None. |
 
 Results of the fixes are recorded in each item's README and in REPORT.md.
+
+## Results (2026-12-06)
+
+| Item | Before | After round 2 |
+|---|---|---|
+| a times | 87 research rows; 8 groups verified | all 145 groups researched; 8 verified (the one new candidate, W067, was rejected by hostile review); 15 evidence notes corrected |
+| b cuts | 40 verified, 316 unreliable | unchanged; the Ballon d'Or 22:47 cut was rejected again (second source not independent); reason codes fixed for Giuliani and Fed rows |
+| c cases | 0 new groups; 30/46 pages read | 1 new staged independent group (2 wallets, pattern allegation); 38 pages read plus 4 covered by other sources; stopping rule still not met (Kalshi notices, one SDNY exhibit, X timelines) |
+| d money graph | 98/284 claimed links confirmed | 283/284 confirmed: 185 "not found" rows stored Relay request ids, not tx hashes; resolved and verified on chain. The 5 null 2026 rows come from Polymarket's pUSD deposit path, outside A74's token scope; kept null |
+| e Kalshi | no bars | 223 comparison markets (115 twins, 108 placebos), 208 with bars, 15 unavailable; t_ref per A80 (null for 5 cases with no event date) |
