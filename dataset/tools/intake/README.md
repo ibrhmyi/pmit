@@ -22,7 +22,7 @@ python3 dataset/tools/intake/weekly_intake.py --stage dataset/tools/intake/stagi
 
 Dry-run test (2026-12-02, this build environment): W01 listed 6,244 keys, 59 modified after the freeze, 0 naming a disciplinary file; W02 read 10 RSS items, 0 matching after the freeze; 0 new items; the validator rejects an `include` row without an `INC_*` code and a pre-freeze claim date.
 
-The weekly Action validates on PRs and runs live only on the default branch. It opens a review PR only for new pending rows, provided repository settings allow GitHub Actions to create pull requests. Query logs are available as Actions artifacts even with no new rows. Staging is here, not in the frozen `dataset/v2/staging` tree.
+The weekly Action validates on PRs and runs live only on the default branch. If there are new pending rows, it appends them to the existing automation review PR or opens one if needed, provided repository settings allow GitHub Actions to create pull requests. Query logs are available as Actions artifacts even with no new rows. Staging is here, not in the frozen `dataset/v2/staging` tree.
 
 Without an LLM configured, the Action only searches and stages for humans. Optional extraction requires the `LLM_API_KEY` repository secret, the `LLM_API_URL` and `LLM_MODEL` repository variables, and a trusted HTTPS endpoint implementing chat completions. The adapter replaces source tokens outside a fixed conduct vocabulary before the call. This can remove useful context; the provider may abstain. A proposal saves a role-level paraphrase and a source digest, not raw source text or provider output, and remains `pending_review`. Install the workflow's pinned `pypdf` version for text-bearing PDF sources. No key is needed for the validator or tests.
 

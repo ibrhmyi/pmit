@@ -8,6 +8,7 @@ from urllib.error import HTTPError
 
 import staged_extraction as extraction
 import weekly_intake as intake
+from merge_staging import merge
 
 
 class IntakeTest(unittest.TestCase):
@@ -47,6 +48,32 @@ class IntakeTest(unittest.TestCase):
     def test_validation_rejects_bad_reason_and_early_date(self):
         errors = intake.validate([dict(url="test", decision="include", reason_code="", claim_date=intake.FREEZE)])
         self.assertEqual(len(errors), 2)
+
+    def test_merge_preserves_open_review_rows_and_carries_new_candidates(self):
+        incoming = self.stage.with_name("incoming")
+        self.stage.mkdir()
+        incoming.mkdir()
+        first = dict.fromkeys(intake.ITEM_COLS, "") | self.candidate | {"decision": "pending_screen"}
+        second = first | {"url": "https://www.cftc.gov/PressRoom/PressReleases/9999-26"}
+        staged_first = first | {"notes": "Existing review note"}
+        previous_log = dict.fromkeys(intake.QLOG_COLS, "") | {"query_id": "W02", "notes": "earlier"}
+        new_log = previous_log | {"notes": "later"}
+        for directory, rows, logs in ((self.stage, [staged_first], [previous_log]),
+                                      (incoming, [first, second], [previous_log, new_log])):
+            intake.write(directory / "pending.csv", intake.ITEM_COLS, rows)
+            intake.write(directory / "claim_proposals.csv", extraction.CLAIM_COLS, [])
+            intake.write(directory / "query_log.csv", intake.QLOG_COLS, logs)
+        source = "The regulator charged a trader for trading on non-public information."
+        proposal = extraction.claim_proposal(second, {
+            "claim_date": second["claim_date"], "venue": "kalshi", "conduct_type": "insider_mnpi",
+            "evidence_grade": "E2", "support": source,
+        }, source, "a" * 64)
+        intake.write(incoming / "claim_proposals.csv", extraction.CLAIM_COLS, [proposal])
+        self.assertEqual(merge(self.stage, incoming), 1)
+        self.assertEqual(merge(self.stage, incoming), 0)
+        self.assertEqual(intake.read(self.stage / "pending.csv", intake.ITEM_COLS), [staged_first, second])
+        self.assertEqual(intake.read(self.stage / "claim_proposals.csv", extraction.CLAIM_COLS), [proposal])
+        self.assertEqual(intake.read(self.stage / "query_log.csv", intake.QLOG_COLS), [previous_log, new_log])
 
     def test_kalshi_source_filename_is_not_staged(self):
         raw = "https://kalshi-public-docs.s3.amazonaws.com/regulatory/private-filename.pdf"
