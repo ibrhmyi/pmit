@@ -18,6 +18,19 @@ def export(directory, output):
     distinct = first_scores(scores)
     times = [epoch(r["recorded_at"]) for r in distinct]
     duration = max(times) - min(times) if times else 0
+    poll_times = sorted(epoch(p["started_at"]) for p in polls)
+    contiguous = observed = longest = 0
+    large_gaps = 0
+    for before, after in zip(poll_times, poll_times[1:]):
+        gap = after - before
+        if gap <= 300:
+            observed += gap
+            contiguous += gap
+            longest = max(longest, contiguous)
+        else:
+            large_gaps += 1
+            contiguous = 0
+    stopped = any(e["kind"] == "stop" for e in events)
     invalid = [s for s in scores if
         s["features_cutoff_timestamp"] != s["trigger"]["timestamp"] or
         (s["max_input_trade_timestamp"] is not None and s["max_input_trade_timestamp"] >= s["features_cutoff_timestamp"]) or
@@ -33,11 +46,15 @@ def export(directory, output):
                    first_score_hour_utc=hour(min(times)) if times else None,
                    last_score_hour_utc=hour(max(times)) if times else None,
                    live_score_span_seconds_lower_bound=int(duration // 60) * 60,
-                   meets_two_hour_requirement=duration >= 7200,
+                   meets_two_hour_requirement=duration >= 7200 and longest >= 7200 and stopped,
+                   observed_poll_seconds_excluding_gaps=int(observed),
+                   longest_contiguous_poll_span_seconds=int(longest),
+                   gaps_over_five_minutes=large_gaps,
+                   coverage_policy="A completed run must span >=2h in both distinct scores and polling, with no poll gap >300s in that continuous segment. Suspension gaps never count.",
                    poll_rows=len(polls), baseline_scored=sum(s["baseline_score"] is not None for s in distinct),
                    history_complete_scores=sum(s["history_complete"] for s in distinct),
                    prospective_timestamp_invariant_violations=0,
-                   collection_stopped=any(e["kind"] == "stop" for e in events),
+                   collection_stopped=stopped,
                    collector_provenance=[{k: e[k] for k in ["version", "configuration", "source_sha256"]}
                                          for e in events if e["kind"] == "start"],
                    abstentions=dict(Counter(s["abstention_reason"] for s in distinct if s["abstention_reason"])),
@@ -57,6 +74,8 @@ def export(directory, output):
     hourly = defaultdict(Counter)
     for row in scores:
         hourly[hour(epoch(row["recorded_at"]))]["score_rows"] += 1
+    for row in distinct:
+        hourly[hour(epoch(row["recorded_at"]))]["distinct_trade_scores"] += 1
     for poll in polls:
         bucket = hourly[hour(epoch(poll["started_at"]))]
         bucket["polls"] += 1

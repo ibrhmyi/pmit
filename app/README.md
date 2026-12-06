@@ -41,8 +41,10 @@ stay visibly missing. A build manifest records input hashes.
   **pooled-token trade-price VWAP, not a YES probability**. No fabricated YES path
   is inferred. Gold timing ticks sit at the foot of the chart, not on its pooled
   price axis. The adjacent table gives token side and first price. The time
-  window includes all released alleged first buys, even outside −48 h..+24 h;
-  the released price series may cover less of that window.
+  default view is −48 h..+24 h and explicitly counts off-screen first-buy times;
+  “All alleged buy times” includes them all. The released price series may cover
+  less of that window. Charts fit mobile widths; a keyboard/touch slider inspects
+  exact displayed prices without inferring values between observations.
 - Kalshi bars are genuine YES-price VWAP. No wallet identity, alleged-buy marker
   or verified pre-news cutoff is invented for Kalshi: those are not released.
 - At most 300 actual minute observations are displayed per series; lines join
@@ -150,6 +152,9 @@ claim is made**. Repeat trades are not treated as independent samples.
 Exact repeated trade IDs in legacy ledgers are reported separately and only the
 first frozen score is evaluated; the original log is never rewritten. Each new
 feed batch is deduplicated before selection as well as against earlier polls.
+Recent attempts have a 120-second cooldown so repeated ineligible rows do not
+starve the rest of the bounded feed sample. Eligibility is checked before
+history acquisition and again just before append; no feature definition changes.
 
 Historical placebo flag rates come from the **unmodified released positions**:
 
@@ -201,5 +206,9 @@ required to independently verify its original hash chain; aggregate exports
 cannot recreate it.
 The two-hour span uses distinct trades only, so a repeated snapshot cannot
 artificially extend it. Timestamp invariant checks still cover every raw row.
+Hourly output carries both raw ledger rows and distinct trade-score counts.
+Acceptance also requires a completed run with at least a two-hour continuous
+polling segment (no gap over five minutes). Overnight suspension never counts
+as collection; observed polling time excluding such gaps is exported separately.
 See `DECISIONS.md` for conservative scope choices and `RESULTS.md` for scripts,
 outputs, failures, review and limitations of the completed run.

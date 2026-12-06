@@ -157,22 +157,33 @@ def poll_once(directory, batch=8, max_pages=2, fetch=get_json):
     scores_path = directory / "scores.jsonl"
     existing = read_log(scores_path)
     seen = {r["trade_id"] for r in existing}
+    # Briefly rotate away from recently attempted rows, including ineligible
+    # markets and API failures, rather than starving the rest of the feed.
+    now = time.time()
+    recent = {e["trade_id"] for e in read_log(directory / "events.jsonl")
+              if e["kind"] == "attempt" and 0 <= now - epoch(e["at"]) < 120}
     started = utc()
     page = fetch(DATA, limit=100, taker_only="false")
     trades = [clean_trade(t) for t in page["data"]]
     # The feed can repeat a trade within this very response, not just polls.
     candidates = list({trade_key(t): t for t in trades
-                       if t["side"] == "BUY" and trade_key(t) not in seen}.values())
+                       if t["side"] == "BUY" and trade_key(t) not in seen | recent}.values())
     # Deliberately bounded, latest-feed convenience sample, not a full firehose.
     selected = candidates[:batch]
     counts = Counter()
     for trade in selected:
         try:
+            append(directory / "events.jsonl", dict(kind="attempt", at=utc(), trade_id=trade_key(trade)))
             if not 0 <= time.time() - trade["timestamp"] <= 600:
                 counts["stale_or_future"] += 1
                 continue
+            market = market_snapshot(trade["condition_id"], fetch)
+            if not is_open(market, time.time()):
+                counts["not_open_before_history"] += 1
+                continue
             history, complete = history_for(trade, max_pages, fetch)
             score = score_pretrade(trade, history, complete)
+            # Recheck after history acquisition; earlier eligibility can expire.
             market = market_snapshot(trade["condition_id"], fetch)
             checked_at = utc()
             if not is_open(market, time.time()):

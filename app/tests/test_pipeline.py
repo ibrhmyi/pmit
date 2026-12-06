@@ -1,6 +1,7 @@
 """Risk-path tests: real ledger boundaries, delayed joins and private evidence."""
 import hashlib
 import json
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import pandas as pd
@@ -111,6 +112,9 @@ def test_legacy_duplicate_scores_keep_first_snapshot_without_rewriting_ledger(tm
     assert summary["distinct_trade_scores"] == 1 and summary["duplicate_score_rows"] == 1
     assert summary["live_score_span_seconds_lower_bound"] == 0
     assert summary["meets_two_hour_requirement"] is False  # repeat cannot extend the span
+    hours = json.loads((public / "live-hourly-counts.json").read_text())
+    assert sum(h.get("score_rows", 0) for h in hours.values()) == summary["score_rows"]
+    assert sum(h.get("distinct_trade_scores", 0) for h in hours.values()) == summary["distinct_trade_scores"]
     assert (tmp_path / "scores.jsonl").read_bytes() == original
 
 
@@ -149,7 +153,10 @@ def test_public_evidence_is_aggregate_not_linkable_rows(tmp_path):
     private.mkdir()
     first = score(private, won=None)
     last = score(private, won=None, at="2026-12-05T22:00:01.123456Z")
-    append(private / "events.jsonl", dict(kind="poll", started_at=first["recorded_at"], counts={"logged": 2}))
+    for minute in range(0, 121, 2):
+        at = datetime(2026, 12, 5, 20, tzinfo=timezone.utc) + timedelta(minutes=minute)
+        append(private / "events.jsonl", dict(kind="poll", started_at=at.isoformat(), counts={"logged": 0}))
+    append(private / "events.jsonl", dict(kind="stop", at=last["recorded_at"]))
     output.mkdir()
     (output / "placebo-rates.json").write_text(json.dumps({"source": "synthetic historical fixture"}))
     result = export(private, output)
@@ -162,6 +169,35 @@ def test_public_evidence_is_aggregate_not_linkable_rows(tmp_path):
         assert secret not in published
     assert "market-1" not in published
     assert json.loads((output / "forward-report.json").read_text())["historical_placebo"]["source"] == "synthetic historical fixture"
+
+
+def test_suspension_gap_cannot_satisfy_two_hour_capture(tmp_path):
+    score(tmp_path, won=None)
+    score(tmp_path, won=None, at="2026-12-06T20:00:01Z")
+    for at in ["2026-12-05T20:00:00Z", "2026-12-05T20:01:00Z", "2026-12-06T20:00:00Z"]:
+        append(tmp_path / "events.jsonl", dict(kind="poll", started_at=at, counts={}))
+    append(tmp_path / "events.jsonl", dict(kind="stop"))
+    result = export(tmp_path, tmp_path / "public")
+    assert result["meets_two_hour_requirement"] is False
+    assert result["observed_poll_seconds_excluding_gaps"] == 60
+    assert result["longest_contiguous_poll_span_seconds"] == 60
+    assert result["gaps_over_five_minutes"] == 1
+
+
+def test_ineligible_feed_rotates_without_fetching_history(monkeypatch, tmp_path):
+    monkeypatch.setattr(forward.time, "time", lambda: 1000000)
+    monkeypatch.setattr(forward, "utc", lambda: datetime.fromtimestamp(1000000, timezone.utc).isoformat())
+    candidates = [trade() | {"condition_id": "m1"}, trade() | {"condition_id": "m2"}]
+    checked = []
+    def fetch(url, **params):
+        if url == forward.DATA:
+            assert "user" not in params, "closed markets must not consume history budget"
+            return dict(data=candidates, pagination=dict(has_more=False))
+        checked.append(params["condition_ids"])
+        return [dict(conditionId=params["condition_ids"], closed=True)]
+    forward.poll_once(tmp_path, batch=1, fetch=fetch)
+    forward.poll_once(tmp_path, batch=1, fetch=fetch)
+    assert checked == ["m1", "m2"]
 
 
 def test_export_refuses_same_second_or_future_features(tmp_path):

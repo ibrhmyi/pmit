@@ -116,7 +116,7 @@ def render_case(case, markets, claims, episodes, controls, twins, placebos, path
     case_id = case["case_id"]
     grade = case["case_grade"]
     sources = sorted({(c["source_name"], safe_url(c["url"]), c["evidence_grade"], c["stance"], c["claim_date"]) for c in claims if safe_url(c["url"])})
-    source_html = "".join(f'<li><div><a href="{h(url)}" rel="noreferrer">{h(name or urlparse(url).hostname)} ↗</a><span class="pill">{h(g)}</span></div><small>{h(stance)} · {h(date)}</small></li>' for name, url, g, stance, date in sources)
+    source_html = "".join(f'<li><div><a href="{h(url)}" rel="noreferrer">{h(name or urlparse(url).hostname)} ↗</a><span class="pill">{h(g)} · {h(GRADES.get(g, "Evidence grade unavailable"))}</span></div><small>{h(stance.replace("_", " "))} · {h(date)}</small></li>' for name, url, g, stance, date in sources)
     source_html = source_html or '<li>No public source URL in the release.</li>'
     market_data = []
     market_rows = []
@@ -145,7 +145,7 @@ def render_case(case, markets, claims, episodes, controls, twins, placebos, path
                             "venue": "Polymarket", "cutoff": cutoff, "reliable": m["t_news_reliable"] == "True",
                             "precision": m["t_news_precise_precision"], "cutoff_source": safe_url(m["t_news_precise_source"]),
                             "points": path.get("points", []), "buys": buys, "matched": matched,
-                            "price_note": "Polymarket minute-level pooled-token VWAP; mixes outcomes, not a YES probability. Gold ticks mark alleged first-buy TIMES only, not prices on the pooled axis. The window includes every released alleged-buy time; path data may cover less.",
+                            "price_note": "Polymarket minute-level pooled-token VWAP; mixes outcomes, not a YES probability. Gold ticks mark alleged first-buy TIMES only, not prices on the pooled axis. The all-times view includes every released alleged-buy time; path data may cover less.",
                             "original_minutes": path.get("original_minutes", 0)})
         market_rows.append(f'<tr><td>{h(m["question"] or "Title withheld by release")}</td><td>{h(cutoff or "Unavailable")}</td><td>{h(m["t_news_precise_precision"] or "unknown")}</td><td>{"Reliable" if m["t_news_reliable"] == "True" else "Unreliable — excluded from default benchmarks"}</td></tr>')
     for market in kalshi:
@@ -178,26 +178,33 @@ def render_case(case, markets, claims, episodes, controls, twins, placebos, path
         for row in rows:
             if row[field]:
                 comparison_rows.append(f'<tr><td>{label}</td><td>{h(row[slug] or "Title withheld")}</td><td>{h(row["relaxation"])}</td></tr>')
+    path_count = sum(bool(m["points"]) for m in market_data)
+    reliable_count = sum(bool(m["cutoff"]) and m["reliable"] for m in market_data)
+    classification = {"True": "Positive allegation record", "False": "Non-positive / disputed record"}.get(case["is_positive"], "Undecided record")
     return layout(case["title"], f'''
 <nav class="breadcrumb"><a href="../../index.html">All cases</a><span>/</span>{h(case_id)}</nav>
 <section class="case-hero"><div class="eyebrow">CASE RECORD · {h(case["platform"].replace(";", " + "))}</div>
 <h1>{h(case["title"])}</h1><div class="case-meta"><span class="grade {h(grade)}">{h(grade)}</span><span>{h(GRADES.get(grade, grade))}</span><span>·</span><span>{h(case["category"])}</span></div>
-<p class="disclaimer">{h(DISCLAIMER)}</p><p class="muted">Investigation status in snapshot: {h(case["investigation_outcome"])}. Independent group: {h(case["benchmark_group_id"] or case_id)}.</p></section>
+<p class="disclaimer">{h(DISCLAIMER)}</p><p class="case-context">First public claim: <strong>{h(case["first_claim_date"] or "Not dated in release")}</strong> · {h(classification)}. This classification describes the released record, not guilt.</p><p class="muted">Investigation status in snapshot: {h(case["investigation_outcome"].replace("_", " "))}. Independent group: {h(case["benchmark_group_id"] or case_id)}.</p>
+<nav class="case-nav" aria-label="Case sections"><a href="#market-context">Price & timing</a><a href="#alleged-buys">Alleged buys</a><a href="#sources">Sources & evidence</a><a href="#controls">Controls</a><a href="#news-audit">Cutoff audit</a></nav></section>
 <div class="metrics"><div><strong>{len(markets) + len(kalshi):,}</strong><span>released market links</span></div><div><strong>{len(sources):,}</strong><span>source records</span></div><div><strong>{len(episodes):,}</strong><span>alleged token positions</span></div><div><strong>{ncontrols:,}</strong><span>unique matched control positions</span></div></div>
-<section class="panel"><div class="section-heading"><div><div class="eyebrow">MARKET CONTEXT</div><h2>Trading around the news</h2></div><span class="pill">Historical data only</span></div>
+<section class="coverage" aria-label="Released evidence coverage"><div><strong>{path_count} / {len(market_data)} price paths</strong><span>Markets with released observations</span></div><div><strong>{reliable_count} reliable cutoffs</strong><span>Missing or unreliable times are not inferred</span></div><div><strong>{h(GRADES.get(grade, grade))}</strong><span>{h(grade)} describes source evidence, not guilt</span></div></section>
+<section class="panel" id="market-context"><div class="section-heading"><div><div class="eyebrow">MARKET CONTEXT</div><h2>Trading around the news</h2></div><span class="pill">Historical data only</span></div>
 <label for="market-select">Market</label><select id="market-select">{options or '<option>No released market</option>'}</select>
+<div class="chart-toolbar"><div><label for="chart-window">Time window</label><select id="chart-window"><option value="news">Around news (−48 h to +24 h)</option><option value="all">All alleged buy times</option></select></div><p id="window-note" class="note" role="status"></p></div>
 <p id="cutoff" class="cutoff"></p><div class="chart-container"><svg id="price-chart" viewBox="0 0 1000 330" role="img" aria-labelledby="chart-title chart-description"><title id="chart-title">Historical trade-price path</title><desc id="chart-description">Chart is described by the cutoff, legend and observation table below.</desc></svg><p id="chart-empty" class="empty" hidden>No released price observations for this market.</p></div>
+<div id="price-inspector" class="price-inspector"><label for="observation-slider">Inspect a displayed observation <output id="observation-value" for="observation-slider"></output></label><input id="observation-slider" type="range" min="0" max="0" value="0" step="1"></div>
 <div class="legend"><span><i class="line"></i>Case market</span><span><i class="line twin"></i>Twin</span><span><i class="line placebo"></i>Placebo</span><span><i class="buy-tick"></i>Alleged first-buy time</span><span><i class="cut"></i>Pre-news cutoff</span></div>
 <p id="price-note" class="note"></p><p class="note">Lines join observed minutes across gaps; at most 300 actual observations per series. Comparisons are aligned to their own released reference cutoff, not calendar time.</p>
 <label for="comparison-select">Matched price path</label><select id="comparison-select"><option value="">No comparison</option></select><p id="comparison-note" class="note"></p>
 <details><summary>Accessible price observations</summary><div class="table-wrap"><table><thead><tr><th>Minutes from cutoff / UTC time</th><th>Trade price (USD)</th></tr></thead><tbody id="price-table"></tbody></table></div></details></section>
-<div class="two-col"><section class="panel"><div class="eyebrow">ATTRIBUTION</div><h2>Alleged pre-news buys</h2><p class="note">One row per released alleged token position, not an independent case or proof of guilt. Only explicit address-in-claim links display a wallet; other attributions stay withheld. UTC cutoff uses the precise release version.</p>
+<div class="two-col"><section class="panel" id="alleged-buys"><div class="eyebrow">ATTRIBUTION</div><h2>Alleged pre-news buys</h2><p class="note">One row per released alleged token position, not an independent case or proof of guilt. Only explicit address-in-claim links display a wallet; other attributions stay withheld. UTC cutoff uses the precise release version.</p>
 <div class="table-wrap"><table><thead><tr><th>Public-source attribution</th><th>Side</th><th>Pre-news buys</th><th>First price</th><th>First buy before cut</th></tr></thead><tbody>{''.join(buy_rows) or '<tr><td colspan="5">No released alleged positions. No wallet inferred.</td></tr>'}</tbody></table></div></section>
-<section class="panel sources"><div class="eyebrow">PROVENANCE</div><h2>Sources & evidence</h2><ul>{source_html}</ul><p class="note">Grades describe source evidence, not confidence in guilt. Disputes and clearing statements remain visible.</p></section></div>
-<section class="panel"><div class="eyebrow">COUNTERFACTUAL CONTEXT</div><h2>Matched controls</h2><p>{ncontrols:,} unique age-matched control positions; wallet identifiers are not published. {len(comparison_rows):,} twin/placebo links.</p><ul>{control_html or '<li>No matched wallet controls released.</li>'}</ul>
+<section class="panel sources" id="sources"><div class="eyebrow">PROVENANCE</div><h2>Sources & evidence</h2><ul>{source_html}</ul><p class="note">Grades describe source evidence, not confidence in guilt. Disputes and clearing statements remain visible.</p></section></div>
+<section class="panel" id="controls"><div class="eyebrow">COUNTERFACTUAL CONTEXT</div><h2>Matched controls</h2><p>{ncontrols:,} unique age-matched control positions; wallet identifiers are not published. {len(comparison_rows):,} twin/placebo links.</p><ul>{control_html or '<li>No matched wallet controls released.</li>'}</ul>
 <p class="note">Twins: same-category matched markets. Placebos: crypto-price or weather markets, not proven negative actors. Matching can be relaxed; each row preserves the release’s relaxation field. Counts are links, not independent cases.</p>
 <details><summary>All twin and placebo matches</summary><div class="table-wrap"><table><thead><tr><th>Design</th><th>Market</th><th>Matching relaxation</th></tr></thead><tbody>{''.join(comparison_rows) or '<tr><td colspan="3">No released matches.</td></tr>'}</tbody></table></div></details></section>
-<section class="panel"><h2>News-time audit</h2><p class="note">Unreliable cuts are descriptive only and excluded from default benchmarks. Kalshi has no verified cut in these released tables.</p><div class="table-wrap"><table><thead><tr><th>Polymarket market</th><th>Pre-news cutoff (UTC)</th><th>Precision</th><th>Reliability</th></tr></thead><tbody>{''.join(market_rows) or '<tr><td colspan="4">No Polymarket market links.</td></tr>'}</tbody></table></div></section>
+<section class="panel" id="news-audit"><h2>News-time audit</h2><p class="note">Unreliable cuts are descriptive only and excluded from default benchmarks. Kalshi has no verified cut in these released tables.</p><div class="table-wrap"><table><thead><tr><th>Polymarket market</th><th>Pre-news cutoff (UTC)</th><th>Precision</th><th>Reliability</th></tr></thead><tbody>{''.join(market_rows) or '<tr><td colspan="4">No Polymarket market links.</td></tr>'}</tbody></table></div></section>
 ''', depth=2, script="case.js", data=market_data)
 
 
@@ -231,7 +238,9 @@ def build(data, output):
         (directory / "index.html").write_text(page)
         summaries.append({k: case[k] for k in ["case_id", "title", "category", "platform", "case_grade", "benchmark_group_id", "first_claim_date", "is_positive"]} |
                          {"markets": len(groups["markets"][cid]) + len(groups["kalshi_markets"][cid]),
-                          "sources": len({c["url"] for c in groups["claims"][cid] if safe_url(c["url"])})})
+                          "sources": len({c["url"] for c in groups["claims"][cid] if safe_url(c["url"])}),
+                          "has_path": any(p["set"] == "case" and p["points"] for p in paths[cid].values()) or bool(groups["kalshi_market_minutes"][cid]),
+                          "grade_label": GRADES.get(case["case_grade"], "Unknown grade")})
     counts = independence(cases)
     all_categories = sorted({c["category"] for c in cases if c["category"]})
     categories = ''.join(f'<option>{h(c)}</option>' for c in all_categories)
@@ -240,6 +249,7 @@ def build(data, output):
 <section class="catalog"><div class="section-heading"><div><div class="eyebrow">RELEASE v2.0.0</div><h2>Case explorer</h2></div><a href="#reading-guide" class="text-link">How to read this data ↓</a></div>
 <div class="filters"><div class="search"><label for="search">Search cases</label><input id="search" type="search" placeholder="Search by title or case ID…"></div><div><label for="venue">Venue</label><select id="venue"><option value="">All venues</option><option value="polymarket">Polymarket</option><option value="kalshi">Kalshi</option></select></div><div><label for="category">Category</label><select id="category"><option value="">All categories</option>{categories}</select></div><div><label for="grade">Evidence grade</label><select id="grade"><option value="">All grades</option>{''.join(f'<option value="{g}">{g} · {h(label)}</option>' for g, label in GRADES.items())}</select></div><button id="reset" type="button">Reset</button></div>
 <label class="checkbox"><input id="exclude-clusters" type="checkbox">Exclude bubblemaps-military-cluster and zachxbt-axiom-2026-02</label>
+<div class="catalog-tools"><label class="checkbox"><input id="has-path" type="checkbox">Only records with released price observations</label><div><label for="sort">Order cases</label><select id="sort"><option value="title">Title A–Z</option><option value="newest">First public claim: newest</option><option value="grade">Evidence grade E1–E6 (not guilt)</option></select></div></div>
 <p id="results-count" class="results-count" role="status" aria-live="polite"></p><div id="case-grid" class="case-grid"></div><p id="no-results" class="empty" hidden>No cases match these filters. Try resetting your filters.</p>
 <noscript><p>Filters require JavaScript. Every case remains available below.</p><ul>{''.join(f'<li><a href="cases/{h(c["case_id"])}/index.html">{h(c["title"])}</a></li>' for c in cases)}</ul></noscript></section>
 <section class="reading-guide panel" id="reading-guide"><div class="eyebrow">READ WITH CARE</div><h2>Evidence has a provenance, not a verdict.</h2><div class="guide-grid"><div><h3>Keep the unit honest</h3><p>Rows, wallets and matched links are not independent samples. Group counts, including the view without the two dominant clusters, are shown above.</p></div><div><h3>Know the cutoff</h3><p>The dashed line separates the released pre-news window. Unreliable cuts are marked; missing paths, buys and comparisons are left missing, not invented.</p></div><div><h3>Follow the source</h3><p>E1–E6 describe the source evidence. Read the source, disputes and corrections before drawing conclusions. No live detections are published here.</p></div></div></section>'''
