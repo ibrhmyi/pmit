@@ -1,0 +1,16 @@
+query_id,parent_query_id,source,url
+T01,B11,Vanderbilt institutional post,https://www.linkedin.com/posts/vanderbilt-university-institute-of-national-security_researchers-identify-suspicious-prediction-activity-7526789042382852096-l94N
+T02,B12,NRK interview report,https://www.nrk.no/nyheter/nobeldirektoren-til-dn_-har-gjort-funn-som-kan-vaere-interessante-for-politiet-1.17778469
+T03,B13,Public Citizen request,https://www.citizen.org/news/prediction-market-bets-on-huangs-reinstatement-at-nvidia-must-be-investigated/
+T04,B14,Public RECAP complaint,https://storage.courtlistener.com/recap/gov.uscourts.nysd.662485/gov.uscourts.nysd.662485.1.0_1.pdf
+T05,B17,Public RECAP evidentiary filing,https://storage.courtlistener.com/recap/gov.uscourts.nysd.662484/gov.uscourts.nysd.662484.77.0.pdf
+T06,B18,Automated tracker report,https://basisdesk.news/analysis/polymarket-insider-negrisk-telemetry-december-2026
+T07,B18,Industry report index,https://sectorwire.news/company/polymarket/reports/
+T08,B10,Public Lookonchain posts,https://x.com/lookonchain
+T09,B10,Public Bubblemaps mirror,https://nitter.rdrama.net/bubblemaps/media
+T10,B09,Polymarket December 4 newsletter,https://news.polymarket.com/p/prime-suspects
+T11,B10,Public analyst unroll,https://threadreaderapp.com/thread/2027718004193300791.html
+T12,B10,Public Bubblemaps blog,https://blog.bubblemaps.io/
+T13,B16,Public Bubblemaps published analysis,https://blog.bubblemaps.io/timely-placed-bets-onchain-vampirism-immoral-greed/
+T14,B15,Public Kalshi newsroom,https://news.kalshi.com/
+T15,B10,Public Lookonchain index,https://www.lookonchain.com/
