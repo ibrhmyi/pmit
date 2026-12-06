@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # A77 rebuild driver: from the data/ inputs (and the pinned tape / Data API pulls) to every release table, baselines and P4.
 # Usage: rebuild.sh [stage ...]   (no stage = all, in order). Each stage logs to $LOGD/<stage>.log and stops the run on error.
-# Stages: inputs v21 tape pull wl fills labels mm_dir coord episodes positions post tables bench p4 tests
+# Stages: inputs v21 tape pull wl fills labels mm_dir coord episodes positions post tables bench docs p4 tests
+#   (default: all but p4 and tests; phase 2 = `rebuild.sh` then `rebuild.sh p4 tests`)
 # Env (defaults in brackets):
 #   DS     dataset dir of the checkout to build in [the dataset/ this script lives in]
 #   HF     Polymarket-v1 cleaned layers @ 6d1bcd52 (daily_aligned/, daily_aligned_multi/) [~/work/hf]
@@ -53,8 +54,9 @@ st_labels() {
 st_mm_dir() { $PY build/v1/market_makers.py "$TMP"; $PY build/v1/directional.py "$TMP"; }
 st_coord() { $PY build/v1/coordinated.py "$WORK" "$TMP"; }
 st_episodes() {
+  local v d sd
   for v in precise day; do for d in $DES; do $PY build/v1/episodes.py "$WORK" $v $d; done; done
-  for s in 193 194 195 196; do for d in $DES; do $PY build/v1/episodes.py "$WORK" precise $d $s; done; done
+  for sd in 193 194 195 196; do for d in $DES; do $PY build/v1/episodes.py "$WORK" precise $d $sd; done; done
 }
 st_positions() { $PY build/v1/positions_buckets.py "$WORK" "$TMP/pos" 6; }
 st_post() {
@@ -64,12 +66,22 @@ st_post() {
   $PY build/v1/amount_checks.py
   $PY build/v1/splits.py
 }
-st_tables() { $PY build/v1/tables.py; $PY build/v1/fills_release.py "$TMP"; $PY build/v2/release_v2_tables.py; }
+st_tables() {
+  $PY build/v1/tables.py; $PY build/v1/fills_release.py "$TMP"; $PY build/v2/release_v2_tables.py
+  if [ -d build/v2_1/d_moneygraph ] && [ -d build/v2_1/e_kalshi ]; then $PY "$HERE/release_v21_tables.py"; fi  # v2.1 A74/A75 tables
+}
 st_bench() { (cd release/benchmarks && $PY pmitc_bench.py --data ../data --out baselines.json); }
-st_p4() { $PY build/v2/p4_determinism.py "$WORK" "$TMP/p4"; }
+st_docs() {  # generated docs, MANIFEST last so it hashes the final files
+  $PY build/v1/card.py; $PY build/v1/figure.py; $PY build/v1/notebooks.py; $PY build/v1/codebook.py
+}
+st_p4() {  # A70 double run; writes logs/p4_determinism_v2.json (exit 1 = failure), copied to the v2.1 name when the v2.1 inputs are present
+  local rc=0; $PY build/v2/p4_determinism.py "$WORK" "$TMP/p4" || rc=$?
+  if [ -f build/v2_1/apply_v21.py ]; then cp logs/p4_determinism_v2.json logs/p4_determinism_v21.json; fi
+  return $rc
+}
 st_tests() { $PY -m pytest -q tests; }
 
-ALL="inputs v21 tape pull wl fills labels mm_dir coord episodes positions post tables bench"
+ALL="inputs v21 tape pull wl fills labels mm_dir coord episodes positions post tables bench docs"
 for s in ${@:-$ALL}; do
   echo "[$(date -u +%FT%TZ)] start $s" | tee -a "$LOGD/timings.log"
   t0=$(date +%s); "st_$s" > "$LOGD/$s.log" 2>&1 || { echo "[$(date -u +%FT%TZ)] FAIL $s (see $LOGD/$s.log)" | tee -a "$LOGD/timings.log"; exit 1; }
