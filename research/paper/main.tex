@@ -24,8 +24,8 @@
 \setlength{\parindent}{0pt}
 \sloppy
 
-\title{\textbf{Do Insiders Move Prediction Markets?}\\[0.35em]
-\large Pre-News Drift, Base-Rate Traps, Allegation Reliability, and Who Pays in PMIT v2.0.0}
+\title{\textbf{Why Suspicious Trades Are Not Proof of Insider Trading}\\[0.35em]
+\large Pre-News Drift, Base-Rate Traps, Allegation Reliability, and Counterparty Concentration in PMIT v2.0.0}
 
 \author{Ibrahim Yildiz\thanks{Minerva University. Code, pre-registration, amendment log, structured outputs, and LaTeX source are archived in \texttt{research/} of the PMIT v2.0.0 repository. All labels in PMIT are \emph{public allegations}, not findings of guilt. Automated screening against the withheld-actor hash list (\texttt{dataset/tests/name\_hashes.txt}) returns zero hits across all files and compiled PDFs.}}
 
@@ -35,9 +35,9 @@
 \maketitle
 
 \begin{abstract}
-Prediction markets turn dispersed information into live probabilities, which makes them an obvious target for insider trading—and for viral accusations of it. Using the pre-registered PMIT v2.0.0 benchmark (111 cases across 97 independent event clusters, 280 claims, 1,287 case markets, and millions of Polymarket and Kalshi trade records), we test four core questions with cluster-bootstrap inference ($B = 2{,}000$) and report every result both with and without the two clusters that dominate raw counts.
+Prediction markets turn dispersed information into live probabilities, which makes them an obvious target for insider trading—and for viral accusations of it. Using the pre-registered PMIT v2.0.0 benchmark (111 cases across 97 independent event clusters, 280 claims, 1,287 case markets, and millions of Polymarket and Kalshi trade records), we test why a trade can look suspicious without proving private information. Every estimate uses cluster-bootstrap inference ($B = 2{,}000$) and is reported with and without the two clusters that dominate raw counts.
 
-Four facts stand out. First, publicly alleged Polymarket markets move $+12.2$ percentage points toward their eventual outcome in the 24 hours before the public news cut (95\% CI $[5.4, 20.3]$, 30 groups / 494 markets), exceeding matched twins by $+9.8$~pp and placebos by $+8.8$~pp and capturing $30.8\%$ of the remaining move to settlement. Dropping day-fallback timestamps raises drift to $+16.5$~pp on a narrower 265-market subsample, while 1-hour drift and placebo log-volume contrasts span zero. Second, popular ``fresh-wallet longshot'' insider screens fail badly on base rates: across 2.24 million crypto and weather placebo positions, even a rule firing on just $0.031\%$ of positions (group mean; $0.0154\%$ pooled) produces 52 placebo alerts whose bought token settled as the winner. Third, on-chain trade confirmation is high where wallets are linkable (group mean $98.2\%$; raw $156/169 = 92.3\%$), yet public allegations are noisy: a group mean of $20.0\%$ of cases (raw $26/111 = 23.4\%$) contain recorded contradictions and $53.7\%$ of multi-claim cases (raw $28/50 = 56.0\%$) disagree on dollar amounts. Fourth, on raw seller legs facing alleged pre-news buys, binary settlement marks total $\$5.57\text{M}$—an accounting mark omitting hedging, unwinding, and fees, not realized seller loss—with $90.1\%$ concentrated in two clusters and $81.9\%$ of matched notional absorbed by high-activity non-market-maker wallets rather than tagged market makers ($7.6\%$).
+Four facts stand out. First, Polymarket markets with public insider-trading allegations moved $+12.2$ percentage points toward the eventual winner in the 24 hours before their recorded event cuts (95\% CI $[5.4, 20.3]$, 30 groups / 494 markets, where 236 cuts are day-start fallbacks and 82 are scheduled starts), exceeding matched twins by $+9.8$~pp and placebos by $+8.8$~pp. Because markets enter the dataset via public allegations, this shows how alleged markets behave—not who knew what. Dropping day-fallback cuts yields $+16.5$~pp on a narrower 265-market subsample, while 1-hour drift and placebo log-volume contrasts span zero. Second, across 2.24 million crypto and weather comparison positions (assuming zero insider trading there and estimating recall on alleged cases), even a ``fresh-wallet longshot'' screen firing on just $0.031\%$ of positions (group mean; $0.0154\%$ pooled) triggers 52 alerts whose bought token settled as the winner—showing that a winning longshot alone is not proof. Third, on-chain trade confirmation is high where wallets are linkable (group mean $98.2\%$; raw $156/169 = 92.3\%$), yet public allegations are noisy: a group mean of $20.0\%$ of cases (raw $26/111 = 23.4\%$) contain recorded contradictions and $53.7\%$ of multi-claim cases (raw $28/50 = 56.0\%$) disagree on dollar amounts. Fourth, counterparty exposure on raw seller legs is heavily concentrated: two event clusters account for $90.1\%$ of the $\$5.57\text{M}$ binary settlement mark (an accounting mark omitting hedging, unwinding, and fees, not realized seller loss), and high-activity non-market-maker wallets absorb $81.9\%$ of matched notional versus $7.6\%$ for tagged market makers.
 \end{abstract}
 
 % ============================================================================
@@ -50,7 +50,7 @@ Prediction markets are built to price information fast \citep{wolfers2004predict
 This paper brings pre-registered, reproducible evidence to the debate using the PMIT v2.0.0 benchmark \citep{yildiz2026pmit} linked to Polymarket trade-level fills \citep{timeseventeen2026polymarketv1}. We ask four straightforward questions:
 \begin{enumerate}[leftmargin=1.5em,itemsep=0.25em]
     \item \textbf{Do prices move before the news? (Study a)} In publicly alleged Polymarket markets, do prices drift toward the eventual outcome—and does volume spike—before the news breaks, relative to matched twin and placebo markets?
-    \item \textbf{Can simple wallet heuristics catch insiders? (Study b)} How often do ``fresh-wallet longshot'' screens fire by pure luck in crypto and weather placebo markets, and what does Bayes' rule say about their false-positive rate?
+    \item \textbf{Can simple wallet heuristics catch insiders? (Study b)} How often do ``fresh-wallet longshot'' screens fire in crypto and weather comparison markets, and what does Bayes' rule say about the chance an alert is genuine?
     \item \textbf{How reliable are public allegations? (Study c)} When analysts, journalists, and regulators accuse wallets of insider trading, how often do the claims verify on-chain, contradict each other, or miss the actual dollar amounts?
     \item \textbf{Who takes the other side? (Study d)} Who sells into alleged pre-news buys on Polymarket, how large are the raw settlement marks, and does trading activity dry up after the news?
 \end{enumerate}
@@ -63,37 +63,7 @@ Four ground rules keep the analysis honest. First, \emph{PMIT labels are public 
 \label{sec:data}
 % ============================================================================
 
-PMIT v2.0.0 collects 111 public insider-trading allegation cases across 97 independent event clusters (\texttt{benchmark\_group\_id}), 280 individual claims, 1,287 mapped Polymarket markets, and matched control panels (Table~\ref{tab:dataset}). All analysis runs on the read-only release tables without modifying the underlying dataset.
-
-\begin{table}[htbp]
-\centering
-\caption{PMIT v2.0.0 tables used in this paper. Control tables list total release match rows alongside distinct non-null control IDs.}
-\label{tab:dataset}
-\scriptsize
-\resizebox{\textwidth}{!}{%
-\begin{tabular}{@{}lrl@{}}
-\toprule
-Table & Rows & Primary role in analysis \\
-\midrule
-\texttt{cases.parquet} & 111 & Case metadata across 97 independent \texttt{benchmark\_group\_id} clusters \\
-\texttt{claims.parquet} & 280 & Source claims, evidence grades (E1--E6), source classes (S1--S5), stances \\
-\texttt{wallets.parquet} & 308 & Suspected and cleared case-wallet rows (pseudonymous 40-hex Polygon addresses) \\
-\texttt{markets.parquet} & 1,287 & Mapped Polymarket case markets and resolution outcomes \\
-\texttt{twin\_markets.parquet} & 4,120 & Match rows (3,555 distinct non-null twin IDs; 565 null-link rows) \\
-\texttt{placebo\_markets.parquet} & 5,174 & Match rows (4,865 distinct non-null placebo IDs; 309 null-link rows) \\
-\texttt{market\_minutes.parquet} & 2,210,333 & Polymarket tracked-token (\texttt{yes\_label}) minute price, volume, fill, wallet panels \\
-\texttt{episodes.parquet} & 64,963 & Wallet-market position episodes around event cuts \\
-\texttt{controls.parquet} & 60,847 & Matched control wallet-market episodes \\
-\texttt{contradictions.parquet} & 40 & Recorded cross-claim and claim-vs-chain contradictions \\
-\texttt{kalshi\_markets.parquet} & 42 & Kalshi contract metadata for dual-venue and Kalshi cases \\
-\texttt{kalshi\_market\_minutes.parquet} & 48,677 & Kalshi minute-level candlestick and notional panels \\
-\texttt{positions.parquet} (HF) & 16,994,666 & Full Polymarket position-level release table (2.24M placebo rows in Study~b) \\
-\texttt{fills\_part001--003} (HF) & 3 shards & Raw Polymarket HF tape (through 2026-04-28) and Data API v2 legs \\
-\texttt{weak\_labels.parquet} (HF) & 2,651,672 & Unlinked wallet typology tags (market-maker and activity flags) \\
-\bottomrule
-\end{tabular}%
-}
-\end{table}
+PMIT v2.0.0 collects 111 public insider-trading allegation cases across 97 independent event clusters (\texttt{benchmark\_group\_id}), 280 individual claims, 1,287 mapped Polymarket markets, and matched control panels (complete release table inventory in Appendix~\ref{app:repro}, Table~\ref{tab:dataset}). All analysis runs on the read-only release tables without modifying the underlying dataset.
 
 \paragraph{Cluster inference and dominance.}
 Treating individual markets, wallets, or fills as independent would massively overstate precision \citep{cameron2008bootstrap}. Every inferential statistic in this paper aggregates to the independent event cluster first, then resamples clusters with replacement ($B = 2{,}000$, fixed seed). We report 95\% percentile intervals and unadjusted two-sided bootstrap $p$-values; any stratum with fewer than six clusters or a $0\%$/$100\%$ boundary estimate is flagged as low power. Because two large clusters (\texttt{bubblemaps-military-cluster}, 5 cases; \texttt{zachxbt-axiom-2026-02}, 1 case) drive a huge share of raw fills and dollars, every table shows both the \emph{Full} sample and the \emph{Excl.\ dominant} sample.
@@ -167,16 +137,15 @@ Estimand & Full sample & Excl.\ dominant clusters \\
 \label{fig:study_a}
 \end{figure}
 
-First, \textbf{prices move meaningfully in the 24 hours before the cut}. Case markets drift $+12.2$~pp toward the eventual winner ($+11.7$~pp excluding dominant clusters), exceeding matched twins by $+9.8$~pp ($+9.2$~pp excl.\ dominant) and placebos by $+8.8$~pp ($+8.2$~pp excl.\ dominant). Among markets with at least 5~pp left to move, $30.8\%$ of the remaining gap to settlement is already closed before the news cut.
+First, \textbf{prices move meaningfully in the 24 hours before the recorded cut—though selection into allegations prevents a causal reading}. Case markets drift $+12.2$~pp toward the eventual winner ($+11.7$~pp excluding dominant clusters), exceeding matched twins by $+9.8$~pp ($+9.2$~pp excl.\ dominant) and placebos by $+8.8$~pp ($+8.2$~pp excl.\ dominant). Among markets with at least 5~pp left to move, $30.8\%$ of the remaining gap to settlement is already closed before the cut. Because markets enter PMIT via public allegations—often \emph{after} a sharp move catches attention—and prices are aligned to outcomes ex-post, this measures how publicly alleged markets behave rather than separating private leakage from fast public updating.
 
-Second, \textbf{the signal weakens in the final hour}. One-hour drift ($+3.9$~pp, CI $[-0.2, 9.1]$) and both paired contrasts span zero. Because shorter windows observe fewer markets, we do not over-interpret differences in significance across horizons, but the data do not show a clean last-60-minute spike.
+Second, \textbf{we do not see a clear last-hour spike}. The 1-hour estimate ($+3.9$~pp, CI $[-0.2, 9.1]$) uses fewer markets (335 vs.\ 494) and both paired contrasts are compatible with zero.
 
 Third, \textbf{volume is noisy and metric-dependent}. Case log-volume beats twins ($+1.09$, $p < 0.001$) but looks indistinguishable from placebos ($+0.09$, CI $[-0.81, 1.03]$). Raw 24-hour volume multiples are actually \emph{lower} in cases than in placebos ($-1{,}120$, $p < 0.001$) because thinly traded crypto and weather placebos generate huge ratio spikes when baseline volume is near zero.
 
 \subsection{Robustness and Selection Caveat}
 
 Table~\ref{tab:study_a_sens} checks how sensitive the 24-hour drift is to sample definitions. Dropping the 236 day-fallback markets yields a $+16.5$~pp drift on the remaining 21 groups / 265 markets ($+16.1$~pp excl.\ dominant; $+13.5$~pp vs.\ twins; $+11.7$~pp vs.\ placebos). That shows the pre-news association survives without fallback timestamps, though the jump from $+12.2$ to $+16.5$~pp mixes two things—removing noisy day-start cuts and shrinking the sample from 494 to 265 markets—so we do not claim it proves attenuation alone. Restricting to directly claim-mapped markets pushes drift to $+23.6$~pp (16 groups), while coarse day-precision cuts drop to $+2.3$~pp (CI $[-0.5, 4.9]$).
-
 \begin{table}[htbp]
 \centering
 \caption{Study (a) sensitivity checks for 24-hour outcome-aligned price drift (probability units).}
@@ -204,8 +173,6 @@ E5 cases & $+0.142$ $[0.054, 0.249]$ (21/27/293) & $+0.137$ $[0.041, 0.249]$ (20
 \end{tabular}%
 }
 \end{table}
-
-The identification boundary is simple: markets enter PMIT because someone publicly alleged insider trading, often \emph{after} seeing a sharp price move. That selection, plus ex-post outcome alignment, means these numbers describe publicly alleged markets—they cannot separate private-information leakage from fast public updating or selective attention on their own.
 
 % ============================================================================
 \section{Study (b): The Base-Rate Trap in Insider Heuristics}
@@ -269,9 +236,9 @@ Gate 1 + 2a (frozen) & $0.030\%$ $[0.017, 0.044]$ & 41 & $11.46\%$ & $30.90\%$ &
 \label{fig:study_b}
 \end{figure}
 
-Single-feature screens are unusable on their own: they fire on $2.4\%$ to $18.4\%$ of placebo positions, generate tens of thousands of winning placebo alerts, and leave PPV below $0.41\%$ at a $0.01\%$ prior. Combining all three into \texttt{Classic flags} cuts the firing rate dramatically—to $0.031\%$ group mean ($0.033\%$ excl.\ dominant; pooled $344 / 2{,}238{,}709 = 0.0154\%$)—yet across 2.24 million positions that still puts an alert on $105.7$ out of every $1{,}000$ placebo markets, with 52 placebo alerts buying the eventual winning token across 39 markets (41 across 30 markets excl.\ dominant). Tightening further to \texttt{Gate 1, no F2 + 2a} ($0.024\%$ firing rate) still produces 102 winning placebo alerts while cutting alleged recall to $15.4\%$ ($11.5\%$ excl.\ dominant).
+Single-feature screens fire on $2.4\%$ to $18.4\%$ of comparison positions, producing tens of thousands of winning alerts and leaving plug-in PPV below $0.41\%$ at a $0.01\%$ prior. Combining all three into \texttt{Classic flags} cuts the firing rate sharply—to $0.031\%$ group mean ($0.033\%$ excl.\ dominant; pooled $344 / 2{,}238{,}709 = 0.0154\%$)—yet across 2.24 million positions that still puts an alert on $105.7$ out of every $1{,}000$ comparison markets, with \textbf{52 alerts buying the eventual winning token} across 39 markets (41 across 30 markets excl.\ dominant). Tightening further to \texttt{Gate 1, no F2 + 2a} ($0.024\%$ firing rate) still generates 102 winning alerts while cutting alleged recall to $15.4\%$ ($11.5\%$ excl.\ dominant).
 
-Bottom line: \textbf{nothing here validates a live insider detector}. Recall rests on just 6 publicly alleged clusters (4 excluding dominant), non-alleged positions are not verified negatives, and plug-in PPV swings wildly with the unknown true base rate. What Study~(b) does establish is that ``new wallet + cheap odds + big bet + win'' happens dozens of times in ordinary markets by pure volume and luck.
+Bottom line: \textbf{a winning longshot from a fresh wallet is not proof of insider trading}, and nothing here validates a live detector. This test assumes zero insider trading in the crypto and weather comparison markets and estimates recall on just 6 publicly alleged clusters (4 excluding dominant), so plug-in PPV is illustrative rather than an operational forecast—but even a very selective screen generates dozens of winning alerts in ordinary markets.
 
 % ============================================================================
 \section{Study (c): How Reliable Are Public Allegations?}
@@ -365,9 +332,11 @@ For counterparty incidence, we take deduplicated raw BUY fills of the alleged to
 
 For post-news activity, we compare hourly volume, wallet-minutes, fill counts, and trade size in $[+1\text{h}, +24\text{h})$ against $[-48\text{h}, -24\text{h})$ for markets still open more than 6 hours after the cut.
 
-\subsection{Counterparty Incidence: Concentrated, and Mostly High-Activity Non-MMs}
+\subsection{Counterparty Incidence: Extreme Concentration Among High-Activity Non-MMs}
 
-Table~\ref{tab:study_d_pnl} and Figure~\ref{fig:study_d} (Panel A) show the counterparty breakdown. Across the full standard sample, raw seller legs carry \textbf{$\$5.57\text{M}$ in binary settlement marks} ($\$3.49$ per dollar of buy notional across 6 event clusters)—again, a descriptive raw-leg settlement mark rather than realized seller PnL.
+Table~\ref{tab:study_d_pnl} and Figure~\ref{fig:study_d} (Panel A) show the counterparty breakdown. The main finding is \textbf{extreme concentration}: just two event clusters account for \textbf{$90.1\%$ of all marked dollars} in the standard sample. Dropping them shrinks the raw-leg binary settlement mark from $\$5.57\text{M}$ ($\$3.49$ per dollar of buy notional across 6 clusters—a descriptive mark-to-resolution accounting figure omitting hedging, unwinding, and fees, not realized seller PnL) down to $\$553.7\text{K}$ across just 4 clusters (low power).
+
+The second surprise is \textbf{who sits on the other side}: high-activity non-MM wallets absorb $81.9\%$ of matched notional and $83.0\%$ of settlement marks ($\$4.63\text{M} / \$5.57\text{M}$), compared with $7.6\%$ of notional for tagged market makers (dropping to $0.3\%$ excluding dominant clusters) and $10.5\%$ for casual wallets.
 
 \begin{table}[htbp]
 \centering
@@ -394,8 +363,6 @@ Broad / Excl.\ dom. & 11 / 13 / 14 / 1,939 & \$829.6K / \$825.2K & \$1,987,707 [
 \caption{Study (d) standard-label counterparty composition and raw-leg settlement marks (Panel A, left) and open-market post-news volume and wallet-minute ratios relative to baseline (Panel B, right), shown for both full and dominant-excluded splits.}
 \label{fig:study_d}
 \end{figure}
-
-Two facts jump out. First, \textbf{concentration is extreme}: dropping the two dominant clusters wipes out $90.1\%$ of marked dollars ($\$5.57\text{M} \to \$553.7\text{K}$) and leaves only 4 independent clusters (low power). Second, \textbf{high-activity non-MM wallets sit on the other side far more often than tagged market makers}: in the full standard sample, high-activity non-MMs take $81.9\%$ of matched notional and $83.0\%$ of settlement marks ($\$4.63\text{M} / \$5.57\text{M}$), compared with $7.6\%$ of notional for tagged market makers (dropping to $0.3\%$ excluding dominant clusters) and $10.5\%$ for casual wallets.
 
 \subsection{Post-News Activity: No Clear Withdrawal Signal}
 
@@ -444,11 +411,18 @@ Five hard limits govern how far these results go:
 \end{enumerate}
 
 % ============================================================================
-\section{Conclusion}
+\section{Conclusion: What a Reader Should Do}
 \label{sec:conclusion}
 % ============================================================================
 
-Look past the viral threads, and the PMIT v2.0.0 data tell a nuanced, grounded story. Publicly alleged Polymarket markets do drift sharply before news cuts ($+12.2$~pp over 24 hours, $+16.5$~pp on the narrower 265-market non-fallback subsample), beating matched twins and placebos. At the same time, catching insiders with simple ``fresh wallet + longshot + big bet'' screens runs straight into a base-rate wall: even a $0.031\%$ firing rate ($0.0154\%$ pooled) triggers dozens of winning placebo alerts in ordinary markets. Public allegations themselves are mixed—linkable Polymarket wallets almost always traded on-chain (group mean $98.2\%$; raw $156/169 = 92.3\%$), yet a group mean of $20.0\%$ of cases (raw $26/111 = 23.4\%$) carry contradictions and a group mean of $53.7\%$ of multi-claim cases (raw $28/50 = 56.0\%$) disagree on amounts. Finally, matched raw seller legs carry $\$5.57\text{M}$ in binary settlement marks (not realized portfolio loss, $90.1\%$ in two clusters), absorbed mainly by high-activity non-MM wallets ($81.9\%$ of notional), with no clear sign of post-news activity withdrawal in minute-bar proxies.
+The central lesson of PMIT v2.0.0 is simple: \textbf{a trade can look genuinely suspicious without being evidence of insider trading.} Publicly alleged markets do show sharp pre-cut price moves, and linkable wallets almost always made the trades attributed to them—yet 52 ``fresh-wallet longshot'' alerts also picked eventual winners in crypto and weather comparison markets, one in five alleged cases contains a recorded contradiction, and $90.1\%$ of standard counterparty settlement marks sit in just two clusters.
+
+For readers, journalists, and platform analysts evaluating the next viral accusation, three practical rules follow directly from the data:
+\begin{enumerate}[leftmargin=1.5em,itemsep=0.25em]
+    \item \textbf{Treat odd trades as leads, not verdicts.} A new wallet buying a cheap contract and winning is a starting point for reporting or surveillance—not proof of private information.
+    \item \textbf{Check the chain and the exact public-news timeline.} Verify the fill on-chain, separate exact press timestamps from day-start fallbacks, and check whether public information was already moving the market.
+    \item \textbf{Do not infer guilt—or realized counterparty losses—from a win.} Winning-token settlement is not verified wallet profit, raw seller settlement marks are not net portfolio losses, and no heuristic screen tested here substitutes for evidence of non-public access.
+\end{enumerate}
 
 \newpage
 \appendix
@@ -533,11 +507,11 @@ Across $[-48\text{h}, +24\text{h}]$ around the NVIDIA cut (Figure~\ref{fig:app_f
 \end{figure}
 
 % ============================================================================
-\section{Appendix (g): Reproducibility and Pre-Registration Audit}
+\section{Appendix (g): Release Inventory and Reproducibility}
 \label{app:repro}
 % ============================================================================
 
-All pre-registered endpoints live in \texttt{research/registry.md}, and all design choices and post-review amendments (D1--D12—including negative-family exclusions in \texttt{common.is\_eligible\_positive\_case}, the \texttt{Gate 1 (no F2)} quarantine, Study~(a) \texttt{t\_news\_market\_source\_case} fallback mapping, Study~(c) type-matched amount scopes, Study~(d) half-open window endpoints and A34 complement-leg audits, and Appendix~(f) case-only bar filtering) are logged in \texttt{research/DECISIONS.md}. Every output and figure regenerates deterministically from read-only PMIT v2.0.0 Parquet files and Hugging Face shards (cluster bootstrap seed \texttt{20261205}, $B = 2{,}000$):
+Table~\ref{tab:dataset} lists the read-only PMIT v2.0.0 release tables used across all studies. All pre-registered endpoints live in \texttt{research/registry.md}, and all design choices and post-review amendments (D1--D12—including negative-family exclusions in \texttt{common.is\_eligible\_positive\_case}, the \texttt{Gate 1 (no F2)} quarantine, Study~(a) \texttt{t\_news\_market\_source\_case} fallback mapping, Study~(c) type-matched amount scopes, Study~(d) half-open window endpoints and A34 complement-leg audits, and Appendix~(f) case-only bar filtering) are logged in \texttt{research/DECISIONS.md}. Every output and figure regenerates deterministically from read-only PMIT v2.0.0 Parquet files and Hugging Face shards (cluster bootstrap seed \texttt{20261205}, $B = 2{,}000$):
 \begin{verbatim}
 python3 research/study_a/run_study_a.py
 python3 research/study_b/run_study_b.py
@@ -548,6 +522,36 @@ python3 research/appendix_f/run_appendix_f.py
 bash research/paper/build.sh
 \end{verbatim}
 Running \texttt{common.check\_no\_personal\_names} across all repository research files and extracted PDF text returns zero hits against \texttt{dataset/tests/name\_hashes.txt}.
+
+\begin{table}[htbp]
+\centering
+\caption{PMIT v2.0.0 release tables used in this paper. Control tables list total release match rows alongside distinct non-null control IDs.}
+\label{tab:dataset}
+\scriptsize
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lrl@{}}
+\toprule
+Table & Rows & Primary role in analysis \\
+\midrule
+\texttt{cases.parquet} & 111 & Case metadata across 97 independent \texttt{benchmark\_group\_id} clusters \\
+\texttt{claims.parquet} & 280 & Source claims, evidence grades (E1--E6), source classes (S1--S5), stances \\
+\texttt{wallets.parquet} & 308 & Suspected and cleared case-wallet rows (pseudonymous 40-hex Polygon addresses) \\
+\texttt{markets.parquet} & 1,287 & Mapped Polymarket case markets and resolution outcomes \\
+\texttt{twin\_markets.parquet} & 4,120 & Match rows (3,555 distinct non-null twin IDs; 565 null-link rows) \\
+\texttt{placebo\_markets.parquet} & 5,174 & Match rows (4,865 distinct non-null placebo IDs; 309 null-link rows) \\
+\texttt{market\_minutes.parquet} & 2,210,333 & Polymarket tracked-token (\texttt{yes\_label}) minute price, volume, fill, wallet panels \\
+\texttt{episodes.parquet} & 64,963 & Wallet-market position episodes around event cuts \\
+\texttt{controls.parquet} & 60,847 & Matched control wallet-market episodes \\
+\texttt{contradictions.parquet} & 40 & Recorded cross-claim and claim-vs-chain contradictions \\
+\texttt{kalshi\_markets.parquet} & 42 & Kalshi contract metadata for dual-venue and Kalshi cases \\
+\texttt{kalshi\_market\_minutes.parquet} & 48,677 & Kalshi minute-level candlestick and notional panels \\
+\texttt{positions.parquet} (HF) & 16,994,666 & Full Polymarket position-level release table (2.24M placebo rows in Study~b) \\
+\texttt{fills\_part001--003} (HF) & 3 shards & Raw Polymarket HF tape (through 2026-04-28) and Data API v2 legs \\
+\texttt{weak\_labels.parquet} (HF) & 2,651,672 & Unlinked wallet typology tags (market-maker and activity flags) \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
 
 \bibliographystyle{plainnat}
 \bibliography{references}

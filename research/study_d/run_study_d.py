@@ -567,14 +567,14 @@ def plot(results):
     display_types = ("Market\nmaker", "High\nactivity", "Casual")
     amounts = results["counterparties"]["standard"]
     col_titles = {
-        "full": "Full ($5.57M loss · 6 groups)",
+        "full": "Full ($5.57M mark · 6 groups)",
         "excl_dominant": "Excl. dominant ($554K · −90.1%, 4 grps)",
     }
     for col, (sample, display) in enumerate(SAMPLES.items()):
         axes[0, col].set_title(col_titles[sample], fontweight="bold", fontsize=9.8)
         for row, (table, key, axis_name) in enumerate((
             ("type_by_role_notional", "notional_usdc", "Buy notional"),
-            ("type_by_role_loss", "loss_usdc", "Net seller loss"),
+            ("type_by_role_loss", "loss_usdc", "Settlement mark"),
         )):
             ax = axes[row, col]
             data = amounts[sample][table]
