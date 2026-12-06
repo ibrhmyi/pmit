@@ -4,7 +4,7 @@ Scope: the 494 markets of the paper's Study (a) primary sample (`study_a_494.csv
 
 Rule: A71 unchanged. A time is kept only if the cited source and one independent source both state it at the recorded precision. No price, fill or trade was looked at.
 
-## Result: 80 of 236 fallbacks move
+## Result: 80 of 236 fallbacks move (53 under the current A36 apply)
 
 | Status | Study (a) markets | Groups |
 | --- | ---: | --- |
@@ -14,6 +14,8 @@ Rule: A71 unchanged. A time is kept only if the cited source and one independent
 | Still fallback | 45 | W027 (35), W028, W077, ceasefire groups |
 
 Per market: `study_a_fallback_moves.csv`.
+
+A36 caveat: the 28 W026 conditions are also rows of `cftc-foia-google-yis-other-traders-2026-07`, which keeps a 2025-12-04 00:00 cut. Claim positions name the Google case on only 1 of the 28, so A36 keeps the earlier midnight cut on the other 27. Unless the same W026 time is also applied to the duplicate case's rows (same contracts, same fact), only 1 W026 market moves. The firm count is then 53 of 236, not 80.
 
 - Both round-3 times are quarter-hour, with the cut at the start of the bin. No second source matched the first minute, so neither passes A71 at minute level. Every known public report falls inside the bin, so the cut is never after a known public moment.
 - W026: Search Engine Land (Google's list) and USA Today both name the global #1 at 08:01 UTC. The Verge pointed to the lists at 08:00. Cut: 2025-12-04 08:00 UTC.
@@ -28,4 +30,4 @@ Optional column for model experiments: `study_a_fallback_moves.csv` has `later_s
 
 ## Apply
 
-`apply_v21.py` reads `../market_time_updates.csv`. To apply round 3, add the W026 and W136 market rows with `t_news_precise_utc = new_time_utc` and `t_news_precise_precision = quarter_hour`. W026 moves no UTC day, and W136 stays on Aug 6.
+`apply_v21.py` reads `../market_time_updates.csv`. To apply round 3, add the W026 and W136 market rows with `t_news_precise_utc = new_time_utc` and `t_news_precise_precision = quarter_hour`. W026 moves no UTC day, and W136 stays on Aug 6. For W026 to survive A36, add the same row for the `cftc-foia-google-yis-other-traders-2026-07` case of each condition.
