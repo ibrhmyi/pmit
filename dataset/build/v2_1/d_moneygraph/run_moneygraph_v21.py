@@ -80,21 +80,19 @@ MULTI_CHAIN_RPCS: dict[int, list[str]] = {
 }
 RELAY_STATUS_V3_URL = "https://api.relay.link/intents/status/v3?requestId={rid}"
 
-# Known stablecoin/USDC contracts on non-Polygon chains for optional amount/token reporting
+# Known A74-scoped USDC / USDC.e contracts on supported chains (no USDT or other tokens)
 MULTI_CHAIN_STABLES: dict[tuple[int, str], tuple[str, int]] = {
     (1, "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"): ("USDC", 6),
-    (1, "0xdac17f958d2ee523a2206206994597c13d831ec7"): ("USDT", 6),
     (10, "0x0b2c639c533813f4aa9d7837caf62653d097ff85"): ("USDC", 6),
     (10, "0x7f5c764cbc14f9669b88837ca1490cca17c31607"): ("USDC.e", 6),
     (56, "0x8ac76a51cc950d9822d68b83fe1ad97b32cd580d"): ("USDC", 18),
-    (56, "0x55d398326f99059ff775485246999027b3197955"): ("USDT", 18),
     (137, "0x3c499c542cef5e3811e1192ce70d8cc03d5c3359"): ("USDC", 6),
     (137, "0x2791bca1f2de4661ed88a30c99a7a9449aa84174"): ("USDC.e", 6),
     (8453, "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913"): ("USDC", 6),
     (42161, "0xaf88d065e77c8cc2239327c5edb3a432268e5831"): ("USDC", 6),
     (42161, "0xff970a61a04b1ca14834a43f5de4533ebddb5cc8"): ("USDC.e", 6),
 }
-NATIVE_SYMBOL: dict[int, str] = {1: "ETH", 10: "ETH", 56: "BNB", 137: "POL", 143: "MON", 8453: "ETH", 42161: "ETH"}
+NATIVE_SYMBOL: dict[int, str] = {137: "POL"}
 
 DEFAULT_START_BLOCK = 35_000_000  # 2022-10-30 UTC (>4 months before earliest labelled fill)
 DEFAULT_CHUNK_BLOCKS = 200_000
@@ -484,8 +482,8 @@ def parse_chain_receipt_transfers(
         if d:
             addrs.add(d)
         val = int(tx.get("value") or "0x0", 16) if isinstance(tx.get("value"), str) else int(tx.get("value") or 0)
-        if s and d and val > 0:
-            transfers.append({"src": s, "dst": d, "amount": round(val / 1e18, 8), "token": NATIVE_SYMBOL.get(chain_id, "NATIVE")})
+        if s and d and val > 0 and chain_id in NATIVE_SYMBOL:
+            transfers.append({"src": s, "dst": d, "amount": round(val / 1e18, 8), "token": NATIVE_SYMBOL[chain_id]})
     if isinstance(rcpt, dict):
         s = mg.norm_addr(rcpt.get("from"))
         d = mg.norm_addr(rcpt.get("to"))
@@ -597,13 +595,15 @@ def verify_relay_intent_onchain(
         return base
 
     if in_ok and out_ok:
+        matched_tx = out_tx if dc == 137 else in_tx
+        matched_ts = out_ts if dc == 137 else in_ts
         base.update(
             status="confirmed",
             status_detail="relay_intent_both_legs_verified_onchain",
-            matched_tx_hash=out_tx if dc == 137 else in_tx,
+            matched_tx_hash=matched_tx,
             observed_amount=obs_amt,
             observed_token=obs_tok,
-            block_time=mg.iso_utc(out_ts or in_ts),
+            block_time=mg.iso_utc(matched_ts),
             origin_chain_id=str(oc),
             dest_chain_id=str(dc),
             origin_tx_hash=in_tx,

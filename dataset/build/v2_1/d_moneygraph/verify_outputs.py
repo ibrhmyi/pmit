@@ -171,12 +171,9 @@ def main() -> int:
     assert set(cl["edge_id"]) == set(expected_touch["edge_id"]), "edge_id set mismatch"
     assert set(cl["status"]).issubset({"confirmed", "not_found", "contradicted"})
     assert int((cl["status"] == "confirmed").sum()) > 0, "Expected >0 confirmed claimed edges"
-    # Polygon rows must only carry A74 tokens (USDC, USDC.e, POL); multi-chain rows may also carry USDT/ETH/BNB/MON
-    poly_cl = cl[cl["dest_chain_id"].isna() | (cl["dest_chain_id"].astype(str).isin(["137", "137.0"]))]
-    poly_tokens = set(poly_cl["observed_token"].dropna().astype(str)) - {""}
-    assert poly_tokens.issubset({"USDC", "USDC.e", "POL"}), f"Out-of-scope Polygon observed_token: {poly_tokens}"
+    # Strictly enforce A74 token allowlist (USDC, USDC.e, POL) across all claimed_links_checked rows
     all_tokens = set(cl["observed_token"].dropna().astype(str)) - {""}
-    assert all_tokens.issubset({"USDC", "USDC.e", "USDT", "POL", "ETH", "BNB", "MON"}), f"Unexpected observed_token: {all_tokens}"
+    assert all_tokens.issubset({"USDC", "USDC.e", "POL"}), f"Out-of-scope observed_token: {all_tokens}"
     n_contra = int((cl["status"] == "contradicted").sum())
     assert len(cx) == n_contra
 
