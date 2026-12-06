@@ -2,18 +2,38 @@
   "queue_rows": 46,
   "queue_distinct_urls": 38,
   "queue_outcomes": {
-    "http_403": 14,
-    "read": 30,
+    "read": 39,
+    "pending_review": 2,
     "http_410": 1,
-    "no_direct_url": 1
+    "no_direct_url": 1,
+    "index_only": 3
+  },
+  "round2_queue_rows": 15,
+  "round2_queue_outcomes": {
+    "read": 9,
+    "pending_review": 2,
+    "http_410": 1,
+    "index_only": 3
+  },
+  "round2_queue_reads_by_method": {
+    "chrome": 8,
+    "wayback_chrome": 1
+  },
+  "round2_attempts_by_method": {
+    "wayback_availability": 31,
+    "wayback_chrome": 17,
+    "chrome": 94,
+    "archive_today_lookup": 22,
+    "http_document": 5,
+    "http_pdf": 2
   },
   "intake_candidates": 1,
   "intake_queries": 2,
-  "queries_logged": 88,
-  "queries_without_usable_hit_count": 26,
+  "queries_logged": 151,
+  "queries_without_usable_hit_count": 50,
   "screen_decisions": {
     "include": 1,
-    "exclude": 4,
+    "exclude": 7,
     "pending_page_read": 1
   },
   "staged_rows": {
@@ -29,9 +49,11 @@
   "staged_independent_groups_without_dominant_groups": 0,
   "core_complete": false,
   "core_tail_query_ids": [
-    "H18",
-    "H19",
-    "H20"
+    "B19",
+    "B20",
+    "B21",
+    "B22",
+    "B23"
   ],
   "reserve_required_by_core_tail": false,
   "reserve_queries_attempted": [
@@ -39,13 +61,18 @@
     "R02",
     "R03",
     "H23",
-    "H24"
+    "H24",
+    "B17",
+    "B18",
+    "B24"
   ],
   "stopping_tail_query_ids": [
-    "H19",
-    "H20",
-    "H23",
-    "H24"
+    "B19",
+    "B20",
+    "B21",
+    "B22",
+    "B23",
+    "B24"
   ],
   "stopping_rule_met": false
 }

@@ -63,6 +63,35 @@ def apply_review(row, review, url):
     row.update({k: review[k] for k in ("published_date", "read_via", "read_status", "observation") if review[k]})
 
 
+def apply_round2_review(records):
+    with (HERE / "round2_queue_review.csv").open(newline="", encoding="utf-8") as stream:
+        reviews = list(csv.DictReader(stream))
+    snapshots = {}
+    for review in reviews:
+        snapshot = review["snapshot"]
+        if snapshot not in snapshots:
+            with (HERE / f"{snapshot}.csv").open(newline="", encoding="utf-8") as stream:
+                snapshots[snapshot] = {
+                    (r["query_id"], r["target"], r["method"]): r for r in csv.DictReader(stream)
+                }
+        attempt = snapshots[snapshot][tuple(review[k] for k in ("query_id", "target", "method"))]
+        row = records[int(review["queue_row"]) - 1]
+        target = records[int(review["target"]) - 1]
+        if (row["url_sha256"] != target["url_sha256"]
+                or (attempt["method"] == "chrome" and attempt["url_sha256"] != row["url_sha256"])):
+            raise ValueError(f"stale round-two URL evidence at row {review['queue_row']}")
+        if attempt["method"] == "wayback_chrome":
+            meta = snapshots[snapshot][(review["query_id"], review["target"], "wayback_availability")]
+            if (meta["status"] != "capture_listed" or not attempt["archive_timestamp"]
+                    or meta["archive_timestamp"] != attempt["archive_timestamp"]):
+                raise ValueError(f"round-two archive attempt is not tied to a listed capture: {review['queue_row']}")
+        status = review["read_status"]
+        if status in {"read", "index_only"} and (attempt["status"] != "text_visible" or not attempt["rendered_sha256"]):
+            raise ValueError(f"round-two read lacks rendered evidence at row {review['queue_row']}")
+        row.update(read_status=status, read_via=review["method"] if status in {"read", "index_only"} else "",
+                   observation=f"{review['query_id']}/{review['target']}: {review['observation']}")
+
+
 def lead_ref(row_number, value):
     return value if re.fullmatch(r"CL\d+", value) else f"queue lead {row_number}"
 
@@ -177,6 +206,7 @@ def main():
                 if reader["url_sha256"] != digest or reader["status"] != "read" or not reader["rendered_sha256"]:
                     raise ValueError(f"stale page-reader evidence at queue row {i}")
                 row["observation"] += " Verified separately in page_reader_attempts.csv (P01)."
+        apply_round2_review(records)
         write_csv(ledger, FIELDS, records)
         print(f"{sum(r['read_status'] == 'read' for r in records)} verified page-read rows")
         return

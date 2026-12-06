@@ -16,6 +16,11 @@ SCREEN_FIELDS = ["url", "query_id", "decision", "reason_code", "case_key",
                  "claim_date", "read_level", "read_via", "evidence_query_id", "notes"]
 DOMINANT_GROUPS = {"bubblemaps-military-cluster", "zachxbt-axiom-2026-02"}
 FREEZE = "2026-11-30"
+ROUND2_SNAPSHOTS = (
+    "archive_check", "browser_observed", "cftc_observed", "confirm_observed",
+    "doj_observed", "last_observed", "mirror_observed", "official_observed",
+    "remaining_observed", "review_observed", "target_observed",
+)
 
 
 def read_csv(path):
@@ -57,6 +62,14 @@ def screen(review, urls, first):
     if len({r["url"] for r in screened}) != len(screened):
         raise ValueError("duplicate screened URL")
     return screened
+
+
+def round2_observations():
+    grouped = defaultdict(list)
+    for snapshot in ROUND2_SNAPSHOTS:
+        for row in read_csv(HERE / f"round2_{snapshot}.csv"):
+            grouped[row["query_id"]].append(row)
+    return grouped
 
 
 def query_log(review):
@@ -140,6 +153,43 @@ def query_log(review):
             1 if observed["fetch_status"] == "text_retrieved" else "",
             f"{observed['fetch_status']}; {checked}", "derived")
 
+    round2_search = {}
+    for part in ("search", "current", "alternative", "complaint"):
+        search_file = "round2_search_observed.csv" if part == "search" else f"round2_{part}_search.csv"
+        round2_search.update(by_id(search_file))
+        hit_file = "round2_search_hits.csv" if part == "search" else f"round2_{part}_hits.csv"
+        for row in read_csv(HERE / hit_file):
+            hits[row["query_id"]].append(row["url_sha256"])
+    round2_http = round2_observations()
+    round2_review = by_id("round2_source_review.csv")
+    for q, row in by_id("round2_queries.csv").items():
+        records = round2_http[q]
+        checked = round2_review.get(q, {"n_hits": "", "observation": ""})
+        if q in round2_search:
+            observed = round2_search[q]
+            utc, count, status = observed["utc"], observed["n_hits"], observed["status"]
+        else:
+            utc = min(r["attempted_utc"] for r in records)
+            count = checked["n_hits"]
+            status = "; ".join(f"{key}: {n}" for key, n in Counter(r["status"] for r in records).items())
+            if row["channel"] == "browser":
+                hits[q].append(url_hash(row["query"]))
+        log(q, utc, row["source"], row["query"], count,
+            "; ".join(filter(None, (status, checked["observation"]))), row["block"])
+    for q, row in by_id("round2_targets.csv").items():
+        records = round2_http[q]
+        checked = round2_review[q]
+        urls[q], parents[q] = row["url"], row["parent_query_id"]
+        digest = url_hash(row["url"])
+        if not records or any(r["url_sha256"] != digest for r in records):
+            raise ValueError(f"missing or stale round-two source attempt: {q}")
+        if checked["n_hits"] and not any(r["status"] in {"text_visible", "text_retrieved"} for r in records):
+            raise ValueError(f"reviewed round-two source has no substantive response: {q}")
+        hits[q].append(digest)
+        status = "; ".join(f"{key}: {n}" for key, n in Counter(r["status"] for r in records).items())
+        log(q, min(r["attempted_utc"] for r in records), row["source"], row["url"],
+            checked["n_hits"], f"{parents[q]}; {status}; {checked['observation']}", "derived")
+
     first = {}
     for q, row in sorted(queries.items(), key=lambda item: item[1]["utc"]):
         unique = set(hits[q])
@@ -149,7 +199,7 @@ def query_log(review):
         row["n_first_urls"] = len(unique) - repeats if unique else ""
         if repeats:
             row["notes"] += f"; {repeats} repeat URL(s)"
-        if (q in original and q != "C06" or q in search) and row["n_hits"] != "":
+        if (q in original and q != "C06" or q in search or q in round2_search) and row["n_hits"] != "":
             if len(hits[q]) != int(row["n_hits"]):
                 raise ValueError(f"search snapshot count mismatch: {q}")
     screening = screen(review, urls, first)
@@ -303,10 +353,17 @@ def main():
     write_csv(HERE / "query_log.csv", QUERY_FIELDS, log)
     write_csv(STAGING / "screening_v21.csv", SCREEN_FIELDS, screening)
     page_reads = read_csv(STAGING / "page_reads_v21.csv")
+    round2_queue = read_csv(HERE / "round2_queue_review.csv")
     summary = {
         "queue_rows": len(page_reads),
         "queue_distinct_urls": len({r["url_sha256"] for r in page_reads if r["url_sha256"]}),
         "queue_outcomes": dict(Counter(r["read_status"] for r in page_reads)),
+        "round2_queue_rows": len(round2_queue),
+        "round2_queue_outcomes": dict(Counter(r["read_status"] for r in round2_queue)),
+        "round2_queue_reads_by_method": dict(Counter(r["method"] for r in round2_queue if r["read_status"] == "read")),
+        "round2_attempts_by_method": dict(Counter(
+            row["method"] for rows in round2_observations().values() for row in rows
+        )),
         "intake_candidates": len(read_csv(HERE / "intake_candidates.csv")),
         "intake_queries": len(read_csv(HERE / "intake_query_log.csv")),
         "queries_logged": len(log),
