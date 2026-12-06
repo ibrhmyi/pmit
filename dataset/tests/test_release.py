@@ -307,11 +307,12 @@ def test_numeric_columns_carry_units(t):
 
 def test_market_cut_not_after_sourced_case_time():
     """A25/A25.1: per-market cuts never fall after the case's sourced exact time nor after the day-level case date ends."""
-    m = load("markets", ["case_id", "t_news_market_source_case", "question", "t_news_precision", "t_news_utc", "t_news_precise_utc", "t_news_precise_precision", "t_news_market_utc", "t_news_market_day_utc", "t_news_market_method"])
+    m = load("markets", ["case_id", "condition_id", "t_news_market_source_case", "question", "t_news_precision", "t_news_utc", "t_news_precise_utc", "t_news_precise_precision", "t_news_market_utc", "t_news_market_day_utc", "t_news_market_method"])
     m = m[m.t_news_market_utc.notna()]
-    # A25.1 / A36.1: never later than the sourced exact time of the case the market's time comes from
-    src = m.drop_duplicates("case_id").set_index("case_id")[["t_news_precise_utc", "t_news_precise_precision"]]
-    sp = m.t_news_market_source_case.map(src.t_news_precise_utc); spp = m.t_news_market_source_case.map(src.t_news_precise_precision)
+    # A25.1 / A36.1: never later than the sourced exact time of the case the market's time comes from (A79: per market, as A71 sets it per question group)
+    src = m.set_index(["case_id", "condition_id"])[["t_news_precise_utc", "t_news_precise_precision"]]
+    k = pd.MultiIndex.from_arrays([m.t_news_market_source_case, m.condition_id])
+    sp = src.t_news_precise_utc.reindex(k).set_axis(m.index); spp = src.t_news_precise_precision.reindex(k).set_axis(m.index)
     sourced = spp != "day_fallback"
     assert (m[sourced].t_news_market_utc <= sp[sourced]).all()
     dl = m[m.t_news_market_method == "market_deadline"]

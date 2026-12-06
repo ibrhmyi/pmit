@@ -1,0 +1,10 @@
+query_id,utc,n_hits,notes
+"C01","2026-12-05T20:05:04Z","5","Public web search returned five results; snippets used for screening only"
+"C02","2026-12-05T20:05:34Z","5","5-result public web search; snippet screening only"
+"C03","2026-12-05T20:05:35Z","5","Public web search returned five off-domain hits and no X result; direct channel coverage incomplete"
+"C05","2026-12-05T20:05:35Z","5","5-result public web search; snippet screening only"
+"C07","2026-12-05T20:05:36Z","5","5-result public web search; snippet screening only"
+"C08","2026-12-05T20:05:36Z","5","5-result public web search; snippet screening only"
+"C09","2026-12-05T20:05:36Z","5","5-result public web search; snippet screening only"
+"R01","2026-12-05T20:07:17Z","5","5-result public web search; snippet screening only"
+"R02","2026-12-05T20:07:18Z","5","5-result public web search; snippet screening only"
