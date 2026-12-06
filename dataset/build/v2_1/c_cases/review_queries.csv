@@ -40,3 +40,4 @@ U38,trades,https://data-api.polymarket.com/v2/trades
 U39,search,ITF Hua Hin November 15 2026 qualifying second set retirement public score time
 U40,search,Polymarket tennis courtsiding match fixing prediction market analyst onchain after:2026-11-29 before:2026-12-07
 U41,queue_replay,Revisit the exact-source queue rows without saved excerpts using normal public HTTP
+U42,queue_reader,Revisit exact-source rows 25 and 45 with the public page reader
