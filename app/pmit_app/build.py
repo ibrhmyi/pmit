@@ -162,12 +162,15 @@ def render_case(case, markets, claims, episodes, controls, twins, placebos, path
     market_data.sort(key=lambda m: (-len(m["points"]), m["id"]))
     options = "".join(f'<option value="{i}">{h(m["venue"])} · {h(m["title"])}</option>' for i, m in enumerate(market_data))
     buy_rows = []
+    market_titles = {m["condition_id"]: m["question"] or f"Released market {i + 1} (title withheld)"
+                     for i, m in enumerate(markets)}
     for e in episodes:
         wallet = e["wallet"].lower()
         url = allowed.get((case_id, wallet))
         identity = f'<a class="address" href="{h(url)}" rel="noreferrer">{h(wallet)}</a>' if url else 'Attribution withheld'
         amount = number(e["pre_buy_usdc"])
-        buy_rows.append(f'<tr><td>{identity}</td><td>{h(e["outcome_label"])}</td><td>{f"${amount:,.2f}" if amount is not None else "—"}</td><td>{h(e["first_price_usdc"])}</td><td>{h(e["hours_first_buy_to_tnews"])} h</td></tr>')
+        market_title = market_titles.get(e["condition_id"], "Market unavailable in release")
+        buy_rows.append(f'<tr><td>{h(market_title)}</td><td>{identity}</td><td>{h(e["outcome_label"])}</td><td>{f"${amount:,.2f}" if amount is not None else "—"}</td><td>{h(e["first_price_usdc"])}</td><td>{h(e["hours_first_buy_to_tnews"])} h</td></tr>')
     sizes = [number(c["size_usdc"]) for c in controls]
     sizes = sorted(x for x in sizes if x is not None)
     ncontrols = len({(c["condition_id"], c["asset_id"], c["wallet"]) for c in controls})
@@ -199,7 +202,7 @@ def render_case(case, markets, claims, episodes, controls, twins, placebos, path
 <label for="comparison-select">Matched price path</label><select id="comparison-select"><option value="">No comparison</option></select><p id="comparison-note" class="note"></p>
 <details><summary>Accessible price observations</summary><div class="table-wrap"><table><thead><tr><th>Minutes from cutoff / UTC time</th><th>Trade price (USD)</th></tr></thead><tbody id="price-table"></tbody></table></div></details></section>
 <div class="two-col"><section class="panel" id="alleged-buys"><div class="eyebrow">ATTRIBUTION</div><h2>Alleged pre-news buys</h2><p class="note">One row per released alleged token position, not an independent case or proof of guilt. Only explicit address-in-claim links display a wallet; other attributions stay withheld. UTC cutoff uses the precise release version.</p>
-<div class="table-wrap"><table><thead><tr><th>Public-source attribution</th><th>Side</th><th>Pre-news buys</th><th>First price</th><th>First buy before cut</th></tr></thead><tbody>{''.join(buy_rows) or '<tr><td colspan="5">No released alleged positions. No wallet inferred.</td></tr>'}</tbody></table></div></section>
+<div class="table-wrap"><table><thead><tr><th>Market</th><th>Public-source attribution</th><th>Side</th><th>Pre-news buys</th><th>First price</th><th>First buy before cut</th></tr></thead><tbody>{''.join(buy_rows) or '<tr><td colspan="6">No released alleged positions. No wallet inferred.</td></tr>'}</tbody></table></div></section>
 <section class="panel sources" id="sources"><div class="eyebrow">PROVENANCE</div><h2>Sources & evidence</h2><ul>{source_html}</ul><p class="note">Grades describe source evidence, not confidence in guilt. Disputes and clearing statements remain visible.</p></section></div>
 <section class="panel" id="controls"><div class="eyebrow">COUNTERFACTUAL CONTEXT</div><h2>Matched controls</h2><p>{ncontrols:,} unique age-matched control positions; wallet identifiers are not published. {len(comparison_rows):,} twin/placebo links.</p><ul>{control_html or '<li>No matched wallet controls released.</li>'}</ul>
 <p class="note">Twins: same-category matched markets. Placebos: crypto-price or weather markets, not proven negative actors. Matching can be relaxed; each row preserves the release’s relaxation field. Counts are links, not independent cases.</p>
