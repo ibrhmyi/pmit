@@ -3,11 +3,11 @@
 import argparse
 from pathlib import Path
 
-from staged_extraction import CLAIM_COLS, validate_claims
-from weekly_intake import ITEM_COLS, QLOG_COLS, read, validate, write
+from staged_extraction import CLAIM_COLS, source_reference, validate_claims
+from weekly_intake import ITEMS, ITEM_COLS, QLOG_COLS, read, validate, write
 
 
-def merge(stage, incoming):
+def merge(stage, incoming, *ledgers):
     files = {
         "pending.csv": ITEM_COLS,
         "claim_proposals.csv": CLAIM_COLS,
@@ -17,6 +17,10 @@ def merge(stage, incoming):
               for name, columns in files.items()}
     discovered = {name: read(incoming / name, columns) for name, columns in files.items()}
     prior_urls = {row["url"] for row in staged["pending.csv"]}
+    for ledger in ledgers:
+        prior_urls.update(row["url"] for row in read(ledger, ITEM_COLS))
+    prior_urls |= {source_reference(url) for url in prior_urls if url.startswith(
+        ("https://kalshi-public-docs.s3.amazonaws.com/", "https://www.sec.gov/"))}
     added = [row for row in discovered["pending.csv"] if row["url"] not in prior_urls]
     if not added:
         return 0
@@ -42,5 +46,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("stage", type=Path)
     parser.add_argument("incoming", type=Path)
+    parser.add_argument("--review-ledger", type=Path, required=True)
     args = parser.parse_args()
-    print(f"Added {merge(args.stage, args.incoming)} pending candidates")
+    print(f"Added {merge(args.stage, args.incoming, ITEMS, args.review_ledger)} pending candidates")

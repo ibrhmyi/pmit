@@ -99,6 +99,24 @@ class IntakeTest(unittest.TestCase):
         self.assertEqual(intake.read(self.stage / "claim_proposals.csv", extraction.CLAIM_COLS), [proposal])
         self.assertEqual(intake.read(self.stage / "query_log.csv", intake.QLOG_COLS), [previous_log, new_log])
 
+    def test_merge_does_not_requeue_candidates_in_either_ledger(self):
+        incoming = self.stage.with_name("incoming")
+        review_ledger = self.stage.with_name("review.csv")
+        incoming.mkdir()
+        new = dict.fromkeys(intake.ITEM_COLS, "") | self.candidate | {"decision": "pending_screen"}
+        reviewed = new | {"url": "https://kalshi-public-docs.s3.amazonaws.com/regulatory/test.pdf"}
+        published = new | {"url": "https://www.cftc.gov/PressRoom/PressReleases/9998-26"}
+        for ledger, row in ((review_ledger, reviewed), (self.items, published)):
+            intake.write(ledger, intake.ITEM_COLS, [
+                row | {"decision": "exclude", "reason_code": "NO_PREDICTION_MARKET"},
+            ])
+        rediscovered = reviewed | {"url": extraction.source_reference(reviewed["url"])}
+        intake.write(incoming / "pending.csv", intake.ITEM_COLS, [rediscovered, published, new])
+        intake.write(incoming / "claim_proposals.csv", extraction.CLAIM_COLS, [])
+        intake.write(incoming / "query_log.csv", intake.QLOG_COLS, [])
+        self.assertEqual(merge(self.stage, incoming, self.items, review_ledger), 1)
+        self.assertEqual(intake.read(self.stage / "pending.csv", intake.ITEM_COLS), [new])
+
     def test_kalshi_source_filename_is_not_staged(self):
         raw = "https://kalshi-public-docs.s3.amazonaws.com/regulatory/private-filename.pdf"
         candidate = dict(self.candidate, url=raw, venue="kalshi")

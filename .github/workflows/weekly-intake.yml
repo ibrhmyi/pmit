@@ -112,7 +112,8 @@ jobs:
           else
             git switch -c "$branch"
           fi
-          python3 dataset/tools/intake/merge_staging.py "$target/$stage" intake-artifact
+          python3 dataset/tools/intake/merge_staging.py "$target/$stage" intake-artifact \
+            --review-ledger "$target/dataset/tools/intake/intake_after_freeze.csv"
           python3 dataset/tools/intake/weekly_intake.py --validate --stage "$target/$stage"
           test -n "$(git -C "$target" status --porcelain -- "$stage/pending.csv")" || exit 0
           git -C "$target" add -- "$stage/pending.csv" "$stage/claim_proposals.csv" "$stage/query_log.csv"
