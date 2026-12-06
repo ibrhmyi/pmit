@@ -1,0 +1,112 @@
+"""Validate the stronger-evidence supplement with the v2.1 intake schema."""
+
+import csv
+from datetime import datetime
+import re
+import unittest
+from urllib.parse import parse_qs, urlsplit
+
+from compile_outputs import DATASET, STAGING, read_csv, validate_staging
+
+SUPPLEMENT = STAGING / "strong_cases"
+
+
+class StrongCasesTests(unittest.TestCase):
+    def setUp(self):
+        self.inputs = {}
+        for table in ("cases", "claims", "wallets"):
+            path = SUPPLEMENT / f"{table}_v21.csv"
+            with path.open(newline="", encoding="utf-8") as staged, (
+                STAGING.parent / f"{table}_B.csv"
+            ).open(newline="", encoding="utf-8") as existing:
+                self.assertEqual(next(csv.reader(staged)), next(csv.reader(existing)))
+            self.inputs[table] = read_csv(path)
+
+    def test_intake_relationships_and_market_deduplication(self):
+        cases = {r["case_id"] for r in self.inputs["cases"]}
+        old_staged = {r["case_id"] for r in read_csv(STAGING / "cases_v21.csv")}
+        self.assertFalse(cases & old_staged)
+        markets = read_csv(SUPPLEMENT / "markets_v21.csv")
+        self.assertEqual({r["case_id"] for r in markets}, cases)
+        known_tickers = {
+            r["ticker"] for path in (
+                DATASET / "release" / "data" / "kalshi_markets.csv",
+                DATASET / "v2" / "merged" / "kalshi_markets_v2.csv",
+            ) for r in read_csv(path)
+        }
+        tickers = [r["ticker"] for r in markets if r["platform"] == "kalshi"]
+        self.assertTrue(tickers)
+        self.assertEqual(len(tickers), len(set(tickers)))
+        self.assertFalse(set(tickers) & known_tickers)
+        self.inputs.update(
+            a37_group_by_new_case={c: c for c in cases},
+            a37_group_by_existing_case={},
+            markets_by_new_case={
+                c: [
+                    {"condition_id": r["condition_id"], "event_id": r["event_id"] or r["event_ticker"]}
+                    for r in markets if r["case_id"] == c
+                ] for c in cases
+            },
+        )
+        screening = [
+            dict(url=r["url"], case_key=r["case_id"], claim_date=r["claim_date"],
+                 decision="include", reason_code="INC_PATTERN", query_id=r["claim_id"])
+            for r in self.inputs["claims"]
+        ]
+        self.assertEqual(validate_staging(self.inputs, screening)[0], cases)
+        market_keys = {(m["case_id"], m["condition_id"]) for m in markets if m["condition_id"]}
+        for wallet in self.inputs["wallets"]:
+            self.assertIn((wallet["case_key"], wallet["condition_id"]), market_keys)
+            self.assertRegex(wallet["wallet"], r"^0x[0-9a-f]{40}$")
+
+    def test_sources_evidence_and_training_guard(self):
+        claims = {r["claim_id"]: r for r in self.inputs["claims"]}
+        sources = read_csv(SUPPLEMENT / "sources_v21.csv")
+        self.assertCountEqual([r["claim_id"] for r in sources], claims.keys())
+        for source in sources:
+            claim = claims[source["claim_id"]]
+            self.assertEqual(claim["url"], source["url"])
+            self.assertEqual(claim["claim_date"], source["published_utc"][:10])
+            datetime.fromisoformat(source["published_utc"].replace("Z", "+00:00"))
+
+        evidence = read_csv(SUPPLEMENT / "evidence_v21.csv")
+        self.assertCountEqual([r["case_id"] for r in evidence],
+                              [r["case_id"] for r in self.inputs["cases"]])
+        for row in evidence:
+            self.assertIn("multiple_independent_sources", row["evidence_basis"].split(";"))
+            self.assertEqual(row["training_status"], "not_ready")
+            self.assertCountEqual(row["claim_ids"].split(";"),
+                                  [k for k, v in claims.items() if v["case_id"] == row["case_id"]])
+        for case in self.inputs["cases"]:
+            self.assertEqual(case["is_positive_conduct"], "false")
+            self.assertFalse(case["news_utc"])
+            case_claims = [c for c in claims.values() if c["case_id"] == case["case_id"]]
+            self.assertEqual(int(case["n_claims"]), len(case_claims))
+            self.assertEqual(int(case["n_sources"]), len({c["source_name"] for c in case_claims}))
+            self.assertEqual(int(case["n_wallet_addresses"]), len({
+                w["wallet"] for w in self.inputs["wallets"] if w["case_key"] == case["case_id"]
+            }))
+
+    def test_wallet_reads_are_bounded(self):
+        observed = read_csv(SUPPLEMENT / "wallet_verification_v21.csv")
+        self.assertCountEqual(
+            [(w["wallet"], w["condition_id"]) for w in observed],
+            [(w["wallet"], w["condition_id"]) for w in self.inputs["wallets"]],
+        )
+        for row in observed:
+            self.assertLessEqual(row["window_start_utc"], row["first_matching_fill_utc"])
+            self.assertLess(row["first_matching_fill_utc"], row["window_end_exclusive_utc"])
+            query = parse_qs(urlsplit(row["trades_url"]).query)
+            end = datetime.fromisoformat(row["window_end_exclusive_utc"].replace("Z", "+00:00"))
+            self.assertEqual(int(query["end"][0]), int(end.timestamp()) - 1)
+            self.assertEqual(query["condition"], [row["condition_id"]])
+            self.assertEqual(query["user"], [row["wallet"]])
+
+    def test_rejection_counts(self):
+        rows = read_csv(SUPPLEMENT / "rejections.csv")
+        readme = (SUPPLEMENT / "README.md").read_text(encoding="utf-8")
+        self.assertEqual(len({r["candidate"] for r in rows}), len(rows))
+        self.assertIn(f"count {len(rows)} individually dispositioned leads", readme)
+        for reason in {r["reason"] for r in rows}:
+            count = sum(r["reason"] == reason for r in rows)
+            self.assertRegex(readme, rf"(?m)^  - `{re.escape(reason)}`: {count}$")

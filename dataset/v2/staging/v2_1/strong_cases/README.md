@@ -1,0 +1,22 @@
+# Stronger-evidence sweep, 2026-12-06
+
+**2 newly staged actor cases, 5 claims, 4 market contracts, 1 inferred wallet across 2 conditions.** Both are allegations with evidence beyond a single account. Neither is approved for model training. This supplement is separate from the replayed A73 outputs: both leads were first reported before the November 30 freeze but were absent from the released actor-case tables, and finding them now does not change the A73 post-freeze stopping result.
+
+| New case | Why it qualifies | What remains unverified |
+| --- | --- | --- |
+| Swedish prime minister market before a coalition announcement | Dagens Nyheter independently reviewed account positions; TV4, with ACDC, reported tracing part of the funding to an exchange-linked wallet. Gamma confirmed the two contracts. | The source did not publish the funding inputs, so the path was not reproduced. The Swedish regulator did not confirm an inquiry. |
+| Kalshi presidential pardon markets involving a former lawmaker | Politico and CNN spoke to sources familiar with the reported CFTC inquiry; CNN also interviewed the trader. Decrypt identified the two contracts and Kalshi's historical API confirmed them. | No public inquiry order, final finding, or public trader-level account data verified. The trader denied having advance knowledge. The released Polymarket pardon case concerns a different actor cluster and venue, but split by the shared information event if either case later becomes model-eligible. |
+
+## Intake notes
+
+- Reviewed the A73 original and follow-up decisions, released and staged case/market records, and focused searches across official enforcement, exchange listings, court and legislative coverage, blockchain research, and local-language reporting. Kalshi's indexed notices available through the reviewed tracker were KDA-2026-0001 through KDA-2026-0011, already represented in PMIT; this does not prove the full exchange archive was accessible. The exact docket exhibit and original blocked or incomplete A73 reads remain unresolved. This is a bounded sweep, not a claim of saturation.
+- [Rejections](rejections.csv) count 49 individually dispositioned leads, not raw search hits or all of the trader accounts mentioned in aggregate reporting. Repeated articles about the same candidate are counted once; the partial Venezuela teaser (queue row 10) and gone regional article (row 13) are unresolved sources for the existing Venezuela lead, not two more cases.
+  - `duplicate_existing_case`: 31
+  - `pattern_without_insider_evidence`: 12
+  - `different_alleged_conduct`: 2
+  - `not_prediction_market`: 2
+  - `no_identifiable_market`: 1
+  - `generic_or_aggregate`: 1
+- [Cases](cases_v21.csv), [claims](claims_v21.csv), and [wallets](wallets_v21.csv) retain the v2.1 staging headers. [Sources](sources_v21.csv) distinguishes publication times from event times, [markets](markets_v21.csv) crosswalks verified IDs, and [evidence](evidence_v21.csv) records why a case qualifies separately from its protocol grade. Both cases are E5; the reported funding trace is not E4 without the source's transaction inputs, and the reported inquiry is not E3 without an official document.
+- The Swedish wallet is an **inferred account match**, not a source-published wallet. Condition feeds were cursor-paged back past the search window and filtered locally; among wallets buying both reported sides, the top candidate had about $10.7k of returned buys versus under $0.8k for the next candidate. Its profile creation at 19:29 UTC matches the reported approximately 20:30 local time; first fills and directions match the reported pattern. The API returns fewer shares and a lower stake than reported. [Wallet verification](wallet_verification_v21.csv) records bounded public reads, not the upstream funding path or the identity of the trader. Do not use the inferred link as a positive-wallet label.
+- The wallet verification window ends before the scheduled press conference (11:28 UTC, [the broadcaster's scheduled stream start](https://www.sverigesradio.se/avsnitt/jimmie-akesson-sd-haller-presstraff-om-regeringsfragan)). That is **not** a certified news cutoff: the press invitation was already public before the first observed fill, and earliest independent disclosure of the coalition decision has not been adjudicated. No `news_utc`, features, post-news trade data, or positive labels are added. Do not use source publication, detection, or verification timestamps as model inputs.
