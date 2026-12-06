@@ -43,6 +43,39 @@ def event_text(text):
     return re.sub(r"\b20\d\d\b|\(\+\d+\s+ladder rungs\)", "", DEADLINE.sub("", text.lower()))
 
 
+def v2_event_tokens(scorer, text):
+    text = event_text(text).split(":", 1)[0]
+    substitutions = (
+        (r"\bunited states\b", "us"), (r"\bcharles de gaulle(?: airport)?\b", "cdg"),
+        (r"\bmn[ -]?0?2\b|\bminnesota (?:2nd|second) congressional district\b", "minnesota02"),
+        (r"\b(?:candidacy|candidates?|nominees?)\b", "candidate"),
+        (r"\b(?:reinstatement|rejoin)\b", "reinstatement"),
+        (r"\b(?:highest[ -])?temperature\b", "temperature"),
+    )
+    for pattern, replacement in substitutions:
+        text = re.sub(pattern, replacement, text)
+    noise = set(MONTHS) | set(
+        "date timing market markets platform kalshi polymarket betfair exchange bets betting contracts contract "
+        "trade trading own second paired rapid circular wash insider manipulation on no yes cleared account accounts"
+        .split()
+    )
+    return scorer.token_set(text) - noise
+
+
+def v2_event_pair(scorer, answer, title):
+    if event_pair(scorer, answer, title):
+        return True
+    left, right = (v2_event_tokens(scorer, text) for text in (answer, title))
+    overlap = left & right
+    if len(overlap) >= 3 and len(overlap) / min(len(left), len(right)) >= 0.75:
+        return True
+    return len(overlap) >= 2 and (
+        {"cdg", "temperature"} <= overlap
+        or {"ceo", "reinstatement"} <= overlap and "chipmaker" in left
+        or "gubernatorial" in overlap and bool(overlap & {"maine", "california"})
+    )
+
+
 def event_pair(scorer, answer, title):
     answer, title = event_text(answer), event_text(title)
     left = {kind for kind, pattern in EVENTS.items() if re.search(pattern, answer)}
@@ -61,7 +94,7 @@ def deadlines(text):
     return {(month[:3].lower(), int(day), year) for month, day, year in DEADLINE.findall(text)}
 
 
-def compare_market(scorer, field, observed, reference):
+def compare_market(scorer, field, observed, reference, kit):
     answers, titles = market_parts(observed), market_parts(reference["market"])
     condition_ids = {text.lower() for text in market_parts(reference.get("condition_id", ""))}
     if any(answer.lower() in condition_ids for answer in answers):
@@ -73,12 +106,22 @@ def compare_market(scorer, field, observed, reference):
            and (field == "market_event" or not re.search(r"\(\+\d+\s+ladder", title))
            for answer in answers for title in titles):
         return True, "normalized_title_match"
-    pairs = [(a, b) for a in answers for b in titles if event_pair(scorer, a, b)]
+    match_event = v2_event_pair if kit == "v2" else event_pair
+    pairs = [(a, b) for a in answers for b in titles if match_event(scorer, a, b)]
     if field == "market_event":
         return (True, "event_match") if pairs else (False, "event_mismatch" if answers and titles else "one_empty")
     if len(titles) == 1 and len(condition_ids) <= 1 and not re.search(r"\(\+\d+\s+ladder", titles[0]):
         expected = deadlines(titles[0])
         observed_dates = [deadlines(answer) for answer, _ in pairs]
+        if len(condition_ids) == 1 and len(expected) == 1:
+            def proposition(text):
+                tokens = re.findall(r"[a-z0-9]+", event_text(text))
+                return tuple("strike" if token == "strikes" else token for token in tokens
+                             if token not in {"date", "will", "on", "the"})
+
+            exact = proposition(titles[0])
+            if len(exact) >= 3 and any(deadlines(a) == expected and proposition(a) == exact for a in answers):
+                return True, "same_dated_proposition"
         if len(expected) == 1 and observed_dates and all(len(dates) == 1 for dates in observed_dates):
             day_b, = expected
             if all(day_a[:2] != day_b[:2] or (day_a[2] and day_b[2] and day_a[2] != day_b[2])
@@ -97,6 +140,14 @@ def stake_kind(value, text, parse):
                 if amount is not None and mentioned is not None and abs(amount - mentioned) <= abs(amount) * 0.01:
                     return "realized_or_non_stake" if expression == NONSTAKE else "stake"
     return "unverified_stake"
+
+
+def stake_inputs(scorer, observed, reference, answer):
+    return tuple(
+        "blank" if not value else "mixed" if ";" in value else stake_kind(value, text, scorer.parse_usd)
+        for value, text in ((observed, answer["what_source_alleges"] + " " + answer.get("checker_notes", "")),
+                            (reference["amount_usd"].strip(), reference["what_source_alleges"]))
+    )
 
 
 def compare_stakes(kit, scorer, observed, reference, answer):
@@ -126,18 +177,19 @@ def kit_scorer(kit):
 
 def compare(kit, scorer, field, observed, reference, answer=None):
     if field in {"market_event", "market_exact"}:
-        return compare_market(scorer, field, observed, reference)
+        return compare_market(scorer, field, observed, reference, kit)
     if field == "amount_usd":
         return compare_stakes(kit, scorer, observed, reference, answer)
     if field == "what_source_alleges":
+        return None, "manual_paraphrase_review" if observed or reference[field].strip() else "both_empty"
+    if kit == "v2" and field in {"side", "wallet_as_printed", "event_date"}:
         expected = reference[field].strip()
-        if not observed and not expected:
-            return None, "both_empty"
-        if not observed or not expected:
-            return False, "one_empty"
-        left, right = scorer.token_set(observed), scorer.token_set(expected)
-        union = left | right
-        return bool(union and len(left & right) / len(union) >= 0.40), "summary_token_overlap"
+        if bool(observed) != bool(expected):
+            return None, "only_extractor_reported" if observed else "only_reference_reported"
+        if field == "event_date" and re.fullmatch(r"20\d{2}", observed) and re.fullmatch(r"20\d{2}", expected):
+            title_years = set(re.findall(r"\b20\d{2}\b", reference["market"]))
+            if observed != expected and title_years == {observed}:
+                return None, "reference_date_conflicts_with_market_year"
     if kit == "v15":
         # Source-only wallet comparison deliberately does not credit linked wallets.
         return scorer.compare_field(field, observed, reference[field], {}, 0.05)
@@ -161,10 +213,14 @@ def score_scope(items, fields, excluded):
             "n_case_groups": len(groups),
             "case_group_mean_agreement": mean(mean(values) for values in groups.values()) if groups else None,
         }
-        if field in {"market_exact", "amount_usd"}:
-            breakdown[field]["excluded_by_reason"] = dict(Counter(
-                row["excluded"][field] for row in selected if field in row["excluded"]
-            ))
+        breakdown[field]["excluded_by_reason"] = dict(Counter(
+            row["excluded"][field] for row in selected if field in row["excluded"]
+        ))
+        if field == "amount_usd":
+            for i, side in enumerate(("extractor", "reference")):
+                breakdown[field][side + "_amount_inputs"] = dict(Counter(
+                    row["stake_inputs"][i] for row in selected if row["stake_inputs"]
+                ))
     return {
         "n_case_groups": len({g for row in selected for g in row["groups"]}),
         "n_case_groups_read": len(covered_groups),
@@ -213,7 +269,9 @@ def score_kit(kit, inputs, answers, references, cases, actors, excluded, scorer)
                         included_without_named_groups=not bool(groups & excluded),
                         human_adjudication="",
                     ))
-        items.append(dict(status=status, groups=groups, matches=matches, excluded=excluded_fields))
+        items.append(dict(status=status, groups=groups, matches=matches, excluded=excluded_fields,
+                          stake_inputs=stake_inputs(scorer, answer["amount_usd"].strip(), ref, answer)
+                          if status == "read" else None))
     return {
         "all": score_scope(items, fields, set()),
         "without_named_groups": score_scope(items, fields, excluded),

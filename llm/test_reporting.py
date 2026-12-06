@@ -2,6 +2,7 @@ import unittest
 from collections import defaultdict
 
 import prepare_know_early as tags
+import prepare_retag_pilot as retag
 import score_model_agreement as agreement
 from build_extractor_inputs import LLM, read_csv, source_id
 from reporting import case_groups, market_groups, merge_market_components
@@ -43,6 +44,7 @@ class ReportingTest(unittest.TestCase):
         self.assertEqual(all_stats["row_statuses"], {"read": 3, "blocked": 1, "not_attempted": 1})
         self.assertEqual(all_stats["fields"]["platform"], {
             "matching_rows": 2, "comparable_rows": 3, "n_case_groups": 2, "case_group_mean_agreement": 0.5,
+            "excluded_by_reason": {},
         })
         self.assertEqual(result["without_named_groups"]["fields"]["platform"]["case_group_mean_agreement"], 1)
         self.assertEqual([(d["item_id"], d["field"], d["included_without_named_groups"]) for d in disagreements],
@@ -90,6 +92,25 @@ class ReportingTest(unittest.TestCase):
             self.assertEqual(agreement.compare(kit, scorer, field, "100", ref, winnings),
                              (None, "excluded_realized_or_non_stake"))
 
+    def test_v2_coverage_is_not_disagreement(self):
+        scorer = agreement.kit_scorer("v2")
+        for field, value in (("side", "Yes"), ("wallet_as_printed", "0x0000"), ("event_date", "2025")):
+            self.assertEqual(agreement.compare("v2", scorer, field, value, {field: ""}),
+                             (None, "only_extractor_reported"))
+        self.assertFalse(agreement.compare("v2", scorer, "side", "Yes", {"side": "No"})[0])
+
+    def test_v2_market_aliases_do_not_establish_exact_contract(self):
+        scorer = agreement.kit_scorer("v2")
+        ref = {"market": "Paris CDG highest-temperature market, April 6, 2026: sensor spike"}
+        observed = "Highest temperature in Paris at Charles de Gaulle Airport"
+        self.assertTrue(agreement.compare("v2", scorer, "market_event", observed, ref)[0])
+        self.assertIsNone(agreement.compare("v2", scorer, "market_exact", observed, ref)[0])
+        ref = {"market": "Will country A strike country B on March 10?", "condition_id": "0x" + "f" * 64}
+        self.assertTrue(agreement.compare("v2", scorer, "market_exact",
+                                          "Date country A strikes country B (March 10)", ref)[0])
+        self.assertIsNone(agreement.compare("v2", scorer, "market_exact",
+                                            "Date country B strikes country A (March 10)", ref)[0])
+
     def test_template_shares_distinguish_tags_from_abstentions(self):
         inputs = [market_input(key, "Example" if key != "d" else "")
                   for key in "abcde"]
@@ -134,6 +155,15 @@ class ReportingTest(unittest.TestCase):
                          ["", "unknown_creation", "at_or_after_cutoff", "unknown_cutoff"])
         self.assertEqual([row["tag"] for row in table], ["none", "", "", ""])
         self.assertEqual([row["input_id"] for row in tags.checked_sample(inputs, n=1)], ["a"])
+
+    def test_retag_pilot_balances_components_and_excludes_invalid_inputs(self):
+        inputs = [market_input("a", "example"), market_input("b", "example"),
+                  market_input("c", "example"), market_input("d", ""), market_input("e", "example", opened="")]
+        groups = {"a": {"a"}, "b": {"a"}, "c": {"b"}, "d": {"c"}, "e": {"d"}}
+        choice = retag.pick(inputs, groups, 2)
+        self.assertEqual(choice, retag.pick(list(reversed(inputs)), groups, 2))
+        self.assertIn("c", {r["input_id"] for r in choice})
+        self.assertFalse({"d", "e"} & {r["input_id"] for r in choice})
 
 
 if __name__ == "__main__":

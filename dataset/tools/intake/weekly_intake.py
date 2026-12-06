@@ -17,6 +17,7 @@ INC = {"INC_OFFICIAL", "INC_PLATFORM", "INC_ONCHAIN_TX", "INC_PATTERN", "INC_CLE
 EXC = {"SPORTS_BETTING", "NO_PREDICTION_MARKET", "NOT_INSIDER_CONDUCT", "KNOWN_V1_NO_NEW_INFO", "DUPLICATE_A", "OUT_OF_WINDOW", "AFTER_FREEZE", "ANONYMOUS",
        "AUTOMATED_ALERT", "PAID_PROMO", "RETRACTED", "OPINION_ONLY", "LAW_FIRM_SECONDARY", "HYPOTHETICAL"}
 TERMS = re.compile(r"prediction market|event contract|polymarket|kalshi|forecastex|predictit|insider|disciplinary|enforcement", re.I)
+VENUE_TERMS = re.compile(r"\b(?:prediction[ -]markets?|event[ -]contracts?|polymarket|kalshi|forecastex|predictit)\b", re.I)
 DISC = re.compile(r"(KDA|KE|KD)-\d{4}-\d{4}|disciplin|enforcement|violation", re.I)
 NOW = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
@@ -68,8 +69,29 @@ def cftc_rss():
     return len(its), len(rows), rows
 
 
+def sec_rss():
+    root = ET.fromstring(get("https://www.sec.gov/news/pressreleases.rss"))
+    items = root.findall(".//item")
+    candidates = []
+    for item in items:
+        link = item.findtext("link", "")
+        parts = urllib.parse.urlsplit(link)
+        text = item.findtext("title", "") + " " + item.findtext("description", "")
+        try:
+            day = datetime.datetime.strptime(item.findtext("pubDate", "")[:16], "%a, %d %b %Y").date()
+        except ValueError:
+            continue
+        if (FREEZE < day.isoformat() <= NOW[:10] and parts.scheme == "https" and parts.netloc == "www.sec.gov"
+                and re.fullmatch(r"/newsroom/press-releases/20\d{2}-\d+(?:-[a-z0-9-]+)?", parts.path)
+                and not parts.query and not parts.fragment and VENUE_TERMS.search(text)):
+            candidates.append(dict(url=link, claim_date=day.isoformat(), venue="",
+                                   summary="SEC press release mentions a prediction-market term; relevance not verified"))
+    return len(items), len(candidates), candidates
+
+
 QUERIES = [("W01", "Kalshi", "kalshi-public-docs S3 regulatory/ listing; keys modified after 2026-11-30 naming a disciplinary file", kalshi_s3),
-           ("W02", "CFTC", "cftc.gov general press-release RSS; items after 2026-11-30 matching the C01 terms", cftc_rss)]
+           ("W02", "CFTC", "cftc.gov general press-release RSS; items after 2026-11-30 matching the C01 terms", cftc_rss),
+           ("W03", "SEC", "sec.gov press-release RSS; post-freeze items explicitly mentioning a prediction-market term", sec_rss)]
 
 
 def read(p, cols):
@@ -174,7 +196,7 @@ def main(argv=None):
         known = {row["url"] for row in items + pending}
         if args.stage:
             known |= {source_reference(url) for url in known if url.startswith(
-                "https://kalshi-public-docs.s3.amazonaws.com/")}
+                ("https://kalshi-public-docs.s3.amazonaws.com/", "https://www.sec.gov/"))}
         new_items, new_log = discover(known, source_reference if args.stage else None)
     errors = validate(items + pending + new_items)
     if errors:

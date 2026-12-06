@@ -24,8 +24,8 @@ CONDUCT = {
     "oracle_resolution": "conduct involving market resolution",
 }
 GRADES = {"E1", "E2", "E3"}
-REASONS = {"Kalshi": "INC_PLATFORM", "CFTC": "INC_OFFICIAL"}
-HOSTS = {"kalshi-public-docs.s3.amazonaws.com": "Kalshi", "www.cftc.gov": "CFTC"}
+REASONS = {"Kalshi": "INC_PLATFORM", "CFTC": "INC_OFFICIAL", "SEC": "INC_OFFICIAL"}
+HOSTS = {"kalshi-public-docs.s3.amazonaws.com": "Kalshi", "www.cftc.gov": "CFTC", "www.sec.gov": "SEC"}
 LIMIT = 8 * 1024 * 1024
 PROVIDER_WORDS = frozenset((
     "a an and at before by for from in of on or the to was were with "
@@ -65,8 +65,9 @@ class PageText(HTMLParser):
 
 
 def source_name(url):
-    if re.fullmatch(r"kalshi-source:[0-9a-f]{64}", url):
-        return "Kalshi"
+    opaque = re.fullmatch(r"(kalshi|sec)-source:[0-9a-f]{64}", url)
+    if opaque:
+        return "Kalshi" if opaque[1] == "kalshi" else "SEC"
     parsed = urlsplit(url)
     if parsed.scheme != "https" or parsed.netloc not in HOSTS:
         raise ValueError("not a configured source")
@@ -74,8 +75,9 @@ def source_name(url):
 
 
 def source_reference(url):
-    if source_name(url) == "Kalshi" and url.startswith("https://"):
-        return "kalshi-source:" + hashlib.sha256(url.encode()).hexdigest()
+    source = source_name(url)
+    if source in {"Kalshi", "SEC"} and url.startswith("https://"):
+        return source.lower() + "-source:" + hashlib.sha256(url.encode()).hexdigest()
     return url
 
 

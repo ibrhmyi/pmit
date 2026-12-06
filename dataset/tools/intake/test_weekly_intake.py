@@ -59,6 +59,21 @@ class IntakeTest(unittest.TestCase):
         self.assertEqual(len(pending), 1)
         self.assertRegex(pending[0]["url"], r"^kalshi-source:[0-9a-f]{64}$")
 
+    def test_sec_feed_only_keeps_prediction_market_candidates(self):
+        link = "https://www.sec.gov/newsroom/press-releases/2026-10-test-filename"
+        def item(title, url, day):
+            return f"<item><title>{title}</title><link>{url}</link><pubDate>{day}</pubDate></item>"
+        date = "Tue, 01 Dec 2026 12:00:00 +0000"
+        feed = item("Prediction-market event contracts", link, date)
+        feed += item("Insider trading shares", link, date)
+        feed += item("Kalshi", link, "Tue, 01 Dec 2037 12:00:00 +0000")
+        feed += item("Kalshi", "https://example.com/2026-10", date)
+        with patch.object(intake, "get", return_value=f"<rss><channel>{feed}</channel></rss>".encode()):
+            listed, screened, rows = intake.sec_rss()
+        self.assertEqual((listed, screened), (4, 1))
+        self.assertEqual(rows[0]["url"], link)
+        self.assertRegex(extraction.source_reference(link), r"^sec-source:[0-9a-f]{64}$")
+
     def test_failure_is_logged_without_dumping_source_details(self):
         def fail():
             raise HTTPError("https://example.com", 403, "private response", {}, None)

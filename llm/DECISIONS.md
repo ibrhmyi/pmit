@@ -1,5 +1,9 @@
 # Workstream decisions
 
+- **Critique follow-up.** Keep event similarity separate from exact contract matching. For v2 side, event date and wallet, record one-sided values as coverage gaps. Do not headline lexical paraphrase overlap or treat a missing comparable denominator as zero agreement. Keep unverified or non-stake values out of stake scoring.
+- **Retag pilot first.** Reserve a stratified, cutoff-eligible pilot rather than spend model time replicating templates at full scale. Commit opaque manifests only; privately provide role-redacted wording to a non-Claude child without keys, old tags or outcomes. Require a market-specific basis and independent human review before scaling.
+- **Narrow, legitimate intake extension.** Add the SEC official RSS feed filtered on explicit prediction-market terms. Hash its source URLs before staging. Do not interpret absence of candidates from these feeds as an absence of cases.
+
 - **Category-level heuristic, not a per-market assessment.** Retain the frozen early-knowledge answers. Flag nonblank basis text shared by more than one row in the full table, and report the fraction of all reserved sample rows carrying both a tag and that flag. Keep the human-check sheet blind.
 
 - **Original and second extractor.** [Extraction provenance](../dataset/release/docs/EXTRACTION.md) documents Anthropic Claude for the original extraction; later rows use searcher and adjudicator identifiers rather than exact model versions. The second opinion and early-knowledge tags were assigned to a separate Google Gemini 4 Neon child session. If that mode is unavailable in a future run, use the stated Devin fallback and qualify model-family independence.
