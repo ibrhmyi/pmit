@@ -1,7 +1,9 @@
 import datetime
+import io
 import os
 import tempfile
 import unittest
+from contextlib import redirect_stdout
 from pathlib import Path
 from unittest.mock import Mock, patch
 from urllib.error import HTTPError
@@ -32,6 +34,28 @@ class IntakeTest(unittest.TestCase):
             for mode in ["--validate", "--offline"]:
                 self.assertEqual(intake.main([mode, "--stage", str(self.stage)]), 0)
         self.assertFalse(self.stage.exists())
+
+    def test_dry_run_previews_only_opaque_candidate_references(self):
+        raw = "https://kalshi-public-docs.s3.amazonaws.com/regulatory/sensitive-filename.pdf"
+        kalshi = dict(self.candidate, url=raw, venue="kalshi", summary="Sensitive source text")
+        queries = [("W01", "Kalshi", "test", lambda: (2, 2, [kalshi, self.candidate]))]
+        previews = []
+        with patch.object(intake, "QUERIES", queries), patch.object(extraction, "propose") as propose:
+            for args in ([], ["--stage", str(self.stage)]):
+                out = io.StringIO()
+                with redirect_stdout(out):
+                    self.assertEqual(intake.main(["--dry-run", *args]), 0)
+                output = out.getvalue()
+                self.assertNotIn("sensitive", output.lower())
+                self.assertNotIn("https://", output)
+                previews.append([line for line in output.splitlines() if line.startswith("[candidate]")])
+            propose.assert_not_called()
+        self.assertEqual(previews[0], previews[1])
+        self.assertEqual(len(previews[0]), 2)
+        self.assertRegex(previews[0][0], r"^\[candidate\] kalshi-source:[0-9a-f]{64}$")
+        self.assertRegex(previews[0][1], r"^\[candidate\] source-sha256:[0-9a-f]{64}$")
+        self.assertFalse(self.stage.exists())
+        self.assertEqual(intake.read(self.items, intake.ITEM_COLS), [])
 
     def test_live_staging_dedupes_and_leaves_originals_untouched(self):
         queries = [("W02", "CFTC", "test", lambda: (2, 2, [self.candidate, self.candidate]))]

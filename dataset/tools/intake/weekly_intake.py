@@ -2,6 +2,7 @@
 import argparse
 import csv
 import datetime
+import hashlib
 import re
 import urllib.parse
 import urllib.request
@@ -208,6 +209,12 @@ def main(argv=None):
         return 1
     for row in new_log:
         print("[log]", row["query_id"], row["notes"])
+    if args.dry_run:
+        for row in new_items:
+            ref = source_reference(row["url"])
+            if ref.startswith("https://"):
+                ref = "source-sha256:" + hashlib.sha256(ref.encode()).hexdigest()
+            print("[candidate]", ref)
     validate_only = args.dry_run or args.offline or args.validate
     if not validate_only:
         if args.stage:

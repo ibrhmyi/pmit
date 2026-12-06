@@ -16,7 +16,7 @@ The v2.0 collection froze on **2026-11-30** (`origin/claude/pmitc-v2-merge` @ `f
 ```bash
 python3 dataset/tools/intake/weekly_intake.py --offline   # validate the files, print the query plan (no network)
 python3 dataset/tools/intake/weekly_intake.py --validate  # validate only (no network or writes)
-python3 dataset/tools/intake/weekly_intake.py --dry-run   # run the queries, write nothing
+python3 dataset/tools/intake/weekly_intake.py --dry-run   # preview opaque refs, write nothing
 python3 dataset/tools/intake/weekly_intake.py --stage dataset/tools/intake/staging
 ```
 
