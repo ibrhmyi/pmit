@@ -1,0 +1,689 @@
+{
+  "run_utc": "2026-12-06T17:15:39Z",
+  "amendment": "A74",
+  "backend": "public_polygon_rpc_fallback",
+  "chain_id": "137",
+  "logs_rpc": "https://polygon.gateway.tenderly.co",
+  "tx_rpcs": [
+    "https://rpc-mainnet.matic.quiknode.pro",
+    "https://polygon.gateway.tenderly.co"
+  ],
+  "block_range": {
+    "start_block": 35000000,
+    "start_utc": "2022-10-30T20:33:08Z",
+    "end_block": 98530676,
+    "end_utc": "2026-12-05T20:11:44Z",
+    "unscanned_before_start_block": "blocks 0..34999999 (prior to 2022-10-30T20:33:08Z) not scanned",
+    "n_skipped_ranges": 0,
+    "skipped_ranges": []
+  },
+  "limitations": [
+    "No ETHERSCAN_API_KEY or private archive RPC secret was provisioned; run_moneygraph_v21.py implements the A74 public Polygon JSON-RPC fallback.",
+    "ERC-20 USDC and USDC.e Transfer logs are scanned over [35_000_000, head]; blocks before 35_000_000 (2022-10-30 UTC) were not scanned.",
+    "Native POL/MATIC transfers are verified for known claimed Polygon tx hashes in edges.parquet, but unclaimed native-POL-only transfers between flagged wallets cannot be enumerated by standard JSON-RPC.",
+    "Per A74, only USDC, USDC.e, and POL transfers are scanned; 5 labelled rows (June-October 2026) had 0 prior USDC/USDC.e transfers and remain covered_no_prior_inbound_usdc with NULL funding metrics.",
+    "14 cross-chain relay claimed links are confirmed on their Polygon leg only (tx_receipt_relay_single_leg_partial_on_polygon); off-Polygon legs are outside chainid=137 scope.",
+    "total_inbound_usdc_before_first_buy sums gross prior inbound USDC/USDC.e (including any prior exchange payouts/redemptions); bet_share_of_deposit has no upper bound of 1.0 in general.",
+    "funding_edges.csv and wallet_funding.csv publish zero unflagged third-party addresses; claimed_links_checked.csv echoes the 45 unflagged counterparty addresses already published in dataset/release/data/edges.parquet (zero newly expanded third-party addresses).",
+    "funding_edges.csv and wallet_funding.csv exist only for flagged/labelled wallets and must never be used as model inputs or score features."
+  ],
+  "scope": {
+    "flagged_wallets_distinct": 170,
+    "labelled_wallets_distinct": 152,
+    "labelled_wallet_case_rows": 153,
+    "l4_cluster_member_all": 107,
+    "alleged_position_wallets": 107,
+    "claimed_edges_touching_flagged": 284,
+    "claimed_edges_both_flagged": 28
+  },
+  "funding_edges_summary": {
+    "n_edges": 19,
+    "n_distinct_pairs": 11,
+    "n_earliest_flagged_inbound_edges": 10,
+    "by_token": {
+      "USDC": 14,
+      "USDC.e": 5
+    },
+    "by_case_group": {
+      "nobel-peace-2025": 14,
+      "bubblemaps-military-cluster": 5
+    },
+    "by_claimed_edge_status": {
+      "unclaimed_onchain": 14,
+      "confirmed": 5
+    },
+    "cluster_ablations": {
+      "all": {
+        "n_rows": 19,
+        "n_case_groups": 2
+      },
+      "excl_bubblemaps_military_cluster": {
+        "n_rows": 14,
+        "n_case_groups": 1
+      },
+      "excl_zachxbt_axiom": {
+        "n_rows": 19,
+        "n_case_groups": 2
+      },
+      "excl_both_major_clusters": {
+        "n_rows": 14,
+        "n_case_groups": 1
+      }
+    }
+  },
+  "claimed_links_summary": {
+    "status_counts": {
+      "confirmed": 283,
+      "not_found": 1,
+      "contradicted": 0
+    },
+    "status_detail_counts": {
+      "relay_intent_both_legs_verified_onchain": 172,
+      "tx_receipt_both_endpoints_present": 68,
+      "tx_receipt_relay_single_leg_partial_on_polygon": 14,
+      "relay_intent_same_chain_atomic_verified_onchain": 12,
+      "safe_getOwners_verified_on_polygon": 8,
+      "direct_flagged_transfer_tx_match": 5,
+      "tx_receipt_endpoints_and_transfer_matched": 3,
+      "tx_exists_on_polygon_no_a74_token_transfer": 1,
+      "relay_intent_single_leg_partial_onchain": 1
+    },
+    "n_contradictions_proposed": 0,
+    "cluster_ablations": {
+      "all": {
+        "n_rows": 284,
+        "n_case_groups": 4,
+        "status_counts": {
+          "confirmed": 283,
+          "not_found": 1
+        }
+      },
+      "excl_bubblemaps_military_cluster": {
+        "n_rows": 47,
+        "n_case_groups": 3,
+        "status_counts": {
+          "confirmed": 47
+        }
+      },
+      "excl_zachxbt_axiom": {
+        "n_rows": 284,
+        "n_case_groups": 4,
+        "status_counts": {
+          "confirmed": 283,
+          "not_found": 1
+        }
+      },
+      "excl_both_major_clusters": {
+        "n_rows": 47,
+        "n_case_groups": 3,
+        "status_counts": {
+          "confirmed": 47
+        }
+      }
+    }
+  },
+  "wallet_funding_summary": {
+    "all_labelled": {
+      "n_rows": 153,
+      "n_distinct_wallets": 152,
+      "n_case_groups": 26,
+      "n_funding_found": 148,
+      "n_funding_found_case_groups": 23,
+      "coverage_rate": 0.9673,
+      "n_first_funding_from_flagged": 9,
+      "hours_funding_to_first_trade": {
+        "n": 148,
+        "median": 0.9833,
+        "p25": 0.0749,
+        "p75": 18.4172,
+        "min": 0.0044,
+        "max": 12440.4664,
+        "mean": 493.4916
+      },
+      "first_funding_amount_usdc": {
+        "n": 148,
+        "median": 999.95,
+        "p25": 18.3589,
+        "p75": 9995.994,
+        "min": 1.0,
+        "max": 249961.7706,
+        "mean": 11463.0273
+      },
+      "first_case_bet_usdc": {
+        "n": 153,
+        "median": 1058.4044,
+        "p25": 141.68,
+        "p75": 2925.412,
+        "min": 0.4636,
+        "max": 290000.0,
+        "mean": 5376.5152
+      },
+      "bet_share_of_deposit": {
+        "n": 148,
+        "median": 0.1468,
+        "p25": 0.0117,
+        "p75": 0.3712,
+        "min": 0.0,
+        "max": 1.0,
+        "mean": 0.2629
+      },
+      "group_level_medians": {
+        "n_case_groups": 23,
+        "median_of_group_medians_hours": 0.9961,
+        "median_of_group_medians_funding_usdc": 6879.6372,
+        "median_of_group_medians_bet_usdc": 673.7174,
+        "median_of_group_medians_bet_share": 0.1054
+      },
+      "coverage_status_counts": {
+        "covered_found": 148,
+        "covered_no_prior_inbound_usdc": 5
+      }
+    },
+    "excl_bubblemaps_military_cluster": {
+      "n_rows": 88,
+      "n_distinct_wallets": 88,
+      "n_case_groups": 25,
+      "n_funding_found": 83,
+      "n_funding_found_case_groups": 22,
+      "coverage_rate": 0.9432,
+      "n_first_funding_from_flagged": 8,
+      "hours_funding_to_first_trade": {
+        "n": 83,
+        "median": 0.8944,
+        "p25": 0.0553,
+        "p75": 74.7386,
+        "min": 0.0089,
+        "max": 12440.4664,
+        "mean": 529.5226
+      },
+      "first_funding_amount_usdc": {
+        "n": 83,
+        "median": 1382.3314,
+        "p25": 325.0366,
+        "p75": 18080.7212,
+        "min": 4.488,
+        "max": 249961.7706,
+        "mean": 15149.6151
+      },
+      "first_case_bet_usdc": {
+        "n": 88,
+        "median": 317.29,
+        "p25": 97.2681,
+        "p75": 2088.2318,
+        "min": 0.4636,
+        "max": 290000.0,
+        "mean": 6194.3397
+      },
+      "bet_share_of_deposit": {
+        "n": 83,
+        "median": 0.098,
+        "p25": 0.0074,
+        "p75": 0.4759,
+        "min": 0.0,
+        "max": 1.0,
+        "mean": 0.294
+      },
+      "group_level_medians": {
+        "n_case_groups": 22,
+        "median_of_group_medians_hours": 1.1456,
+        "median_of_group_medians_funding_usdc": 7412.3186,
+        "median_of_group_medians_bet_usdc": 541.5906,
+        "median_of_group_medians_bet_share": 0.0935
+      },
+      "coverage_status_counts": {
+        "covered_found": 83,
+        "covered_no_prior_inbound_usdc": 5
+      }
+    },
+    "excl_zachxbt_axiom": {
+      "n_rows": 142,
+      "n_distinct_wallets": 141,
+      "n_case_groups": 25,
+      "n_funding_found": 137,
+      "n_funding_found_case_groups": 22,
+      "coverage_rate": 0.9648,
+      "n_first_funding_from_flagged": 9,
+      "hours_funding_to_first_trade": {
+        "n": 137,
+        "median": 1.1178,
+        "p25": 0.1633,
+        "p75": 21.4578,
+        "min": 0.0044,
+        "max": 12440.4664,
+        "mean": 533.1016
+      },
+      "first_funding_amount_usdc": {
+        "n": 137,
+        "median": 648.9489,
+        "p25": 14.9874,
+        "p75": 9422.7593,
+        "min": 1.0,
+        "max": 199373.9851,
+        "mean": 9263.6777
+      },
+      "first_case_bet_usdc": {
+        "n": 142,
+        "median": 1006.184,
+        "p25": 138.9913,
+        "p75": 2836.6005,
+        "min": 0.4636,
+        "max": 61802.22,
+        "mean": 3521.1701
+      },
+      "bet_share_of_deposit": {
+        "n": 137,
+        "median": 0.1469,
+        "p25": 0.0115,
+        "p75": 0.3273,
+        "min": 0.0,
+        "max": 1.0,
+        "mean": 0.2506
+      },
+      "group_level_medians": {
+        "n_case_groups": 22,
+        "median_of_group_medians_hours": 1.2233,
+        "median_of_group_medians_funding_usdc": 5939.8186,
+        "median_of_group_medians_bet_usdc": 541.5906,
+        "median_of_group_medians_bet_share": 0.0935
+      },
+      "coverage_status_counts": {
+        "covered_found": 137,
+        "covered_no_prior_inbound_usdc": 5
+      }
+    },
+    "excl_both_major_clusters": {
+      "n_rows": 77,
+      "n_distinct_wallets": 77,
+      "n_case_groups": 24,
+      "n_funding_found": 72,
+      "n_funding_found_case_groups": 21,
+      "coverage_rate": 0.9351,
+      "n_first_funding_from_flagged": 8,
+      "hours_funding_to_first_trade": {
+        "n": 72,
+        "median": 3.6168,
+        "p25": 0.0899,
+        "p75": 95.7273,
+        "min": 0.0106,
+        "max": 12440.4664,
+        "mean": 610.3963
+      },
+      "first_funding_amount_usdc": {
+        "n": 72,
+        "median": 1037.4838,
+        "p25": 295.726,
+        "p75": 11812.4314,
+        "min": 4.488,
+        "max": 199373.9851,
+        "mean": 11527.9702
+      },
+      "first_case_bet_usdc": {
+        "n": 77,
+        "median": 234.0,
+        "p25": 73.8236,
+        "p75": 1280.66,
+        "min": 0.4636,
+        "max": 61802.22,
+        "mean": 2889.6262
+      },
+      "bet_share_of_deposit": {
+        "n": 72,
+        "median": 0.0898,
+        "p25": 0.0063,
+        "p75": 0.428,
+        "min": 0.0,
+        "max": 1.0,
+        "mean": 0.2754
+      },
+      "group_level_medians": {
+        "n_case_groups": 21,
+        "median_of_group_medians_hours": 1.4506,
+        "median_of_group_medians_funding_usdc": 6879.6372,
+        "median_of_group_medians_bet_usdc": 409.4638,
+        "median_of_group_medians_bet_share": 0.0817
+      },
+      "coverage_status_counts": {
+        "covered_found": 72,
+        "covered_no_prior_inbound_usdc": 5
+      }
+    },
+    "by_label_set": {
+      "label_strict": {
+        "n_rows": 30,
+        "n_distinct_wallets": 30,
+        "n_case_groups": 8,
+        "n_funding_found": 27,
+        "n_funding_found_case_groups": 7,
+        "coverage_rate": 0.9,
+        "n_first_funding_from_flagged": 1,
+        "hours_funding_to_first_trade": {
+          "n": 27,
+          "median": 0.1767,
+          "p25": 0.0444,
+          "p75": 52.0387,
+          "min": 0.0089,
+          "max": 12440.4664,
+          "mean": 828.8607
+        },
+        "first_funding_amount_usdc": {
+          "n": 27,
+          "median": 10000.0,
+          "p25": 1977.6528,
+          "p75": 38008.3845,
+          "min": 4.488,
+          "max": 249961.7706,
+          "mean": 35031.7929
+        },
+        "first_case_bet_usdc": {
+          "n": 30,
+          "median": 2807.38,
+          "p25": 1298.4677,
+          "p75": 7924.9625,
+          "min": 100.0,
+          "max": 290000.0,
+          "mean": 18474.6024
+        },
+        "bet_share_of_deposit": {
+          "n": 27,
+          "median": 0.1342,
+          "p25": 0.0433,
+          "p75": 0.53,
+          "min": 0.0026,
+          "max": 1.0,
+          "mean": 0.334
+        },
+        "group_level_medians": {
+          "n_case_groups": 7,
+          "median_of_group_medians_hours": 6.2583,
+          "median_of_group_medians_funding_usdc": 14958.1099,
+          "median_of_group_medians_bet_usdc": 1497.8401,
+          "median_of_group_medians_bet_share": 0.1342
+        },
+        "coverage_status_counts": {
+          "covered_found": 27,
+          "covered_no_prior_inbound_usdc": 3
+        }
+      },
+      "label_strict_excl_both": {
+        "n_rows": 9,
+        "n_distinct_wallets": 9,
+        "n_case_groups": 6,
+        "n_funding_found": 6,
+        "n_funding_found_case_groups": 5,
+        "coverage_rate": 0.6667,
+        "n_first_funding_from_flagged": 1,
+        "hours_funding_to_first_trade": {
+          "n": 6,
+          "median": 55.5815,
+          "p25": 3.0953,
+          "p75": 1335.3704,
+          "min": 0.0439,
+          "max": 12440.4664,
+          "mean": 2383.2067
+        },
+        "first_funding_amount_usdc": {
+          "n": 6,
+          "median": 735.2259,
+          "p25": 97.2072,
+          "p75": 30342.613,
+          "min": 4.488,
+          "max": 199373.9851,
+          "mean": 40157.5335
+        },
+        "first_case_bet_usdc": {
+          "n": 9,
+          "median": 1238.34,
+          "p25": 251.76,
+          "p75": 3364.76,
+          "min": 100.17,
+          "max": 50000.04,
+          "mean": 7005.358
+        },
+        "bet_share_of_deposit": {
+          "n": 6,
+          "median": 0.026,
+          "p25": 0.0053,
+          "p75": 0.7062,
+          "min": 0.0026,
+          "max": 1.0,
+          "mean": 0.331
+        },
+        "group_level_medians": {
+          "n_case_groups": 5,
+          "median_of_group_medians_hours": 99.1183,
+          "median_of_group_medians_funding_usdc": 1370.4518,
+          "median_of_group_medians_bet_usdc": 1238.34,
+          "median_of_group_medians_bet_share": 0.0219
+        },
+        "coverage_status_counts": {
+          "covered_found": 6,
+          "covered_no_prior_inbound_usdc": 3
+        }
+      },
+      "label_standard": {
+        "n_rows": 125,
+        "n_distinct_wallets": 125,
+        "n_case_groups": 10,
+        "n_funding_found": 121,
+        "n_funding_found_case_groups": 8,
+        "coverage_rate": 0.968,
+        "n_first_funding_from_flagged": 9,
+        "hours_funding_to_first_trade": {
+          "n": 121,
+          "median": 0.9978,
+          "p25": 0.0667,
+          "p75": 8.5133,
+          "min": 0.0044,
+          "max": 12440.4664,
+          "mean": 466.1083
+        },
+        "first_funding_amount_usdc": {
+          "n": 121,
+          "median": 597.9869,
+          "p25": 13.4919,
+          "p75": 9559.1407,
+          "min": 1.0,
+          "max": 249961.7706,
+          "mean": 11068.2674
+        },
+        "first_case_bet_usdc": {
+          "n": 125,
+          "median": 1131.8,
+          "p25": 150.1984,
+          "p75": 2881.125,
+          "min": 0.5625,
+          "max": 290000.0,
+          "mean": 5631.7775
+        },
+        "bet_share_of_deposit": {
+          "n": 121,
+          "median": 0.1469,
+          "p25": 0.0226,
+          "p75": 0.3047,
+          "min": 0.0002,
+          "max": 1.0,
+          "mean": 0.2455
+        },
+        "group_level_medians": {
+          "n_case_groups": 8,
+          "median_of_group_medians_hours": 4.5985,
+          "median_of_group_medians_funding_usdc": 1190.6824,
+          "median_of_group_medians_bet_usdc": 1065.0,
+          "median_of_group_medians_bet_share": 0.1371
+        },
+        "coverage_status_counts": {
+          "covered_found": 121,
+          "covered_no_prior_inbound_usdc": 4
+        }
+      },
+      "label_standard_excl_both": {
+        "n_rows": 49,
+        "n_distinct_wallets": 49,
+        "n_case_groups": 8,
+        "n_funding_found": 45,
+        "n_funding_found_case_groups": 6,
+        "coverage_rate": 0.9184,
+        "n_first_funding_from_flagged": 8,
+        "hours_funding_to_first_trade": {
+          "n": 45,
+          "median": 7.9542,
+          "p25": 0.1122,
+          "p75": 89.1294,
+          "min": 0.0106,
+          "max": 12440.4664,
+          "mean": 606.9085
+        },
+        "first_funding_amount_usdc": {
+          "n": 45,
+          "median": 978.5563,
+          "p25": 283.0566,
+          "p75": 2821.4524,
+          "min": 4.488,
+          "max": 199373.9851,
+          "mean": 10505.4706
+        },
+        "first_case_bet_usdc": {
+          "n": 49,
+          "median": 198.4954,
+          "p25": 81.0,
+          "p75": 1080.0,
+          "min": 0.5625,
+          "max": 50000.04,
+          "mean": 2119.7262
+        },
+        "bet_share_of_deposit": {
+          "n": 45,
+          "median": 0.0674,
+          "p25": 0.0067,
+          "p75": 0.3273,
+          "min": 0.0004,
+          "max": 1.0,
+          "mean": 0.2361
+        },
+        "group_level_medians": {
+          "n_case_groups": 6,
+          "median_of_group_medians_hours": 10.2439,
+          "median_of_group_medians_funding_usdc": 1190.6824,
+          "median_of_group_medians_bet_usdc": 861.8587,
+          "median_of_group_medians_bet_share": 0.081
+        },
+        "coverage_status_counts": {
+          "covered_found": 45,
+          "covered_no_prior_inbound_usdc": 4
+        }
+      },
+      "label_broad": {
+        "n_rows": 153,
+        "n_distinct_wallets": 152,
+        "n_case_groups": 26,
+        "n_funding_found": 148,
+        "n_funding_found_case_groups": 23,
+        "coverage_rate": 0.9673,
+        "n_first_funding_from_flagged": 9,
+        "hours_funding_to_first_trade": {
+          "n": 148,
+          "median": 0.9833,
+          "p25": 0.0749,
+          "p75": 18.4172,
+          "min": 0.0044,
+          "max": 12440.4664,
+          "mean": 493.4916
+        },
+        "first_funding_amount_usdc": {
+          "n": 148,
+          "median": 999.95,
+          "p25": 18.3589,
+          "p75": 9995.994,
+          "min": 1.0,
+          "max": 249961.7706,
+          "mean": 11463.0273
+        },
+        "first_case_bet_usdc": {
+          "n": 153,
+          "median": 1058.4044,
+          "p25": 141.68,
+          "p75": 2925.412,
+          "min": 0.4636,
+          "max": 290000.0,
+          "mean": 5376.5152
+        },
+        "bet_share_of_deposit": {
+          "n": 148,
+          "median": 0.1468,
+          "p25": 0.0117,
+          "p75": 0.3712,
+          "min": 0.0,
+          "max": 1.0,
+          "mean": 0.2629
+        },
+        "group_level_medians": {
+          "n_case_groups": 23,
+          "median_of_group_medians_hours": 0.9961,
+          "median_of_group_medians_funding_usdc": 6879.6372,
+          "median_of_group_medians_bet_usdc": 673.7174,
+          "median_of_group_medians_bet_share": 0.1054
+        },
+        "coverage_status_counts": {
+          "covered_found": 148,
+          "covered_no_prior_inbound_usdc": 5
+        }
+      },
+      "label_broad_excl_both": {
+        "n_rows": 77,
+        "n_distinct_wallets": 77,
+        "n_case_groups": 24,
+        "n_funding_found": 72,
+        "n_funding_found_case_groups": 21,
+        "coverage_rate": 0.9351,
+        "n_first_funding_from_flagged": 8,
+        "hours_funding_to_first_trade": {
+          "n": 72,
+          "median": 3.6168,
+          "p25": 0.0899,
+          "p75": 95.7273,
+          "min": 0.0106,
+          "max": 12440.4664,
+          "mean": 610.3963
+        },
+        "first_funding_amount_usdc": {
+          "n": 72,
+          "median": 1037.4838,
+          "p25": 295.726,
+          "p75": 11812.4314,
+          "min": 4.488,
+          "max": 199373.9851,
+          "mean": 11527.9702
+        },
+        "first_case_bet_usdc": {
+          "n": 77,
+          "median": 234.0,
+          "p25": 73.8236,
+          "p75": 1280.66,
+          "min": 0.4636,
+          "max": 61802.22,
+          "mean": 2889.6262
+        },
+        "bet_share_of_deposit": {
+          "n": 72,
+          "median": 0.0898,
+          "p25": 0.0063,
+          "p75": 0.428,
+          "min": 0.0,
+          "max": 1.0,
+          "mean": 0.2754
+        },
+        "group_level_medians": {
+          "n_case_groups": 21,
+          "median_of_group_medians_hours": 1.4506,
+          "median_of_group_medians_funding_usdc": 6879.6372,
+          "median_of_group_medians_bet_usdc": 409.4638,
+          "median_of_group_medians_bet_share": 0.0817
+        },
+        "coverage_status_counts": {
+          "covered_found": 72,
+          "covered_no_prior_inbound_usdc": 5
+        }
+      }
+    }
+  }
+}
