@@ -3,7 +3,7 @@ import os
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 from urllib.error import HTTPError
 
 import staged_extraction as extraction
@@ -100,6 +100,21 @@ class IntakeTest(unittest.TestCase):
         self.assertEqual((listed, screened), (4, 1))
         self.assertEqual(rows[0]["url"], link)
         self.assertRegex(extraction.source_reference(link), r"^sec-source:[0-9a-f]{64}$")
+
+    def test_sec_feed_requires_explicit_no_write_mode(self):
+        fetch = Mock(return_value=(0, 0, []))
+        with patch.object(intake, "QUERIES", []), patch.object(intake, "SEC_QUERY", ("W03", "SEC", "test", fetch)):
+            self.assertEqual(intake.main(["--dry-run"]), 0)
+            self.assertEqual(intake.main(["--stage", str(self.stage)]), 0)
+            with self.assertRaises(SystemExit) as rejected:
+                intake.main(["--stage", str(self.stage), "--exploratory-sec"])
+            self.assertEqual(rejected.exception.code, 2)
+            fetch.assert_not_called()
+            self.assertEqual(intake.main(["--dry-run", "--exploratory-sec", "--stage", str(self.stage)]), 0)
+            fetch.assert_called_once_with()
+        self.assertEqual(intake.read(self.stage / "query_log.csv", intake.QLOG_COLS), [])
+        self.assertEqual(intake.read(self.stage / "pending.csv", intake.ITEM_COLS), [])
+        self.assertEqual(intake.read(self.log, intake.QLOG_COLS), [])
 
     def test_failure_is_logged_without_dumping_source_details(self):
         def fail():

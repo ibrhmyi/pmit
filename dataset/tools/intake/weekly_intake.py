@@ -90,8 +90,8 @@ def sec_rss():
 
 
 QUERIES = [("W01", "Kalshi", "kalshi-public-docs S3 regulatory/ listing; keys modified after 2026-11-30 naming a disciplinary file", kalshi_s3),
-           ("W02", "CFTC", "cftc.gov general press-release RSS; items after 2026-11-30 matching the C01 terms", cftc_rss),
-           ("W03", "SEC", "sec.gov press-release RSS; post-freeze items explicitly mentioning a prediction-market term", sec_rss)]
+           ("W02", "CFTC", "cftc.gov general press-release RSS; items after 2026-11-30 matching the C01 terms", cftc_rss)]
+SEC_QUERY = ("W03", "SEC", "sec.gov press-release RSS; post-freeze items explicitly mentioning a prediction-market term", sec_rss)
 
 
 def read(p, cols):
@@ -125,9 +125,9 @@ def validate(items):
     return errs
 
 
-def discover(known, canonical_url=None):
+def discover(known, canonical_url=None, queries=None):
     new_items, new_log = [], []
-    for qid, src, query, fetch in QUERIES:
+    for qid, src, query, fetch in QUERIES if queries is None else queries:
         log = dict(utc=NOW, query_id=qid, source=src, query=query, n_hits="", n_screened="",
                    n_included="", n_excluded="", phase="intake_weekly")
         try:
@@ -169,7 +169,10 @@ def main(argv=None):
     mode.add_argument("--offline", action="store_true", help="validate and print the plan without network")
     mode.add_argument("--validate", action="store_true", help="validate only without network or writes")
     parser.add_argument("--stage", type=Path, help="write pending candidates, proposals and logs here, not the intake ledgers")
+    parser.add_argument("--exploratory-sec", action="store_true", help="include the unregistered SEC feed in a dry run only")
     args = parser.parse_args(argv)
+    if args.exploratory_sec and not args.dry_run:
+        parser.error("--exploratory-sec requires --dry-run")
     items = read(ITEMS, ITEM_COLS)
     read(QLOG, QLOG_COLS)
     pending = []
@@ -197,7 +200,8 @@ def main(argv=None):
         if args.stage:
             known |= {source_reference(url) for url in known if url.startswith(
                 ("https://kalshi-public-docs.s3.amazonaws.com/", "https://www.sec.gov/"))}
-        new_items, new_log = discover(known, source_reference if args.stage else None)
+        queries = [*QUERIES, SEC_QUERY] if args.exploratory_sec else QUERIES
+        new_items, new_log = discover(known, source_reference if args.stage else None, queries)
     errors = validate(items + pending + new_items)
     if errors:
         print("VALIDATION ERRORS:", *errors, sep="\n  ")
