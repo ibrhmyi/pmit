@@ -22,7 +22,9 @@ Per market: `study_a_fallback_moves.csv`.
 
 ## Needs a decision: 111 markets after the frozen day
 
-A71 never moves a cut later than the frozen day. For these groups, the real news came after that day: the election call, the Super Bowl halftime shows and the Survivor finale. Their pre-news window currently ends a day or more too early. W017 already has two independent minute sources (06:22 UTC, Nov 6). Moving any of them needs a new dated amendment, so nothing here is applied.
+A71 never moves a cut later than the frozen day. For these groups, the real news came after that day: the election call, the Super Bowl halftime shows and the Survivor finale. Their pre-news window currently ends a day or more too early. W017 already has two independent minute sources (06:22 UTC, Nov 6). Moving any of them needs a new dated amendment, so nothing here is applied: the primary cut stays at A71.
+
+Optional column for model experiments: `study_a_fallback_moves.csv` has `later_sourced_time_utc`, `later_precision`, `later_source_urls` and `later_flag` ("after frozen day, not A71") on these 111 rows. Only W017 (17 markets) has a sourced time so far; the other rows carry only the flag. Never use these values for the paper's cuts.
 
 ## Apply
 
