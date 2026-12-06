@@ -119,6 +119,28 @@ def settled():
                 outcomePrices='["1", "0"]', clobTokenIds='["yes", "no"]')
 
 
+def test_append_reuses_verified_head_but_rechecks_external_changes(tmp_path, monkeypatch):
+    from pmit_app import ledger
+    path = tmp_path / "scores.jsonl"
+    calls = []
+    original = ledger._read_log
+    def counted(path):
+        calls.append(path)
+        return original(path)
+    monkeypatch.setattr(ledger, "_read_log", counted)
+    for value in range(50):
+        append(path, {"score": value})
+    assert len(calls) == 1
+    assert len(read_log(path)) == 50
+    # Another writer causes a full recheck, not blind trust in a cached prefix.
+    ledger._HEADS.clear()
+    append(path, {"score": 50})
+    assert len(read_log(path)) == 51
+    path.write_text(path.read_text().replace('"score":0', '"score":9', 1))
+    with pytest.raises(ValueError, match="digest mismatch"):
+        append(path, {"score": 51})
+
+
 def test_resolution_requires_final_not_just_closed_or_near_one():
     score = {"recorded_at": "2026-12-05T20:00:00Z", "trigger": trade()}
     assert resolution(settled(), score)["won"] is True
