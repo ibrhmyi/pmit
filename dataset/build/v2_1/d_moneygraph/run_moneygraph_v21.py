@@ -27,6 +27,7 @@ import re
 import sys
 import threading
 import time
+import urllib.error
 import urllib.request
 from pathlib import Path
 from typing import Any
@@ -46,6 +47,55 @@ DEFAULT_TX_RPCS = [
     "https://rpc-mainnet.matic.quiknode.pro",
     "https://polygon.gateway.tenderly.co",
 ]
+MULTI_CHAIN_RPCS: dict[int, list[str]] = {
+    1: [
+        "https://mainnet.gateway.tenderly.co",
+        "https://eth.drpc.org",
+        "https://1rpc.io/eth",
+    ],
+    10: [
+        "https://optimism.gateway.tenderly.co",
+        "https://mainnet.optimism.io",
+        "https://1rpc.io/op",
+    ],
+    56: [
+        "https://bsc-dataseed.binance.org",
+        "https://bsc-rpc.publicnode.com",
+    ],
+    137: DEFAULT_TX_RPCS,
+    143: [
+        "https://rpc.monad.xyz",
+        "https://rpc1.monad.xyz",
+    ],
+    8453: [
+        "https://base.gateway.tenderly.co",
+        "https://mainnet.base.org",
+        "https://1rpc.io/base",
+    ],
+    42161: [
+        "https://arbitrum.gateway.tenderly.co",
+        "https://arb1.arbitrum.io/rpc",
+        "https://1rpc.io/arb",
+    ],
+}
+RELAY_STATUS_V3_URL = "https://api.relay.link/intents/status/v3?requestId={rid}"
+
+# Known stablecoin/USDC contracts on non-Polygon chains for optional amount/token reporting
+MULTI_CHAIN_STABLES: dict[tuple[int, str], tuple[str, int]] = {
+    (1, "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"): ("USDC", 6),
+    (1, "0xdac17f958d2ee523a2206206994597c13d831ec7"): ("USDT", 6),
+    (10, "0x0b2c639c533813f4aa9d7837caf62653d097ff85"): ("USDC", 6),
+    (10, "0x7f5c764cbc14f9669b88837ca1490cca17c31607"): ("USDC.e", 6),
+    (56, "0x8ac76a51cc950d9822d68b83fe1ad97b32cd580d"): ("USDC", 18),
+    (56, "0x55d398326f99059ff775485246999027b3197955"): ("USDT", 18),
+    (137, "0x3c499c542cef5e3811e1192ce70d8cc03d5c3359"): ("USDC", 6),
+    (137, "0x2791bca1f2de4661ed88a30c99a7a9449aa84174"): ("USDC.e", 6),
+    (8453, "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913"): ("USDC", 6),
+    (42161, "0xaf88d065e77c8cc2239327c5edb3a432268e5831"): ("USDC", 6),
+    (42161, "0xff970a61a04b1ca14834a43f5de4533ebddb5cc8"): ("USDC.e", 6),
+}
+NATIVE_SYMBOL: dict[int, str] = {1: "ETH", 10: "ETH", 56: "BNB", 137: "POL", 143: "MON", 8453: "ETH", 42161: "ETH"}
+
 DEFAULT_START_BLOCK = 35_000_000  # 2022-10-30 UTC (>4 months before earliest labelled fill)
 DEFAULT_CHUNK_BLOCKS = 200_000
 MIN_CHUNK_BLOCKS = 2_000
@@ -227,6 +277,84 @@ class PublicPolygonRpcClient:
         )
         return decode_abi_address_array(raw) if isinstance(raw, str) else []
 
+    def get_chain_tx_and_receipt(
+        self, chain_id: int, tx_hash: str
+    ) -> tuple[dict[str, Any] | None, dict[str, Any] | None, int | None]:
+        """Fetch tx, receipt, and block timestamp on any supported EVM chain via public RPC."""
+        if chain_id == 137:
+            return self.get_tx_and_receipt(tx_hash)
+        tx_hash = tx_hash.lower().strip()
+        urls = MULTI_CHAIN_RPCS.get(chain_id)
+        if not urls or not re.fullmatch(r"0x[0-9a-f]{64}", tx_hash):
+            return (None, None, None)
+        tx = self.rpc_with_failover(
+            urls,
+            "eth_getTransactionByHash",
+            [tx_hash],
+            cache_ns=f"rpc_c{chain_id}_tx",
+            cache_key=f"tx_{tx_hash}",
+            retries=4,
+            timeout=20,
+            allow_none=True,
+        )
+        rcpt = self.rpc_with_failover(
+            urls,
+            "eth_getTransactionReceipt",
+            [tx_hash],
+            cache_ns=f"rpc_c{chain_id}_rcpt",
+            cache_key=f"rcpt_{tx_hash}",
+            retries=4,
+            timeout=20,
+            allow_none=True,
+        )
+        ts = None
+        if isinstance(rcpt, dict) and rcpt.get("blockNumber"):
+            bn = int(rcpt["blockNumber"], 16)
+            blk = self.rpc_with_failover(
+                urls,
+                "eth_getBlockByNumber",
+                [hex(bn), False],
+                cache_ns=f"rpc_c{chain_id}_blk",
+                cache_key=f"blk_{bn}",
+                retries=4,
+                timeout=20,
+                allow_none=True,
+            )
+            if isinstance(blk, dict) and blk.get("timestamp"):
+                ts = int(blk["timestamp"], 16)
+        return (tx if isinstance(tx, dict) else None, rcpt if isinstance(rcpt, dict) else None, ts)
+
+    def resolve_relay_intent(self, request_id: str) -> dict[str, Any] | None:
+        """Resolve a Relay Protocol intent/requestId to its origin/destination chain IDs and tx hashes."""
+        rid = request_id.lower().strip()
+        if not re.fullmatch(r"0x[0-9a-f]{64}", rid):
+            return None
+        cached = self.cache.get("relay_intent_v3", rid)
+        if cached is not None:
+            return cached if cached.get("_found", True) else None
+        url = RELAY_STATUS_V3_URL.format(rid=rid)
+        for attempt in range(4):
+            self.limiter.wait()
+            try:
+                req = urllib.request.Request(url, headers={"User-Agent": "curl/8.0", "Accept": "application/json"})
+                with urllib.request.urlopen(req, timeout=15) as resp:
+                    data = json.loads(resp.read().decode("utf-8"))
+                if isinstance(data, dict) and data.get("status"):
+                    data["_found"] = True
+                    self.cache.set("relay_intent_v3", rid, data)
+                    return data
+                return None
+            except urllib.error.HTTPError as exc:
+                if exc.code == 404:
+                    self.cache.set("relay_intent_v3", rid, {"_found": False})
+                    return None
+                if attempt < 3:
+                    time.sleep(1.5 * (2 ** attempt))
+            except Exception:
+                if attempt < 3:
+                    time.sleep(1.5 * (2 ** attempt))
+        return None
+
     def get_inbound_usdc_logs_range(
         self,
         batch_id: str,
@@ -336,6 +464,181 @@ def parse_a74_receipt_transfers(
     return found
 
 
+def parse_chain_receipt_transfers(
+    chain_id: int,
+    tx: dict[str, Any] | None,
+    rcpt: dict[str, Any] | None,
+) -> tuple[set[str], list[dict[str, Any]]]:
+    """Return participating addresses and decoded transfers for a tx + receipt on chain_id.
+
+    On Polygon (137), only A74 tokens (USDC, USDC.e, native POL) are decoded into transfers.
+    On non-Polygon chains (1, 10, 56, 143, 8453, 42161), known stablecoins + native asset are decoded.
+    """
+    addrs: set[str] = set()
+    transfers: list[dict[str, Any]] = []
+    if isinstance(tx, dict):
+        s = mg.norm_addr(tx.get("from"))
+        d = mg.norm_addr(tx.get("to"))
+        if s:
+            addrs.add(s)
+        if d:
+            addrs.add(d)
+        val = int(tx.get("value") or "0x0", 16) if isinstance(tx.get("value"), str) else int(tx.get("value") or 0)
+        if s and d and val > 0:
+            transfers.append({"src": s, "dst": d, "amount": round(val / 1e18, 8), "token": NATIVE_SYMBOL.get(chain_id, "NATIVE")})
+    if isinstance(rcpt, dict):
+        s = mg.norm_addr(rcpt.get("from"))
+        d = mg.norm_addr(rcpt.get("to"))
+        if s:
+            addrs.add(s)
+        if d:
+            addrs.add(d)
+        for lg in rcpt.get("logs") or []:
+            topics = lg.get("topics") or []
+            if len(topics) >= 3 and str(topics[0]).lower() == mg.ERC20_TRANSFER_TOPIC:
+                caddr = mg.norm_addr(lg.get("address"))
+                ls = mg.norm_addr("0x" + str(topics[1])[-40:])
+                ld = mg.norm_addr("0x" + str(topics[2])[-40:])
+                raw = int(lg.get("data") or "0x0", 16)
+                if chain_id == 137:
+                    if caddr in mg.TOKEN_CONTRACTS and ls and ld and raw > 0:
+                        addrs.add(ls)
+                        addrs.add(ld)
+                        sym, dec = mg.TOKEN_CONTRACTS[caddr]
+                        transfers.append({"src": ls, "dst": ld, "amount": round(raw / (10 ** dec), 6), "token": sym})
+                else:
+                    if ls:
+                        addrs.add(ls)
+                    if ld:
+                        addrs.add(ld)
+                    if (chain_id, caddr) in MULTI_CHAIN_STABLES and ls and ld and raw > 0:
+                        sym, dec = MULTI_CHAIN_STABLES[(chain_id, caddr)]
+                        transfers.append({"src": ls, "dst": ld, "amount": round(raw / (10 ** dec), 6), "token": sym})
+    addrs.discard("")
+    return addrs, transfers
+
+
+def verify_relay_intent_onchain(
+    rid: str,
+    src: str,
+    dst: str,
+    claimed_chain: str,
+    client: PublicPolygonRpcClient,
+    base: dict[str, Any],
+) -> dict[str, Any] | None:
+    """Resolve a Relay Protocol intent ID and verify BOTH origin & destination legs on-chain via public RPC."""
+    intent = client.resolve_relay_intent(rid)
+    if not intent:
+        return None
+    oc = intent.get("originChainId")
+    dc = intent.get("destinationChainId")
+    in_txs = intent.get("inTxHashes") or []
+    out_txs = intent.get("txHashes") or []
+    in_tx = str(in_txs[0]).lower() if in_txs else ""
+    out_tx = str(out_txs[0]).lower() if out_txs else ""
+    if not isinstance(oc, int) or not isinstance(dc, int):
+        return None
+
+    in_tx_obj, in_rcpt, in_ts = client.get_chain_tx_and_receipt(oc, in_tx) if in_tx else (None, None, None)
+    out_tx_obj, out_rcpt, out_ts = client.get_chain_tx_and_receipt(dc, out_tx) if out_tx else (None, None, None)
+
+    in_reverted = isinstance(in_rcpt, dict) and str(in_rcpt.get("status", "0x1")).lower() == "0x0"
+    out_reverted = isinstance(out_rcpt, dict) and str(out_rcpt.get("status", "0x1")).lower() == "0x0"
+    if in_reverted or out_reverted:
+        base.update(
+            status="contradicted",
+            status_detail="relay_intent_tx_reverted_onchain",
+            matched_tx_hash=out_tx or in_tx,
+            origin_chain_id=str(oc),
+            dest_chain_id=str(dc),
+            origin_tx_hash=in_tx,
+            dest_tx_hash=out_tx,
+            block_time=mg.iso_utc(out_ts or in_ts),
+        )
+        return base
+
+    in_addrs, in_xfers = parse_chain_receipt_transfers(oc, in_tx_obj, in_rcpt) if in_rcpt else (set(), [])
+    out_addrs, out_xfers = parse_chain_receipt_transfers(dc, out_tx_obj, out_rcpt) if out_rcpt else (set(), [])
+
+    in_ok = isinstance(in_rcpt, dict) and str(in_rcpt.get("status", "0x1")).lower() == "0x1" and (src in in_addrs)
+    out_ok = isinstance(out_rcpt, dict) and str(out_rcpt.get("status", "0x1")).lower() == "0x1" and (dst in out_addrs)
+    atomic_same_chain = (
+        oc == dc
+        and not out_tx
+        and isinstance(in_rcpt, dict)
+        and str(in_rcpt.get("status", "0x1")).lower() == "0x1"
+        and (src in in_addrs)
+        and (dst in in_addrs)
+    )
+
+    # Pick observed transfer touching dst (dest leg) or src (origin leg)
+    obs_amt = ""
+    obs_tok = ""
+    dst_xfers = [x for x in out_xfers if x["dst"] == dst]
+    src_xfers = [x for x in in_xfers if x["src"] == src]
+    pick = dst_xfers[0] if dst_xfers else (src_xfers[0] if src_xfers else (out_xfers[0] if out_xfers else (in_xfers[0] if in_xfers else None)))
+    if pick:
+        obs_amt = str(pick["amount"])
+        obs_tok = pick["token"]
+
+    if atomic_same_chain:
+        base.update(
+            status="confirmed",
+            status_detail="relay_intent_same_chain_atomic_verified_onchain",
+            matched_tx_hash=in_tx,
+            observed_amount=obs_amt,
+            observed_token=obs_tok,
+            block_time=mg.iso_utc(in_ts),
+            origin_chain_id=str(oc),
+            dest_chain_id=str(dc),
+            origin_tx_hash=in_tx,
+            dest_tx_hash=in_tx,
+        )
+        return base
+
+    if in_ok and out_ok:
+        base.update(
+            status="confirmed",
+            status_detail="relay_intent_both_legs_verified_onchain",
+            matched_tx_hash=out_tx if dc == 137 else in_tx,
+            observed_amount=obs_amt,
+            observed_token=obs_tok,
+            block_time=mg.iso_utc(out_ts or in_ts),
+            origin_chain_id=str(oc),
+            dest_chain_id=str(dc),
+            origin_tx_hash=in_tx,
+            dest_tx_hash=out_tx,
+        )
+        return base
+
+    if in_ok or out_ok:
+        base.update(
+            status="confirmed",
+            status_detail="relay_intent_single_leg_partial_onchain",
+            matched_tx_hash=out_tx if out_ok else in_tx,
+            observed_amount=obs_amt,
+            observed_token=obs_tok,
+            block_time=mg.iso_utc(out_ts if out_ok else in_ts),
+            origin_chain_id=str(oc),
+            dest_chain_id=str(dc),
+            origin_tx_hash=in_tx,
+            dest_tx_hash=out_tx,
+        )
+        return base
+
+    base.update(
+        status="not_found",
+        status_detail=f"relay_intent_resolved_but_endpoints_unmatched ({oc}->{dc})",
+        matched_tx_hash=out_tx or in_tx,
+        origin_chain_id=str(oc),
+        dest_chain_id=str(dc),
+        origin_tx_hash=in_tx,
+        dest_tx_hash=out_tx,
+        block_time=mg.iso_utc(out_ts or in_ts),
+    )
+    return base
+
+
 def extract_tx_hash(raw_tx: Any) -> str:
     """Extract an embedded 0x + 64-hex Polygon tx hash (e.g., 'polygon 0x... (WITH...')."""
     s = str(raw_tx or "").strip().lower()
@@ -383,11 +686,49 @@ def verify_claimed_edge_v21(
         "observed_amount": "",
         "observed_token": "",
         "block_time": "",
+        "origin_chain_id": "",
+        "dest_chain_id": "",
+        "origin_tx_hash": "",
+        "dest_tx_hash": "",
     }
 
+    # 0. Relay Protocol intent verification (for relay_order and relay_deposit rows)
+    if tx_hash and (kind in ("relay_order", "relay_deposit") or raw_tx.lower().startswith("relay ")):
+        relay_res = verify_relay_intent_onchain(tx_hash, src, dst, chain, client, base)
+        if relay_res is not None:
+            return relay_res
+
     if chain and chain not in mg.POLYGON_CHAIN_TAGS:
+        # Direct multi-chain EVM tx verification if chain is a supported numeric chain ID
+        if chain.isdigit() and int(chain) in MULTI_CHAIN_RPCS and tx_hash:
+            cid = int(chain)
+            tx, rcpt, ts = client.get_chain_tx_and_receipt(cid, tx_hash)
+            if isinstance(rcpt, dict):
+                if str(rcpt.get("status", "0x1")).lower() == "0x0":
+                    base.update(
+                        status="contradicted",
+                        status_detail=f"tx_reverted_on_chain_{cid}",
+                        matched_tx_hash=tx_hash,
+                        origin_chain_id=str(cid),
+                        origin_tx_hash=tx_hash,
+                        block_time=mg.iso_utc(ts),
+                    )
+                    return base
+                addrs, xfers = parse_chain_receipt_transfers(cid, tx, rcpt)
+                if src in addrs and dst in addrs:
+                    base.update(
+                        status="confirmed",
+                        status_detail=f"tx_receipt_both_endpoints_on_chain_{cid}",
+                        matched_tx_hash=tx_hash,
+                        observed_amount=str(xfers[0]["amount"]) if xfers else "",
+                        observed_token=xfers[0]["token"] if xfers else "",
+                        origin_chain_id=str(cid),
+                        origin_tx_hash=tx_hash,
+                        block_time=mg.iso_utc(ts),
+                    )
+                    return base
         base["status"] = "not_found"
-        base["status_detail"] = f"non_polygon_chain:{chain} (chainid 137 scope only)"
+        base["status_detail"] = f"non_polygon_chain:{chain} (tx_not_found_on_chain)"
         return base
 
     # 1. Exact tx_hash match against scanned directed flagged-to-flagged transfers
@@ -970,6 +1311,10 @@ def main() -> int:
                 "observed_amount",
                 "observed_token",
                 "block_time",
+                "origin_chain_id",
+                "dest_chain_id",
+                "origin_tx_hash",
+                "dest_tx_hash",
             ],
             lineterminator="\n",
         )
