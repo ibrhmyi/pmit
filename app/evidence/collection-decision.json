@@ -1,5 +1,5 @@
 {
-  "decision": "Owner delegated holdout collection to Software Factory Bot and requested stopping this collector early; no more capture or outcome requests.",
+  "decision": "Owner requested stopping this collector; no more capture or outcome requests. The earlier Software Factory Bot delegation is withdrawn: that Bot was shut down, and PR review fixes remain this session's responsibility.",
   "first_stop_request_utc": "2026-12-06 18:10 (dispatcher message)",
   "stop_request_handling": "Request arrived during a blocking process wait; the collector had completed its configured duration before the wait returned. This was not an early physical shutdown.",
   "collector_running_at_wrapup": false,

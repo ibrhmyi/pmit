@@ -95,6 +95,9 @@ collection. For example, a private scheduler/cron can run the resolver daily;
 there is intentionally no public scheduled workflow exposing logs/artifacts.
 For continuous collection choose a longer `--duration`; restart on the same
 directory to continue. A process lock prevents two collectors in that directory.
+Every append verifies the complete hash chain: integrity is preferred over
+unbounded-run throughput. Verification cost grows with ledger size; this worker
+is intended for bounded private runs, not a production firehose service.
 
 ### Prospective contract
 

@@ -30,15 +30,36 @@ was available for 40 rows; 783 histories exceeded the page budget and 92 had no
 prior buy on the token. There were 114 logged ValueErrors from unavailable or
 ambiguous market metadata. This is operational evidence, not detector efficacy.
 
-The dispatcher requested early termination at 18:10 UTC because the owner's
-Software Factory Bot maintains its own holdout and the owner wanted compute
-cut. That message and the later stop instruction arrived while this session
+The dispatcher requested early termination at 18:10 UTC to reduce compute.
+The earlier delegation to Software Factory Bot is withdrawn: the dispatcher
+subsequently clarified that it was shut down and this session owns PR fixes.
+The stop messages arrived while this session
 was blocked waiting for the collector; the wait did not return until the
 configured run had completed. **It would be inaccurate to call the physical
 capture early-stopped.** No further collector or outcome-fetch job was started.
 The logs are retained privately, with aggregate counts and whole-file anchors
 only in the PR. The final resolution report has zero joined outcomes, so hit
 rates and AUC remain NULL; no future collection is promised.
+
+### Follow-up review of eight findings
+
+Six correctness defects were fixed: capture acceptance crossing collector runs,
+hidden comparison-only charts and buy ticks, exports overwriting prior output
+before rejecting legacy evidence, invisible single-point comparisons, ambiguous
+market attribution in buy rows, and floating-point exclusion of exact Gate 2a
+thresholds. Frozen score logs were not changed; future scores use exact decimal
+threshold comparisons. Re-exporting the existing private capture locally still
+passes the stricter completed-run check; no collection or outcome calls ran.
+
+The alleged end-to-start segmentation bug was rejected: the stored boundary is
+the previous poll's **start**, and the reported suspension example splits into
+two segments in a regression test. Full-chain verification per append remains
+an explicit integrity/performance tradeoff. A metadata-cache attempt missed
+same-size edits sharing a filesystem timestamp and was reverted, not shipped.
+49 app tests and the 112-page static privacy/link audit pass. Targeted browser
+checks cover the Hunter Biden comparison-only chart (11 twin vertices, two
+all-times buy ticks), Snowden's visible one-point twin, and multi-market Maduro
+buy rows. This follow-up is not part of the earlier recorded walkthrough.
 
 ## Historical placebo rates (not prospective detector performance)
 
