@@ -1,0 +1,9 @@
+# Market-specific retag pilot — Gemini 4 Neon or another non-Claude model
+
+This is a 200-row pilot to test whether early-knowledge tags can be justified by the wording of each market. It is not a release label, representative prevalence estimate, or the existing human-check sample.
+
+Coordinator: take `inputs/retag_chunk_01.csv` through `retag_chunk_08.csv`. Privately recover the released title or slug by matching `input_id` (see `market_id` and the source table definitions in [the index builder](../build_extractor_inputs.py)). Use only the selected creation-time text format, and replace personal names with roles without adding facts. Withhold opaque slugs or any text that cannot safely be redacted. Provide the resulting chunks (append one `public_text` column, blank when withheld) in a workspace without keys, original tags, case outcomes, claim files, or Git history. Do not commit or publish the text enrichment.
+
+Extractor: read one 25-row chunk at a time. For each row, return `input_id,tag,basis`. Use the four tags in [the protocol](../EXTRACTOR_BRIEF.md). Cite a concrete, privacy-safe condition stated by the question and explain the mechanism by which anyone could know the outcome before the market's public resolution; do not infer private information or consult news, prices, outcomes, or external sources. If the title gives no basis to distinguish mechanisms, leave `tag` blank and say what evidence is missing. Do not repeat boilerplate, invent wording, include names, or copy descriptions from other rows.
+
+Freeze each chunk's output and digest before comparison. Have an independent human reviewer assess the same chunks without seeing tags; report row-specific support, abstention, and exact repeated-basis share, with and without the named components. Do not scale the pilot until both market-specific support and human agreement have been reviewed.

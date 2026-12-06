@@ -1,0 +1,428 @@
+{
+  "different_family_from_documented_claude_run": true,
+  "extractor": "Google Gemini 4 Neon (separate Devin child session)",
+  "frozen_answers": {
+    "v15": {
+      "commit": "4682e72e8edaaca77d8ed8e028c575d42b3c025b",
+      "sha256": "d4b1c8ab71a905207b3ceacc33a90259173af60af51ae8741036346940a69d2e"
+    },
+    "v2": {
+      "commit": "4682e72e8edaaca77d8ed8e028c575d42b3c025b",
+      "sha256": "39b28742cf9f0389892b664d77ebd4d6a74fa23f5d9644962732d1f939f0c9db"
+    }
+  },
+  "kits": {
+    "v15": {
+      "all": {
+        "fields": {
+          "amount_usd": {
+            "case_group_mean_agreement": null,
+            "comparable_rows": 0,
+            "excluded_by_reason": {
+              "excluded_realized_or_non_stake": 29,
+              "excluded_unverified_or_mixed_stake": 11
+            },
+            "extractor_amount_inputs": {
+              "blank": 2,
+              "mixed": 29,
+              "realized_or_non_stake": 10
+            },
+            "matching_rows": 0,
+            "n_case_groups": 0,
+            "reference_amount_inputs": {
+              "blank": 14,
+              "realized_or_non_stake": 15,
+              "unverified_stake": 12
+            }
+          },
+          "event_date": {
+            "case_group_mean_agreement": 1,
+            "comparable_rows": 41,
+            "excluded_by_reason": {},
+            "matching_rows": 41,
+            "n_case_groups": 8
+          },
+          "evidence_grade": {
+            "case_group_mean_agreement": 0.696969696969697,
+            "comparable_rows": 41,
+            "excluded_by_reason": {},
+            "matching_rows": 25,
+            "n_case_groups": 8
+          },
+          "market_event": {
+            "case_group_mean_agreement": 0.3712121212121212,
+            "comparable_rows": 41,
+            "excluded_by_reason": {},
+            "matching_rows": 35,
+            "n_case_groups": 8
+          },
+          "market_exact": {
+            "case_group_mean_agreement": 0,
+            "comparable_rows": 9,
+            "excluded_by_reason": {
+              "unidentifiable_contract": 32
+            },
+            "matching_rows": 0,
+            "n_case_groups": 1
+          },
+          "platform": {
+            "case_group_mean_agreement": 0.8409090909090909,
+            "comparable_rows": 41,
+            "excluded_by_reason": {},
+            "matching_rows": 31,
+            "n_case_groups": 8
+          },
+          "side": {
+            "case_group_mean_agreement": 0.6883116883116883,
+            "comparable_rows": 40,
+            "excluded_by_reason": {},
+            "matching_rows": 32,
+            "n_case_groups": 7
+          },
+          "wallet_as_printed": {
+            "case_group_mean_agreement": 0.26153846153846155,
+            "comparable_rows": 18,
+            "excluded_by_reason": {},
+            "matching_rows": 6,
+            "n_case_groups": 5
+          },
+          "what_source_alleges": {
+            "case_group_mean_agreement": null,
+            "comparable_rows": 0,
+            "excluded_by_reason": {
+              "manual_paraphrase_review": 41
+            },
+            "matching_rows": 0,
+            "n_case_groups": 0
+          }
+        },
+        "n_case_groups": 15,
+        "n_case_groups_read": 8,
+        "row_statuses": {
+          "ambiguous": 4,
+          "blocked": 8,
+          "read": 41,
+          "unavailable": 1
+        },
+        "unmapped_group_rows": 0
+      },
+      "without_named_groups": {
+        "fields": {
+          "amount_usd": {
+            "case_group_mean_agreement": null,
+            "comparable_rows": 0,
+            "excluded_by_reason": {
+              "excluded_realized_or_non_stake": 5,
+              "excluded_unverified_or_mixed_stake": 2
+            },
+            "extractor_amount_inputs": {
+              "blank": 2,
+              "mixed": 3,
+              "realized_or_non_stake": 3
+            },
+            "matching_rows": 0,
+            "n_case_groups": 0,
+            "reference_amount_inputs": {
+              "blank": 1,
+              "realized_or_non_stake": 1,
+              "unverified_stake": 6
+            }
+          },
+          "event_date": {
+            "case_group_mean_agreement": 1,
+            "comparable_rows": 8,
+            "excluded_by_reason": {},
+            "matching_rows": 8,
+            "n_case_groups": 7
+          },
+          "evidence_grade": {
+            "case_group_mean_agreement": 0.7142857142857143,
+            "comparable_rows": 8,
+            "excluded_by_reason": {},
+            "matching_rows": 6,
+            "n_case_groups": 7
+          },
+          "market_event": {
+            "case_group_mean_agreement": 0.2857142857142857,
+            "comparable_rows": 8,
+            "excluded_by_reason": {},
+            "matching_rows": 3,
+            "n_case_groups": 7
+          },
+          "market_exact": {
+            "case_group_mean_agreement": null,
+            "comparable_rows": 0,
+            "excluded_by_reason": {
+              "unidentifiable_contract": 8
+            },
+            "matching_rows": 0,
+            "n_case_groups": 0
+          },
+          "platform": {
+            "case_group_mean_agreement": 0.8571428571428571,
+            "comparable_rows": 8,
+            "excluded_by_reason": {},
+            "matching_rows": 7,
+            "n_case_groups": 7
+          },
+          "side": {
+            "case_group_mean_agreement": 0.6666666666666666,
+            "comparable_rows": 7,
+            "excluded_by_reason": {},
+            "matching_rows": 5,
+            "n_case_groups": 6
+          },
+          "wallet_as_printed": {
+            "case_group_mean_agreement": 0.25,
+            "comparable_rows": 5,
+            "excluded_by_reason": {},
+            "matching_rows": 2,
+            "n_case_groups": 4
+          },
+          "what_source_alleges": {
+            "case_group_mean_agreement": null,
+            "comparable_rows": 0,
+            "excluded_by_reason": {
+              "manual_paraphrase_review": 8
+            },
+            "matching_rows": 0,
+            "n_case_groups": 0
+          }
+        },
+        "n_case_groups": 14,
+        "n_case_groups_read": 7,
+        "row_statuses": {
+          "ambiguous": 3,
+          "blocked": 3,
+          "read": 8,
+          "unavailable": 1
+        },
+        "unmapped_group_rows": 0
+      }
+    },
+    "v2": {
+      "all": {
+        "fields": {
+          "amount_usd": {
+            "case_group_mean_agreement": null,
+            "comparable_rows": 0,
+            "excluded_by_reason": {
+              "excluded_realized_or_non_stake": 10,
+              "excluded_unverified_or_mixed_stake": 9
+            },
+            "extractor_amount_inputs": {
+              "blank": 11,
+              "mixed": 2,
+              "realized_or_non_stake": 9,
+              "stake": 1,
+              "unverified_stake": 4
+            },
+            "matching_rows": 0,
+            "n_case_groups": 0,
+            "reference_amount_inputs": {
+              "blank": 10,
+              "realized_or_non_stake": 4,
+              "unverified_stake": 13
+            }
+          },
+          "event_date": {
+            "case_group_mean_agreement": 0.8666666666666667,
+            "comparable_rows": 21,
+            "excluded_by_reason": {
+              "only_extractor_reported": 4,
+              "reference_date_conflicts_with_market_year": 1
+            },
+            "matching_rows": 19,
+            "n_case_groups": 15
+          },
+          "evidence_grade": {
+            "case_group_mean_agreement": 0.925,
+            "comparable_rows": 27,
+            "excluded_by_reason": {},
+            "matching_rows": 24,
+            "n_case_groups": 20
+          },
+          "market_event": {
+            "case_group_mean_agreement": 0.65,
+            "comparable_rows": 27,
+            "excluded_by_reason": {},
+            "matching_rows": 19,
+            "n_case_groups": 20
+          },
+          "market_exact": {
+            "case_group_mean_agreement": 1,
+            "comparable_rows": 1,
+            "excluded_by_reason": {
+              "unidentifiable_contract": 26
+            },
+            "matching_rows": 1,
+            "n_case_groups": 1
+          },
+          "platform": {
+            "case_group_mean_agreement": 0.7,
+            "comparable_rows": 27,
+            "excluded_by_reason": {},
+            "matching_rows": 18,
+            "n_case_groups": 20
+          },
+          "side": {
+            "case_group_mean_agreement": 0.6666666666666666,
+            "comparable_rows": 3,
+            "excluded_by_reason": {
+              "only_extractor_reported": 7,
+              "only_reference_reported": 1
+            },
+            "matching_rows": 2,
+            "n_case_groups": 3
+          },
+          "stance": {
+            "case_group_mean_agreement": 0.55,
+            "comparable_rows": 27,
+            "excluded_by_reason": {},
+            "matching_rows": 16,
+            "n_case_groups": 20
+          },
+          "wallet_as_printed": {
+            "case_group_mean_agreement": null,
+            "comparable_rows": 0,
+            "excluded_by_reason": {
+              "only_extractor_reported": 2,
+              "only_reference_reported": 3
+            },
+            "matching_rows": 0,
+            "n_case_groups": 0
+          },
+          "what_source_alleges": {
+            "case_group_mean_agreement": null,
+            "comparable_rows": 0,
+            "excluded_by_reason": {
+              "manual_paraphrase_review": 27
+            },
+            "matching_rows": 0,
+            "n_case_groups": 0
+          }
+        },
+        "n_case_groups": 28,
+        "n_case_groups_read": 20,
+        "row_statuses": {
+          "ambiguous": 12,
+          "read": 27,
+          "unavailable": 1
+        },
+        "unmapped_group_rows": 0
+      },
+      "without_named_groups": {
+        "fields": {
+          "amount_usd": {
+            "case_group_mean_agreement": null,
+            "comparable_rows": 0,
+            "excluded_by_reason": {
+              "excluded_realized_or_non_stake": 10,
+              "excluded_unverified_or_mixed_stake": 9
+            },
+            "extractor_amount_inputs": {
+              "blank": 11,
+              "mixed": 2,
+              "realized_or_non_stake": 9,
+              "stake": 1,
+              "unverified_stake": 4
+            },
+            "matching_rows": 0,
+            "n_case_groups": 0,
+            "reference_amount_inputs": {
+              "blank": 10,
+              "realized_or_non_stake": 4,
+              "unverified_stake": 13
+            }
+          },
+          "event_date": {
+            "case_group_mean_agreement": 0.8666666666666667,
+            "comparable_rows": 21,
+            "excluded_by_reason": {
+              "only_extractor_reported": 4,
+              "reference_date_conflicts_with_market_year": 1
+            },
+            "matching_rows": 19,
+            "n_case_groups": 15
+          },
+          "evidence_grade": {
+            "case_group_mean_agreement": 0.925,
+            "comparable_rows": 27,
+            "excluded_by_reason": {},
+            "matching_rows": 24,
+            "n_case_groups": 20
+          },
+          "market_event": {
+            "case_group_mean_agreement": 0.65,
+            "comparable_rows": 27,
+            "excluded_by_reason": {},
+            "matching_rows": 19,
+            "n_case_groups": 20
+          },
+          "market_exact": {
+            "case_group_mean_agreement": 1,
+            "comparable_rows": 1,
+            "excluded_by_reason": {
+              "unidentifiable_contract": 26
+            },
+            "matching_rows": 1,
+            "n_case_groups": 1
+          },
+          "platform": {
+            "case_group_mean_agreement": 0.7,
+            "comparable_rows": 27,
+            "excluded_by_reason": {},
+            "matching_rows": 18,
+            "n_case_groups": 20
+          },
+          "side": {
+            "case_group_mean_agreement": 0.6666666666666666,
+            "comparable_rows": 3,
+            "excluded_by_reason": {
+              "only_extractor_reported": 7,
+              "only_reference_reported": 1
+            },
+            "matching_rows": 2,
+            "n_case_groups": 3
+          },
+          "stance": {
+            "case_group_mean_agreement": 0.55,
+            "comparable_rows": 27,
+            "excluded_by_reason": {},
+            "matching_rows": 16,
+            "n_case_groups": 20
+          },
+          "wallet_as_printed": {
+            "case_group_mean_agreement": null,
+            "comparable_rows": 0,
+            "excluded_by_reason": {
+              "only_extractor_reported": 2,
+              "only_reference_reported": 3
+            },
+            "matching_rows": 0,
+            "n_case_groups": 0
+          },
+          "what_source_alleges": {
+            "case_group_mean_agreement": null,
+            "comparable_rows": 0,
+            "excluded_by_reason": {
+              "manual_paraphrase_review": 27
+            },
+            "matching_rows": 0,
+            "n_case_groups": 0
+          }
+        },
+        "n_case_groups": 28,
+        "n_case_groups_read": 20,
+        "row_statuses": {
+          "ambiguous": 12,
+          "read": 27,
+          "unavailable": 1
+        },
+        "unmapped_group_rows": 0
+      }
+    }
+  },
+  "model_family_independence_guaranteed": false,
+  "result": "model agreement"
+}
