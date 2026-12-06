@@ -7,7 +7,7 @@ from collections import Counter, defaultdict
 from statistics import mean
 
 from build_extractor_inputs import FORMS, LLM, read_csv, source_id, write_csv
-from reporting import EXTRACTOR, FALLBACK, case_groups, frozen_csv, write_json
+from reporting import EXTRACTOR, FALLBACK, case_groups, frozen_csv, write_json, write_review_csv
 
 OUT = LLM / "second_opinion"
 FIELDS = {
@@ -310,10 +310,11 @@ def main():
         coverage.extend(statuses)
         for scope, stats in result.items():
             print(kit, scope, stats["n_case_groups"], "case groups;", stats["row_statuses"])
+    write_review_csv(OUT / "disagreements.csv",
+                     ("kit", "item_id", "field", "reason", "scoring_status", "answer_present",
+                      "key_present", "included_without_named_groups", "human_adjudication"),
+                     disagreements, ("kit", "item_id", "field"), ("human_adjudication",))
     write_json(OUT / "agreement.json", summary)
-    write_csv(OUT / "disagreements.csv", ("kit", "item_id", "field", "reason", "scoring_status", "answer_present",
-                                        "key_present", "included_without_named_groups", "human_adjudication"),
-              disagreements)
     write_csv(OUT / "read_coverage.csv", ("kit", "item_id", "status", "n_case_groups",
                                         "included_without_named_groups"), coverage)
 

@@ -1,13 +1,15 @@
 import unittest
 from collections import defaultdict
 from hashlib import sha256
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import prepare_know_early as tags
 import prepare_retag_pilot as retag
 import score_model_agreement as agreement
 import score_retag_pilot as retag_score
 from build_extractor_inputs import LLM, read_csv, source_id
-from reporting import case_groups, market_groups, merge_market_components
+from reporting import case_groups, market_groups, merge_market_components, write_review_csv
 
 
 def market_input(key, public_text, opened="2025-01-01", cutoff="2025-01-02"):
@@ -16,6 +18,33 @@ def market_input(key, public_text, opened="2025-01-01", cutoff="2025-01-02"):
 
 
 class ReportingTest(unittest.TestCase):
+    def test_rebuilding_review_preserves_annotations_by_composite_id(self):
+        keys = ("kit", "item_id", "field")
+        human = ("human_adjudication",)
+        columns = (*keys, "reason", *human)
+        row = dict(kit="v15", item_id="a", field="side", reason="old", human_adjudication="Reviewed")
+        other = row | {"field": "market_event", "human_adjudication": ""}
+        with TemporaryDirectory() as root:
+            path = Path(root) / "review.csv"
+            write_review_csv(path, columns, [row, other], keys, human)
+            refreshed = row | {"reason": "new", "human_adjudication": ""}
+            write_review_csv(path, columns, [other, refreshed], keys, human)
+            expected = [other, refreshed | {"human_adjudication": "Reviewed"}]
+            self.assertEqual(read_csv(path), expected)
+            with self.assertRaisesRegex(ValueError, "remove an annotated row"):
+                write_review_csv(path, columns, [other], keys, human)
+            self.assertEqual(read_csv(path), expected)
+
+    def test_rebuilding_sample_preserves_both_human_fields(self):
+        columns = ("input_id", "venue", "human_tag", "human_notes")
+        row = dict(input_id="x", venue="kalshi", human_tag="none", human_notes="Checked")
+        with TemporaryDirectory() as root:
+            path = Path(root) / "sample.csv"
+            write_review_csv(path, columns, [row], ("input_id",), columns[-2:])
+            write_review_csv(path, columns, [row | {"human_tag": "", "human_notes": ""}],
+                             ("input_id",), columns[-2:])
+            self.assertEqual(read_csv(path), [row])
+
     def test_retag_validation_and_near_duplicate_bases(self):
         inputs = {key: market_input(key, True) for key in ("a", "b")}
         answers = {

@@ -7,7 +7,7 @@ from pathlib import Path
 from statistics import mean
 
 from build_extractor_inputs import LLM, read_csv, utc, write_csv
-from reporting import EXTRACTOR, FALLBACK, case_groups, frozen_csv, market_groups, write_json
+from reporting import EXTRACTOR, FALLBACK, case_groups, frozen_csv, market_groups, write_json, write_review_csv
 
 OUT = LLM / "know_early"
 FIELDS = ("input_id", "tag", "basis")
@@ -106,7 +106,7 @@ def main():
     fields = ("input_id", "venue", "human_tag", "human_notes")
     sample_file = OUT / "human_sample.csv"
     if args.sample_only:
-        write_csv(sample_file, fields, sample)
+        write_review_csv(sample_file, fields, sample, ("input_id",), ("human_tag", "human_notes"))
         print(f"Reserved {len(sample)} markets at seed {SEED}")
         return
     if [row["input_id"] for row in read_csv(sample_file)] != [row["input_id"] for row in sample]:

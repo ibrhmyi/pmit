@@ -8,7 +8,7 @@ import re
 import subprocess
 from collections import defaultdict
 
-from build_extractor_inputs import DATA, LLM, MARKETS, market_id, read_csv
+from build_extractor_inputs import DATA, LLM, MARKETS, market_id, read_csv, write_csv
 
 EXCLUDED = {"bubblemaps-military-cluster", "zachxbt-axiom-2026-02"}
 EXTRACTOR = "Google Gemini 4 Neon (separate Devin child session)"
@@ -81,3 +81,24 @@ def market_groups(cases, data=DATA):
 
 def write_json(path, value):
     path.write_text(json.dumps(value, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+
+
+def write_review_csv(path, columns, rows, key_columns, human_columns):
+    def index(records):
+        result = {}
+        for row in records:
+            key = tuple(row[column] for column in key_columns)
+            if key in result:
+                raise ValueError(f"Duplicate review row ID in {path.name}: {key}")
+            result[key] = row
+        return result
+
+    current = index(rows)
+    if path.exists():
+        for key, row in index(read_csv(path)).items():
+            human = {column: row[column] for column in human_columns if row[column]}
+            if human and key not in current:
+                raise ValueError(f"Rebuild would remove an annotated row from {path.name}: {key}")
+            if human:
+                current[key] = current[key] | human
+    write_csv(path, columns, current.values())

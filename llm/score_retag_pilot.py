@@ -7,10 +7,10 @@ from itertools import combinations
 import re
 from statistics import mean
 
-from build_extractor_inputs import DATASET, contains_withheld_name, read_csv, write_csv
+from build_extractor_inputs import DATASET, contains_withheld_name, read_csv
 from prepare_know_early import FIELDS, OUT, TAGS, cutoff_reason
 from prepare_retag_pilot import CHUNK_SIZE, PILOT_SIZE
-from reporting import EXTRACTOR, case_groups, frozen_csv, market_groups, write_json
+from reporting import EXTRACTOR, case_groups, frozen_csv, market_groups, write_json, write_review_csv
 
 FREEZE = "e28d4d06761f9e2e4ff84e2c7b2819daa261c96b"
 NEAR_DUPLICATE_THRESHOLD = 0.80
@@ -122,7 +122,7 @@ def main():
     cases, _, excluded = case_groups()
     groups = market_groups(cases)
     rows = compare_rows(answers, template, inputs, groups, excluded)
-    write_csv(OUT / "retag_human_review.csv", REVIEW_FIELDS, rows)
+    write_review_csv(OUT / "retag_human_review.csv", REVIEW_FIELDS, rows, ("input_id",), ("human_adjudication",))
     write_json(OUT / "retag_pilot.json", {
         "extractor": EXTRACTOR, "freeze": freeze,
         "verification": {"cutoff_eligible_markets": len(inputs), "withheld_name_hash_hits": 0,
