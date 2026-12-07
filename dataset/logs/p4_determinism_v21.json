@@ -92,8 +92,8 @@
   },
   "day/standard": {
    "episodes": {
-    "rows_run1": 8451,
-    "rows_run2": 8451,
+    "rows_run1": 8450,
+    "rows_run2": 8450,
     "same_columns": true,
     "column_diffs": {},
     "identical": true,
@@ -102,8 +102,8 @@
     "pass": true
    },
    "controls": {
-    "rows_run1": 7999,
-    "rows_run2": 7999,
+    "rows_run1": 7998,
+    "rows_run2": 7998,
     "same_columns": true,
     "column_diffs": {},
     "identical": true,
@@ -114,8 +114,8 @@
   },
   "day/age_matched": {
    "episodes": {
-    "rows_run1": 7264,
-    "rows_run2": 7264,
+    "rows_run1": 7263,
+    "rows_run2": 7263,
     "same_columns": true,
     "column_diffs": {},
     "identical": true,
@@ -124,8 +124,8 @@
     "pass": true
    },
    "controls": {
-    "rows_run1": 6812,
-    "rows_run2": 6812,
+    "rows_run1": 6811,
+    "rows_run2": 6811,
     "same_columns": true,
     "column_diffs": {},
     "identical": true,
@@ -136,8 +136,8 @@
   },
   "day/winrate_matched": {
    "episodes": {
-    "rows_run1": 4923,
-    "rows_run2": 4923,
+    "rows_run1": 4922,
+    "rows_run2": 4922,
     "same_columns": true,
     "column_diffs": {},
     "identical": true,
@@ -146,8 +146,8 @@
     "pass": true
    },
    "controls": {
-    "rows_run1": 4471,
-    "rows_run2": 4471,
+    "rows_run1": 4470,
+    "rows_run2": 4470,
     "same_columns": true,
     "column_diffs": {},
     "identical": true,
@@ -158,8 +158,8 @@
   },
   "day/open": {
    "episodes": {
-    "rows_run1": 8508,
-    "rows_run2": 8508,
+    "rows_run1": 8507,
+    "rows_run2": 8507,
     "same_columns": true,
     "column_diffs": {},
     "identical": true,
@@ -168,8 +168,8 @@
     "pass": true
    },
    "controls": {
-    "rows_run1": 8056,
-    "rows_run2": 8056,
+    "rows_run1": 8055,
+    "rows_run2": 8055,
     "same_columns": true,
     "column_diffs": {},
     "identical": true,
@@ -180,8 +180,8 @@
   }
  },
  "positions": {
-  "rows_run1": 16994187,
-  "rows_run2": 16994187,
+  "rows_run1": 16996704,
+  "rows_run2": 16996704,
   "key_rows_only_run1": 0,
   "key_rows_only_run2": 0,
   "column_diffs": {},

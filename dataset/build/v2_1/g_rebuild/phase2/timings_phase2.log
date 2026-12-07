@@ -1,29 +1,31 @@
-[2026-12-06T18:29:15Z] start v21
-[2026-12-06T18:29:17Z] done v21 2s
-[2026-12-06T18:29:17Z] start wl
-[2026-12-06T18:35:12Z] done wl 355s
-[2026-12-06T18:35:12Z] start fills
-[2026-12-06T18:55:33Z] done fills 1221s
-[2026-12-06T18:55:33Z] start labels
-[2026-12-06T18:55:36Z] done labels 3s
-[2026-12-06T18:55:36Z] start mm_dir
-[2026-12-06T19:00:58Z] done mm_dir 322s
-[2026-12-06T19:00:58Z] start coord
-[2026-12-06T19:02:21Z] done coord 83s
-[2026-12-06T19:02:21Z] start episodes
-[2026-12-06T19:38:27Z] done episodes 2166s
-[2026-12-06T19:38:27Z] start positions
-[2026-12-06T19:56:50Z] done positions 1103s
-[2026-12-06T19:56:50Z] start post
-[2026-12-06T19:58:11Z] done post 81s
-[2026-12-06T19:58:11Z] start tables
-[2026-12-06T20:08:12Z] done tables 601s
-[2026-12-06T20:08:12Z] start bench
-[2026-12-06T20:42:37Z] start bench
-[2026-12-06T23:29:42Z] done bench 10025s
-[2026-12-06T23:29:42Z] start docs
-[2026-12-06T23:30:07Z] done docs 25s
-[2026-12-06T23:30:07Z] start p4
-[2026-12-07T00:08:26Z] done p4 2299s
-[2026-12-07T00:08:26Z] start tests
-[2026-12-07T00:09:25Z] FAIL tests (see /home/ubuntu/work/logs/rebuild21/tests.log)
+[2026-12-07T00:22:13Z] start v21
+[2026-12-07T00:22:15Z] done v21 2s
+[2026-12-07T00:22:15Z] start wl
+[2026-12-07T00:27:37Z] done wl 322s
+[2026-12-07T00:27:37Z] start fills
+[2026-12-07T00:52:18Z] done fills 1481s
+[2026-12-07T00:52:18Z] start labels
+[2026-12-07T00:52:20Z] done labels 2s
+[2026-12-07T00:52:20Z] start mm_dir
+[2026-12-07T00:58:35Z] done mm_dir 375s
+[2026-12-07T00:58:35Z] start coord
+[2026-12-07T00:59:57Z] done coord 82s
+[2026-12-07T00:59:57Z] start episodes
+[2026-12-07T01:40:32Z] done episodes 2435s
+[2026-12-07T01:40:32Z] start positions
+[2026-12-07T01:58:52Z] done positions 1100s
+[2026-12-07T01:58:52Z] start post
+[2026-12-07T02:00:04Z] done post 72s
+[2026-12-07T02:00:04Z] start tables
+[2026-12-07T02:09:37Z] FAIL tables (see /home/ubuntu/work/logs/rebuild22/tables.log)
+[2026-12-07T02:26:15Z] start tables
+[2026-12-07T02:26:41Z] start tables
+[2026-12-07T02:36:25Z] done tables 584s
+[2026-12-07T02:36:25Z] start bench
+[2026-12-07T05:24:25Z] done bench 10080s
+[2026-12-07T05:24:25Z] start docs
+[2026-12-07T05:24:42Z] done docs 17s
+[2026-12-07T05:24:42Z] start p4
+[2026-12-07T06:03:00Z] done p4 2298s
+[2026-12-07T06:03:00Z] start tests
+[2026-12-07T06:03:55Z] done tests 55s
