@@ -1,0 +1,4 @@
+verification_id,cut_utc,precision,t_news_precise_verified
+SC-W001,2026-11-06T00:00:00Z,day_fallback,false
+SC-W002,2025-01-20T00:00:00Z,day_fallback,false
+SC-W003,2025-01-20T00:00:00Z,day_fallback,false
