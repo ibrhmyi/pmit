@@ -11,6 +11,8 @@ m = pd.read_parquet(f"{R}/markets.parquet")
 def prec(r):
     if r.t_news_market_method == "scheduled_start": return "scheduled"
     if r.t_news_market_method in ("market_deadline", "verified_market_time"): return {"market_deadline": "deadline"}.get(r.t_news_market_method, "verified_market_time")
+    pt = pd.to_datetime(r.t_news_precise_utc, utc=True, errors="coerce") if r.t_news_precise_utc else pd.NaT
+    if pd.notna(pt) and pt != pd.to_datetime(r.t_news_market_utc, utc=True): return "a36_shared_cut"  # held by another case's cut
     return "day_start_fallback" if r.t_news_precise_precision in ("day_fallback", "", None) else r.t_news_precise_precision
 cm = pd.DataFrame({"case_id": m.case_id, "condition": m.condition_id.str.lower(), "case_condition": m.condition_id.str.lower(),
     "market_set": "case", "cut_utc": pd.to_datetime(m.t_news_market_utc, utc=True), "cut_precision": m.apply(prec, axis=1),

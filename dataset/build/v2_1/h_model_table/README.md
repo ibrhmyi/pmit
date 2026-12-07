@@ -29,7 +29,7 @@ Rerun step 3 after any cut change to refresh the cut columns.
 | post_tape_data_api | true for Data API rows after 2026-04-28. Completeness is not verified, so exclude these rows to be safe |
 | case_id, market_set, case_condition | the case, `case`/`twin`/`placebo`, and the claim market a comparison market is matched to |
 | cut_utc | news cut. Case markets use `t_news_market_utc`; twins and placebos use the position-matched `t_ref_precise_utc`, or `t_ref_day_utc` when that is missing |
-| cut_precision | `minute`, `quarter_hour`, `hour`, `window`, `day_start_fallback`, `scheduled` (scheduled start), `deadline` (market deadline rule), `verified_market_time` (A72) |
+| cut_precision | `minute`, `quarter_hour`, `hour`, `window`, `day_start_fallback`, `scheduled` (scheduled start), `deadline` (market deadline rule), `verified_market_time` (A72), `a36_shared_cut` (the market's own precise time is overridden by the A36 cut of a case sharing the condition, e.g. the 36 W026 Google markets held at the CFTC FOIA case's midnight cut) |
 | cut_reliable | `t_news_reliable` of the claim market. False for every fallback comparison cut |
 | is_pre_cut | ts < cut_utc. **Anything used as a model feature must come only from rows where this is true** |
 | label_broad | the wallet is a label_broad wallet of this case |
