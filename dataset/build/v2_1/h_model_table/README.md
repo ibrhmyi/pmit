@@ -4,7 +4,7 @@ Every wallet's Polymarket fill legs in the claim markets and in their twins and 
 
 ## Which cuts this build reflects
 
-This commit was built against the **v2.0.0 release cuts**: `release/data/markets.parquet` as downloaded from Hugging Face, with 356 unreliable case-market cuts. It does not yet include the v2.1 item a/b cut changes (316 unreliable after A71/A72, applied by `build/v2_1/apply_v21.py` during the rebuild), PR #17's W026/W136 quarter-hour cuts, or PR #18's staged cases, which are staging-only under A73 and never in this table. The optional `later_*` columns are present but empty until PR #17's `a_times/round3/study_a_fallback_moves.csv` is merged. Once the v2.1 rebuild and #17/#18 land, rerun the builder (step 3 below) to refresh `cut_utc`, `cut_precision`, `cut_reliable`, `is_pre_cut` and `later_*`. The fills themselves do not change.
+This build reflects the **final v2.1 cuts** from the cut-stage rerun at commit `1da8ae7` on `devin/pmit-v2.1`: the git-tracked `release/data/markets.parquet` (316 unreliable case-market cuts in 9 cases after A71/A72), plus PR #17's quarter-hour cuts. W136 has 27 markets at 2024-08-06T12:45Z, and W026 has 1 market at 2025-12-04T08:00Z, with 36 shared markets held at the A36 midnight cut. PR #18's cases are staging-only under A73 and are not in this table. The optional `later_*` columns are filled for 102 conditions (10.9M rows). They are metadata only and never replace `cut_utc`. Use the `markets.parquet` from this branch, not the v2.0.0 copy on Hugging Face. If the cuts change again, rerun the builder (step 3 below); the fills do not change.
 
 ## Get it in a fresh session
 
