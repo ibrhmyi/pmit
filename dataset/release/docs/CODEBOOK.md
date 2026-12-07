@@ -149,18 +149,18 @@ One row per (case, market). Ladders are full Gamma events (A6.5). Titles withhel
 | `t_news_utc` | timestamp |  |  |  | label | day-level news time (A6.6, A7) |
 | `t_news_method` | string |  |  |  | meta | claim_min, ff_tier1, ff_tier3 |
 | `t_news_precision` | string |  | day, month, quarter, year, range, timestamp |  | meta | precision of t_news_utc |
-| `t_news_precise_utc` | timestamp |  |  |  | label | exact news time (A10); equals t_news_utc where no exact time is sourced |
+| `t_news_precise_utc` | timestamp |  |  |  | label | exact news time (A10); equals t_news_utc where no exact time is sourced; A71 (v2.1.0): set per market question group, so it can differ between markets of one case |
 | `t_news_precise_precision` | string |  | minute, quarter_hour, hour, window, day_fallback |  | meta | A10.1 |
 | `t_news_precise_source` | string |  |  |  | meta | URL of the event_times row; day_fallback; or rejected_outside_coarse_date (A18) |
 | `t_news_precise_verified` | string |  | true, pending, superseded_A62, later_A62 |  | meta | verified flag of the event_times row; A62 (v1.5.0) per market: true (confirmed), superseded_A62 (an earlier verified time is the cut), later_A62 (verified time later; cut kept), pending |
-| `t_news_verification_id` | string |  |  |  | meta | A62: row of logs/event_time_verification.csv covering this market's cut; NULL if not covered |
+| `t_news_verification_id` | string |  |  |  | meta | A62: row of logs/event_time_verification.csv (V ids) covering this market's cut; A71 (v2.1.0): W ids, build/v2_1/a_times/event_time_verification_v21.csv; A72: U ids, build/v2_1/b_cuts/cut_verification_v21.csv; NULL if not covered |
 | `ever_traded` | bool |  |  |  | meta | v1.5.0: the market has at least one fill in the Polymarket-v1 tape or the Data API v2 rows of the release |
 | `title_withheld` | bool |  |  |  | meta | A12.6 |
 | `t_news_market_utc` | timestamp |  |  |  | label | A25: per-market exact cut (precise version): Gamma scheduled start, market deadline inside a coarse case date, or the case time |
 | `t_news_market_day_utc` | timestamp |  |  |  | label | A25: per-market day-level cut (day version) |
-| `t_news_market_method` | string |  | scheduled_start, market_deadline, case_time |  | meta | A25 method (A30: a scheduled start is used only if before the market's close) |
+| `t_news_market_method` | string |  | scheduled_start, market_deadline, case_time, verified_market_time |  | meta | A25 method (A30: a scheduled start is used only if before the market's close); A72 (v2.1.0): verified_market_time, a market-specific time verified against two sources |
 | `is_placebo_market` | bool |  |  |  | meta | always false here |
-| `t_news_reliable` | bool |  |  |  | label | A29.1/A29.2: false for deadline-rule cuts and for case-date fallbacks of month/quarter/year/range-dated cases; excluded from default analyses and benchmarks |
+| `t_news_reliable` | bool |  |  |  | label | A29.1/A29.2: false for deadline-rule cuts and for case-date fallbacks of month/quarter/year/range-dated cases; excluded from default analyses and benchmarks; A71/A72 (v2.1.0): true where a verified time replaced such a cut |
 | `t_news_market_source_case` | string |  |  |  | label | A36.1: the case whose per-market time this market takes (its own case unless the market is shared) |
 | `question_type` | string |  | weather, crypto_price, sports, legal_action, appointment, election, award, military_action, corporate_release, crypto_project, other |  | meta | A38 keyword type of the question |
 | `t_news_deadline_rule_utc` | timestamp |  |  |  | label | A29: the A25 rule-2 deadline time where it set the cut; NULL otherwise |
@@ -636,7 +636,7 @@ A68: one row per (case, Kalshi market) with public market metadata (no authentic
 
 ## kalshi_market_minutes
 
-A68: one row per (case, Kalshi market, UTC minute) with at least one public trade: counts, volume and Yes-price bars. No trader identifiers exist in the source.
+A68: one row per (case, Kalshi market, UTC minute) with at least one public trade: counts, volume and Yes-price bars. No trader identifiers exist in the source. A75 (v2.1.0): also the twin and placebo Kalshi markets of kalshi_comparison_markets (market_set); full public history, never filtered by t_ref, never imputed.
 
 | column | type | unit | allowed values | source | leakage | description |
 |---|---|---|---|---|---|---|
@@ -653,4 +653,76 @@ A68: one row per (case, Kalshi market, UTC minute) with at least one public trad
 | `close_yes_price_usd` | float64 | USD per contract (0-1) |  |  | meta | last Yes price |
 | `vwap_yes_price_usd` | float64 | USD per contract (0-1) |  |  | meta | volume-weighted Yes price |
 | `data_source` | string |  |  |  | meta | public endpoint the bars were built from |
+| `market_set` | string |  | case, twin, placebo |  | meta | A75 (v2.1.0): case = a kalshi_markets row; twin / placebo = a comparison market of kalshi_comparison_markets |
+
+## kalshi_comparison_markets
+
+A75/A80 (v2.1.0): one row per (Kalshi case market, twin or placebo Kalshi market), selected before any comparison price was read (build/v2_1/e_kalshi). Market-level analysis only; never in wallet-level tasks.
+
+| column | type | unit | allowed values | source | leakage | description |
+|---|---|---|---|---|---|---|
+| `case_id` | string (PK) |  |  |  | meta | case (FK cases) |
+| `case_ticker` | string (PK) |  |  |  | meta | Kalshi case market ticker (FK kalshi_markets.ticker) |
+| `comparison_ticker` | string (PK) |  |  |  | meta | twin or placebo Kalshi market ticker |
+| `market_set` | string |  | twin, placebo |  | meta | A75 comparison type |
+| `rule` | string |  | same_series, same_category_duration_band, crypto_price, weather_reading |  | meta | A75 selection rule |
+| `relaxation` | string |  | none, series_to_category_duration_band |  | meta | A75 relaxation applied (none, or the series-to-category fallback) |
+| `t_ref_utc` | timestamp |  |  |  | label | A80: 00:00 UTC of the case's event_date_earliest, copied from the case market; marks the reference point, never filters bars |
+| `t_ref_precision` | string |  | day, month, quarter, year, range |  | meta | A80: event_date_precision of the case |
+| `t_ref_reliable` | bool |  |  |  | label | A80/A29.2: false for month, quarter, year or range precision |
+| `case_series_ticker` | string |  |  |  | meta | Kalshi series of the case market |
+| `case_event_ticker` | string |  |  |  | meta | Kalshi event of the case market |
+| `case_duration_band` | string |  | <1d, 1-7d, 7-30d, 30-90d, 90-365d, >=365d |  | static | A14 open-to-close band of the case market |
+| `comparison_series_ticker` | string |  |  |  | meta | Kalshi series of the comparison market |
+| `comparison_event_ticker` | string |  |  |  | meta | Kalshi event of the comparison market |
+| `comparison_category` | string |  |  |  | meta | Kalshi category of the comparison market |
+| `comparison_open_time_utc` | timestamp |  |  |  | meta | comparison market open time |
+| `comparison_close_time_utc` | timestamp |  |  |  | post | comparison market close time |
+| `comparison_duration_band` | string |  | <1d, 1-7d, 7-30d, 30-90d, 90-365d, >=365d |  | static | A14 band of the comparison market |
+| `close_diff_days` | float64 | days |  |  | post | absolute close-time distance to the case market |
+| `selection_rank` | int64 |  |  |  | meta | A75 order of the pick within its case market and set (1 = first) |
+| `case_benchmark_group_id` | string |  |  |  | meta | A37 benchmark group of the case |
+
+## funding_edges
+
+A74 (v2.1.0), build/v2_1/d_moneygraph: descriptive only, never a model input or score input (exists only for labelled wallets). One row per verified Polygon USDC / USDC.e / POL transfer between two flagged wallets or from a flagged funder; no unflagged third party is expanded or named.
+
+| column | type | unit | allowed values | source | leakage | description |
+|---|---|---|---|---|---|---|
+| `wallet_from` | string |  |  |  | label | sending address (flagged wallet or flagged funder) |
+| `wallet_to` | string |  |  |  | label | receiving address |
+| `tx_hash` | string (PK) |  |  |  | meta | Polygon transaction hash |
+| `block_number` | int64 |  |  |  | meta | Polygon block number |
+| `log_index_number` | int64 (PK) |  |  |  | meta | log index of the transfer in its block (source column log_index; renamed for the A24 unit gate) |
+| `block_time_utc` | timestamp |  |  |  | label | block time |
+| `token` | string |  | USDC, USDC.e, POL |  | meta | transferred token |
+| `amount_usdc` | float64 | USDC (POL when token = POL) |  |  | label | amount transferred (source column amount; A24): USDC and USDC.e in USDC; a POL row would carry its amount in POL with token = POL |
+| `is_direct_funder` | bool |  |  |  | label | the sender is the receiving wallet's direct funder |
+| `claimed_edge_id` | string |  |  |  | meta | claimed edge this transfer checks; NULL if unclaimed |
+| `claimed_edge_status` | string |  | confirmed, unclaimed_onchain, not_found, contradicted |  | label | A74: status of the claimed link (unclaimed_onchain = found on chain, not claimed) |
+
+## wallet_funding
+
+A74 (v2.1.0), build/v2_1/d_moneygraph: descriptive only, never a model input or score input (exists only for labelled wallets). One row per (labelled wallet, case): first inbound USDC / USDC.e funding before the wallet's first case-market buy, and the bet as a share of the deposit.
+
+| column | type | unit | allowed values | source | leakage | description |
+|---|---|---|---|---|---|---|
+| `wallet` | string (PK) |  |  |  | meta | wallet (FK wallets) |
+| `case_id` | string (PK) |  |  |  | meta | case (FK cases) |
+| `benchmark_group_id` | string |  |  |  | meta | A37 benchmark group of the case |
+| `label_strict` | bool |  |  |  | label | A31 label |
+| `label_standard` | bool |  |  |  | label | A31 label |
+| `label_broad` | bool |  |  |  | label | A31 label |
+| `first_case_buy_utc` | timestamp |  |  |  | label | first case-market buy of the wallet |
+| `first_case_bet_usdc` | float64 | USDC |  |  | label | USDC of that first case-market buy |
+| `first_funding_utc` | timestamp |  |  |  | label | first inbound USDC / USDC.e transfer before the first case buy; NULL if not found or skipped |
+| `first_funding_amount_usdc` | float64 | USDC |  |  | label | amount of that transfer |
+| `first_funding_token` | string |  | USDC, USDC.e |  | meta | token of that transfer |
+| `first_funding_tx_hash` | string |  |  |  | meta | transaction hash of that transfer |
+| `first_funding_from_flagged` | bool |  |  |  | label | the sender is a flagged wallet or funder |
+| `n_inbound_usdc_before_first_buy` | int64 |  |  |  | label | inbound USDC / USDC.e transfers before the first case buy |
+| `total_inbound_usdc_before_first_buy` | float64 | USDC |  |  | label | total inbound USDC / USDC.e before the first case buy |
+| `hours_funding_to_first_trade` | float64 | hours |  |  | label | first funding to first case buy |
+| `bet_share_of_deposit` | float64 | ratio |  |  | label | A74: first_case_bet_usdc / total_inbound_usdc_before_first_buy; NULL when not found or skipped |
+| `coverage_status` | string |  | covered_found, covered_no_prior_inbound_usdc, skipped_block_range_before_first_buy, not_found |  | meta | A74 coverage of the wallet's block range |
 

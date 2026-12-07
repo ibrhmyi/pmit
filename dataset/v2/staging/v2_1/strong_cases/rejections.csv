@@ -1,0 +1,50 @@
+candidate,reason,source_or_queue_reference,decision_note
+California governor candidate (first disciplinary notice),duplicate_existing_case,Kalshi public notices index and tracker; KDA-2026-0002,kalshi-kda-2026-0002
+YouTube channel editor,duplicate_existing_case,Kalshi public notices index and tracker; KDA-2026-0001 and CFTC 9185-26,kalshi-mrbeast-2025
+Virginia Senate candidate,duplicate_existing_case,Kalshi public notices index and tracker; KDA-2026-0003,kalshi-ke-2026-0003
+Texas congressional candidate,duplicate_existing_case,Kalshi public notices index and tracker; KDA-2026-0004,kalshi-kda-2026-0004
+Minnesota congressional candidate,duplicate_existing_case,Kalshi public notices index and tracker; KDA-2026-0005,kalshi-kda-2026-0005
+State of the Union attendance,duplicate_existing_case,Kalshi public notices index and tracker; KDA-2026-0006 and CFTC 9276-26,kalshi-sotu-attendance
+Maine gubernatorial candidate,duplicate_existing_case,Kalshi public notices index and tracker; KDA-2026-0007,kalshi-kda-2026-0007
+California governor candidate (later settlement),duplicate_existing_case,Kalshi public notices index and tracker; KDA-2026-0008,kalshi-kda-2026-0008
+North Carolina congressional candidate,duplicate_existing_case,Kalshi public notices index and tracker; KDA-2026-0009,kalshi-kda-2026-0009
+Kalshi account-access settlement,duplicate_existing_case,Kalshi public notices index and tracker; KDA-2026-0010,kalshi-kda-2026-0010; also not an MNPI case
+Presidential speech mentions,duplicate_existing_case,Kalshi public notices index and tracker; KDA-2026-0011; CFTC 9289-26; queue row 40,kalshi-teleprompter-2026
+Venezuela leadership removal,duplicate_existing_case,DOJ charging announcement; November court coverage; queue rows 1 and 34,maduro-2026-01; November coverage does not establish a separate actor case
+Search-engine year-end rankings,duplicate_existing_case,DOJ charging announcement; WIRED FOIA reporting; A73 T24,google-yis-2025 and cftc-foia-google-yis-other-traders-2026-07; separate investigated traders already have a case
+Polymarket US presidential pardons,duplicate_existing_case,WIRED FOIA reporting and Bitquery,biden-pardons; separate from the new Kalshi actor case
+US military-related contracts,duplicate_existing_case,Reuters August 20; WIRED FOIA reporting,bubblemaps-military-cluster
+US-Iran ceasefire,duplicate_existing_case,A73 queue rows 5 and 11–12,us-iran-ceasefire-2026-03 and us-iran-ceasefire-2026-04-07
+Israeli election trades,duplicate_existing_case,Reuters/Bloomberg; exchange review and reported follow-up wallets,israel-election-2026
+June 2025 Israel funding follow-up,duplicate_existing_case,A73 D01; Nominis December 3,israel-rising-lion-2025-06; the A73 claim already stages the new funding information
+Nobel prize leak,duplicate_existing_case,A73 queue row 26 and T02/T25,nobel-peace-2025 and related actor cases
+Football award rankings,duplicate_existing_case,iGB November 12; French police inquiry as reported by The Athletic,ballon-dor-2026
+Company chief executive reinstatement,duplicate_existing_case,Bubblemaps November 23 and Public Citizen request; A73 T03,nvidia-ceo-return-2026-11 and nvidia-ceo-return-kalshi-2026-11
+National poll releases,duplicate_existing_case,Vanderbilt reporting; The Block rebuttal; queue rows 19 and 23,nyt-siena-polls-2026; preserve the on-chain rebuttal rather than treat this as another positive
+Kentucky primary poll,duplicate_existing_case,ACDC October briefing; A73 T01,ky04-poll-2026-05-wallet-a and ky04-poll-2026-05-wallet-b
+Maine Senate withdrawal,duplicate_existing_case,ACDC October briefing,kalshi-maine-senate-dropout-2026-07
+White House press secretary selection,duplicate_existing_case,Reuters October follow-up on exchange inquiry,kalshi-wh-press-sec-2026-10
+UK general election date,duplicate_existing_case,UK Gambling Commission charges announcement and October BBC court outcome,uk-ge2024-election-date-prosecution; not a new actor case
+Enforcement subject forecast,duplicate_existing_case,CoinDesk February 27; subsequent reporting about possible leak,zachxbt-axiom-2026-02
+AI company employee discipline,duplicate_existing_case,WIRED February 27; TechCrunch follow-up,openai-markets-aggregate; neither article identifies the employee's contract
+Hua Hin qualifying retirement,duplicate_existing_case,A73 U3; review_tennis_screen.csv,tennis-hua-hin-qualifying-2026-11-15 is already staged; the new threshold is not established by a second-hand account plus trade matches
+Social-media post-count trading,duplicate_existing_case,A73 queue row 8,tweet-count-self-2026-03; trading on one's posts is not by itself proof of insider knowledge
+Election betting by campaign staff,duplicate_existing_case,NPR May 7,campaign-staff-bets
+Lisbon tennis match,pattern_without_insider_evidence,A73 U7,No specific claim of privileged access or control.
+Palermo tennis match,pattern_without_insider_evidence,A73 U9,Wallet activity and timing only.
+Serbia tennis match,pattern_without_insider_evidence,A73 U11,Wallet activity alone; overlap with the Maanshan lead does not corroborate misconduct.
+Maanshan qualifying match,pattern_without_insider_evidence,A73 U13,No sourced allegation of privileged information; reported quantities are not reproduced.
+Sharm El Sheikh tennis match,pattern_without_insider_evidence,A73 U15,Profit and activity alone; same wallet as the December 1 comparison.
+December 1 comparison retirement,pattern_without_insider_evidence,A73 U17,No sourced insider allegation or independent retirement cut.
+Nonthaburi qualifying match,pattern_without_insider_evidence,A73 U19,Trade sizes and timing do not substantiate privileged access.
+French state of emergency,pattern_without_insider_evidence,Gaming America October 27,Large bets and a possible hedge; a funding or trading pattern is not a link to nonpublic information.
+Acquisition contract anomaly screen,pattern_without_insider_evidence,Runchey Research M&A screen,Screen scores and concentration are not case-specific allegations of privileged access.
+December traffic anomaly,pattern_without_insider_evidence,A73 T06,Automated traffic and position screen; no sourced conduct allegation.
+Fresh-wallet radar,pattern_without_insider_evidence,A73 T22,Automated alert and abbreviated address only.
+Bitcoin contract label change,pattern_without_insider_evidence,A73 T21,Odds moved when the label changed; no sourced informed-trading allegation.
+South Korean election and impeachment bets,different_alleged_conduct,Yonhap December 2 and separate Korean election-bet coverage,"Gambling scrutiny, not an insider-trading inquiry."
+Kalshi near-identical high-volume trades,different_alleged_conduct,WSJ October high-volume trade coverage,"Investigation of repetitive trading patterns, not a specific MNPI lead."
+Leveraged tariff-related short,not_prediction_market,House Oversight November 13 memo,The cited short was on a perpetual-futures venue; it is not an event contract.
+September criminal disclosure,not_prediction_market,DOJ September disclosure; A73 T23 and T37,Crypto perpetuals rather than prediction contracts.
+Unspecified post-freeze docket counterparties,no_identifiable_market,A73 D04/T05 and H03,Filing does not allege separate informed actors or identify their contracts; the exhibit was unavailable.
+Unspecified election-surveillance investigations,generic_or_aggregate,NPR October 27 and House Oversight November 13,Aggregate reports lack a separable trader and market; do not count the reported number of investigations as rejected cases.

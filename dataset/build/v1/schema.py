@@ -92,15 +92,15 @@ TABLES["markets"] = dict(desc="One row per (case, market). Ladders are full Gamm
     col("in_hf", B, "market has fills in Polymarket-v1"), col("ladder_rank", I, "deadline rank within the event (1 = earliest)", leak="static"),
     col("t_news_utc", T, "day-level news time (A6.6, A7)", leak="label"), col("t_news_method", S, "claim_min, ff_tier1, ff_tier3"),
     col("t_news_precision", S, "precision of t_news_utc", allowed="day;month;quarter;year;range;timestamp"),
-    col("t_news_precise_utc", T, "exact news time (A10); equals t_news_utc where no exact time is sourced", leak="label"),
+    col("t_news_precise_utc", T, "exact news time (A10); equals t_news_utc where no exact time is sourced; A71 (v2.1.0): set per market question group, so it can differ between markets of one case", leak="label"),
     col("t_news_precise_precision", S, "A10.1", allowed="minute;quarter_hour;hour;window;day_fallback"), col("t_news_precise_source", S, "URL of the event_times row; day_fallback; or rejected_outside_coarse_date (A18)"),
     col("t_news_precise_verified", S, "verified flag of the event_times row; A62 (v1.5.0) per market: true (confirmed), superseded_A62 (an earlier verified time is the cut), later_A62 (verified time later; cut kept), pending", allowed="true;pending;superseded_A62;later_A62"),
-    col("t_news_verification_id", S, "A62: row of logs/event_time_verification.csv covering this market's cut; NULL if not covered"),
+    col("t_news_verification_id", S, "A62: row of logs/event_time_verification.csv (V ids) covering this market's cut; A71 (v2.1.0): W ids, build/v2_1/a_times/event_time_verification_v21.csv; A72: U ids, build/v2_1/b_cuts/cut_verification_v21.csv; NULL if not covered"),
     col("ever_traded", B, "v1.5.0: the market has at least one fill in the Polymarket-v1 tape or the Data API v2 rows of the release"), col("title_withheld", B, "A12.6"),
     col("t_news_market_utc", T, "A25: per-market exact cut (precise version): Gamma scheduled start, market deadline inside a coarse case date, or the case time", leak="label"),
     col("t_news_market_day_utc", T, "A25: per-market day-level cut (day version)", leak="label"),
-    col("t_news_market_method", S, "A25 method (A30: a scheduled start is used only if before the market's close)", allowed="scheduled_start;market_deadline;case_time"), col("is_placebo_market", B, "always false here"),
-    col("t_news_reliable", B, "A29.1/A29.2: false for deadline-rule cuts and for case-date fallbacks of month/quarter/year/range-dated cases; excluded from default analyses and benchmarks", leak="label"),
+    col("t_news_market_method", S, "A25 method (A30: a scheduled start is used only if before the market's close); A72 (v2.1.0): verified_market_time, a market-specific time verified against two sources", allowed="scheduled_start;market_deadline;case_time;verified_market_time"), col("is_placebo_market", B, "always false here"),
+    col("t_news_reliable", B, "A29.1/A29.2: false for deadline-rule cuts and for case-date fallbacks of month/quarter/year/range-dated cases; excluded from default analyses and benchmarks; A71/A72 (v2.1.0): true where a verified time replaced such a cut", leak="label"),
     col("t_news_market_source_case", S, "A36.1: the case whose per-market time this market takes (its own case unless the market is shared)", leak="label"),
     col("question_type", S, "A38 keyword type of the question", allowed="weather;crypto_price;sports;legal_action;appointment;election;award;military_action;corporate_release;crypto_project;other"),
     col("t_news_deadline_rule_utc", T, "A29: the A25 rule-2 deadline time where it set the cut; NULL otherwise", leak="label"),
@@ -321,9 +321,45 @@ TABLES["kalshi_markets"] = dict(desc="A68: one row per (case, Kalshi market) wit
     col("open_time_utc", T, "market open time"), col("close_time_utc", T, "market close time", leak="post"), col("n_contracts", FL, "lifetime volume", unit="contracts", leak="post"),
     col("n_trades_pulled", I, "public trades pulled for the minute bars"), col("n_minute_bars", I, "rows in kalshi_market_minutes"),
     col("api_endpoint", S, "public endpoint used"), col("notes", S, "free notes")])
-TABLES["kalshi_market_minutes"] = dict(desc="A68: one row per (case, Kalshi market, UTC minute) with at least one public trade: counts, volume and Yes-price bars. No trader identifiers exist in the source.", cols=[
+TABLES["kalshi_market_minutes"] = dict(desc="A68: one row per (case, Kalshi market, UTC minute) with at least one public trade: counts, volume and Yes-price bars. No trader identifiers exist in the source. A75 (v2.1.0): also the twin and placebo Kalshi markets of kalshi_comparison_markets (market_set); full public history, never filtered by t_ref, never imputed.", cols=[
     col("case_id", S, "case (FK cases)", pk=True), col("ticker", S, "Kalshi market ticker", pk=True), col("minute_utc", T, "UTC minute (start)", pk=True),
     col("series_ticker", S, "Kalshi series ticker"), col("n_trades", I, "public trades in the minute"), col("n_contracts_traded", FL, "contracts traded in the minute", unit="contracts"),
     col("notional_usd", FL, "notional traded", unit="USD"), col("open_yes_price_usd", FL, "first Yes price", unit="USD per contract (0-1)"), col("high_yes_price_usd", FL, "highest Yes price", unit="USD per contract (0-1)"),
     col("low_yes_price_usd", FL, "lowest Yes price", unit="USD per contract (0-1)"), col("close_yes_price_usd", FL, "last Yes price", unit="USD per contract (0-1)"),
-    col("vwap_yes_price_usd", FL, "volume-weighted Yes price", unit="USD per contract (0-1)"), col("data_source", S, "public endpoint the bars were built from")])
+    col("vwap_yes_price_usd", FL, "volume-weighted Yes price", unit="USD per contract (0-1)"), col("data_source", S, "public endpoint the bars were built from"),
+    col("market_set", S, "A75 (v2.1.0): case = a kalshi_markets row; twin / placebo = a comparison market of kalshi_comparison_markets", allowed="case;twin;placebo")])
+BANDS = "<1d;1-7d;7-30d;30-90d;90-365d;>=365d"
+TABLES["kalshi_comparison_markets"] = dict(desc="A75/A80 (v2.1.0): one row per (Kalshi case market, twin or placebo Kalshi market), selected before any comparison price was read (build/v2_1/e_kalshi). Market-level analysis only; never in wallet-level tasks.", cols=[
+    col("case_id", S, "case (FK cases)", pk=True), col("case_ticker", S, "Kalshi case market ticker (FK kalshi_markets.ticker)", pk=True),
+    col("comparison_ticker", S, "twin or placebo Kalshi market ticker", pk=True), col("market_set", S, "A75 comparison type", allowed="twin;placebo"),
+    col("rule", S, "A75 selection rule", allowed="same_series;same_category_duration_band;crypto_price;weather_reading"),
+    col("relaxation", S, "A75 relaxation applied (none, or the series-to-category fallback)", allowed="none;series_to_category_duration_band"),
+    col("t_ref_utc", T, "A80: 00:00 UTC of the case's event_date_earliest, copied from the case market; marks the reference point, never filters bars", leak="label"),
+    col("t_ref_precision", S, "A80: event_date_precision of the case", allowed="day;month;quarter;year;range"), col("t_ref_reliable", B, "A80/A29.2: false for month, quarter, year or range precision", leak="label"),
+    col("case_series_ticker", S, "Kalshi series of the case market"), col("case_event_ticker", S, "Kalshi event of the case market"),
+    col("case_duration_band", S, "A14 open-to-close band of the case market", allowed=BANDS, leak="static"),
+    col("comparison_series_ticker", S, "Kalshi series of the comparison market"), col("comparison_event_ticker", S, "Kalshi event of the comparison market"),
+    col("comparison_category", S, "Kalshi category of the comparison market"), col("comparison_open_time_utc", T, "comparison market open time"),
+    col("comparison_close_time_utc", T, "comparison market close time", leak="post"), col("comparison_duration_band", S, "A14 band of the comparison market", allowed=BANDS, leak="static"),
+    col("close_diff_days", FL, "absolute close-time distance to the case market", unit="days", leak="post"), col("selection_rank", I, "A75 order of the pick within its case market and set (1 = first)"),
+    col("case_benchmark_group_id", S, "A37 benchmark group of the case")])
+FUNDING = "A74 (v2.1.0), build/v2_1/d_moneygraph: descriptive only, never a model input or score input (exists only for labelled wallets). "
+TABLES["funding_edges"] = dict(desc=FUNDING + "One row per verified Polygon USDC / USDC.e / POL transfer between two flagged wallets or from a flagged funder; no unflagged third party is expanded or named.", cols=[
+    col("wallet_from", S, "sending address (flagged wallet or flagged funder)", leak="label"), col("wallet_to", S, "receiving address", leak="label"),
+    col("tx_hash", S, "Polygon transaction hash", pk=True), col("block_number", I, "Polygon block number"), col("log_index_number", I, "log index of the transfer in its block (source column log_index; renamed for the A24 unit gate)", pk=True),
+    col("block_time_utc", T, "block time", leak="label"), col("token", S, "transferred token", allowed="USDC;USDC.e;POL"),
+    col("amount_usdc", FL, "amount transferred (source column amount; A24): USDC and USDC.e in USDC; a POL row would carry its amount in POL with token = POL", unit="USDC (POL when token = POL)", leak="label"),
+    col("is_direct_funder", B, "the sender is the receiving wallet's direct funder", leak="label"), col("claimed_edge_id", S, "claimed edge this transfer checks; NULL if unclaimed"),
+    col("claimed_edge_status", S, "A74: status of the claimed link (unclaimed_onchain = found on chain, not claimed)", allowed="confirmed;unclaimed_onchain;not_found;contradicted", leak="label")])
+TABLES["wallet_funding"] = dict(desc=FUNDING + "One row per (labelled wallet, case): first inbound USDC / USDC.e funding before the wallet's first case-market buy, and the bet as a share of the deposit.", cols=[
+    col("wallet", S, "wallet (FK wallets)", pk=True), col("case_id", S, "case (FK cases)", pk=True), col("benchmark_group_id", S, "A37 benchmark group of the case"),
+    col("label_strict", B, "A31 label", leak="label"), col("label_standard", B, "A31 label", leak="label"), col("label_broad", B, "A31 label", leak="label"),
+    col("first_case_buy_utc", T, "first case-market buy of the wallet", leak="label"), col("first_case_bet_usdc", FL, "USDC of that first case-market buy", unit="USDC", leak="label"),
+    col("first_funding_utc", T, "first inbound USDC / USDC.e transfer before the first case buy; NULL if not found or skipped", leak="label"),
+    col("first_funding_amount_usdc", FL, "amount of that transfer", unit="USDC", leak="label"), col("first_funding_token", S, "token of that transfer", allowed="USDC;USDC.e"),
+    col("first_funding_tx_hash", S, "transaction hash of that transfer"), col("first_funding_from_flagged", B, "the sender is a flagged wallet or funder", leak="label"),
+    col("n_inbound_usdc_before_first_buy", I, "inbound USDC / USDC.e transfers before the first case buy", leak="label"),
+    col("total_inbound_usdc_before_first_buy", FL, "total inbound USDC / USDC.e before the first case buy", unit="USDC", leak="label"),
+    col("hours_funding_to_first_trade", FL, "first funding to first case buy", unit="hours", leak="label"),
+    col("bet_share_of_deposit", FL, "A74: first_case_bet_usdc / total_inbound_usdc_before_first_buy; NULL when not found or skipped", unit="ratio", leak="label"),
+    col("coverage_status", S, "A74 coverage of the wallet's block range", allowed="covered_found;covered_no_prior_inbound_usdc;skipped_block_range_before_first_buy;not_found")])

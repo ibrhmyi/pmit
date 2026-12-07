@@ -1,0 +1,32 @@
+[
+  {
+    "lower_unix_seconds": 1771421904,
+    "upper_unix_seconds": 1773529781,
+    "pages": 1,
+    "complete": true
+  },
+  {
+    "lower_unix_seconds": 1780004684,
+    "upper_unix_seconds": 1782477110,
+    "pages": 1,
+    "complete": true
+  },
+  {
+    "lower_unix_seconds": 1790971510,
+    "upper_unix_seconds": 1792181111,
+    "pages": 785,
+    "complete": false
+  },
+  {
+    "lower_unix_seconds": 1793160443,
+    "upper_unix_seconds": 1794370044,
+    "pages": 715,
+    "complete": false
+  },
+  {
+    "lower_unix_seconds": 1794841815,
+    "upper_unix_seconds": 1796051416,
+    "pages": 940,
+    "complete": false
+  }
+]

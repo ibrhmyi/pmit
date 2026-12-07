@@ -1,0 +1,4 @@
+beautifulsoup4==4.15.0
+pypdf==7.2.0
+requests==2.34.2
+playwright==1.57.0

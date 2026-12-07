@@ -1,0 +1,5 @@
+query_id,utc,n_hits,notes
+C04,2026-12-05T20:05:35Z,,HTTP 403 from public CourtListener search; subsequent public RECAP filings were separate search results.
+C06,2026-12-05T20:05:35Z,3,HTTP 200; three distinct dated press releases in scope (9334-26 through 9332-26); none named a specific case.
+C10,2026-12-05T20:05:36Z,,HTTP 403 from Polymarket newsroom; official integrity and transparency pages were accessible.
+R03,2026-12-05T20:07:18Z,,HTTP 429 and a security checkpoint; used no bypass. Shipped W01 obtained the public S3 listing.
