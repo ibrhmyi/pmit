@@ -67,7 +67,7 @@ st_post() {
   $PY build/v1/splits.py
 }
 st_tables() {
-  $PY build/v1/tables.py; $PY build/v1/fills_release.py "$TMP"; $PY build/v2/release_v2_tables.py
+  $PY build/v1/tables.py; $PY build/v1/fills_release.py "$TMP"; $PY "$HERE/release_v2_tables_v20.py"
   if [ -d build/v2_1/d_moneygraph ] && [ -d build/v2_1/e_kalshi ]; then $PY "$HERE/release_v21_tables.py"; fi  # v2.1 A74/A75 tables
 }
 st_bench() {  # a stale checkpoint from another build would be resumed: remove it

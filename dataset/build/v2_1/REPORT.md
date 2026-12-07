@@ -12,7 +12,9 @@ summation order (≤1e-9 relative, except positions/episodes cells listed there)
 Data API trade rows equal v2.0.0 for all 736 pulled markets. Phase-1 benchmarks were not compared (stopped to start phase 2).
 
 ## Phase 2: what changed in the inputs
-- A71/A72 (`build/v2_1/apply_v21.py`, log in g_rebuild/phase2/v21.log): 74 case markets changed; `t_news_reliable = false` 356 rows in 12 cases → 316 in 9; 2 contradictions added.
+- A71/A72 (`build/v2_1/apply_v21.py`, log in g_rebuild/phase2/v21.log), final run on b2eb1b6 (adds the PR #17 W026/W136 quarter-hour rows): 175 case markets changed;
+  `t_news_reliable = false` 356 rows in 12 cases → 316 in 9; 610 day fallbacks; 2 contradictions added. Check in `data/markets.csv`: W136 27 markets cut at
+  2024-08-06T12:45Z; W026 1 market at 2025-12-04T08:00Z and 36 shared markets kept at midnight by A36. PR #18 strong cases: 0 rows in data/ or release tables (staging only).
 - A74 new tables `funding_edges` (19 rows) and `wallet_funding` (153), A75 `kalshi_comparison_markets` (223: 115 twin, 108 placebo) and
   `kalshi_market_minutes` with `market_set` (48,677 case rows unchanged from v2.0.0 + 23,381 twin + 150,288 placebo):
   [`g_rebuild/release_v21_tables.py`](g_rebuild/release_v21_tables.py) → [g_rebuild/release_v21_tables.json](g_rebuild/release_v21_tables.json).
@@ -46,9 +48,11 @@ New cases (A73) stay in staging and are not in any label set.
 ## Rerun from the news-cut stage
 From `dataset/` with the phase-1 work dirs (`~/work/hf_pass`, `~/work/api/{case,twin}`, `logs/gamma_raw/`, `out/`) in place:
 `build/v2_1/g_rebuild/rebuild.sh v21 wl fills labels mm_dir coord episodes positions post tables bench docs && build/v2_1/g_rebuild/rebuild.sh p4 tests`
-(about 4.5 h on 4 CPUs; bench is 2.8 h of it).
+(about 5.5 h on 4 CPUs; bench is 2.8 h of it).
 
 ## Not done / limitations
-- `dataset/data/markets.csv`, `data/contradictions.csv` and `data/coordinated_candidates.csv` as rewritten by the build are not committed (data/ is the lead's); the release tables carry the result.
+- The final rerun's `data/markets.csv`, `data/contradictions.csv` and `data/coordinated_candidates.csv` are committed (authorized by the lead).
+- The v2.1 schema adds `market_set` to kalshi_market_minutes, which broke `build/v2/release_v2_tables.py`; the driver now runs it unchanged through
+  `g_rebuild/release_v2_tables_v20.py` with the v2.0.0 spec for that table, then `release_v21_tables.py` writes the full table (DECISIONS.md).
 - Phase-1 benchmarks were not compared with v2.0.0 (stopped to start phase 2). CHANGELOG is left to the lead. No hostile-review child was run (owner asked for essentials only).
 - Gamma activity drift (phase 1) is in the rebuilt tables: +344 label-other Data API fills and 120 filled `redemption_delay_hours_post` cells versus v2.0.0.
