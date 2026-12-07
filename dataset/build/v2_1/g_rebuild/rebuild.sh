@@ -70,7 +70,10 @@ st_tables() {
   $PY build/v1/tables.py; $PY build/v1/fills_release.py "$TMP"; $PY build/v2/release_v2_tables.py
   if [ -d build/v2_1/d_moneygraph ] && [ -d build/v2_1/e_kalshi ]; then $PY "$HERE/release_v21_tables.py"; fi  # v2.1 A74/A75 tables
 }
-st_bench() { (cd release/benchmarks && $PY pmitc_bench.py --data ../data --out baselines.json); }
+st_bench() {  # a stale checkpoint from another build would be resumed: remove it
+  rm -f release/benchmarks/baselines.json.partial.json
+  (cd release/benchmarks && $PY pmitc_bench.py --data ../data --out baselines.json)
+}
 st_docs() {  # generated docs, MANIFEST last so it hashes the final files
   $PY build/v1/card.py; $PY build/v1/figure.py; $PY build/v1/notebooks.py; $PY build/v1/codebook.py
 }

@@ -670,6 +670,10 @@ def test_a61_day_cut_is_day_of_precise_cut():
 def test_a62_verification_flags():
     """A62: verified only where the log confirms; superseded rows carry the logged earlier time as their cut."""
     lg = pd.read_csv(os.path.join(D, "logs", "event_time_verification.csv"), dtype=str)
+    for v21 in ("a_times/event_time_verification_v21.csv", "b_cuts/cut_verification_v21.csv"):  # A71 W ids, A72 U ids
+        f = os.path.join(D, "build", "v2_1", v21)
+        if os.path.exists(f):
+            lg = pd.concat([lg, pd.read_csv(f, dtype=str)[["verification_id"]]])
     m = load("markets", ["t_news_verification_id", "t_news_precise_verified"])
     assert set(m.t_news_precise_verified.dropna()) <= {"true", "superseded_A62", "later_A62", "pending"}
     v = m[m.t_news_verification_id.notna()]

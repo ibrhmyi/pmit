@@ -1,0 +1,12 @@
+{
+ "funding_edges": 19,
+ "wallet_funding": 153,
+ "kalshi_comparison_markets": 223,
+ "kalshi_market_minutes_case_rows_equal_v2": true,
+ "kalshi_market_minutes": 222346,
+ "kalshi_market_minutes_by_set": {
+  "case": 48677,
+  "placebo": 150288,
+  "twin": 23381
+ }
+}

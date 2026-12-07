@@ -1,0 +1,11 @@
+precise standard {'episodes': True, 'controls': True}
+precise age_matched {'episodes': True, 'controls': True}
+precise winrate_matched {'episodes': True, 'controls': True}
+precise open {'episodes': True, 'controls': True}
+day standard {'episodes': True, 'controls': True}
+day age_matched {'episodes': True, 'controls': True}
+day winrate_matched {'episodes': True, 'controls': True}
+day open {'episodes': True, 'controls': True}
+positions True
+weak_labels True
+P4 determinism PASS
