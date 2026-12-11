@@ -1,4 +1,4 @@
-# The PMIT (Prediction Markets Informed Trading) Dataset 
+# PMIT (Prediction Markets Informed Trading) Dataset 
 
 [![Version](https://img.shields.io/badge/version-v2.0.0-0f4c81.svg)](dataset/release/docs/CHANGELOG.md)
 [![Hugging Face](https://img.shields.io/badge/Hugging%20Face-ibrhmyi%2Fpmit-ffd21e.svg)](https://huggingface.co/datasets/ibrhmyi/pmit)
