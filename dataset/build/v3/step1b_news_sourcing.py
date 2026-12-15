@@ -17,11 +17,13 @@ Honesty guarantees:
 
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
 import json
 import re
 import sqlite3
+import threading
 from time import monotonic, sleep
 import urllib.parse
 import urllib.request
@@ -89,7 +91,7 @@ REPUTABLE_DOMAINS = {
 
 def open_cache() -> sqlite3.Connection:
     V3_CACHE_DIR.mkdir(parents=True, exist_ok=True)
-    db = sqlite3.connect(V3_CACHE_DIR / "news_sourcing.sqlite")
+    db = sqlite3.connect(V3_CACHE_DIR / "news_sourcing.sqlite", check_same_thread=False)
     db.execute("PRAGMA journal_mode=WAL")
     db.executescript(
         """
@@ -172,6 +174,7 @@ def parse_rss_pubdate(s: str) -> int | None:
 class NewsClient:
     def __init__(self, db: sqlite3.Connection):
         self.db = db
+        self._lock = threading.Lock()
         self._gdelt_next = monotonic()
         self._gnews_next = monotonic()
         self._cdx_next = monotonic()
@@ -180,14 +183,16 @@ class NewsClient:
         s_str = datetime.fromtimestamp(start_unix, tz=timezone.utc).strftime("%Y%m%d%H%M%S")
         e_str = datetime.fromtimestamp(end_unix, tz=timezone.utc).strftime("%Y%m%d%H%M%S")
         key = f"{query}|{s_str}|{e_str}"
-        row = self.db.execute("SELECT payload FROM gdelt_cache WHERE cache_key=?", (key,)).fetchone()
+        with self._lock:
+            row = self.db.execute("SELECT payload FROM gdelt_cache WHERE cache_key=?", (key,)).fetchone()
         if row is not None:
             return json.loads(row[0])
 
-        wait = self._gdelt_next - monotonic()
-        if wait > 0:
-            sleep(wait)
-        self._gdelt_next = monotonic() + 0.45
+        with self._lock:
+            wait = self._gdelt_next - monotonic()
+            if wait > 0:
+                sleep(wait)
+            self._gdelt_next = monotonic() + 0.35
 
         params = urllib.parse.urlencode(
             {
@@ -204,7 +209,7 @@ class NewsClient:
         arts = []
         try:
             req = urllib.request.Request(url, headers=HEADERS)
-            with urllib.request.urlopen(req, timeout=14) as resp:
+            with urllib.request.urlopen(req, timeout=8) as resp:
                 raw = resp.read().decode("utf-8", errors="replace")
                 if raw.strip().startswith("{"):
                     data = json.loads(raw)
@@ -226,8 +231,9 @@ class NewsClient:
         except Exception:
             pass
 
-        with self.db:
-            self.db.execute("INSERT OR REPLACE INTO gdelt_cache VALUES (?, ?)", (key, json.dumps(arts)))
+        with self._lock:
+            with self.db:
+                self.db.execute("INSERT OR REPLACE INTO gdelt_cache VALUES (?, ?)", (key, json.dumps(arts)))
         return arts
 
     def search_gnews_rss(self, query: str, start_unix: int, end_unix: int) -> list[dict]:
@@ -235,21 +241,23 @@ class NewsClient:
         e_day = datetime.fromtimestamp(end_unix + 86400, tz=timezone.utc).strftime("%Y-%m-%d")
         q_full = f"{query} after:{s_day} before:{e_day}"
         key = q_full
-        row = self.db.execute("SELECT payload FROM gnews_cache WHERE cache_key=?", (key,)).fetchone()
+        with self._lock:
+            row = self.db.execute("SELECT payload FROM gnews_cache WHERE cache_key=?", (key,)).fetchone()
         if row is not None:
             return json.loads(row[0])
 
-        wait = self._gnews_next - monotonic()
-        if wait > 0:
-            sleep(wait)
-        self._gnews_next = monotonic() + 0.35
+        with self._lock:
+            wait = self._gnews_next - monotonic()
+            if wait > 0:
+                sleep(wait)
+            self._gnews_next = monotonic() + 0.15
 
         params = urllib.parse.urlencode({"q": q_full, "hl": "en-US", "gl": "US", "ceid": "US:en"})
         url = f"https://news.google.com/rss/search?{params}"
         arts = []
         try:
             req = urllib.request.Request(url, headers=HEADERS)
-            with urllib.request.urlopen(req, timeout=14) as resp:
+            with urllib.request.urlopen(req, timeout=8) as resp:
                 raw = resp.read()
             root = ET.fromstring(raw)
             for item in root.findall("./channel/item")[:40]:
@@ -273,19 +281,22 @@ class NewsClient:
         except Exception:
             pass
 
-        with self.db:
-            self.db.execute("INSERT OR REPLACE INTO gnews_cache VALUES (?, ?)", (key, json.dumps(arts)))
+        with self._lock:
+            with self.db:
+                self.db.execute("INSERT OR REPLACE INTO gnews_cache VALUES (?, ?)", (key, json.dumps(arts)))
         return arts
 
     def verify_wayback(self, url: str, fallback_unix: int) -> tuple[str, bool]:
-        row = self.db.execute("SELECT archive_url, verified FROM cdx_cache WHERE url=?", (url,)).fetchone()
+        with self._lock:
+            row = self.db.execute("SELECT archive_url, verified FROM cdx_cache WHERE url=?", (url,)).fetchone()
         if row is not None:
             return row[0], bool(row[1])
 
-        wait = self._cdx_next - monotonic()
-        if wait > 0:
-            sleep(wait)
-        self._cdx_next = monotonic() + 0.30
+        with self._lock:
+            wait = self._cdx_next - monotonic()
+            if wait > 0:
+                sleep(wait)
+            self._cdx_next = monotonic() + 0.20
 
         arch = wayback_url(url, fallback_unix)
         verified = False
@@ -301,7 +312,7 @@ class NewsClient:
             )
             cdx_url = f"https://web.archive.org/cdx/search/cdx?{params}"
             req = urllib.request.Request(cdx_url, headers=HEADERS)
-            with urllib.request.urlopen(req, timeout=10) as resp:
+            with urllib.request.urlopen(req, timeout=6) as resp:
                 data = json.loads(resp.read().decode("utf-8", errors="replace"))
             if isinstance(data, list) and len(data) >= 2 and len(data[1]) >= 2:
                 ts_str, orig = data[1][0], data[1][1]
@@ -310,8 +321,9 @@ class NewsClient:
         except Exception:
             pass
 
-        with self.db:
-            self.db.execute("INSERT OR REPLACE INTO cdx_cache VALUES (?, ?, ?)", (url, arch, int(verified)))
+        with self._lock:
+            with self.db:
+                self.db.execute("INSERT OR REPLACE INTO cdx_cache VALUES (?, ?, ?)", (url, arch, int(verified)))
         return arch, verified
 
 
@@ -370,37 +382,57 @@ def source_event_row(client: NewsClient, question: str, created_unix: int, resol
         win_start = int(resolved_unix) - 14 * 86400
 
     query = " ".join(q_terms[:4])
-    cands = client.search_gnews_rss(query, win_start, win_end)
-    if not cands:
-        cands = client.search_gdelt(query, win_start, win_end)
+    # 1. Prefer GDELT Doc 2.0: direct publisher URLs + true minute-level seendate (YYYYMMDDTHHMMSSZ)
+    gdelt_cands = client.search_gdelt(query, win_start, win_end)
+    if not gdelt_cands and len(q_terms) >= 3:
+        gdelt_cands = client.search_gdelt(" ".join(q_terms[:3]), win_start, win_end)
 
     verified = []
-    for art in cands:
+    for art in gdelt_cands:
+        ok, score = match_article(art, entities, content_stems, win_start, win_end, yes_won)
+        if ok:
+            verified.append((art["pub_unix"], -score, art))
+
+    if verified:
+        verified.sort(key=lambda x: (x[0], x[1]))
+        best = verified[0][2]
+        arch_url, arch_ok = client.verify_wayback(best["url"], best["pub_unix"])
+        return {
+            "t_news_unix": int(best["pub_unix"]),
+            "t_news_utc": unix_to_iso(int(best["pub_unix"])),
+            "t_news_precision": "minute",
+            "t_news_method": "gdelt_first_article_minute",
+            "t_news_is_inferred": False,
+            "t_news_public_at_utc": unix_to_iso(int(best["pub_unix"])),
+            "source_url": best["url"],
+            "source_url_is_external": True,
+            "archive_url": arch_url,
+            "archive_verified": arch_ok,
+            "news_article_title": best["title"],
+        }
+
+    # 2. Fallback to Google News RSS: note historical RSS items often carry day-level 07:00/08:00Z timestamps
+    for art in client.search_gnews_rss(query, win_start, win_end):
         ok, score = match_article(art, entities, content_stems, win_start, win_end, yes_won)
         if ok:
             verified.append((art["pub_unix"], -score, art))
 
     if not verified:
-        # Try a tighter 3-term query on GDELT if Google News didn't match
-        if len(q_terms) >= 3:
-            q2 = " ".join(q_terms[:3])
-            for art in client.search_gdelt(q2, win_start, win_end):
-                ok, score = match_article(art, entities, content_stems, win_start, win_end, yes_won)
-                if ok:
-                    verified.append((art["pub_unix"], -score, art))
-
-    if not verified:
         return None
 
-    # Earliest verified external news article (break ties by higher relevance/reputable domain)
     verified.sort(key=lambda x: (x[0], x[1]))
     best = verified[0][2]
+    pub_dt = datetime.fromtimestamp(int(best["pub_unix"]), tz=timezone.utc)
+    # Google News RSS historical search emits midnight Pacific (07:00Z PDT / 08:00Z PST) as day-level timestamps
+    is_day_level = (pub_dt.minute == 0 and pub_dt.hour in (0, 7, 8))
+    prec = "day" if is_day_level else "minute"
+    method = "gnews_rss_first_article_day" if is_day_level else "gnews_rss_first_article_minute"
     arch_url, arch_ok = client.verify_wayback(best["url"], best["pub_unix"])
     return {
         "t_news_unix": int(best["pub_unix"]),
         "t_news_utc": unix_to_iso(int(best["pub_unix"])),
-        "t_news_precision": "minute",
-        "t_news_method": best["method"],
+        "t_news_precision": prec,
+        "t_news_method": method,
         "t_news_is_inferred": False,
         "t_news_public_at_utc": unix_to_iso(int(best["pub_unix"])),
         "source_url": best["url"],
@@ -434,31 +466,35 @@ def run() -> None:
     print(f"[step1b] Sourcing external news for {len(tc_groups)} Tier C event groups...", flush=True)
     upgraded_tc_groups = 0
     upgraded_tc_rows = 0
-    for idx, (_, grp_rep) in enumerate(tc_groups.iterrows(), start=1):
-        gid = grp_rep["event_group_id"]
-        hit = source_event_row(
+
+    def _work_tc(rec: dict):
+        return rec["event_group_id"], source_event_row(
             client,
-            str(grp_rep["question"]),
-            int(grp_rep["created_unix"]),
-            int(grp_rep["resolved_unix"]),
-            int(grp_rep["yes_won"]),
+            str(rec["question"]),
+            int(rec["created_unix"]),
+            int(rec["resolved_unix"]),
+            int(rec["yes_won"]),
         )
-        if hit is not None:
-            m = (events["event_group_id"] == gid) & (events["label_tier"] == "tier_c")
-            # Only apply to rows in the group where the article timestamp is before resolution
-            m_valid = m & (events["resolved_unix"] + 3600 >= hit["t_news_unix"])
-            n_upd = int(m_valid.sum())
-            if n_upd > 0:
-                for col, val in hit.items():
-                    events.loc[m_valid, col] = val
-                upgraded_tc_groups += 1
-                upgraded_tc_rows += n_upd
-        if idx % 25 == 0 or idx == len(tc_groups):
-            print(
-                f"[step1b] Tier C progress {idx}/{len(tc_groups)}: "
-                f"sourced_groups={upgraded_tc_groups}, sourced_rows={upgraded_tc_rows}",
-                flush=True,
-            )
+
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        futs = [pool.submit(_work_tc, rec) for rec in tc_groups.to_dict("records")]
+        for idx, fut in enumerate(as_completed(futs), start=1):
+            gid, hit = fut.result()
+            if hit is not None:
+                m = (events["event_group_id"] == gid) & (events["label_tier"] == "tier_c")
+                m_valid = m & (events["resolved_unix"] + 3600 >= hit["t_news_unix"])
+                n_upd = int(m_valid.sum())
+                if n_upd > 0:
+                    for col, val in hit.items():
+                        events.loc[m_valid, col] = val
+                    upgraded_tc_groups += 1
+                    upgraded_tc_rows += n_upd
+            if idx % 25 == 0 or idx == len(tc_groups):
+                print(
+                    f"[step1b] Tier C progress {idx}/{len(tc_groups)}: "
+                    f"sourced_groups={upgraded_tc_groups}, sourced_rows={upgraded_tc_rows}",
+                    flush=True,
+                )
 
     # 2. Source news timestamps for inferred Kalshi cases (11 distinct cases)
     ka_mask = (events["venue"] == "kalshi") & (events["t_news_is_inferred"] == True)
@@ -473,7 +509,7 @@ def run() -> None:
             f"Kalshi {krep['question']}",
             int(krep["created_unix"]),
             int(krep["resolved_unix"]),
-            int(krep["yes_won"]),
+            int(krep["yes_won"]) if pd.notna(krep["yes_won"]) else 1,
         )
         if hit is not None:
             m = (events["venue"] == "kalshi") & (events["source_case_id"] == cid)
@@ -492,6 +528,18 @@ def run() -> None:
                     events.loc[non_ext, "source_url_is_external"] = True
                 upgraded_ka_cases += 1
                 upgraded_ka_rows += n_upd
+
+    # 3. Verify Wayback CDX snapshots for all direct publisher external source_urls
+    direct_urls = events[
+        (events["source_url_is_external"] == True)
+        & ~events["source_url"].fillna("").str.contains("news.google.com", regex=False)
+    ]["source_url"].dropna().unique().tolist()
+    for u in direct_urls:
+        arch, ok = client.verify_wayback(u, 1767225600)
+        if ok:
+            m_u = events["source_url"] == u
+            events.loc[m_u, "archive_url"] = arch
+            events.loc[m_u, "archive_verified"] = True
 
     # Recompute group-level chronological splits so split isolation stays 100% intact
     grp_max = events.groupby("event_group_id")["t_news_unix"].max()

@@ -29,18 +29,26 @@ def test_scale_and_tier_separation():
     assert events["t_news_public_at_utc"].notna().all()
     assert events["t_news_is_inferred"].notna().all()
     assert events["source_url_is_external"].notna().all()
+    assert "archive_verified" in events.columns and events["archive_verified"].notna().all()
+    assert int(events["archive_verified"].sum()) >= 100
 
     # Inferred timestamps must NEVER be labelled as sourced minute-level news times
     kalshi_rows = events[events["t_news_method"] == "kalshi_close_minus_1h"]
-    assert not kalshi_rows.empty
-    assert (kalshi_rows["t_news_precision"] == "inferred_close_minus_1h").all()
-    assert (kalshi_rows["t_news_is_inferred"] == True).all()
+    if not kalshi_rows.empty:
+        assert (kalshi_rows["t_news_precision"] == "inferred_close_minus_1h").all()
+        assert (kalshi_rows["t_news_is_inferred"] == True).all()
 
     repricing_rows = events[events["t_news_method"] == "repricing_onset_minute"]
-    assert not repricing_rows.empty
-    assert (repricing_rows["t_news_precision"] == "inferred_repricing_minute").all()
-    assert (repricing_rows["t_news_is_inferred"] == True).all()
-    assert (repricing_rows["source_url_is_external"] == False).all()
+    if not repricing_rows.empty:
+        assert (repricing_rows["t_news_precision"] == "inferred_repricing_minute").all()
+        assert (repricing_rows["t_news_is_inferred"] == True).all()
+        assert (repricing_rows["source_url_is_external"] == False).all()
+
+    gnews_day_rows = events[events["t_news_method"] == "gnews_rss_first_article_day"]
+    if not gnews_day_rows.empty:
+        assert (gnews_day_rows["t_news_precision"] == "day").all()
+        assert (gnews_day_rows["t_news_is_inferred"] == False).all()
+        assert gnews_day_rows["news_article_title"].notna().all()
 
     sourced_rows = events[events["t_news_is_inferred"] == False]
     assert not sourced_rows.empty

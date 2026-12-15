@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from . import (
     step1_events,
+    step1b_news_sourcing,
     step2_controls,
     step3_tape,
     step4_funding,
@@ -20,11 +21,12 @@ from .config import V3_BENCH_DIR, V3_DATA_DIR
 def main() -> None:
     step1_events.run()
     step2_controls.run()
+    step7_kalshi.run()
+    step1b_news_sourcing.run()
     step3_tape.run()
     step4_funding.run()
     step5_wallet_history.run()
     step6_metadata.run()
-    step7_kalshi.run()
     step8_l2_sample.run()
     run_benchmark(data_dir=V3_DATA_DIR, out_path=V3_BENCH_DIR / "validation_results.json")
     step9_manifest.run()
