@@ -53,7 +53,7 @@ def open_cache_db() -> sqlite3.Connection:
 
 
 class EtherscanV2Client:
-    def __init__(self, api_key: str, rate_interval: float = 0.28):
+    def __init__(self, api_key: str, rate_interval: float = 0.22):
         self.api_key = api_key
         self.rate_interval = rate_interval
         self._next_at = monotonic()
@@ -148,12 +148,12 @@ class EtherscanV2Client:
         return txs
 
 
-def select_wallet_cohort(max_wallets: int = 160) -> list[str]:
-    """Prioritize v2 flagged wallets + highest pre-news notional wallets across v3 tape."""
+def select_wallet_cohort(max_wallets: int = 2000) -> list[str]:
+    """Prioritize v2 flagged wallets + highest pre-news notional wallets across labelled v3 markets."""
     cohort: list[str] = []
     seen: set[str] = set()
 
-    # 1. v2 flagged wallets (standard alleged + cluster wallets)
+    # 1. All v2 flagged wallets (standard alleged + cluster wallets)
     w_v2_path = V2_DATA_DIR / "wallets.parquet"
     if w_v2_path.exists():
         wv2 = pd.read_parquet(w_v2_path)
@@ -161,12 +161,13 @@ def select_wallet_cohort(max_wallets: int = 160) -> list[str]:
             if w.startswith("0x") and len(w) == 42 and w not in seen:
                 seen.add(w)
                 cohort.append(w)
-                if len(cohort) >= max_wallets // 2:
-                    break
+                if len(cohort) >= max_wallets:
+                    return cohort
 
-    # 2. Top pre-news notional wallets from v3 partitioned fills
+    # 2. Pre-news notional wallets across all labelled Polymarket markets
     events = pd.read_parquet(V3_DATA_DIR / "events.parquet")
-    t_news_map = events.set_index("condition_id")["t_news_unix"].to_dict()
+    pm_events = events[events["venue"] == "polymarket"]
+    t_news_map = pm_events.set_index("condition_id")["t_news_unix"].to_dict()
     wallet_notional: dict[str, float] = defaultdict(float)
 
     for p in sorted(V3_FILLS_DIR.glob("month=*/condition=*.parquet")):
@@ -175,7 +176,7 @@ def select_wallet_cohort(max_wallets: int = 160) -> list[str]:
         if t_cut is None:
             continue
         df = pd.read_parquet(p, columns=["wallet", "block_timestamp", "notional_usdc"])
-        pre = df[df["block_timestamp"] < t_cut]
+        pre = df[df["block_timestamp"] < int(t_cut)]
         if pre.empty:
             continue
         for w, val in pre.groupby("wallet")["notional_usdc"].sum().items():
@@ -253,7 +254,7 @@ def build_funding_clusters(funding_df: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-def run(max_wallets: int = 160) -> None:
+def run(max_wallets: int = 2000) -> None:
     api_key = os.environ.get("ETHERSCAN_API_KEY", "").strip()
     if not api_key:
         raise RuntimeError("ETHERSCAN_API_KEY environment variable is required for Step 4.")
@@ -324,7 +325,7 @@ def run(max_wallets: int = 160) -> None:
                         "public_at_utc": unix_to_iso(ts),
                     }
                 )
-        if i % 40 == 0 or i == len(cohort):
+        if i % 100 == 0 or i == len(cohort):
             print(
                 f"[step4] Progress {i}/{len(cohort)}: first_tx={len(first_tx_rows)}, "
                 f"usdc_transfers={len(funding_rows)}",
@@ -353,6 +354,6 @@ def run(max_wallets: int = 160) -> None:
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--max-wallets", type=int, default=160)
+    ap.add_argument("--max-wallets", type=int, default=2000)
     args = ap.parse_args()
     run(max_wallets=args.max_wallets)
