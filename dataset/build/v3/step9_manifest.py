@@ -92,6 +92,7 @@ def build_readme() -> None:
     sourced_rows = int((events["t_news_is_inferred"] == False).sum())
     inferred_rows = int((events["t_news_is_inferred"] == True).sum())
     sourced_min = int(((events["t_news_is_inferred"] == False) & (events["t_news_precision"] == "minute")).sum())
+    arch_ver = int(events["archive_verified"].sum()) if "archive_verified" in events.columns else 0
 
     lines = [
         "# PMIT v3.0.0 — Point-in-Time Insider Direction Dataset",
@@ -102,7 +103,7 @@ def build_readme() -> None:
         "",
         f"- **Market-level rows in `events.parquet`:** `{len(events):,}` (Polymarket: `{(events['venue']=='polymarket').sum():,}`, Kalshi: `{len(ke):,}`)",
         f"- **Distinct external cases vs statistical groups:** `tier_a` = `{ta_cases}` confirmed cases (`{tier_counts.get('tier_a', 0):,}` market rows); `tier_b` = `{tb_cases}` sourced allegation cases (`{tier_counts.get('tier_b', 0):,}` market rows); `tier_c` = `{tc_groups}` statistical event groups with no external case (`{tier_counts.get('tier_c', 0):,}` market rows). Tiers are never merged.",
-        f"- **Timestamp provenance (`t_news_utc`):** `{sourced_rows:,}` rows have externally sourced v2 timestamps (`t_news_is_inferred=False`, of which `{sourced_min:,}` have v2 `minute` precision and the rest are `quarter_hour`, `hour`, `window`, or `day_fallback`); `{inferred_rows:,}` rows have inferred cutoffs (`t_news_is_inferred=True`: `40` Kalshi `inferred_close_minus_1h` + `474` Tier C `inferred_repricing_minute`).",
+        f"- **Timestamp provenance (`t_news_utc`):** `{sourced_rows:,}` rows have externally sourced timestamps (`t_news_is_inferred=False`, of which `{sourced_min:,}` have `minute` precision and `{arch_ver:,}` have CDX-verified HTTP 200 Wayback Machine snapshots); `{inferred_rows:,}` rows remain inferred (`t_news_is_inferred=True`: `inferred_close_minus_1h` or `inferred_repricing_minute`).",
         f"- **Geopolitics market rows:** `{geo_count:,}`",
         f"- **Fixed chronological group splits (`{len(splits):,}` isolated `event_group_id`s):** `train` = `{split_counts.get('train', 0):,}` (`< 2026-05-01`), `validation` = `{split_counts.get('validation', 0):,}` (`2026-05-01..2026-08-31`), `holdout` (locked) = `{split_counts.get('holdout', 0):,}` (`>= 2026-09-01`)",
         f"- **Negative controls:** `{len(controls):,}` matched Polymarket controls (`>= 10` per labelled market row) + `{len(placebos):,}` within-market placebo timestamps + `{len(kc):,}` matched Kalshi controls",

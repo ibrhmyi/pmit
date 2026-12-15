@@ -10,9 +10,11 @@ from __future__ import annotations
 
 import argparse
 from collections import defaultdict
+from concurrent.futures import ThreadPoolExecutor, as_completed
 import json
 import os
 import sqlite3
+import threading
 from time import monotonic, sleep
 
 import pandas as pd
@@ -33,7 +35,7 @@ from .http_utils import http_get_json, unix_to_iso
 
 def open_cache_db() -> sqlite3.Connection:
     V3_CACHE_DIR.mkdir(parents=True, exist_ok=True)
-    db = sqlite3.connect(V3_CACHE_DIR / "etherscan_funding.sqlite")
+    db = sqlite3.connect(V3_CACHE_DIR / "etherscan_funding.sqlite", check_same_thread=False)
     db.execute("PRAGMA journal_mode=WAL")
     db.executescript(
         """
@@ -53,18 +55,21 @@ def open_cache_db() -> sqlite3.Connection:
 
 
 class EtherscanV2Client:
-    def __init__(self, api_key: str, rate_interval: float = 0.28):
+    def __init__(self, api_key: str, rate_interval: float = 0.24):
         self.api_key = api_key
         self.rate_interval = rate_interval
+        self._lock = threading.Lock()
+        self._db_lock = threading.Lock()
         self._next_at = monotonic()
 
     def _call(self, params: dict) -> list[dict]:
         full = {"chainid": 137, "apikey": self.api_key, **params}
         for delay in (1.0, 3.0, 8.0, None):
-            wait = self._next_at - monotonic()
-            if wait > 0:
-                sleep(wait)
-            self._next_at = monotonic() + self.rate_interval
+            with self._lock:
+                wait = self._next_at - monotonic()
+                if wait > 0:
+                    sleep(wait)
+                self._next_at = monotonic() + self.rate_interval
             try:
                 data = http_get_json(ETHERSCAN_V2_API, full, timeout=18, retries=2)
             except Exception:
@@ -87,8 +92,14 @@ class EtherscanV2Client:
             return []
         return []
 
-    def get_first_tx(self, db: sqlite3.Connection, wallet: str) -> dict | None:
-        row = db.execute("SELECT payload FROM first_tx WHERE wallet=?", (wallet,)).fetchone()
+    def get_first_tx(
+        self,
+        db: sqlite3.Connection,
+        wallet: str,
+        fallback_erc20: list[dict] | None = None,
+    ) -> dict | None:
+        with self._db_lock:
+            row = db.execute("SELECT payload FROM first_tx WHERE wallet=?", (wallet,)).fetchone()
         if row is not None:
             return json.loads(row[0])
         txs = self._call(
@@ -104,27 +115,17 @@ class EtherscanV2Client:
             }
         )
         first = txs[0] if txs else None
-        # Also check first ERC-20 transfer if no normal tx (e.g. proxy/Safe wallet)
-        if first is None:
-            erc = self._call(
-                {
-                    "module": "account",
-                    "action": "tokentx",
-                    "address": wallet,
-                    "startblock": 0,
-                    "endblock": 99999999,
-                    "page": 1,
-                    "offset": 1,
-                    "sort": "asc",
-                }
-            )
-            first = erc[0] if erc else None
-        with db:
-            db.execute("INSERT OR REPLACE INTO first_tx VALUES (?, ?)", (wallet, json.dumps(first)))
+        # Reuse already-fetched USDC/USDC.e transfers when a proxy/Safe wallet has no normal tx
+        if first is None and fallback_erc20:
+            first = min(fallback_erc20, key=lambda r: int(r.get("timeStamp") or 0))
+        with self._db_lock:
+            with db:
+                db.execute("INSERT OR REPLACE INTO first_tx VALUES (?, ?)", (wallet, json.dumps(first)))
         return first
 
     def get_usdc_transfers(self, db: sqlite3.Connection, wallet: str, token: str) -> list[dict]:
-        row = db.execute("SELECT payload FROM tokentx WHERE wallet=? AND token=?", (wallet, token)).fetchone()
+        with self._db_lock:
+            row = db.execute("SELECT payload FROM tokentx WHERE wallet=? AND token=?", (wallet, token)).fetchone()
         if row is not None:
             return json.loads(row[0])
         txs = self._call(
@@ -140,20 +141,21 @@ class EtherscanV2Client:
                 "sort": "asc",
             }
         )
-        with db:
-            db.execute(
-                "INSERT OR REPLACE INTO tokentx VALUES (?, ?, ?)",
-                (wallet, token, json.dumps(txs)),
-            )
+        with self._db_lock:
+            with db:
+                db.execute(
+                    "INSERT OR REPLACE INTO tokentx VALUES (?, ?, ?)",
+                    (wallet, token, json.dumps(txs)),
+                )
         return txs
 
 
-def select_wallet_cohort(max_wallets: int = 160) -> list[str]:
-    """Prioritize v2 flagged wallets + highest pre-news notional wallets across v3 tape."""
+def select_wallet_cohort(max_wallets: int = 2000) -> list[str]:
+    """Prioritize v2 flagged wallets + highest pre-news notional wallets across labelled v3 markets."""
     cohort: list[str] = []
     seen: set[str] = set()
 
-    # 1. v2 flagged wallets (standard alleged + cluster wallets)
+    # 1. All v2 flagged wallets (standard alleged + cluster wallets)
     w_v2_path = V2_DATA_DIR / "wallets.parquet"
     if w_v2_path.exists():
         wv2 = pd.read_parquet(w_v2_path)
@@ -161,12 +163,13 @@ def select_wallet_cohort(max_wallets: int = 160) -> list[str]:
             if w.startswith("0x") and len(w) == 42 and w not in seen:
                 seen.add(w)
                 cohort.append(w)
-                if len(cohort) >= max_wallets // 2:
-                    break
+                if len(cohort) >= max_wallets:
+                    return cohort
 
-    # 2. Top pre-news notional wallets from v3 partitioned fills
+    # 2. Pre-news notional wallets across all labelled Polymarket markets
     events = pd.read_parquet(V3_DATA_DIR / "events.parquet")
-    t_news_map = events.set_index("condition_id")["t_news_unix"].to_dict()
+    pm_events = events[events["venue"] == "polymarket"]
+    t_news_map = pm_events.set_index("condition_id")["t_news_unix"].to_dict()
     wallet_notional: dict[str, float] = defaultdict(float)
 
     for p in sorted(V3_FILLS_DIR.glob("month=*/condition=*.parquet")):
@@ -175,7 +178,7 @@ def select_wallet_cohort(max_wallets: int = 160) -> list[str]:
         if t_cut is None:
             continue
         df = pd.read_parquet(p, columns=["wallet", "block_timestamp", "notional_usdc"])
-        pre = df[df["block_timestamp"] < t_cut]
+        pre = df[df["block_timestamp"] < int(t_cut)]
         if pre.empty:
             continue
         for w, val in pre.groupby("wallet")["notional_usdc"].sum().items():
@@ -253,7 +256,7 @@ def build_funding_clusters(funding_df: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-def run(max_wallets: int = 160) -> None:
+def run(max_wallets: int = 2000) -> None:
     api_key = os.environ.get("ETHERSCAN_API_KEY", "").strip()
     if not api_key:
         raise RuntimeError("ETHERSCAN_API_KEY environment variable is required for Step 4.")
@@ -267,32 +270,13 @@ def run(max_wallets: int = 160) -> None:
     first_tx_rows = []
     funding_rows = []
 
-    for i, wallet in enumerate(cohort, start=1):
-        ftx = client.get_first_tx(db, wallet)
-        if ftx is not None:
-            fts = int(ftx["timeStamp"])
-            fblk = int(ftx["blockNumber"])
-            cp = (ftx.get("from") or "").lower()
-            if cp == wallet:
-                cp = (ftx.get("to") or "").lower()
-            tag, ctype = tag_address(cp)
-            first_tx_rows.append(
-                {
-                    "wallet": wallet,
-                    "first_tx_hash": (ftx.get("hash") or "").lower(),
-                    "first_tx_block": fblk,
-                    "first_tx_timestamp": fts,
-                    "first_tx_utc": unix_to_iso(fts),
-                    "first_tx_counterparty": cp,
-                    "first_tx_counterparty_tag": tag,
-                    "first_tx_counterparty_type": ctype,
-                    "public_at_utc": unix_to_iso(fts),
-                }
-            )
-
+    def _fetch_one(wallet: str) -> tuple[dict | None, list[dict]]:
+        w_fund = []
+        raw_erc = []
         for token in POLYGON_USDC_TOKENS:
             token_sym = "USDC" if token == POLYGON_USDC_NATIVE else "USDC.e"
             txs = client.get_usdc_transfers(db, wallet, token)
+            raw_erc.extend(txs)
             for r in txs:
                 src = (r.get("from") or "").lower()
                 dst = (r.get("to") or "").lower()
@@ -307,7 +291,7 @@ def run(max_wallets: int = 160) -> None:
                 amt = int(r["value"]) / (10**dec)
                 if amt <= 0:
                     continue
-                funding_rows.append(
+                w_fund.append(
                     {
                         "wallet": wallet,
                         "tx_hash": (r.get("hash") or "").lower(),
@@ -324,12 +308,42 @@ def run(max_wallets: int = 160) -> None:
                         "public_at_utc": unix_to_iso(ts),
                     }
                 )
-        if i % 40 == 0 or i == len(cohort):
-            print(
-                f"[step4] Progress {i}/{len(cohort)}: first_tx={len(first_tx_rows)}, "
-                f"usdc_transfers={len(funding_rows)}",
-                flush=True,
-            )
+
+        ftx = client.get_first_tx(db, wallet, fallback_erc20=raw_erc)
+        ftx_row = None
+        if ftx is not None:
+            fts = int(ftx["timeStamp"])
+            fblk = int(ftx["blockNumber"])
+            cp = (ftx.get("from") or "").lower()
+            if cp == wallet:
+                cp = (ftx.get("to") or "").lower()
+            tag, ctype = tag_address(cp)
+            ftx_row = {
+                "wallet": wallet,
+                "first_tx_hash": (ftx.get("hash") or "").lower(),
+                "first_tx_block": fblk,
+                "first_tx_timestamp": fts,
+                "first_tx_utc": unix_to_iso(fts),
+                "first_tx_counterparty": cp,
+                "first_tx_counterparty_tag": tag,
+                "first_tx_counterparty_type": ctype,
+                "public_at_utc": unix_to_iso(fts),
+            }
+        return ftx_row, w_fund
+
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        futs = [pool.submit(_fetch_one, w) for w in cohort]
+        for i, fut in enumerate(as_completed(futs), start=1):
+            ftx_row, w_fund = fut.result()
+            if ftx_row is not None:
+                first_tx_rows.append(ftx_row)
+            funding_rows.extend(w_fund)
+            if i % 100 == 0 or i == len(cohort):
+                print(
+                    f"[step4] Progress {i}/{len(cohort)}: first_tx={len(first_tx_rows)}, "
+                    f"usdc_transfers={len(funding_rows)}",
+                    flush=True,
+                )
 
     db.close()
 
@@ -353,6 +367,6 @@ def run(max_wallets: int = 160) -> None:
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--max-wallets", type=int, default=160)
+    ap.add_argument("--max-wallets", type=int, default=2000)
     args = ap.parse_args()
     run(max_wallets=args.max_wallets)
