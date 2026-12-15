@@ -75,11 +75,17 @@ def run() -> None:
             ch = content_hash(q, desc, end_s, rules)
             c_ts = int(r["created_unix"]) if pd.notna(r.get("created_unix")) else int(r["resolved_unix"]) - 14 * 86400
             u_ts = int(r["updated_unix"]) if pd.notna(r.get("updated_unix")) else None
+            # Only attribute the current Gamma fields to created_unix if the market was never edited
+            # after creation; otherwise attribute them to updated_unix so as-of lookups never see future edits.
+            if u_ts is None or u_ts <= c_ts + 60:
+                live_ts, src_tag = c_ts, "gamma_api_v3_created"
+            else:
+                live_ts, src_tag = u_ts, "gamma_api_v3_updated"
             raw_versions.append(
                 {
                     "condition_id": cid,
-                    "version_live_at_unix": c_ts,
-                    "version_live_at_utc": unix_to_iso(c_ts),
+                    "version_live_at_unix": live_ts,
+                    "version_live_at_utc": unix_to_iso(live_ts),
                     "question": q,
                     "description": desc,
                     "end_date_unix": end_ts,
@@ -87,27 +93,10 @@ def run() -> None:
                     "resolution_rules": rules,
                     "category": cat,
                     "content_hash": ch,
-                    "source": "gamma_api_v3_created",
-                    "public_at_utc": unix_to_iso(c_ts),
+                    "source": src_tag,
+                    "public_at_utc": unix_to_iso(live_ts),
                 }
             )
-            if u_ts is not None and u_ts > c_ts + 3600:
-                raw_versions.append(
-                    {
-                        "condition_id": cid,
-                        "version_live_at_unix": u_ts,
-                        "version_live_at_utc": unix_to_iso(u_ts),
-                        "question": q,
-                        "description": desc,
-                        "end_date_unix": end_ts,
-                        "end_date_utc": end_s,
-                        "resolution_rules": rules,
-                        "category": cat,
-                        "content_hash": ch,
-                        "source": "gamma_api_v3_updated",
-                        "public_at_utc": unix_to_iso(u_ts),
-                    }
-                )
 
     df = pd.DataFrame(raw_versions)
     df = (
