@@ -61,7 +61,7 @@ ENTITY_TOKENS = {
     "netanyahu", "khamenei", "maduro", "venezuela", "mexico", "canada", "tariff", "tariffs",
     "korea", "pyongyang", "india", "pakistan", "sudan", "myanmar", "cuba", "greenland",
     "panama", "kalshi", "mrbeast", "teleprompter", "sotu", "senate", "house", "congress",
-    "supreme", "court", "oscars", "grammys", "nba", "nfl", "fifa", "world", "cup",
+    "supreme", "court", "scotus", "oscars", "grammys", "nba", "nfl", "fifa", "world", "cup",
     "opec", "oil", "crude", "brent", "gold", "sp500", "nasdaq", "recession", "cpi",
     "inflation", "unemployment", "payroll", "payrolls", "gdp", "boe", "ecb", "boj",
 }
@@ -93,7 +93,7 @@ GENERIC_TOPIC_STEMS = {
     "case", "rule", "ruling", "decision", "deal", "release", "launch", "model", "price",
     "event", "vote", "bill", "talk", "meet", "report", "news", "say", "plan", "move",
     "take", "make", "give", "get", "win", "lose", "high", "low", "open", "close", "state",
-    "united", "american", "donald", "president", "administration", "government",
+    "united", "american", "donald", "president", "administration", "government", "accept",
 }
 
 MONTH_NAMES = {
