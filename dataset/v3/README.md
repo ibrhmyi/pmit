@@ -6,12 +6,12 @@ PMIT v3 is a point-in-time training and evaluation dataset for predicting **pre-
 
 - **Market-level rows in `events.parquet`:** `1,209` (Polymarket: `1,169`, Kalshi: `40`)
 - **Distinct external cases vs statistical groups:** `tier_a` = `11` confirmed cases (`133` market rows); `tier_b` = `36` sourced allegation cases (`602` market rows); `tier_c` = `252` statistical event groups with no external case (`474` market rows). Tiers are never merged.
-- **Timestamp provenance (`t_news_utc`):** `970` rows have externally sourced timestamps (`t_news_is_inferred=False`, of which `208` have `minute` precision and `504` have CDX-verified HTTP 200 Wayback Machine snapshots); `239` rows remain inferred (`t_news_is_inferred=True`: `inferred_close_minus_1h` or `inferred_repricing_minute`).
+- **Timestamp provenance (`t_news_utc`):** `971` rows have externally sourced timestamps (`t_news_is_inferred=False`, of which `208` have `minute` precision and `504` have CDX-verified HTTP 200 Wayback Machine snapshots); `238` rows remain inferred (`t_news_is_inferred=True`: `inferred_close_minus_1h` or `inferred_repricing_minute`).
 - **Geopolitics market rows:** `432`
 - **Fixed chronological group splits (`296` isolated `event_group_id`s):** `train` = `709` (`< 2026-05-01`), `validation` = `204` (`2026-05-01..2026-08-31`), `holdout` (locked) = `296` (`>= 2026-09-01`)
-- **Negative controls:** `11,690` matched Polymarket controls (`>= 10` per labelled market row) + `3,788` within-market placebo timestamps + `400` matched Kalshi controls
+- **Negative controls:** `11,690` matched Polymarket controls (`>= 10` per labelled market row) + `3,785` within-market placebo timestamps + `400` matched Kalshi controls
 - **Wallet funding graph (Polygon PoS via Etherscan API v2):** `1,450` wallets covered (out of full tape's unique wallets), `237,911` USDC/USDC.e transfers with exchange/bridge/contract tags, `3,580` funding cluster memberships
-- **Point-in-time wallet history:** `303,519` `(wallet, condition_id)` pre-news snapshots
+- **Point-in-time wallet history:** `303,445` `(wallet, condition_id)` pre-news snapshots
 - **Metadata history:** `1,176` versioned market metadata rows
 - **Kalshi parity:** `40` labelled market rows (`11` cases), `400` matched controls, `48,677` public 1-minute bars (zero trader IDs)
 
@@ -21,7 +21,7 @@ PMIT v3 is a point-in-time training and evaluation dataset for predicting **pre-
 |---|---:|---:|---:|---:|---:|---|
 | `tier_a` | 133 | 11 cases | 124 | 111 | 22 | day_fallback: 79, inferred_close_minus_1h: 22, hour: 19, day: 7, quarter_hour: 6 |
 | `tier_b` | 602 | 36 cases | 602 | 602 | 0 | day_fallback: 252, minute: 193, quarter_hour: 127, window: 12, day: 11, hour: 7 |
-| `tier_c` | 474 | 252 groups (0 cases) | 257 | 257 | 217 | day: 242, inferred_repricing_minute: 217, minute: 15 |
+| `tier_c` | 474 | 252 groups (0 cases) | 258 | 258 | 216 | day: 243, inferred_repricing_minute: 216, minute: 15 |
 
 ## Market Rows by Category
 

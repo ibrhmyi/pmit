@@ -113,7 +113,8 @@ def extract_version_tags(text: str) -> dict[str, set[str]]:
             continue
         if len(ver) == 4 and ver.startswith(("19", "20")):
             continue
-        tags.setdefault(prefix, set()).add(ver)
+        ver_norm = re.sub(r"(\.0)+$", "", ver)
+        tags.setdefault(prefix, set()).add(ver_norm)
     return tags
 
 

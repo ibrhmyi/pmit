@@ -1,8 +1,8 @@
 {
   "version": "3.0.0",
-  "built_utc": "2026-12-15T03:11:39Z",
+  "built_utc": "2026-12-15T03:17:33Z",
   "n_files": 2494,
-  "total_bytes": 165224203,
+  "total_bytes": 165221414,
   "files": [
     {
       "path": "data/contradictions.parquet",
@@ -16,8 +16,8 @@
     },
     {
       "path": "data/events.parquet",
-      "bytes": 301909,
-      "sha256": "19c0ac5971d4f4e8b086f139d3d4bd15a2f6739ad8fae238da941ea6cded9300"
+      "bytes": 302276,
+      "sha256": "989d0c9cf7a358d80ac1c928f8d49c31f897096823f434a1bfc0605f20a0c553"
     },
     {
       "path": "data/fills/month=2023-12/condition=0x2b8608c1c9816047da72346fa0f7f23f286b0ac08270f79fb629c58cb94f852d.parquet",
@@ -12441,8 +12441,8 @@
     },
     {
       "path": "data/placebo_timestamps.parquet",
-      "bytes": 95498,
-      "sha256": "aa74cf559ebdd42e2a1dcd2b96445a3212344b263cd28f32f9718cbc90d6954d"
+      "bytes": 95433,
+      "sha256": "81efe0816839158b5e50e8900dd2dadf97160f0c8b1bc35b11ab2a710c8edffc"
     },
     {
       "path": "data/splits.parquet",
@@ -12466,8 +12466,8 @@
     },
     {
       "path": "data/wallet_history_pit.parquet",
-      "bytes": 9495931,
-      "sha256": "7ce6bca8bf8641834ef16d26834f52f4309fec968f2ec2a1c5fe9079a3b7f7b7"
+      "bytes": 9492840,
+      "sha256": "fc1b6f4e9694a9135a8b2fb3f55d8ce8e66d52c2710f12250f027242349800ec"
     },
     {
       "path": "benchmarks/validation_results.json",
