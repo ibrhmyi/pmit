@@ -1,0 +1,214 @@
+{
+  "split_evaluated": "validation",
+  "holdout_locked": true,
+  "decision_lead_hours_before_t_news": 6,
+  "train_n_events_with_fills": 540,
+  "validation_n_events_with_fills": 148,
+  "features": [
+    "p_market",
+    "p_market_logit",
+    "net_flow_imbalance",
+    "large_flow_imbalance",
+    "fresh_pm_flow_imbalance",
+    "fresh_onchain_flow_imbalance",
+    "funded_cluster_flow_imbalance",
+    "prior_winner_flow_imbalance",
+    "wash_share",
+    "log_pre_volume",
+    "n_pre_wallets"
+  ],
+  "overall": {
+    "market_price_baseline": {
+      "n_events": 148,
+      "roc_auc": 0.672,
+      "brier_score": 0.2433,
+      "market_brier_score": 0.2433,
+      "brier_skill_vs_market": 0.0,
+      "hit_rate": 0.6892,
+      "n_active_signals": 0,
+      "pure_directional_hit_vs_market": null,
+      "pure_gross_ev_before_costs": 0.0,
+      "net_tradable_ev_after_2pct_spread": 0.0
+    },
+    "logistic_regression_v3": {
+      "n_events": 148,
+      "roc_auc": 0.6446,
+      "brier_score": 0.2562,
+      "market_brier_score": 0.2433,
+      "brier_skill_vs_market": -0.053,
+      "hit_rate": 0.6892,
+      "n_active_signals": 122,
+      "pure_directional_hit_vs_market": 0.5656,
+      "pure_gross_ev_before_costs": -0.0192,
+      "net_tradable_ev_after_2pct_spread": -0.0392
+    },
+    "hist_gbdt_v3": {
+      "n_events": 148,
+      "roc_auc": 0.6358,
+      "brier_score": 0.2727,
+      "market_brier_score": 0.2433,
+      "brier_skill_vs_market": -0.1208,
+      "hit_rate": 0.6486,
+      "n_active_signals": 128,
+      "pure_directional_hit_vs_market": 0.5547,
+      "pure_gross_ev_before_costs": -0.0104,
+      "net_tradable_ev_after_2pct_spread": -0.0304
+    }
+  },
+  "by_tier": {
+    "tier_b": {
+      "market_price_baseline": {
+        "n_events": 2,
+        "roc_auc": 1.0,
+        "brier_score": 0.0499,
+        "market_brier_score": 0.0499,
+        "brier_skill_vs_market": 0.0,
+        "hit_rate": 1.0,
+        "n_active_signals": 0,
+        "pure_directional_hit_vs_market": null,
+        "pure_gross_ev_before_costs": 0.0,
+        "net_tradable_ev_after_2pct_spread": 0.0
+      },
+      "logistic_regression_v3": {
+        "n_events": 2,
+        "roc_auc": 1.0,
+        "brier_score": 0.0173,
+        "market_brier_score": 0.0499,
+        "brier_skill_vs_market": 0.6527,
+        "hit_rate": 1.0,
+        "n_active_signals": 2,
+        "pure_directional_hit_vs_market": 1.0,
+        "pure_gross_ev_before_costs": 0.2214,
+        "net_tradable_ev_after_2pct_spread": 0.2014
+      },
+      "hist_gbdt_v3": {
+        "n_events": 2,
+        "roc_auc": 1.0,
+        "brier_score": 0.0305,
+        "market_brier_score": 0.0499,
+        "brier_skill_vs_market": 0.3889,
+        "hit_rate": 1.0,
+        "n_active_signals": 1,
+        "pure_directional_hit_vs_market": 1.0,
+        "pure_gross_ev_before_costs": 0.1906,
+        "net_tradable_ev_after_2pct_spread": 0.1706
+      }
+    },
+    "tier_c": {
+      "market_price_baseline": {
+        "n_events": 146,
+        "roc_auc": 0.6669,
+        "brier_score": 0.2459,
+        "market_brier_score": 0.2459,
+        "brier_skill_vs_market": 0.0,
+        "hit_rate": 0.6849,
+        "n_active_signals": 0,
+        "pure_directional_hit_vs_market": null,
+        "pure_gross_ev_before_costs": 0.0,
+        "net_tradable_ev_after_2pct_spread": 0.0
+      },
+      "logistic_regression_v3": {
+        "n_events": 146,
+        "roc_auc": 0.6382,
+        "brier_score": 0.2594,
+        "market_brier_score": 0.2459,
+        "brier_skill_vs_market": -0.0549,
+        "hit_rate": 0.6849,
+        "n_active_signals": 120,
+        "pure_directional_hit_vs_market": 0.5583,
+        "pure_gross_ev_before_costs": -0.0232,
+        "net_tradable_ev_after_2pct_spread": -0.0432
+      },
+      "hist_gbdt_v3": {
+        "n_events": 146,
+        "roc_auc": 0.6299,
+        "brier_score": 0.276,
+        "market_brier_score": 0.2459,
+        "brier_skill_vs_market": -0.1222,
+        "hit_rate": 0.6438,
+        "n_active_signals": 127,
+        "pure_directional_hit_vs_market": 0.5512,
+        "pure_gross_ev_before_costs": -0.012,
+        "net_tradable_ev_after_2pct_spread": -0.032
+      }
+    }
+  },
+  "by_category": {
+    "economics": {
+      "market_price_baseline": {
+        "n_events": 17,
+        "roc_auc": 0.803,
+        "brier_score": 0.1658,
+        "market_brier_score": 0.1658,
+        "brier_skill_vs_market": 0.0,
+        "hit_rate": 0.8235,
+        "n_active_signals": 0,
+        "pure_directional_hit_vs_market": null,
+        "pure_gross_ev_before_costs": 0.0,
+        "net_tradable_ev_after_2pct_spread": 0.0
+      },
+      "logistic_regression_v3": {
+        "n_events": 17,
+        "roc_auc": 0.7879,
+        "brier_score": 0.2016,
+        "market_brier_score": 0.1658,
+        "brier_skill_vs_market": -0.2163,
+        "hit_rate": 0.7647,
+        "n_active_signals": 13,
+        "pure_directional_hit_vs_market": 0.6154,
+        "pure_gross_ev_before_costs": -0.0374,
+        "net_tradable_ev_after_2pct_spread": -0.0574
+      },
+      "hist_gbdt_v3": {
+        "n_events": 17,
+        "roc_auc": 0.803,
+        "brier_score": 0.2057,
+        "market_brier_score": 0.1658,
+        "brier_skill_vs_market": -0.2412,
+        "hit_rate": 0.5882,
+        "n_active_signals": 15,
+        "pure_directional_hit_vs_market": 0.6,
+        "pure_gross_ev_before_costs": -0.0146,
+        "net_tradable_ev_after_2pct_spread": -0.0346
+      }
+    },
+    "geopolitics": {
+      "market_price_baseline": {
+        "n_events": 128,
+        "roc_auc": 0.644,
+        "brier_score": 0.2579,
+        "market_brier_score": 0.2579,
+        "brier_skill_vs_market": 0.0,
+        "hit_rate": 0.6641,
+        "n_active_signals": 0,
+        "pure_directional_hit_vs_market": null,
+        "pure_gross_ev_before_costs": 0.0,
+        "net_tradable_ev_after_2pct_spread": 0.0
+      },
+      "logistic_regression_v3": {
+        "n_events": 128,
+        "roc_auc": 0.6249,
+        "brier_score": 0.2687,
+        "market_brier_score": 0.2579,
+        "brier_skill_vs_market": -0.0418,
+        "hit_rate": 0.6719,
+        "n_active_signals": 107,
+        "pure_directional_hit_vs_market": 0.5514,
+        "pure_gross_ev_before_costs": -0.0215,
+        "net_tradable_ev_after_2pct_spread": -0.0415
+      },
+      "hist_gbdt_v3": {
+        "n_events": 128,
+        "roc_auc": 0.6124,
+        "brier_score": 0.2866,
+        "market_brier_score": 0.2579,
+        "brier_skill_vs_market": -0.1112,
+        "hit_rate": 0.6484,
+        "n_active_signals": 111,
+        "pure_directional_hit_vs_market": 0.5495,
+        "pure_gross_ev_before_costs": -0.0093,
+        "net_tradable_ev_after_2pct_spread": -0.0293
+      }
+    }
+  }
+}
