@@ -248,24 +248,26 @@ def run() -> None:
     unified = pd.concat([pm_events, kevents], ignore_index=True)
     unified.to_parquet(V3_DATA_DIR / "events.parquet", index=False, compression="zstd")
 
-    splits = pd.read_parquet(V3_DATA_DIR / "splits.parquet")
-    splits = splits[~splits["event_group_id"].str.startswith("ka-")]
-    k_splits = pd.DataFrame(
-        [
-            {
-                "event_group_id": gid,
-                "split": grp_split[gid],
-                "is_locked_holdout": grp_split[gid] == "holdout",
-                "group_latest_t_news_unix": int(grp_max[gid]),
-                "group_latest_t_news_utc": unix_to_iso(int(grp_max[gid])),
-                "n_events": int((kevents["event_group_id"] == gid).sum()),
-            }
-            for gid in sorted(grp_split)
-        ]
-    )
-    pd.concat([splits, k_splits], ignore_index=True).to_parquet(
-        V3_DATA_DIR / "splits.parquet", index=False, compression="zstd"
-    )
+    splits_path = V3_DATA_DIR / "splits.parquet"
+    if splits_path.exists():
+        splits = pd.read_parquet(splits_path)
+        splits = splits[~splits["event_group_id"].str.startswith("ka-")]
+        k_splits = pd.DataFrame(
+            [
+                {
+                    "event_group_id": gid,
+                    "split": grp_split[gid],
+                    "is_locked_holdout": grp_split[gid] == "holdout",
+                    "group_latest_t_news_unix": int(grp_max[gid]),
+                    "group_latest_t_news_utc": unix_to_iso(int(grp_max[gid])),
+                    "n_events": int((kevents["event_group_id"] == gid).sum()),
+                }
+                for gid in sorted(grp_split)
+            ]
+        )
+        pd.concat([splits, k_splits], ignore_index=True).to_parquet(
+            splits_path, index=False, compression="zstd"
+        )
 
     print(
         f"[step7] Kalshi parity complete: {len(kevents)} events, {len(kctrl)} controls "
