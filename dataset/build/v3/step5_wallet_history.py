@@ -10,6 +10,7 @@ For every (wallet, condition_id) active strictly before an event's t_news_unix, 
 
 from __future__ import annotations
 
+from bisect import bisect_left
 from collections import defaultdict
 import json
 
@@ -62,9 +63,17 @@ def run() -> None:
 
         for w, grp in clean.groupby("wallet"):
             w = str(w).lower()
-            first_ts = int(grp["block_timestamp"].min())
-            n_trades = int(len(grp))
-            vol = float(grp["notional_usdc"].sum())
+            grp_sorted = grp.sort_values("block_timestamp")
+            ts_list = [int(t) for t in grp_sorted["block_timestamp"].tolist()]
+            first_ts = ts_list[0]
+            last_ts = ts_list[-1]
+            n_trades = len(ts_list)
+            vol_prefix = []
+            running_vol = 0.0
+            for v in grp_sorted["notional_usdc"].tolist():
+                running_vol += float(v)
+                vol_prefix.append(running_vol)
+            vol = running_vol
 
             # Realised PnL upon resolution: for BUY YES, payout = size*(yes_won - price);
             # for SELL YES, payout = size*(price - yes_won); symmetric for NO.
@@ -84,6 +93,9 @@ def run() -> None:
                     "wallet": w,
                     "condition_id": cid,
                     "first_ts": first_ts,
+                    "last_ts": last_ts,
+                    "ts_list": ts_list,
+                    "vol_prefix": vol_prefix,
                     "resolved_unix": int(info["resolved_unix"]) if info is not None else None,
                     "category": info["category"] if info is not None else "control",
                     "n_trades": n_trades,
@@ -118,9 +130,18 @@ def run() -> None:
             if r["condition_id"] == cid:
                 continue
             if r["first_ts"] < as_of:
-                prior_trades += r["n_trades"]
+                if r["last_ts"] < as_of:
+                    cnt = r["n_trades"]
+                    v_add = r["volume_usdc"]
+                else:
+                    # Strictly bisect fills occurring before as_of so post-cutoff fills are never counted
+                    cnt = bisect_left(r["ts_list"], as_of)
+                    v_add = r["vol_prefix"][cnt - 1] if cnt > 0 else 0.0
+                if cnt == 0:
+                    continue
+                prior_trades += cnt
                 prior_markets += 1
-                prior_vol += r["volume_usdc"]
+                prior_vol += v_add
                 prior_cats[r["category"]] += 1
                 if first_pm_ts is None or r["first_ts"] < first_pm_ts:
                     first_pm_ts = r["first_ts"]
