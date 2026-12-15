@@ -89,6 +89,34 @@ REPUTABLE_DOMAINS = {
 }
 
 
+GENERIC_TOPIC_STEMS = {
+    "case", "rule", "ruling", "decision", "deal", "release", "launch", "model", "price",
+    "event", "vote", "bill", "talk", "meet", "report", "news", "say", "plan", "move",
+    "take", "make", "give", "get", "win", "lose", "high", "low", "open", "close", "state",
+    "united", "american", "donald", "president", "administration", "government",
+}
+
+MONTH_NAMES = {
+    "jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec",
+    "january", "february", "march", "april", "june", "july", "august", "september",
+    "october", "november", "december", "by", "on", "in", "at", "top", "under", "over",
+    "least", "most", "more", "than", "day", "days", "week", "weeks", "month", "months",
+    "year", "years", "ship", "ships", "bps", "percent", "million", "billion", "usd",
+}
+
+
+def extract_version_tags(text: str) -> dict[str, set[str]]:
+    """Extract product/model version identifiers like ('gpt', '6') or ('claude', '4.5')."""
+    tags: dict[str, set[str]] = {}
+    for prefix, ver in re.findall(r"\b([a-z]{1,12})[-\s]?(\d+(?:\.\d+)*)\b", (text or "").lower()):
+        if prefix in MONTH_NAMES or prefix in STOPWORDS:
+            continue
+        if len(ver) == 4 and ver.startswith(("19", "20")):
+            continue
+        tags.setdefault(prefix, set()).add(ver)
+    return tags
+
+
 def open_cache() -> sqlite3.Connection:
     V3_CACHE_DIR.mkdir(parents=True, exist_ok=True)
     db = sqlite3.connect(V3_CACHE_DIR / "news_sourcing.sqlite", check_same_thread=False)
@@ -334,6 +362,7 @@ def match_article(
     win_start: int,
     win_end: int,
     yes_won: int,
+    version_tags: dict[str, set[str]] | None = None,
 ) -> tuple[bool, int]:
     """Strict relevance check. Returns (matched, quality_score)."""
     ts = int(art["pub_unix"])
@@ -346,12 +375,29 @@ def match_article(
     if ascii_ratio < 0.85:
         return False, 0
 
+    # Exact product/model version match (prevents e.g. GPT-5.7 matching GPT-6)
+    if version_tags:
+        art_versions = extract_version_tags(title)
+        for prefix, q_vers in version_tags.items():
+            a_vers = art_versions.get(prefix, set())
+            if not (q_vers & a_vers):
+                return False, 0
+
     t_toks = set(tokenize(title))
     t_stems = {stem_token(t) for t in t_toks}
 
     ent_hits = len(entities & t_toks)
-    if entities and ent_hits < 1:
+    min_ent = 2 if len(entities) >= 2 else (1 if len(entities) == 1 else 0)
+    if ent_hits < min_ent:
         return False, 0
+
+    # Require at least 1 specific non-entity topic stem (prevents generic entity+case overlap)
+    ent_stems = {stem_token(e) for e in entities}
+    specific_stems = content_stems - ent_stems - GENERIC_TOPIC_STEMS
+    if specific_stems:
+        spec_hits = len(specific_stems & t_stems)
+        if spec_hits < 1:
+            return False, 0
 
     stem_hits = len(content_stems & t_stems)
     min_needed = 3 if len(content_stems) >= 4 else 2
@@ -374,6 +420,7 @@ def source_event_row(client: NewsClient, question: str, created_unix: int, resol
     q_terms, entities, content_stems = extract_query_terms(question)
     if len(q_terms) < 2:
         return None
+    version_tags = extract_version_tags(question)
 
     # Independent window: strictly bounded by [created_unix, resolved_unix], NEVER price-inferred t_news!
     win_start = max(int(created_unix), int(resolved_unix) - 21 * 86400)
@@ -389,7 +436,7 @@ def source_event_row(client: NewsClient, question: str, created_unix: int, resol
 
     verified = []
     for art in gdelt_cands:
-        ok, score = match_article(art, entities, content_stems, win_start, win_end, yes_won)
+        ok, score = match_article(art, entities, content_stems, win_start, win_end, yes_won, version_tags=version_tags)
         if ok:
             verified.append((art["pub_unix"], -score, art))
 
@@ -413,7 +460,7 @@ def source_event_row(client: NewsClient, question: str, created_unix: int, resol
 
     # 2. Fallback to Google News RSS: note historical RSS items often carry day-level 07:00/08:00Z timestamps
     for art in client.search_gnews_rss(query, win_start, win_end):
-        ok, score = match_article(art, entities, content_stems, win_start, win_end, yes_won)
+        ok, score = match_article(art, entities, content_stems, win_start, win_end, yes_won, version_tags=version_tags)
         if ok:
             verified.append((art["pub_unix"], -score, art))
 
