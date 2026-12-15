@@ -2,21 +2,30 @@
 
 PMIT v3 is a point-in-time training and evaluation dataset for predicting **pre-news informed direction (YES vs NO)** on **Polymarket** and **Kalshi**.
 
-## Scale Summary
+## Scale & Provenance Summary
 
-- **Total labelled information events:** `1,209` (Polymarket: `1,169`, Kalshi: `40`)
-- **Geopolitics events:** `432` (target: `>= 300`)
-- **Label tiers (never merged):** `tier_a` (confirmed charges/bans/sanctions) = `133`, `tier_b` (credible sourced allegations) = `602`, `tier_c` (statistical pre-news positions) = `474`
+- **Market-level rows in `events.parquet`:** `1,209` (Polymarket: `1,169`, Kalshi: `40`)
+- **Distinct external cases vs statistical groups:** `tier_a` = `11` confirmed cases (`133` market rows); `tier_b` = `36` sourced allegation cases (`602` market rows); `tier_c` = `252` statistical event groups with no external case (`474` market rows). Tiers are never merged.
+- **Timestamp provenance (`t_news_utc`):** `695` rows have externally sourced v2 timestamps (`t_news_is_inferred=False`, of which `193` have v2 `minute` precision and the rest are `quarter_hour`, `hour`, `window`, or `day_fallback`); `514` rows have inferred cutoffs (`t_news_is_inferred=True`: `40` Kalshi `inferred_close_minus_1h` + `474` Tier C `inferred_repricing_minute`).
+- **Geopolitics market rows:** `432`
 - **Fixed chronological group splits (`296` isolated `event_group_id`s):** `train` = `709` (`< 2026-05-01`), `validation` = `209` (`2026-05-01..2026-08-31`), `holdout` (locked) = `291` (`>= 2026-09-01`)
-- **Negative controls:** `11,690` matched Polymarket controls (`>= 10` per labelled event) + `3,886` within-market placebo timestamps + `400` matched Kalshi controls
-- **Wallet funding graph (Polygon PoS via Etherscan API v2):** `150` first-ever onchain transactions, `21,630` USDC/USDC.e transfers with exchange/bridge/contract tags, `292` funding cluster memberships
+- **Negative controls:** `11,690` matched Polymarket controls (`>= 10` per labelled market row) + `3,886` within-market placebo timestamps + `400` matched Kalshi controls
+- **Wallet funding graph (Polygon PoS via Etherscan API v2):** `150` wallets covered (out of full tape's unique wallets), `21,630` USDC/USDC.e transfers with exchange/bridge/contract tags, `292` funding cluster memberships
 - **Point-in-time wallet history:** `326,676` `(wallet, condition_id)` pre-news snapshots
 - **Metadata history:** `1,656` versioned market metadata rows
-- **Kalshi parity:** `40` labelled events, `400` matched controls, `48,677` public 1-minute bars (zero trader IDs)
+- **Kalshi parity:** `40` labelled market rows (`11` cases), `400` matched controls, `48,677` public 1-minute bars (zero trader IDs)
 
-## Counts by Category
+## Timestamp & Source Provenance by Tier
 
-| Category | Events |
+| Tier | Market Rows | Distinct Cases / Groups | External Non-Platform URL | Sourced `t_news_utc` | Inferred `t_news_utc` | `t_news_precision` Breakdown |
+|---|---:|---:|---:|---:|---:|---|
+| `tier_a` | 133 | 11 cases | 121 | 104 | 29 | day_fallback: 79, inferred_close_minus_1h: 29, hour: 19, quarter_hour: 6 |
+| `tier_b` | 602 | 36 cases | 602 | 591 | 11 | day_fallback: 252, minute: 193, quarter_hour: 127, window: 12, inferred_close_minus_1h: 11, hour: 7 |
+| `tier_c` | 474 | 252 groups (0 cases) | 0 | 0 | 474 | inferred_repricing_minute: 474 |
+
+## Market Rows by Category
+
+| Category | Market Rows |
 |---|---:|
 | `geopolitics` | 432 |
 | `politics` | 175 |
@@ -31,13 +40,25 @@ PMIT v3 is a point-in-time training and evaluation dataset for predicting **pre-
 | `crypto` | 1 |
 | `other` | 1 |
 
-## Validation Benchmark (Locked Holdout Untouched)
+## Validation Benchmark — Sourced Pre-News Cutoffs Only (Locked Holdout Untouched)
+
+Trained on `520` and evaluated on `2` Polymarket market rows with externally sourced `t_news_utc` (`t_news_is_inferred == False`), decision cutoff `6h` before `t_news_utc`:
 
 | Model | ROC AUC | Brier | BSS vs Market | Hit Rate | Pure Gross EV (pre-cost) | Net EV (after 2% spread) |
 |---|---:|---:|---:|---:|---:|---:|
-| `market_price_baseline` | 0.672 | 0.2433 | +0.0000 | 0.6892 | +0.0000 | +0.0000 |
-| `logistic_regression_v3` | 0.6446 | 0.2562 | -0.0530 | 0.6892 | -0.0192 | -0.0392 |
-| `hist_gbdt_v3` | 0.6358 | 0.2727 | -0.1208 | 0.6486 | -0.0104 | -0.0304 |
+| `market_price_baseline` | 1.0 | 0.0499 | +0.0000 | 1.0 | +0.0000 | +0.0000 |
+| `logistic_regression_v3` | 1.0 | 0.0174 | +0.6516 | 1.0 | +0.2214 | +0.2014 |
+| `hist_gbdt_v3` | 1.0 | 0.0577 | -0.1562 | 1.0 | -0.0307 | -0.0507 |
+
+### Inferred-Cutoff Subset (`tier_c`, `t_news_is_inferred == True`) — Leakage Caveat
+
+> **Warning:** A cutoff inferred from the price move leaks outcome timing into a pre-news direction test; do NOT treat these numbers as clean pre-news detection. (`n=146` validation market rows).
+
+| Model | ROC AUC | Brier | BSS vs Market | Hit Rate | Pure Gross EV (pre-cost) | Net EV (after 2% spread) |
+|---|---:|---:|---:|---:|---:|---:|
+| `market_price_baseline` | 0.6669 | 0.2459 | +0.0000 | 0.6849 | +0.0000 | +0.0000 |
+| `logistic_regression_v3` | 0.6382 | 0.2594 | -0.0549 | 0.6849 | -0.0232 | -0.0432 |
+| `hist_gbdt_v3` | 0.6299 | 0.276 | -0.1222 | 0.6438 | -0.0120 | -0.0320 |
 
 ## Quick Start (Lazy Parquet Loader)
 

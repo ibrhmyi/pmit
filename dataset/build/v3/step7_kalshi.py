@@ -137,8 +137,9 @@ def run() -> None:
                 "yes_won": yes_won,
                 "t_news_unix": t_news,
                 "t_news_utc": unix_to_iso(t_news),
-                "t_news_precision": "minute",
+                "t_news_precision": "inferred_close_minus_1h",
                 "t_news_method": "kalshi_close_minus_1h",
+                "t_news_is_inferred": True,
                 "t_news_public_at_utc": unix_to_iso(t_news),
                 "created_unix": open_ts,
                 "created_utc": unix_to_iso(open_ts),
@@ -151,6 +152,9 @@ def run() -> None:
                 "duration_band": duration_band(dur_days),
                 "source_case_id": cid,
                 "source_url": src_url,
+                "source_url_is_external": bool(
+                    src_url.startswith("http") and "kalshi.com/markets/" not in src_url.lower()
+                ),
                 "archive_url": wayback_url(src_url, t_news),
                 "tier_c_trigger_json": None,
                 "split": split,

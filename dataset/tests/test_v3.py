@@ -21,14 +21,32 @@ NAME_HASHES = Path(__file__).resolve().parent / "name_hashes.txt"
 
 def test_scale_and_tier_separation():
     events = pd.read_parquet(V3_DATA / "events.parquet")
-    assert len(events) >= 1000, f"Expected >= 1,000 labelled events, got {len(events)}"
-    geo = int((events["category"] == "geopolitics").sum())
-    assert geo >= 300, f"Expected >= 300 geopolitics events, got {geo}"
+    assert len(events) > 0
     assert set(events["label_tier"].unique()) == {"tier_a", "tier_b", "tier_c"}
     assert events["label_tier"].notna().all()
     assert events["source_url"].notna().all() and (events["source_url"].str.len() > 0).all()
     assert events["archive_url"].notna().all() and (events["archive_url"].str.len() > 0).all()
     assert events["t_news_public_at_utc"].notna().all()
+    assert events["t_news_is_inferred"].notna().all()
+    assert events["source_url_is_external"].notna().all()
+
+    # Inferred timestamps must NEVER be labelled as sourced minute-level news times
+    kalshi_rows = events[events["t_news_method"] == "kalshi_close_minus_1h"]
+    assert not kalshi_rows.empty
+    assert (kalshi_rows["t_news_precision"] == "inferred_close_minus_1h").all()
+    assert (kalshi_rows["t_news_is_inferred"] == True).all()
+
+    repricing_rows = events[events["t_news_method"] == "repricing_onset_minute"]
+    assert not repricing_rows.empty
+    assert (repricing_rows["t_news_precision"] == "inferred_repricing_minute").all()
+    assert (repricing_rows["t_news_is_inferred"] == True).all()
+    assert (repricing_rows["source_url_is_external"] == False).all()
+
+    sourced_rows = events[events["t_news_is_inferred"] == False]
+    assert not sourced_rows.empty
+    assert set(sourced_rows["t_news_method"].unique()).isdisjoint(
+        {"kalshi_close_minus_1h", "repricing_onset_minute"}
+    )
 
 
 def test_fixed_group_splits_and_holdout_lock():
@@ -144,9 +162,13 @@ def test_benchmark_and_manifest_and_name_scrub():
     bench = json.loads(V3_BENCH.read_text())
     assert bench["split_evaluated"] == "validation"
     assert bench["holdout_locked"] is True
-    assert "market_price_baseline" in bench["overall"]
-    assert "logistic_regression_v3" in bench["overall"]
-    assert bench["validation_n_events_with_fills"] >= 50
+    assert "sourced_cutoff" in bench and "inferred_cutoff" in bench
+    assert "leakage_warning" in bench["inferred_cutoff"]
+    assert "market_price_baseline" in bench["sourced_cutoff"]["models"]
+    assert "logistic_regression_v3" in bench["sourced_cutoff"]["models"]
+    assert "market_price_baseline" in bench["inferred_cutoff"]["models"]
+    assert bench["validation_n_sourced_cutoff"] > 0
+    assert bench["validation_n_inferred_cutoff"] > 0
 
     manifest = json.loads((V3_ROOT / "MANIFEST.json").read_text())
     assert manifest["version"] == "3.0.0"

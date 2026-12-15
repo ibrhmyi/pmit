@@ -1,8 +1,8 @@
 {
   "version": "3.0.0",
-  "built_utc": "2026-12-15T01:04:23Z",
+  "built_utc": "2026-12-15T01:10:33Z",
   "n_files": 2494,
-  "total_bytes": 154057982,
+  "total_bytes": 154064346,
   "files": [
     {
       "path": "data/contradictions.parquet",
@@ -16,8 +16,8 @@
     },
     {
       "path": "data/events.parquet",
-      "bytes": 235770,
-      "sha256": "59c3699da983e7090f676f618b7ecdad56e2c808c973df185c392a71c74a16c8"
+      "bytes": 236954,
+      "sha256": "8c04def4975c4a85999f86e86e58551eee7f69536ecc83603f57703be0562639"
     },
     {
       "path": "data/fills/month=2023-12/condition=0x2b8608c1c9816047da72346fa0f7f23f286b0ac08270f79fb629c58cb94f852d.parquet",
@@ -12411,8 +12411,8 @@
     },
     {
       "path": "data/kalshi_events.parquet",
-      "bytes": 27351,
-      "sha256": "a6af8b2c9600368c1e1fc7e5e0f7653d53f22e999b6da69c3ebab63f44b798fb"
+      "bytes": 28562,
+      "sha256": "10170d838fc7ebdf6dc442a2c207594bc7a2fadd5036c0a4384e2387ce1f7615"
     },
     {
       "path": "data/kalshi_market_minutes.parquet",
@@ -12471,8 +12471,8 @@
     },
     {
       "path": "benchmarks/validation_results.json",
-      "bytes": 6643,
-      "sha256": "20ff774452849f2ab96649639ba72f8ae3ecd650326c956c95a688c4499477ef"
+      "bytes": 10612,
+      "sha256": "81dabccfef9d6d2a17307d2b128078d352d5bfe95a7dd72a19399cf4cea49344"
     }
   ]
 }

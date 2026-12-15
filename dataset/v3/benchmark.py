@@ -143,6 +143,9 @@ def extract_event_features(
                 "split": ev["split"],
                 "label_tier": ev["label_tier"],
                 "category": ev["category"],
+                "t_news_is_inferred": bool(ev.get("t_news_is_inferred", False)),
+                "t_news_precision": str(ev.get("t_news_precision", "")),
+                "t_news_method": str(ev.get("t_news_method", "")),
                 "yes_won": int(ev["yes_won"]),
                 "p_market": p_market,
                 "p_market_logit": safe_logit(p_market),
@@ -219,38 +222,65 @@ def run_benchmark(data_dir: Path | None = None, out_path: Path | None = None) ->
     train_df = extract_event_features(loader, train_events)
     val_df = extract_event_features(loader, val_events)
 
-    X_train, y_train = train_df[FEATURE_COLS].values, train_df["yes_won"].values
-    X_val, y_val = val_df[FEATURE_COLS].values, val_df["yes_won"].values
+    # Separate clean sourced-cutoff rows from price-inferred cutoff rows (tier_c).
+    # A cutoff inferred from repricing onset leaks outcome timing into a pre-news direction test.
+    sourced_train = train_df[train_df["t_news_is_inferred"] == False].reset_index(drop=True)
+    sourced_val = val_df[val_df["t_news_is_inferred"] == False].reset_index(drop=True)
+    inferred_val = val_df[val_df["t_news_is_inferred"] == True].reset_index(drop=True)
+
+    def _fit_and_score(tr: pd.DataFrame, va: pd.DataFrame) -> tuple[dict, dict[str, np.ndarray]]:
+        if tr.empty or va.empty:
+            return {}, {}
+        X_tr, y_tr = tr[FEATURE_COLS].values, tr["yes_won"].values
+        X_va, y_va = va[FEATURE_COLS].values, va["yes_won"].values
+        p_mkt = va["p_market"].values
+
+        p_dict = {"market_price_baseline": p_mkt}
+
+        lr = make_pipeline(StandardScaler(), LogisticRegression(C=0.25, max_iter=1000, random_state=42))
+        lr.fit(X_tr, y_tr)
+        p_dict["logistic_regression_v3"] = lr.predict_proba(X_va)[:, 1]
+
+        gb = HistGradientBoostingClassifier(
+            max_depth=3,
+            learning_rate=0.05,
+            max_iter=120,
+            min_samples_leaf=15,
+            l2_regularization=2.0,
+            random_state=42,
+        )
+        gb.fit(X_tr, y_tr)
+        p_dict["hist_gbdt_v3"] = gb.predict_proba(X_va)[:, 1]
+
+        scores = {name: score_predictions(y_va, p, p_mkt) for name, p in p_dict.items()}
+        return scores, p_dict
+
+    sourced_scores, _ = _fit_and_score(sourced_train, sourced_val)
+    all_scores, all_preds = _fit_and_score(train_df, val_df)
+
+    y_val = val_df["yes_won"].values
     p_mkt_val = val_df["p_market"].values
 
-    # 1. Market price baseline
-    preds = {"market_price_baseline": p_mkt_val}
-
-    # 2. Regularized Logistic Regression
-    lr = make_pipeline(StandardScaler(), LogisticRegression(C=0.25, max_iter=1000, random_state=42))
-    lr.fit(X_train, y_train)
-    preds["logistic_regression_v3"] = lr.predict_proba(X_val)[:, 1]
-
-    # 3. Gradient Boosting
-    gb = HistGradientBoostingClassifier(
-        max_depth=3,
-        learning_rate=0.05,
-        max_iter=120,
-        min_samples_leaf=15,
-        l2_regularization=2.0,
-        random_state=42,
+    inferred_mask = (val_df["t_news_is_inferred"] == True).values
+    inferred_scores = (
+        {
+            name: score_predictions(y_val[inferred_mask], p[inferred_mask], p_mkt_val[inferred_mask])
+            for name, p in all_preds.items()
+        }
+        if inferred_mask.any()
+        else {}
     )
-    gb.fit(X_train, y_train)
-    preds["hist_gbdt_v3"] = gb.predict_proba(X_val)[:, 1]
-
-    overall = {name: score_predictions(y_val, p, p_mkt_val) for name, p in preds.items()}
 
     by_tier = {}
     for tier, grp in val_df.groupby("label_tier"):
         idx = grp.index.values
         by_tier[tier] = {
-            name: score_predictions(y_val[idx], p[idx], p_mkt_val[idx])
-            for name, p in preds.items()
+            "n_sourced_cutoff": int((grp["t_news_is_inferred"] == False).sum()),
+            "n_inferred_cutoff": int((grp["t_news_is_inferred"] == True).sum()),
+            "models": {
+                name: score_predictions(y_val[idx], p[idx], p_mkt_val[idx])
+                for name, p in all_preds.items()
+            },
         }
 
     by_category = {}
@@ -259,18 +289,40 @@ def run_benchmark(data_dir: Path | None = None, out_path: Path | None = None) ->
             continue
         idx = grp.index.values
         by_category[cat] = {
-            name: score_predictions(y_val[idx], p[idx], p_mkt_val[idx])
-            for name, p in preds.items()
+            "n_sourced_cutoff": int((grp["t_news_is_inferred"] == False).sum()),
+            "n_inferred_cutoff": int((grp["t_news_is_inferred"] == True).sum()),
+            "models": {
+                name: score_predictions(y_val[idx], p[idx], p_mkt_val[idx])
+                for name, p in all_preds.items()
+            },
         }
 
     report = {
         "split_evaluated": "validation",
         "holdout_locked": True,
         "decision_lead_hours_before_t_news": 6,
-        "train_n_events_with_fills": int(len(train_df)),
-        "validation_n_events_with_fills": int(len(val_df)),
+        "train_n_market_rows_with_fills": int(len(train_df)),
+        "train_n_sourced_cutoff": int(len(sourced_train)),
+        "train_n_inferred_cutoff": int(len(train_df) - len(sourced_train)),
+        "validation_n_market_rows_with_fills": int(len(val_df)),
+        "validation_n_sourced_cutoff": int(len(sourced_val)),
+        "validation_n_inferred_cutoff": int(len(inferred_val)),
         "features": FEATURE_COLS,
-        "overall": overall,
+        "sourced_cutoff": {
+            "description": "Clean pre-news evaluation: trained and evaluated ONLY on rows with externally sourced v2 t_news_utc (t_news_is_inferred == False).",
+            "n_train": int(len(sourced_train)),
+            "n_validation": int(len(sourced_val)),
+            "precision_breakdown": sourced_val["t_news_precision"].value_counts().to_dict(),
+            "models": sourced_scores,
+        },
+        "inferred_cutoff": {
+            "description": "Rows whose t_news_utc was inferred from price repricing onset on the trade tape (tier_c, t_news_is_inferred == True).",
+            "leakage_warning": "A cutoff inferred from the price move leaks outcome timing into a pre-news direction test; do NOT treat these numbers as clean pre-news detection.",
+            "n_validation": int(len(inferred_val)),
+            "precision_breakdown": inferred_val["t_news_precision"].value_counts().to_dict(),
+            "models": inferred_scores,
+        },
+        "overall_combined_all_tiers": all_scores,
         "by_tier": by_tier,
         "by_category": by_category,
     }
@@ -293,10 +345,23 @@ def main() -> None:
     args = ap.parse_args()
     rep = run_benchmark(data_dir=args.data_dir, out_path=args.out)
     print("=== PMIT v3 Validation Benchmark (Holdout Locked) ===")
-    print(f"Train events: {rep['train_n_events_with_fills']} | Validation events: {rep['validation_n_events_with_fills']}")
-    for name, m in rep["overall"].items():
+    print(
+        f"Train market-rows: {rep['train_n_market_rows_with_fills']} "
+        f"(sourced={rep['train_n_sourced_cutoff']}, inferred={rep['train_n_inferred_cutoff']}) | "
+        f"Val market-rows: {rep['validation_n_market_rows_with_fills']} "
+        f"(sourced={rep['validation_n_sourced_cutoff']}, inferred={rep['validation_n_inferred_cutoff']})"
+    )
+    print("\n--- Clean Sourced-Cutoff Only (t_news_is_inferred == False) ---")
+    for name, m in rep["sourced_cutoff"]["models"].items():
         print(
-            f"  {name:24s} | AUC={m['roc_auc']} | Brier={m['brier_score']} "
+            f"  {name:24s} | n={m['n_events']} | AUC={m['roc_auc']} | Brier={m['brier_score']} "
+            f"| BSS_vs_mkt={m['brier_skill_vs_market']:+.4f} | Hit={m['hit_rate']} "
+            f"| GrossEV={m['pure_gross_ev_before_costs']:+.4f} | NetEV={m['net_tradable_ev_after_2pct_spread']:+.4f}"
+        )
+    print("\n--- Inferred-Cutoff Only (tier_c repricing onset; LEAKS OUTCOME TIMING) ---")
+    for name, m in rep["inferred_cutoff"]["models"].items():
+        print(
+            f"  {name:24s} | n={m['n_events']} | AUC={m['roc_auc']} | Brier={m['brier_score']} "
             f"| BSS_vs_mkt={m['brier_skill_vs_market']:+.4f} | Hit={m['hit_rate']} "
             f"| GrossEV={m['pure_gross_ev_before_costs']:+.4f} | NetEV={m['net_tradable_ev_after_2pct_spread']:+.4f}"
         )

@@ -390,8 +390,9 @@ def build_v2_events(name_hashes: set[str]) -> pd.DataFrame:
                 "yes_won": yes_won,
                 "t_news_unix": t_news_unix,
                 "t_news_utc": unix_to_iso(t_news_unix),
-                "t_news_precision": str(r.get("t_news_precise_precision") or "minute"),
+                "t_news_precision": str(r.get("t_news_precise_precision") or "unknown"),
                 "t_news_method": str(r.get("t_news_method") or "v2_verified_precise"),
+                "t_news_is_inferred": False,
                 "t_news_public_at_utc": unix_to_iso(t_news_unix),
                 "created_unix": created_unix,
                 "created_utc": unix_to_iso(created_unix),
@@ -404,6 +405,9 @@ def build_v2_events(name_hashes: set[str]) -> pd.DataFrame:
                 "duration_band": duration_band(dur_days),
                 "source_case_id": str(r["case_id"]),
                 "source_url": src_url,
+                "source_url_is_external": bool(
+                    src_url.startswith("http") and "polymarket.com" not in src_url.lower()
+                ),
                 "archive_url": wayback_url(src_url, t_news_unix),
                 "tier_c_trigger_json": None,
             }
@@ -484,8 +488,9 @@ def build_tier_c_events(
                     "yes_won": int(rec["yes_won"]),
                     "t_news_unix": t_news_unix,
                     "t_news_utc": unix_to_iso(t_news_unix),
-                    "t_news_precision": "minute",
+                    "t_news_precision": "inferred_repricing_minute",
                     "t_news_method": sig["t_news_method"],
+                    "t_news_is_inferred": True,
                     "t_news_public_at_utc": unix_to_iso(t_news_unix),
                     "created_unix": created_unix,
                     "created_utc": unix_to_iso(created_unix),
@@ -498,6 +503,7 @@ def build_tier_c_events(
                     "duration_band": duration_band(dur_days),
                     "source_case_id": None,
                     "source_url": pm_url,
+                    "source_url_is_external": False,
                     "archive_url": wayback_url(pm_url, t_news_unix),
                     "tier_c_trigger_json": json.dumps(sig, sort_keys=True),
                 }
