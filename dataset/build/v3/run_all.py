@@ -20,9 +20,9 @@ from .config import V3_BENCH_DIR, V3_DATA_DIR
 
 def main() -> None:
     step1_events.run()
-    step2_controls.run()
     step7_kalshi.run()
     step1b_news_sourcing.run()
+    step2_controls.run()
     step3_tape.run()
     step4_funding.run()
     step5_wallet_history.run()

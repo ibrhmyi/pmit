@@ -1,8 +1,8 @@
 {
   "version": "3.0.0",
-  "built_utc": "2026-12-15T02:57:10Z",
+  "built_utc": "2026-12-15T03:11:39Z",
   "n_files": 2494,
-  "total_bytes": 164549107,
+  "total_bytes": 165224203,
   "files": [
     {
       "path": "data/contradictions.parquet",
@@ -11,13 +11,13 @@
     },
     {
       "path": "data/controls.parquet",
-      "bytes": 445461,
-      "sha256": "917e1d7d83d5ebc8090c4a1cd9aecd1b83abb91e2b099de7467a52f02a9df93a"
+      "bytes": 445462,
+      "sha256": "1c53aaca7446c6a9a0db37064b0729621b8162fbe124b93f6df8c52fb51b8bf5"
     },
     {
       "path": "data/events.parquet",
-      "bytes": 310914,
-      "sha256": "9354ed6856dc119d3b1f0842f928d98e6494712405435af8e134ea1c20727a00"
+      "bytes": 301909,
+      "sha256": "19c0ac5971d4f4e8b086f139d3d4bd15a2f6739ad8fae238da941ea6cded9300"
     },
     {
       "path": "data/fills/month=2023-12/condition=0x2b8608c1c9816047da72346fa0f7f23f286b0ac08270f79fb629c58cb94f852d.parquet",
@@ -12411,8 +12411,8 @@
     },
     {
       "path": "data/kalshi_events.parquet",
-      "bytes": 31625,
-      "sha256": "94f5a488c832fb3676b1e7024ce67222694a0ac1a390e5e110f2dd670f5039af"
+      "bytes": 31748,
+      "sha256": "4e392419bdf918da175ced803d5e5241d938cf0b71a518e6523311ba5be240e9"
     },
     {
       "path": "data/kalshi_market_minutes.parquet",
@@ -12441,13 +12441,13 @@
     },
     {
       "path": "data/placebo_timestamps.parquet",
-      "bytes": 104415,
-      "sha256": "9b88488d4e98096009656fdf99cd21e95190ea959395c10324a1a0a55a0b2136"
+      "bytes": 95498,
+      "sha256": "aa74cf559ebdd42e2a1dcd2b96445a3212344b263cd28f32f9718cbc90d6954d"
     },
     {
       "path": "data/splits.parquet",
-      "bytes": 9210,
-      "sha256": "235be829f28c313223ca2f8955e0ed4dbce1fb57ae09f52b95e8687b8a8b0605"
+      "bytes": 9512,
+      "sha256": "bb3ea622fff29a0b46121f7de5cdad9a97872e848c9f5f52b3916700de2f7aec"
     },
     {
       "path": "data/wallet_clusters.parquet",
@@ -12466,13 +12466,13 @@
     },
     {
       "path": "data/wallet_history_pit.parquet",
-      "bytes": 8803338,
-      "sha256": "b07e7ff74d969b1605a591fc2d815aa57f21c66d68f2efd34da72b48fc0f6bc1"
+      "bytes": 9495931,
+      "sha256": "7ce6bca8bf8641834ef16d26834f52f4309fec968f2ec2a1c5fe9079a3b7f7b7"
     },
     {
       "path": "benchmarks/validation_results.json",
-      "bytes": 10620,
-      "sha256": "ab29e8e48c87b939621a2f481cfd995606b110658c91a2a48e29ef65bbb7e87d"
+      "bytes": 10619,
+      "sha256": "a3cd92b2027f1e5375439ecd79310c72fdb99cec79b18270e67ead1f293b3534"
     }
   ]
 }

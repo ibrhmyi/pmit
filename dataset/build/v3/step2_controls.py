@@ -258,11 +258,12 @@ def run() -> None:
     events.to_parquet(V3_DATA_DIR / "events.parquet", index=False, compression="zstd")
     splits_df.to_parquet(V3_DATA_DIR / "splits.parquet", index=False, compression="zstd")
 
-    pool = load_control_pool(set(events["condition_id"].dropna().str.lower()))
-    controls = build_matched_controls(events, pool, k=10)
+    pm_events = events[events["venue"] == "polymarket"].copy()
+    pool = load_control_pool(set(pm_events["condition_id"].dropna().str.lower()))
+    controls = build_matched_controls(pm_events, pool, k=10)
     controls.to_parquet(V3_DATA_DIR / "controls.parquet", index=False, compression="zstd")
 
-    placebos = build_placebo_timestamps(events)
+    placebos = build_placebo_timestamps(pm_events)
     placebos.to_parquet(V3_DATA_DIR / "placebo_timestamps.parquet", index=False, compression="zstd")
 
     print(

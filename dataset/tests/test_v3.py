@@ -50,6 +50,11 @@ def test_scale_and_tier_separation():
         assert (gnews_day_rows["t_news_is_inferred"] == False).all()
         assert gnews_day_rows["news_article_title"].notna().all()
 
+    news_sourced = events[events["t_news_method"].str.startswith(("gnews_", "gdelt_"), na=False)]
+    if not news_sourced.empty:
+        assert (news_sourced["t_news_unix"] >= news_sourced["created_unix"]).all()
+        assert (news_sourced["t_news_unix"] <= news_sourced["resolved_unix"] + 3600).all()
+
     sourced_rows = events[events["t_news_is_inferred"] == False]
     assert not sourced_rows.empty
     assert set(sourced_rows["t_news_method"].unique()).isdisjoint(
@@ -91,6 +96,26 @@ def test_negative_controls_and_placebos():
 
     assert not placebos.empty
     assert (placebos["placebo_t_unix"] < placebos["t_news_unix"]).all()
+
+    # Controls and placebos must stay aligned with updated event splits and t_news_unix
+    m_ct = controls.merge(
+        pm_events[["condition_id", "split"]].rename(
+            columns={"condition_id": "labelled_condition_id", "split": "ev_split"}
+        ),
+        on="labelled_condition_id",
+        how="left",
+    )
+    assert (m_ct["labelled_split"] == m_ct["ev_split"]).all()
+
+    m_pl = placebos.merge(
+        pm_events[["condition_id", "t_news_unix", "split"]].rename(
+            columns={"t_news_unix": "ev_t_news", "split": "ev_split"}
+        ),
+        on="condition_id",
+        how="left",
+    )
+    assert (m_pl["placebo_t_unix"] < m_pl["ev_t_news"]).all()
+    assert (m_pl["split"] == m_pl["ev_split"]).all()
 
 
 def test_partitioned_trade_tape_and_wash_filter():
