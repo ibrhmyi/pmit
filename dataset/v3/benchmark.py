@@ -59,8 +59,13 @@ def extract_event_features(
     if not wh.empty:
         for cid, grp in wh.groupby("condition_id"):
             wh_by_cid[cid] = grp.set_index("wallet")[
-                ["is_fresh_pm_wallet", "is_fresh_onchain_7d", "prior_win_rate"]
+                ["as_of_timestamp", "first_pm_trade_unix", "is_fresh_pm_wallet", "prior_win_rate"]
             ].to_dict("index")
+
+    ftx = loader.load_wallet_first_tx()
+    onchain_first = {}
+    if not ftx.empty:
+        onchain_first = ftx.set_index("wallet")["first_tx_timestamp"].to_dict()
 
     clusters_df = loader.load_wallet_clusters()
     cluster_first = {}
@@ -119,18 +124,25 @@ def extract_event_features(
             w = str(w).lower()
             sn = float(d) * float(notl)
             n = float(notl)
-            info = wh_map.get(w)
-            if info:
-                if info.get("is_fresh_pm_wallet"):
+            # Compute onchain freshness strictly at decision_ts from immutable first_tx_timestamp
+            oc_ts = onchain_first.get(w)
+            if oc_ts is not None and 0 <= (decision_ts - int(oc_ts)) <= 7 * 86400:
+                fresh_oc_num += sn
+                fresh_oc_den += n
+            info = wh_by_cid.get(cid, {})
+            winfo = info.get(w)
+            if winfo:
+                # Only use first_pm_trade_unix / prior_win_rate strictly observed at or before decision_ts
+                fpm = winfo.get("first_pm_trade_unix")
+                if fpm is None or fpm != fpm or int(fpm) >= decision_ts:
                     fresh_pm_num += sn
                     fresh_pm_den += n
-                if info.get("is_fresh_onchain_7d"):
-                    fresh_oc_num += sn
-                    fresh_oc_den += n
-                wr = info.get("prior_win_rate")
-                if wr is not None and wr == wr and float(wr) > 0.55:
-                    win_num += sn * (float(wr) - 0.5)
-                    win_den += n * (float(wr) - 0.5)
+                snap_ts = winfo.get("as_of_timestamp")
+                if snap_ts is not None and int(snap_ts) <= decision_ts:
+                    wr = winfo.get("prior_win_rate")
+                    if wr is not None and wr == wr and float(wr) > 0.55:
+                        win_num += sn * (float(wr) - 0.5)
+                        win_den += n * (float(wr) - 0.5)
             cl_ts = cluster_first.get(w)
             if cl_ts is not None and int(cl_ts) < decision_ts:
                 clust_num += sn
@@ -143,6 +155,8 @@ def extract_event_features(
                 "split": ev["split"],
                 "label_tier": ev["label_tier"],
                 "category": ev["category"],
+                "decision_ts": decision_ts,
+                "resolved_unix": int(ev["resolved_unix"]),
                 "t_news_is_inferred": bool(ev.get("t_news_is_inferred", False)),
                 "t_news_precision": str(ev.get("t_news_precision", "")),
                 "t_news_method": str(ev.get("t_news_method", "")),
@@ -222,10 +236,19 @@ def run_benchmark(data_dir: Path | None = None, out_path: Path | None = None) ->
     train_df = extract_event_features(loader, train_events)
     val_df = extract_event_features(loader, val_events)
 
+    # Strictly enforce temporal causality: only train on markets that had ALREADY resolved
+    # before the earliest scored validation decision timestamp.
+    if not val_df.empty:
+        min_val_decision_ts = int(val_df["decision_ts"].min())
+        train_df = train_df[train_df["resolved_unix"] < min_val_decision_ts].reset_index(drop=True)
+
     # Separate clean sourced-cutoff rows from price-inferred cutoff rows (tier_c).
     # A cutoff inferred from repricing onset leaks outcome timing into a pre-news direction test.
     sourced_train = train_df[train_df["t_news_is_inferred"] == False].reset_index(drop=True)
     sourced_val = val_df[val_df["t_news_is_inferred"] == False].reset_index(drop=True)
+    if not sourced_val.empty:
+        min_src_val_ts = int(sourced_val["decision_ts"].min())
+        sourced_train = sourced_train[sourced_train["resolved_unix"] < min_src_val_ts].reset_index(drop=True)
     inferred_val = val_df[val_df["t_news_is_inferred"] == True].reset_index(drop=True)
 
     def _fit_and_score(tr: pd.DataFrame, va: pd.DataFrame) -> tuple[dict, dict[str, np.ndarray]]:

@@ -1,8 +1,8 @@
 {
   "version": "3.0.0",
-  "built_utc": "2026-12-15T01:10:33Z",
+  "built_utc": "2026-12-15T01:20:19Z",
   "n_files": 2494,
-  "total_bytes": 154064346,
+  "total_bytes": 154045351,
   "files": [
     {
       "path": "data/contradictions.parquet",
@@ -16,8 +16,8 @@
     },
     {
       "path": "data/events.parquet",
-      "bytes": 236954,
-      "sha256": "8c04def4975c4a85999f86e86e58551eee7f69536ecc83603f57703be0562639"
+      "bytes": 236952,
+      "sha256": "95bf3931b7853e702dc966be2955b576cfe1a8ce6afeb6f53afa1b37dc2e5080"
     },
     {
       "path": "data/fills/month=2023-12/condition=0x2b8608c1c9816047da72346fa0f7f23f286b0ac08270f79fb629c58cb94f852d.parquet",
@@ -12406,13 +12406,13 @@
     },
     {
       "path": "data/kalshi_controls.parquet",
-      "bytes": 21267,
-      "sha256": "4f25f4e0a9d55a865fc41092f1deb21b8ec8db49839d30f48de02101eb788dee"
+      "bytes": 20993,
+      "sha256": "54163eba32350c2d2d42d4283f9f10cdd6161be606b8a73c0df6720d712bacc8"
     },
     {
       "path": "data/kalshi_events.parquet",
-      "bytes": 28562,
-      "sha256": "10170d838fc7ebdf6dc442a2c207594bc7a2fadd5036c0a4384e2387ce1f7615"
+      "bytes": 28565,
+      "sha256": "500cef9f567a3c12c492d8c4f900a695049c1a6ad3fb319c8d93f84df722eff5"
     },
     {
       "path": "data/kalshi_market_minutes.parquet",
@@ -12436,8 +12436,8 @@
     },
     {
       "path": "data/metadata_history.parquet",
-      "bytes": 186303,
-      "sha256": "514ee7d9f489e5804b8248809b1822cdbcf000c8eb9cd0b6d7ade7f412d58bd4"
+      "bytes": 173264,
+      "sha256": "6ba5a3337be1491d4d527de8d978e5d76ca6dea23295df444c5eb2191136dafc"
     },
     {
       "path": "data/placebo_timestamps.parquet",
@@ -12466,13 +12466,13 @@
     },
     {
       "path": "data/wallet_history_pit.parquet",
-      "bytes": 10102133,
-      "sha256": "23634791d8f5f6c9f16f1744f389eab43e83b6f509814b9240afced8a725713f"
+      "bytes": 10096451,
+      "sha256": "8c50c069fdcc40a80c35dd301ed905bf43e8ad7dbf0dd9e95e0bbef38d5bf940"
     },
     {
       "path": "benchmarks/validation_results.json",
-      "bytes": 10612,
-      "sha256": "81dabccfef9d6d2a17307d2b128078d352d5bfe95a7dd72a19399cf4cea49344"
+      "bytes": 10611,
+      "sha256": "48c02a121882f32a0493cfe5834ab1c1510f33fabd880e507afeed6567f2a8d2"
     }
   ]
 }

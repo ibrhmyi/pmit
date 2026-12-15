@@ -12,7 +12,7 @@ PMIT v3 is a point-in-time training and evaluation dataset for predicting **pre-
 - **Negative controls:** `11,690` matched Polymarket controls (`>= 10` per labelled market row) + `3,886` within-market placebo timestamps + `400` matched Kalshi controls
 - **Wallet funding graph (Polygon PoS via Etherscan API v2):** `150` wallets covered (out of full tape's unique wallets), `21,630` USDC/USDC.e transfers with exchange/bridge/contract tags, `292` funding cluster memberships
 - **Point-in-time wallet history:** `326,676` `(wallet, condition_id)` pre-news snapshots
-- **Metadata history:** `1,656` versioned market metadata rows
+- **Metadata history:** `1,176` versioned market metadata rows
 - **Kalshi parity:** `40` labelled market rows (`11` cases), `400` matched controls, `48,677` public 1-minute bars (zero trader IDs)
 
 ## Timestamp & Source Provenance by Tier
@@ -42,13 +42,13 @@ PMIT v3 is a point-in-time training and evaluation dataset for predicting **pre-
 
 ## Validation Benchmark — Sourced Pre-News Cutoffs Only (Locked Holdout Untouched)
 
-Trained on `520` and evaluated on `2` Polymarket market rows with externally sourced `t_news_utc` (`t_news_is_inferred == False`), decision cutoff `6h` before `t_news_utc`:
+Trained on `496` and evaluated on `2` Polymarket market rows with externally sourced `t_news_utc` (`t_news_is_inferred == False`), decision cutoff `6h` before `t_news_utc`:
 
 | Model | ROC AUC | Brier | BSS vs Market | Hit Rate | Pure Gross EV (pre-cost) | Net EV (after 2% spread) |
 |---|---:|---:|---:|---:|---:|---:|
 | `market_price_baseline` | 1.0 | 0.0499 | +0.0000 | 1.0 | +0.0000 | +0.0000 |
-| `logistic_regression_v3` | 1.0 | 0.0174 | +0.6516 | 1.0 | +0.2214 | +0.2014 |
-| `hist_gbdt_v3` | 1.0 | 0.0577 | -0.1562 | 1.0 | -0.0307 | -0.0507 |
+| `logistic_regression_v3` | 1.0 | 0.0168 | +0.6630 | 1.0 | +0.2214 | +0.2014 |
+| `hist_gbdt_v3` | 1.0 | 0.0729 | -0.4593 | 1.0 | -0.0307 | -0.0507 |
 
 ### Inferred-Cutoff Subset (`tier_c`, `t_news_is_inferred == True`) — Leakage Caveat
 
@@ -57,8 +57,8 @@ Trained on `520` and evaluated on `2` Polymarket market rows with externally sou
 | Model | ROC AUC | Brier | BSS vs Market | Hit Rate | Pure Gross EV (pre-cost) | Net EV (after 2% spread) |
 |---|---:|---:|---:|---:|---:|---:|
 | `market_price_baseline` | 0.6669 | 0.2459 | +0.0000 | 0.6849 | +0.0000 | +0.0000 |
-| `logistic_regression_v3` | 0.6382 | 0.2594 | -0.0549 | 0.6849 | -0.0232 | -0.0432 |
-| `hist_gbdt_v3` | 0.6299 | 0.276 | -0.1222 | 0.6438 | -0.0120 | -0.0320 |
+| `logistic_regression_v3` | 0.6106 | 0.2783 | -0.1317 | 0.6507 | -0.0470 | -0.0670 |
+| `hist_gbdt_v3` | 0.5745 | 0.3121 | -0.2692 | 0.589 | -0.0301 | -0.0501 |
 
 ## Quick Start (Lazy Parquet Loader)
 
