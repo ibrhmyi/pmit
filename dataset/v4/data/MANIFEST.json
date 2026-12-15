@@ -1,0 +1,12 @@
+{
+  "files": {
+    "checks.json": "d13e7c7dc4a2a82904405d7446e96119ebf961809e6106eae7355f4db102efbe",
+    "evaluation.json": "16c27dae0b5266c343bd1a3b30586411c9f45ca86ead3bd6ee0ae40da4e4e5d2",
+    "ffic_crosswalk.json": "0cb58ff701ac3ee27929c0e50854256a4e947d4ed49acd9c3c89a41625d64eb0",
+    "gate1.json": "537134ebb8e60d674ff13bebfd4eb5eae2a7744e90a70bbebdfa0be58cd0eabd",
+    "ledger.json": "f57b73c1b32772ea362867748260fe47f019f96c89b2bc31cb4546b22e95b3bf",
+    "receipts.json": "28f5071f71f43c319de62790a1881e584a5e61401a0567ee0927eab9560a774b",
+    "review.json": "80184d63fc054cd63d0617d9d349588ec801ed7f74fb3b4de8842e9301a3dc37"
+  },
+  "version": "4.0-contract.1"
+}

@@ -1,0 +1,32 @@
+{
+  "counts": {
+    "G1": {
+      "NO": 0,
+      "YES": 0
+    },
+    "G1+G2": {
+      "NO": 0,
+      "YES": 0
+    },
+    "G2": {
+      "NO": 0,
+      "YES": 0
+    },
+    "S1": {
+      "NO": 0,
+      "YES": 0
+    },
+    "S2": {
+      "NO": 0,
+      "YES": 1
+    }
+  },
+  "metric": 0,
+  "minimum_per_side": 36,
+  "shortfall": {
+    "NO": 36,
+    "YES": 36
+  },
+  "silver_counts_are_evidence_tiers_not_time_qualification": true,
+  "status": "FAIL"
+}

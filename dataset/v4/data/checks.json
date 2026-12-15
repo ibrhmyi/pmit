@@ -1,0 +1,1650 @@
+{
+  "C1": {
+    "ffic_dispositions": 8,
+    "ffic_expected": 8,
+    "reason": "Targeted sweep only; reviewed hits are not a source census.",
+    "status": "PARTIAL",
+    "sweep": [
+      {
+        "id": "cftc",
+        "query": "prediction market insider trading Kalshi Polymarket consent order NO trade",
+        "scope": "Targeted public index search; not an exhaustive enforcement census.",
+        "url": "https://www.cftc.gov/LawRegulation/EnforcementActions/index.htm"
+      },
+      {
+        "id": "sec",
+        "query": "prediction market insider Polymarket Kalshi litigation",
+        "scope": "Targeted public index search; no qualifying trade-specific enforcement candidate found, not a completeness claim.",
+        "url": "https://www.sec.gov/litigation/litreleases"
+      },
+      {
+        "id": "doj",
+        "query": "prediction market insider trading Polymarket Kalshi indictment guilty plea",
+        "scope": "Targeted search; the Google and Maduro cases are already in PMIT.",
+        "url": "https://www.justice.gov/news"
+      },
+      {
+        "id": "recap",
+        "query": "Polymarket insider trading Spagnuolo Van Dyke docket",
+        "scope": "Checked reported related dockets; charges and motions are not findings of insider side.",
+        "url": "https://www.courtlistener.com/"
+      },
+      {
+        "id": "kalshi",
+        "query": "disciplinary action traded NO contracts insider bets settlement advance knowledge",
+        "scope": "Targeted search and direct notices; the public index returned HTTP 429 during review.",
+        "url": "https://kalshi.com/regulatory/disciplinary-actions"
+      },
+      {
+        "id": "news",
+        "query": "Polymarket insider trader bought No shares pre announcement negative position allegation insider prediction market",
+        "scope": "Targeted news search for NO and losing positions; stories of profitable transactions alone do not establish access.",
+        "url": "https://corpgov.law.harvard.edu/2026/03/25/from-iran-to-taylor-swift-informed-trading-in-prediction-markets/"
+      }
+    ]
+  },
+  "C2": {
+    "assertions": 1,
+    "invalid_assertions": [],
+    "status": "PASS",
+    "unavailable_sources": [
+      "beincrypto-google",
+      "doj-maduro-indictment",
+      "recap-google",
+      "recap-maduro",
+      "bloomberg-peace-deal"
+    ]
+  },
+  "D1": {
+    "gate": {
+      "counts": {
+        "G1": {
+          "NO": 0,
+          "YES": 0
+        },
+        "G1+G2": {
+          "NO": 0,
+          "YES": 0
+        },
+        "G2": {
+          "NO": 0,
+          "YES": 0
+        },
+        "S1": {
+          "NO": 0,
+          "YES": 0
+        },
+        "S2": {
+          "NO": 0,
+          "YES": 1
+        }
+      },
+      "metric": 0,
+      "minimum_per_side": 36,
+      "shortfall": {
+        "NO": 36,
+        "YES": 36
+      },
+      "silver_counts_are_evidence_tiers_not_time_qualification": true,
+      "status": "FAIL"
+    },
+    "status": "PASS"
+  },
+  "D2": {
+    "forbidden_label_inputs": [],
+    "status": "PASS"
+  },
+  "D3": {
+    "reason": "No independent second annotator for clocks or side; \u03ba unmeasured.",
+    "status": "FAIL"
+  },
+  "F1": {
+    "legacy_polymarket": 691,
+    "mapped_legacy_polymarket": 691,
+    "reason": "Legacy tape metadata only; no independently verified labelled/control universe.",
+    "status": "PARTIAL"
+  },
+  "F2": {
+    "legacy_taker_fills": 179203,
+    "reason": "No independent per-market OrderFilled count reconciliation.",
+    "status": "FAIL"
+  },
+  "F3": {
+    "linked_wallet_market_pairs": 581,
+    "observed_before_legacy_cutoff": 12,
+    "reason": "Canonical legs and balances unverified; row-level exclusions in ledger.",
+    "reconstructed": 0,
+    "status": "PARTIAL"
+  },
+  "G1": {
+    "reason": "No complete funding coverage or first-trade reconciliation.",
+    "status": "FAIL"
+  },
+  "I1": {
+    "reason": "No point-in-time feature snapshot released or replayed.",
+    "status": "UNMEASURED"
+  },
+  "I2": {
+    "manifest_mismatches": [],
+    "status": "PARTIAL",
+    "unavailable_sources": [
+      "beincrypto-google",
+      "doj-maduro-indictment",
+      "recap-google",
+      "recap-maduro",
+      "bloomberg-peace-deal"
+    ]
+  },
+  "I3": {
+    "archived_quote_coverage": "UNMEASURED",
+    "continuous_receipt_time_coverage": "UNMEASURED",
+    "coverage": [
+      {
+        "category": "elections",
+        "counts": {
+          "attributed": 0,
+          "legacy_proxy": 0,
+          "legacy_taker_observed": 0,
+          "listed": 2,
+          "matched": 0,
+          "scored": 0,
+          "time_qualified": 0
+        },
+        "legacy_side_proxy": "UNKNOWN",
+        "liquidity": "UNMEASURED",
+        "loss_reasons": {
+          "NO_LINKED_LEGACY_SIDE": 2,
+          "UNVERIFIED_FIRST_PUBLIC_AND_TRADE_STOP": 2
+        },
+        "period": "2025-03",
+        "venue": "kalshi"
+      },
+      {
+        "category": "elections",
+        "counts": {
+          "attributed": 0,
+          "legacy_proxy": 0,
+          "legacy_taker_observed": 0,
+          "listed": 2,
+          "matched": 0,
+          "scored": 0,
+          "time_qualified": 0
+        },
+        "legacy_side_proxy": "UNKNOWN",
+        "liquidity": "UNMEASURED",
+        "loss_reasons": {
+          "INFERRED_NOT_FIRST_PUBLIC": 2,
+          "NO_LINKED_LEGACY_SIDE": 2
+        },
+        "period": "2025-07",
+        "venue": "kalshi"
+      },
+      {
+        "category": "entertainment",
+        "counts": {
+          "attributed": 0,
+          "legacy_proxy": 0,
+          "legacy_taker_observed": 0,
+          "listed": 2,
+          "matched": 0,
+          "scored": 0,
+          "time_qualified": 0
+        },
+        "legacy_side_proxy": "UNKNOWN",
+        "liquidity": "UNMEASURED",
+        "loss_reasons": {
+          "INFERRED_NOT_FIRST_PUBLIC": 1,
+          "NO_LINKED_LEGACY_SIDE": 2,
+          "UNVERIFIED_FIRST_PUBLIC_AND_TRADE_STOP": 1
+        },
+        "period": "2025-08",
+        "venue": "kalshi"
+      },
+      {
+        "category": "entertainment",
+        "counts": {
+          "attributed": 0,
+          "legacy_proxy": 0,
+          "legacy_taker_observed": 0,
+          "listed": 3,
+          "matched": 0,
+          "scored": 0,
+          "time_qualified": 0
+        },
+        "legacy_side_proxy": "UNKNOWN",
+        "liquidity": "UNMEASURED",
+        "loss_reasons": {
+          "INFERRED_NOT_FIRST_PUBLIC": 3,
+          "NO_LINKED_LEGACY_SIDE": 3
+        },
+        "period": "2025-09",
+        "venue": "kalshi"
+      },
+      {
+        "category": "elections",
+        "counts": {
+          "attributed": 0,
+          "legacy_proxy": 0,
+          "legacy_taker_observed": 0,
+          "listed": 6,
+          "matched": 0,
+          "scored": 0,
+          "time_qualified": 0
+        },
+        "legacy_side_proxy": "UNKNOWN",
+        "liquidity": "UNMEASURED",
+        "loss_reasons": {
+          "INFERRED_NOT_FIRST_PUBLIC": 6,
+          "NO_LINKED_LEGACY_SIDE": 6
+        },
+        "period": "2025-12",
+        "venue": "kalshi"
+      },
+      {
+        "category": "elections",
+        "counts": {
+          "attributed": 0,
+          "legacy_proxy": 0,
+          "legacy_taker_observed": 0,
+          "listed": 1,
+          "matched": 0,
+          "scored": 0,
+          "time_qualified": 0
+        },
+        "legacy_side_proxy": "UNKNOWN",
+        "liquidity": "UNMEASURED",
+        "loss_reasons": {
+          "INFERRED_NOT_FIRST_PUBLIC": 1,
+          "NO_LINKED_LEGACY_SIDE": 1
+        },
+        "period": "2026-01",
+        "venue": "kalshi"
+      },
+      {
+        "category": "politics",
+        "counts": {
+          "attributed": 0,
+          "legacy_proxy": 0,
+          "legacy_taker_observed": 0,
+          "listed": 3,
+          "matched": 0,
+          "scored": 0,
+          "time_qualified": 0
+        },
+        "legacy_side_proxy": "UNKNOWN",
+        "liquidity": "UNMEASURED",
+        "loss_reasons": {
+          "NO_LINKED_LEGACY_SIDE": 3,
+          "UNVERIFIED_FIRST_PUBLIC_AND_TRADE_STOP": 3
+        },
+        "period": "2026-01",
+        "venue": "kalshi"
+      },
+      {
+        "category": "politics",
+        "counts": {
+          "attributed": 0,
+          "legacy_proxy": 0,
+          "legacy_taker_observed": 0,
+          "listed": 1,
+          "matched": 0,
+          "scored": 0,
+          "time_qualified": 0
+        },
+        "legacy_side_proxy": "UNKNOWN",
+        "liquidity": "UNMEASURED",
+        "loss_reasons": {
+          "INFERRED_NOT_FIRST_PUBLIC": 1,
+          "NO_LINKED_LEGACY_SIDE": 1
+        },
+        "period": "2026-02",
+        "venue": "kalshi"
+      },
+      {
+        "category": "elections",
+        "counts": {
+          "attributed": 0,
+          "legacy_proxy": 0,
+          "legacy_taker_observed": 0,
+          "listed": 1,
+          "matched": 0,
+          "scored": 0,
+          "time_qualified": 0
+        },
+        "legacy_side_proxy": "UNKNOWN",
+        "liquidity": "UNMEASURED",
+        "loss_reasons": {
+          "NO_LINKED_LEGACY_SIDE": 1,
+          "UNVERIFIED_FIRST_PUBLIC_AND_TRADE_STOP": 1
+        },
+        "period": "2026-03",
+        "venue": "kalshi"
+      },
+      {
+        "category": "politics",
+        "counts": {
+          "attributed": 0,
+          "legacy_proxy": 0,
+          "legacy_taker_observed": 0,
+          "listed": 5,
+          "matched": 0,
+          "scored": 0,
+          "time_qualified": 0
+        },
+        "legacy_side_proxy": "UNKNOWN",
+        "liquidity": "UNMEASURED",
+        "loss_reasons": {
+          "INFERRED_NOT_FIRST_PUBLIC": 5,
+          "NO_LINKED_LEGACY_SIDE": 5
+        },
+        "period": "2026-03",
+        "venue": "kalshi"
+      },
+      {
+        "category": "elections",
+        "counts": {
+          "attributed": 0,
+          "legacy_proxy": 0,
+          "legacy_taker_observed": 0,
+          "listed": 1,
+          "matched": 0,
+          "scored": 0,
+          "time_qualified": 0
+        },
+        "legacy_side_proxy": "UNKNOWN",
+        "liquidity": "UNMEASURED",
+        "loss_reasons": {
+          "NO_LINKED_LEGACY_SIDE": 1,
+          "UNVERIFIED_FIRST_PUBLIC_AND_TRADE_STOP": 1
+        },
+        "period": "2026-06",
+        "venue": "kalshi"
+      },
+      {
+        "category": "elections",
+        "counts": {
+          "attributed": 0,
+          "legacy_proxy": 0,
+          "legacy_taker_observed": 0,
+          "listed": 3,
+          "matched": 0,
+          "scored": 0,
+          "time_qualified": 0
+        },
+        "legacy_side_proxy": "UNKNOWN",
+        "liquidity": "UNMEASURED",
+        "loss_reasons": {
+          "NO_LINKED_LEGACY_SIDE": 3,
+          "UNVERIFIED_FIRST_PUBLIC_AND_TRADE_STOP": 3
+        },
+        "period": "2026-07",
+        "venue": "kalshi"
+      },
+      {
+        "category": "crypto",
+        "counts": {
+          "attributed": 0,
+          "legacy_proxy": 1,
+          "legacy_taker_observed": 0,
+          "listed": 1,
+          "matched": 0,
+          "scored": 0,
+          "time_qualified": 0
+        },
+        "legacy_side_proxy": "YES",
+        "liquidity": "UNMEASURED",
+        "loss_reasons": {
+          "LEGACY_PROXY_NOT_READJUDICATED_ASSERTION": 1,
+          "UNVERIFIED_FIRST_PUBLIC_AND_TRADE_STOP": 1
+        },
+        "period": "2023-02",
+        "venue": "polymarket"
+      },
+      {
+        "category": "politics",
+        "counts": {
+          "attributed": 0,
+          "legacy_proxy": 0,
+          "legacy_taker_observed": 0,
+          "listed": 25,
+          "matched": 0,
+          "scored": 0,
+          "time_qualified": 0
+        },
+        "legacy_side_proxy": "UNKNOWN",
+        "liquidity": "UNMEASURED",
+        "loss_reasons": {
+          "NO_LINKED_LEGACY_SIDE": 25,
+          "UNVERIFIED_FIRST_PUBLIC_AND_TRADE_STOP": 25
+        },
+        "period": "2024-01",
+        "venue": "polymarket"
+      },
+      {
+        "category": "politics",
+        "counts": {
+          "attributed": 0,
+          "legacy_proxy": 0,
+          "legacy_taker_observed": 0,
+          "listed": 26,
+          "matched": 0,
+          "scored": 0,
+          "time_qualified": 0
+        },
+        "legacy_side_proxy": "UNKNOWN",
+        "liquidity": "UNMEASURED",
+        "loss_reasons": {
+          "NO_LINKED_LEGACY_SIDE": 26,
+          "UNVERIFIED_FIRST_PUBLIC_AND_TRADE_STOP": 26
+        },
+        "period": "2024-07",
+        "venue": "polymarket"
+      },
+      {
+        "category": "politics",
+        "counts": {
+          "attributed": 0,
+          "legacy_proxy": 2,
+          "legacy_taker_observed": 2,
+          "listed": 2,
+          "matched": 0,
+          "scored": 0,
+          "time_qualified": 0
+        },
+        "legacy_side_proxy": "YES",
+        "liquidity": "UNMEASURED",
+        "loss_reasons": {
+          "LEGACY_PROXY_NOT_READJUDICATED_ASSERTION": 2,
+          "OPEN_LEGACY_CONTRADICTION": 2,
+          "UNVERIFIED_FIRST_PUBLIC_AND_TRADE_STOP": 2
+        },
+        "period": "2024-07",
+        "venue": "polymarket"
+      },
+      {
+        "category": "entertainment",
+        "counts": {
+          "attributed": 0,
+          "legacy_proxy": 1,
+          "legacy_taker_observed": 1,
+          "listed": 1,
+          "matched": 0,
+          "scored": 0,
+          "time_qualified": 0
+        },
+        "legacy_side_proxy": "YES",
+        "liquidity": "UNMEASURED",
+        "loss_reasons": {
+          "LEGACY_PROXY_NOT_READJUDICATED_ASSERTION": 1,
+          "OPEN_LEGACY_CONTRADICTION": 1,
+          "UNVERIFIED_FIRST_PUBLIC_AND_TRADE_STOP": 1
+        },
+        "period": "2024-10",
+        "venue": "polymarket"
+      },
+      {
+        "category": "geopolitics",
+        "counts": {
+          "attributed": 0,
+          "legacy_proxy": 0,
+          "legacy_taker_observed": 0,
+          "listed": 3,
+          "matched": 0,
+          "scored": 0,
+          "time_qualified": 0
+        },
+        "legacy_side_proxy": "UNKNOWN",
+        "liquidity": "UNMEASURED",
+        "loss_reasons": {
+          "NO_LINKED_LEGACY_SIDE": 3,
+          "OUTSIDE_LEGACY_MARKET_LIFE": 2,
+          "UNVERIFIED_FIRST_PUBLIC_AND_TRADE_STOP": 1
+        },
+        "period": "2024-10",
+        "venue": "polymarket"
+      },
+      {
+        "category": "geopolitics",
+        "counts": {
+          "attributed": 0,
+          "legacy_proxy": 1,
+          "legacy_taker_observed": 1,
+          "listed": 1,
+          "matched": 0,
+          "scored": 0,
+          "time_qualified": 0
+        },
+        "legacy_side_proxy": "YES",
+        "liquidity": "UNMEASURED",
+        "loss_reasons": {
+          "LEGACY_PROXY_NOT_READJUDICATED_ASSERTION": 1,
+          "UNVERIFIED_FIRST_PUBLIC_AND_TRADE_STOP": 1
+        },
+        "period": "2024-10",
+        "venue": "polymarket"
+      },
+      {
+        "category": "entertainment",
+        "counts": {
+          "attributed": 0,
+          "legacy_proxy": 1,
+          "legacy_taker_observed": 1,
+          "listed": 1,
+          "matched": 0,
+          "scored": 0,
+          "time_qualified": 0
+        },
+        "legacy_side_proxy": "YES",
+        "liquidity": "UNMEASURED",
+        "loss_reasons": {
+          "LEGACY_PROXY_NOT_READJUDICATED_ASSERTION": 1,
+          "UNVERIFIED_FIRST_PUBLIC_AND_TRADE_STOP": 1
+        },
+        "period": "2024-12",
+        "venue": "polymarket"
+      },
+      {
+        "category": "geopolitics",
+        "counts": {
+          "attributed": 0,
+          "legacy_proxy": 0,
+          "legacy_taker_observed": 0,
+          "listed": 1,
+          "matched": 0,
+          "scored": 0,
+          "time_qualified": 0
+        },
+        "legacy_side_proxy": "UNKNOWN",
+        "liquidity": "UNMEASURED",
+        "loss_reasons": {
+          "NO_LINKED_LEGACY_SIDE": 1,
+          "OUTSIDE_LEGACY_MARKET_LIFE": 1
+        },
+        "period": "2024-12",
+        "venue": "polymarket"
+      },
+      {
+        "category": "entertainment",
+        "counts": {
+          "attributed": 0,
+          "legacy_proxy": 0,
+          "legacy_taker_observed": 0,
+          "listed": 16,
+          "matched": 0,
+          "scored": 0,
+          "time_qualified": 0
+        },
+        "legacy_side_proxy": "UNKNOWN",
+        "liquidity": "UNMEASURED",
+        "loss_reasons": {
+          "NO_LINKED_LEGACY_SIDE": 16,
+          "UNVERIFIED_FIRST_PUBLIC_AND_TRADE_STOP": 16
+        },
+        "period": "2025-01",
+        "venue": "polymarket"
+      },
+      {
+        "category": "awards",
+        "counts": {
+          "attributed": 0,
+          "legacy_proxy": 0,
+          "legacy_taker_observed": 0,
+          "listed": 29,
+          "matched": 0,
+          "scored": 0,
+          "time_qualified": 0
+        },
+        "legacy_side_proxy": "UNKNOWN",
+        "liquidity": "UNMEASURED",
+        "loss_reasons": {
+          "NO_LINKED_LEGACY_SIDE": 29,
+          "UNVERIFIED_FIRST_PUBLIC_AND_TRADE_STOP": 29
+        },
+        "period": "2025-02",
+        "venue": "polymarket"
+      },
+      {
+        "category": "other",
+        "counts": {
+          "attributed": 0,
+          "legacy_proxy": 0,
+          "legacy_taker_observed": 0,
+          "listed": 1,
+          "matched": 0,
+          "scored": 0,
+          "time_qualified": 0
+        },
+        "legacy_side_proxy": "UNKNOWN",
+        "liquidity": "UNMEASURED",
+        "loss_reasons": {
+          "NO_LINKED_LEGACY_SIDE": 1,
+          "UNVERIFIED_FIRST_PUBLIC_AND_TRADE_STOP": 1
+        },
+        "period": "2025-02",
+        "venue": "polymarket"
+      },
+      {
+        "category": "geopolitics",
+        "counts": {
+          "attributed": 0,
+          "legacy_proxy": 2,
+          "legacy_taker_observed": 2,
+          "listed": 2,
+          "matched": 0,
+          "scored": 0,
+          "time_qualified": 0
+        },
+        "legacy_side_proxy": "YES",
+        "liquidity": "UNMEASURED",
+        "loss_reasons": {
+          "LADDER_MAPPING_NOT_ACTOR_SIDE_EVIDENCE": 2,
+          "LEGACY_PROXY_NOT_READJUDICATED_ASSERTION": 2,
+          "OPEN_LEGACY_CONTRADICTION": 1,
+          "UNVERIFIED_FIRST_PUBLIC_AND_TRADE_STOP": 2
+        },
+        "period": "2025-03",
+        "venue": "polymarket"
+      },
+      {
+        "category": "entertainment",
+        "counts": {
+          "attributed": 0,
+          "legacy_proxy": 0,
+          "legacy_taker_observed": 0,
+          "listed": 33,
+          "matched": 0,
+          "scored": 0,
+          "time_qualified": 0
+        },
+        "legacy_side_proxy": "UNKNOWN",
+        "liquidity": "UNMEASURED",
+        "loss_reasons": {
+          "NO_LINKED_LEGACY_SIDE": 33,
+          "UNVERIFIED_FIRST_PUBLIC_AND_TRADE_STOP": 33
+        },
+        "period": "2025-06",
+        "venue": "polymarket"
+      },
+      {
+        "category": "geopolitics",
+        "counts": {
+          "attributed": 0,
+          "legacy_proxy": 0,
+          "legacy_taker_observed": 0,
+          "listed": 17,
+          "matched": 0,
+          "scored": 0,
+          "time_qualified": 0
+        },
+        "legacy_side_proxy": "UNKNOWN",
+        "liquidity": "UNMEASURED",
+        "loss_reasons": {
+          "NO_LINKED_LEGACY_SIDE": 17,
+          "OUTSIDE_LEGACY_MARKET_LIFE": 17
+        },
+        "period": "2025-06",
+        "venue": "polymarket"
+      },
+      {
+        "category": "geopolitics",
+        "counts": {
+          "attributed": 0,
+          "legacy_proxy": 5,
+          "legacy_taker_observed": 5,
+          "listed": 5,
+          "matched": 0,
+          "scored": 0,
+          "time_qualified": 0
+        },
+        "legacy_side_proxy": "YES",
+        "liquidity": "UNMEASURED",
+        "loss_reasons": {
+          "LADDER_MAPPING_NOT_ACTOR_SIDE_EVIDENCE": 4,
+          "LEGACY_PROXY_NOT_READJUDICATED_ASSERTION": 5,
+          "OPEN_LEGACY_CONTRADICTION": 1,
+          "OUTSIDE_LEGACY_MARKET_LIFE": 1,
+          "UNVERIFIED_FIRST_PUBLIC_AND_TRADE_STOP": 4
+        },
+        "period": "2025-06",
+        "venue": "polymarket"
+      },
+      {
+        "category": "awards",
+        "counts": {
+          "attributed": 0,
+          "legacy_proxy": 0,
+          "legacy_taker_observed": 0,
+          "listed": 34,
+          "matched": 0,
+          "scored": 0,
+          "time_qualified": 0
+        },
+        "legacy_side_proxy": "UNKNOWN",
+        "liquidity": "UNMEASURED",
+        "loss_reasons": {
+          "NO_LINKED_LEGACY_SIDE": 34,
+          "UNVERIFIED_FIRST_PUBLIC_AND_TRADE_STOP": 34
+        },
+        "period": "2025-07",
+        "venue": "polymarket"
+      },
+      {
+        "category": "awards",
+        "counts": {
+          "attributed": 0,
+          "legacy_proxy": 1,
+          "legacy_taker_observed": 1,
+          "listed": 1,
+          "matched": 0,
+          "scored": 0,
+          "time_qualified": 0
+        },
+        "legacy_side_proxy": "YES",
+        "liquidity": "UNMEASURED",
+        "loss_reasons": {
+          "LEGACY_PROXY_NOT_READJUDICATED_ASSERTION": 1,
+          "UNVERIFIED_FIRST_PUBLIC_AND_TRADE_STOP": 1
+        },
+        "period": "2025-07",
+        "venue": "polymarket"
+      },
+      {
+        "category": "elections",
+        "counts": {
+          "attributed": 0,
+          "legacy_proxy": 0,
+          "legacy_taker_observed": 0,
+          "listed": 18,
+          "matched": 0,
+          "scored": 0,
+          "time_qualified": 0
+        },
+        "legacy_side_proxy": "UNKNOWN",
+        "liquidity": "UNMEASURED",
+        "loss_reasons": {
+          "NO_LINKED_LEGACY_SIDE": 18,
+          "UNVERIFIED_FIRST_PUBLIC_AND_TRADE_STOP": 18
+        },
+        "period": "2025-07",
+        "venue": "polymarket"
+      },
+      {
+        "category": "entertainment",
+        "counts": {
+          "attributed": 0,
+          "legacy_proxy": 0,
+          "legacy_taker_observed": 0,
+          "listed": 1,
+          "matched": 0,
+          "scored": 0,
+          "time_qualified": 0
+        },
+        "legacy_side_proxy": "UNKNOWN",
+        "liquidity": "UNMEASURED",
+        "loss_reasons": {
+          "NO_LINKED_LEGACY_SIDE": 1,
+          "UNVERIFIED_FIRST_PUBLIC_AND_TRADE_STOP": 1
+        },
+        "period": "2025-07",
+        "venue": "polymarket"
+      },
+      {
+        "category": "geopolitics",
+        "counts": {
+          "attributed": 0,
+          "legacy_proxy": 1,
+          "legacy_taker_observed": 1,
+          "listed": 1,
+          "matched": 0,
+          "scored": 0,
+          "time_qualified": 0
+        },
+        "legacy_side_proxy": "YES",
+        "liquidity": "UNMEASURED",
+        "loss_reasons": {
+          "LEGACY_PROXY_NOT_READJUDICATED_ASSERTION": 1,
+          "MISSING_PARENT_CLAIM": 1,
+          "OUTSIDE_LEGACY_MARKET_LIFE": 1
+        },
+        "period": "2025-07",
+        "venue": "polymarket"
+      },
+      {
+        "category": "corporate",
+        "counts": {
+          "attributed": 0,
+          "legacy_proxy": 0,
+          "legacy_taker_observed": 0,
+          "listed": 3,
+          "matched": 0,
+          "scored": 0,
+          "time_qualified": 0
+        },
+        "legacy_side_proxy": "UNKNOWN",
+        "liquidity": "UNMEASURED",
+        "loss_reasons": {
+          "NO_LINKED_LEGACY_SIDE": 3,
+          "OUTSIDE_LEGACY_MARKET_LIFE": 3
+        },
+        "period": "2025-08",
+        "venue": "polymarket"
+      },
+      {
+        "category": "elections",
+        "counts": {
+          "attributed": 0,
+          "legacy_proxy": 0,
+          "legacy_taker_observed": 0,
+          "listed": 4,
+          "matched": 0,
+          "scored": 0,
+          "time_qualified": 0
+        },
+        "legacy_side_proxy": "UNKNOWN",
+        "liquidity": "UNMEASURED",
+        "loss_reasons": {
+          "NO_LINKED_LEGACY_SIDE": 4,
+          "UNVERIFIED_FIRST_PUBLIC_AND_TRADE_STOP": 4
+        },
+        "period": "2025-08",
+        "venue": "polymarket"
+      },
+      {
+        "category": "geopolitics",
+        "counts": {
+          "attributed": 0,
+          "legacy_proxy": 0,
+          "legacy_taker_observed": 0,
+          "listed": 1,
+          "matched": 0,
+          "scored": 0,
+          "time_qualified": 0
+        },
+        "legacy_side_proxy": "UNKNOWN",
+        "liquidity": "UNMEASURED",
+        "loss_reasons": {
+          "NO_LINKED_LEGACY_SIDE": 1,
+          "OUTSIDE_LEGACY_MARKET_LIFE": 1
+        },
+        "period": "2025-08",
+        "venue": "polymarket"
+      },
+      {
+        "category": "corporate",
+        "counts": {
+          "attributed": 0,
+          "legacy_proxy": 0,
+          "legacy_taker_observed": 0,
+          "listed": 1,
+          "matched": 0,
+          "scored": 0,
+          "time_qualified": 0
+        },
+        "legacy_side_proxy": "UNKNOWN",
+        "liquidity": "UNMEASURED",
+        "loss_reasons": {
+          "NO_LINKED_LEGACY_SIDE": 1,
+          "OUTSIDE_LEGACY_MARKET_LIFE": 1
+        },
+        "period": "2025-09",
+        "venue": "polymarket"
+      },
+      {
+        "category": "geopolitics",
+        "counts": {
+          "attributed": 0,
+          "legacy_proxy": 0,
+          "legacy_taker_observed": 0,
+          "listed": 5,
+          "matched": 0,
+          "scored": 0,
+          "time_qualified": 0
+        },
+        "legacy_side_proxy": "UNKNOWN",
+        "liquidity": "UNMEASURED",
+        "loss_reasons": {
+          "NO_LINKED_LEGACY_SIDE": 5,
+          "OUTSIDE_LEGACY_MARKET_LIFE": 4,
+          "UNVERIFIED_FIRST_PUBLIC_AND_TRADE_STOP": 1
+        },
+        "period": "2025-09",
+        "venue": "polymarket"
+      },
+      {
+        "category": "corporate",
+        "counts": {
+          "attributed": 0,
+          "legacy_proxy": 0,
+          "legacy_taker_observed": 0,
+          "listed": 87,
+          "matched": 0,
+          "scored": 0,
+          "time_qualified": 0
+        },
+        "legacy_side_proxy": "UNKNOWN",
+        "liquidity": "UNMEASURED",
+        "loss_reasons": {
+          "NO_LINKED_LEGACY_SIDE": 87,
+          "OUTSIDE_LEGACY_MARKET_LIFE": 4,
+          "UNVERIFIED_FIRST_PUBLIC_AND_TRADE_STOP": 83
+        },
+        "period": "2025-10",
+        "venue": "polymarket"
+      },
+      {
+        "category": "corporate",
+        "counts": {
+          "attributed": 0,
+          "legacy_proxy": 1,
+          "legacy_taker_observed": 1,
+          "listed": 1,
+          "matched": 0,
+          "scored": 0,
+          "time_qualified": 0
+        },
+        "legacy_side_proxy": "YES",
+        "liquidity": "UNMEASURED",
+        "loss_reasons": {
+          "LEGACY_PROXY_NOT_READJUDICATED_ASSERTION": 1,
+          "OPEN_LEGACY_CONTRADICTION": 1,
+          "UNVERIFIED_FIRST_PUBLIC_AND_TRADE_STOP": 1
+        },
+        "period": "2025-10",
+        "venue": "polymarket"
+      },
+      {
+        "category": "geopolitics",
+        "counts": {
+          "attributed": 0,
+          "legacy_proxy": 0,
+          "legacy_taker_observed": 0,
+          "listed": 8,
+          "matched": 0,
+          "scored": 0,
+          "time_qualified": 0
+        },
+        "legacy_side_proxy": "UNKNOWN",
+        "liquidity": "UNMEASURED",
+        "loss_reasons": {
+          "NO_LINKED_LEGACY_SIDE": 8,
+          "OUTSIDE_LEGACY_MARKET_LIFE": 8
+        },
+        "period": "2025-10",
+        "venue": "polymarket"
+      },
+      {
+        "category": "corporate",
+        "counts": {
+          "attributed": 0,
+          "legacy_proxy": 0,
+          "legacy_taker_observed": 0,
+          "listed": 34,
+          "matched": 0,
+          "scored": 0,
+          "time_qualified": 0
+        },
+        "legacy_side_proxy": "UNKNOWN",
+        "liquidity": "UNMEASURED",
+        "loss_reasons": {
+          "NO_LINKED_LEGACY_SIDE": 34,
+          "OUTSIDE_LEGACY_MARKET_LIFE": 19,
+          "UNVERIFIED_FIRST_PUBLIC_AND_TRADE_STOP": 15
+        },
+        "period": "2025-11",
+        "venue": "polymarket"
+      },
+      {
+        "category": "geopolitics",
+        "counts": {
+          "attributed": 0,
+          "legacy_proxy": 0,
+          "legacy_taker_observed": 0,
+          "listed": 11,
+          "matched": 0,
+          "scored": 0,
+          "time_qualified": 0
+        },
+        "legacy_side_proxy": "UNKNOWN",
+        "liquidity": "UNMEASURED",
+        "loss_reasons": {
+          "NO_LINKED_LEGACY_SIDE": 11,
+          "OUTSIDE_LEGACY_MARKET_LIFE": 10,
+          "UNVERIFIED_FIRST_PUBLIC_AND_TRADE_STOP": 1
+        },
+        "period": "2025-11",
+        "venue": "polymarket"
+      },
+      {
+        "category": "geopolitics",
+        "counts": {
+          "attributed": 0,
+          "legacy_proxy": 1,
+          "legacy_taker_observed": 1,
+          "listed": 1,
+          "matched": 0,
+          "scored": 0,
+          "time_qualified": 0
+        },
+        "legacy_side_proxy": "YES",
+        "liquidity": "UNMEASURED",
+        "loss_reasons": {
+          "LADDER_MAPPING_NOT_ACTOR_SIDE_EVIDENCE": 1,
+          "LEGACY_PROXY_NOT_READJUDICATED_ASSERTION": 1,
+          "OPEN_LEGACY_CONTRADICTION": 1,
+          "UNVERIFIED_FIRST_PUBLIC_AND_TRADE_STOP": 1
+        },
+        "period": "2025-11",
+        "venue": "polymarket"
+      },
+      {
+        "category": "politics",
+        "counts": {
+          "attributed": 0,
+          "legacy_proxy": 0,
+          "legacy_taker_observed": 0,
+          "listed": 1,
+          "matched": 0,
+          "scored": 0,
+          "time_qualified": 0
+        },
+        "legacy_side_proxy": "UNKNOWN",
+        "liquidity": "UNMEASURED",
+        "loss_reasons": {
+          "NO_LINKED_LEGACY_SIDE": 1,
+          "OUTSIDE_LEGACY_MARKET_LIFE": 1
+        },
+        "period": "2025-11",
+        "venue": "polymarket"
+      },
+      {
+        "category": "politics",
+        "counts": {
+          "attributed": 0,
+          "legacy_proxy": 1,
+          "legacy_taker_observed": 1,
+          "listed": 1,
+          "matched": 0,
+          "scored": 0,
+          "time_qualified": 0
+        },
+        "legacy_side_proxy": "YES",
+        "liquidity": "UNMEASURED",
+        "loss_reasons": {
+          "LEGACY_PROXY_NOT_READJUDICATED_ASSERTION": 1,
+          "UNVERIFIED_FIRST_PUBLIC_AND_TRADE_STOP": 1
+        },
+        "period": "2025-11",
+        "venue": "polymarket"
+      },
+      {
+        "category": "corporate",
+        "counts": {
+          "attributed": 0,
+          "legacy_proxy": 0,
+          "legacy_taker_observed": 0,
+          "listed": 6,
+          "matched": 0,
+          "scored": 0,
+          "time_qualified": 0
+        },
+        "legacy_side_proxy": "UNKNOWN",
+        "liquidity": "UNMEASURED",
+        "loss_reasons": {
+          "NO_LINKED_LEGACY_SIDE": 6,
+          "OUTSIDE_LEGACY_MARKET_LIFE": 3,
+          "UNVERIFIED_FIRST_PUBLIC_AND_TRADE_STOP": 3
+        },
+        "period": "2025-12",
+        "venue": "polymarket"
+      },
+      {
+        "category": "elections",
+        "counts": {
+          "attributed": 0,
+          "legacy_proxy": 0,
+          "legacy_taker_observed": 0,
+          "listed": 24,
+          "matched": 0,
+          "scored": 0,
+          "time_qualified": 0
+        },
+        "legacy_side_proxy": "UNKNOWN",
+        "liquidity": "UNMEASURED",
+        "loss_reasons": {
+          "NO_LINKED_LEGACY_SIDE": 24,
+          "UNVERIFIED_FIRST_PUBLIC_AND_TRADE_STOP": 24
+        },
+        "period": "2025-12",
+        "venue": "polymarket"
+      },
+      {
+        "category": "elections",
+        "counts": {
+          "attributed": 0,
+          "legacy_proxy": 1,
+          "legacy_taker_observed": 1,
+          "listed": 1,
+          "matched": 0,
+          "scored": 0,
+          "time_qualified": 0
+        },
+        "legacy_side_proxy": "YES",
+        "liquidity": "UNMEASURED",
+        "loss_reasons": {
+          "LEGACY_PROXY_NOT_READJUDICATED_ASSERTION": 1,
+          "UNVERIFIED_FIRST_PUBLIC_AND_TRADE_STOP": 1
+        },
+        "period": "2025-12",
+        "venue": "polymarket"
+      },
+      {
+        "category": "entertainment",
+        "counts": {
+          "attributed": 0,
+          "legacy_proxy": 0,
+          "legacy_taker_observed": 0,
+          "listed": 30,
+          "matched": 0,
+          "scored": 0,
+          "time_qualified": 0
+        },
+        "legacy_side_proxy": "UNKNOWN",
+        "liquidity": "UNMEASURED",
+        "loss_reasons": {
+          "NO_LINKED_LEGACY_SIDE": 30,
+          "UNVERIFIED_FIRST_PUBLIC_AND_TRADE_STOP": 30
+        },
+        "period": "2025-12",
+        "venue": "polymarket"
+      },
+      {
+        "category": "geopolitics",
+        "counts": {
+          "attributed": 0,
+          "legacy_proxy": 0,
+          "legacy_taker_observed": 0,
+          "listed": 7,
+          "matched": 0,
+          "scored": 0,
+          "time_qualified": 0
+        },
+        "legacy_side_proxy": "UNKNOWN",
+        "liquidity": "UNMEASURED",
+        "loss_reasons": {
+          "NO_LINKED_LEGACY_SIDE": 7,
+          "OUTSIDE_LEGACY_MARKET_LIFE": 3,
+          "UNVERIFIED_FIRST_PUBLIC_AND_TRADE_STOP": 4
+        },
+        "period": "2025-12",
+        "venue": "polymarket"
+      },
+      {
+        "category": "geopolitics",
+        "counts": {
+          "attributed": 0,
+          "legacy_proxy": 7,
+          "legacy_taker_observed": 7,
+          "listed": 7,
+          "matched": 0,
+          "scored": 0,
+          "time_qualified": 0
+        },
+        "legacy_side_proxy": "YES",
+        "liquidity": "UNMEASURED",
+        "loss_reasons": {
+          "LADDER_MAPPING_NOT_ACTOR_SIDE_EVIDENCE": 5,
+          "LEGACY_PROXY_NOT_READJUDICATED_ASSERTION": 7,
+          "OPEN_LEGACY_CONTRADICTION": 7,
+          "OUTSIDE_LEGACY_MARKET_LIFE": 1,
+          "UNVERIFIED_FIRST_PUBLIC_AND_TRADE_STOP": 6
+        },
+        "period": "2025-12",
+        "venue": "polymarket"
+      },
+      {
+        "category": "politics",
+        "counts": {
+          "attributed": 0,
+          "legacy_proxy": 0,
+          "legacy_taker_observed": 0,
+          "listed": 2,
+          "matched": 0,
+          "scored": 0,
+          "time_qualified": 0
+        },
+        "legacy_side_proxy": "UNKNOWN",
+        "liquidity": "UNMEASURED",
+        "loss_reasons": {
+          "NO_LINKED_LEGACY_SIDE": 2,
+          "OUTSIDE_LEGACY_MARKET_LIFE": 2
+        },
+        "period": "2025-12",
+        "venue": "polymarket"
+      },
+      {
+        "category": "corporate",
+        "counts": {
+          "attributed": 0,
+          "legacy_proxy": 0,
+          "legacy_taker_observed": 0,
+          "listed": 5,
+          "matched": 0,
+          "scored": 0,
+          "time_qualified": 0
+        },
+        "legacy_side_proxy": "UNKNOWN",
+        "liquidity": "UNMEASURED",
+        "loss_reasons": {
+          "NO_LINKED_LEGACY_SIDE": 5,
+          "OUTSIDE_LEGACY_MARKET_LIFE": 5
+        },
+        "period": "2026-01",
+        "venue": "polymarket"
+      },
+      {
+        "category": "entertainment",
+        "counts": {
+          "attributed": 0,
+          "legacy_proxy": 0,
+          "legacy_taker_observed": 0,
+          "listed": 70,
+          "matched": 0,
+          "scored": 0,
+          "time_qualified": 0
+        },
+        "legacy_side_proxy": "UNKNOWN",
+        "liquidity": "UNMEASURED",
+        "loss_reasons": {
+          "NO_LINKED_LEGACY_SIDE": 70,
+          "UNVERIFIED_FIRST_PUBLIC_AND_TRADE_STOP": 70
+        },
+        "period": "2026-01",
+        "venue": "polymarket"
+      },
+      {
+        "category": "geopolitics",
+        "counts": {
+          "attributed": 0,
+          "legacy_proxy": 0,
+          "legacy_taker_observed": 0,
+          "listed": 2,
+          "matched": 0,
+          "scored": 0,
+          "time_qualified": 0
+        },
+        "legacy_side_proxy": "UNKNOWN",
+        "liquidity": "UNMEASURED",
+        "loss_reasons": {
+          "NO_LINKED_LEGACY_SIDE": 2,
+          "UNVERIFIED_FIRST_PUBLIC_AND_TRADE_STOP": 2
+        },
+        "period": "2026-01",
+        "venue": "polymarket"
+      },
+      {
+        "category": "geopolitics",
+        "counts": {
+          "attributed": 0,
+          "legacy_proxy": 25,
+          "legacy_taker_observed": 25,
+          "listed": 25,
+          "matched": 0,
+          "scored": 0,
+          "time_qualified": 0
+        },
+        "legacy_side_proxy": "YES",
+        "liquidity": "UNMEASURED",
+        "loss_reasons": {
+          "LADDER_MAPPING_NOT_ACTOR_SIDE_EVIDENCE": 1,
+          "LEGACY_PROXY_NOT_READJUDICATED_ASSERTION": 25,
+          "OPEN_LEGACY_CONTRADICTION": 25,
+          "OUTSIDE_LEGACY_MARKET_LIFE": 24,
+          "UNVERIFIED_FIRST_PUBLIC_AND_TRADE_STOP": 1
+        },
+        "period": "2026-01",
+        "venue": "polymarket"
+      },
+      {
+        "category": "corporate",
+        "counts": {
+          "attributed": 0,
+          "legacy_proxy": 0,
+          "legacy_taker_observed": 0,
+          "listed": 9,
+          "matched": 0,
+          "scored": 0,
+          "time_qualified": 0
+        },
+        "legacy_side_proxy": "UNKNOWN",
+        "liquidity": "UNMEASURED",
+        "loss_reasons": {
+          "NO_LINKED_LEGACY_SIDE": 9,
+          "OUTSIDE_LEGACY_MARKET_LIFE": 9
+        },
+        "period": "2026-02",
+        "venue": "polymarket"
+      },
+      {
+        "category": "entertainment",
+        "counts": {
+          "attributed": 0,
+          "legacy_proxy": 0,
+          "legacy_taker_observed": 0,
+          "listed": 13,
+          "matched": 0,
+          "scored": 0,
+          "time_qualified": 0
+        },
+        "legacy_side_proxy": "UNKNOWN",
+        "liquidity": "UNMEASURED",
+        "loss_reasons": {
+          "NO_LINKED_LEGACY_SIDE": 13,
+          "UNVERIFIED_FIRST_PUBLIC_AND_TRADE_STOP": 13
+        },
+        "period": "2026-02",
+        "venue": "polymarket"
+      },
+      {
+        "category": "geopolitics",
+        "counts": {
+          "attributed": 0,
+          "legacy_proxy": 1,
+          "legacy_taker_observed": 1,
+          "listed": 1,
+          "matched": 0,
+          "scored": 0,
+          "time_qualified": 0
+        },
+        "legacy_side_proxy": "NO",
+        "liquidity": "UNMEASURED",
+        "loss_reasons": {
+          "LEGACY_PROXY_NOT_READJUDICATED_ASSERTION": 1,
+          "RESOLUTION_PRESSURE_NOT_PRIVATE_ACCESS": 1,
+          "UNVERIFIED_FIRST_PUBLIC_AND_TRADE_STOP": 1
+        },
+        "period": "2026-02",
+        "venue": "polymarket"
+      },
+      {
+        "category": "geopolitics",
+        "counts": {
+          "attributed": 0,
+          "legacy_proxy": 0,
+          "legacy_taker_observed": 0,
+          "listed": 4,
+          "matched": 0,
+          "scored": 0,
+          "time_qualified": 0
+        },
+        "legacy_side_proxy": "UNKNOWN",
+        "liquidity": "UNMEASURED",
+        "loss_reasons": {
+          "NO_LINKED_LEGACY_SIDE": 4,
+          "OUTSIDE_LEGACY_MARKET_LIFE": 4
+        },
+        "period": "2026-02",
+        "venue": "polymarket"
+      },
+      {
+        "category": "geopolitics",
+        "counts": {
+          "attributed": 0,
+          "legacy_proxy": 37,
+          "legacy_taker_observed": 37,
+          "listed": 37,
+          "matched": 0,
+          "scored": 0,
+          "time_qualified": 0
+        },
+        "legacy_side_proxy": "YES",
+        "liquidity": "UNMEASURED",
+        "loss_reasons": {
+          "LADDER_MAPPING_NOT_ACTOR_SIDE_EVIDENCE": 17,
+          "LEGACY_PROXY_NOT_READJUDICATED_ASSERTION": 37,
+          "OPEN_LEGACY_CONTRADICTION": 37,
+          "OUTSIDE_LEGACY_MARKET_LIFE": 19,
+          "UNVERIFIED_FIRST_PUBLIC_AND_TRADE_STOP": 18
+        },
+        "period": "2026-02",
+        "venue": "polymarket"
+      },
+      {
+        "category": "legal",
+        "counts": {
+          "attributed": 0,
+          "legacy_proxy": 0,
+          "legacy_taker_observed": 0,
+          "listed": 39,
+          "matched": 0,
+          "scored": 0,
+          "time_qualified": 0
+        },
+        "legacy_side_proxy": "UNKNOWN",
+        "liquidity": "UNMEASURED",
+        "loss_reasons": {
+          "NO_LINKED_LEGACY_SIDE": 39,
+          "UNVERIFIED_FIRST_PUBLIC_AND_TRADE_STOP": 39
+        },
+        "period": "2026-02",
+        "venue": "polymarket"
+      },
+      {
+        "category": "legal",
+        "counts": {
+          "attributed": 0,
+          "legacy_proxy": 1,
+          "legacy_taker_observed": 1,
+          "listed": 1,
+          "matched": 0,
+          "scored": 0,
+          "time_qualified": 0
+        },
+        "legacy_side_proxy": "YES",
+        "liquidity": "UNMEASURED",
+        "loss_reasons": {
+          "LEGACY_PROXY_NOT_READJUDICATED_ASSERTION": 1,
+          "OPEN_LEGACY_CONTRADICTION": 1,
+          "UNVERIFIED_FIRST_PUBLIC_AND_TRADE_STOP": 1
+        },
+        "period": "2026-02",
+        "venue": "polymarket"
+      },
+      {
+        "category": "corporate",
+        "counts": {
+          "attributed": 0,
+          "legacy_proxy": 0,
+          "legacy_taker_observed": 0,
+          "listed": 1,
+          "matched": 0,
+          "scored": 0,
+          "time_qualified": 0
+        },
+        "legacy_side_proxy": "UNKNOWN",
+        "liquidity": "UNMEASURED",
+        "loss_reasons": {
+          "NO_LINKED_LEGACY_SIDE": 1,
+          "OUTSIDE_LEGACY_MARKET_LIFE": 1
+        },
+        "period": "2026-03",
+        "venue": "polymarket"
+      },
+      {
+        "category": "geopolitics",
+        "counts": {
+          "attributed": 0,
+          "legacy_proxy": 5,
+          "legacy_taker_observed": 5,
+          "listed": 5,
+          "matched": 0,
+          "scored": 0,
+          "time_qualified": 0
+        },
+        "legacy_side_proxy": "YES",
+        "liquidity": "UNMEASURED",
+        "loss_reasons": {
+          "LADDER_MAPPING_NOT_ACTOR_SIDE_EVIDENCE": 5,
+          "LEGACY_PROXY_NOT_READJUDICATED_ASSERTION": 5,
+          "OPEN_LEGACY_CONTRADICTION": 5,
+          "UNVERIFIED_FIRST_PUBLIC_AND_TRADE_STOP": 5
+        },
+        "period": "2026-03",
+        "venue": "polymarket"
+      },
+      {
+        "category": "geopolitics",
+        "counts": {
+          "attributed": 0,
+          "legacy_proxy": 2,
+          "legacy_taker_observed": 2,
+          "listed": 2,
+          "matched": 0,
+          "scored": 0,
+          "time_qualified": 0
+        },
+        "legacy_side_proxy": "YES",
+        "liquidity": "UNMEASURED",
+        "loss_reasons": {
+          "LADDER_MAPPING_NOT_ACTOR_SIDE_EVIDENCE": 2,
+          "LEGACY_PROXY_NOT_READJUDICATED_ASSERTION": 2,
+          "OPEN_LEGACY_CONTRADICTION": 2,
+          "UNVERIFIED_FIRST_PUBLIC_AND_TRADE_STOP": 2
+        },
+        "period": "2026-04",
+        "venue": "polymarket"
+      },
+      {
+        "category": "sports",
+        "counts": {
+          "attributed": 0,
+          "legacy_proxy": 0,
+          "legacy_taker_observed": 0,
+          "listed": 18,
+          "matched": 0,
+          "scored": 0,
+          "time_qualified": 0
+        },
+        "legacy_side_proxy": "UNKNOWN",
+        "liquidity": "UNMEASURED",
+        "loss_reasons": {
+          "NO_LINKED_LEGACY_SIDE": 18,
+          "UNVERIFIED_FIRST_PUBLIC_AND_TRADE_STOP": 18
+        },
+        "period": "2026-04",
+        "venue": "polymarket"
+      },
+      {
+        "category": "entertainment",
+        "counts": {
+          "attributed": 0,
+          "legacy_proxy": 0,
+          "legacy_taker_observed": 0,
+          "listed": 1,
+          "matched": 0,
+          "scored": 0,
+          "time_qualified": 0
+        },
+        "legacy_side_proxy": "UNKNOWN",
+        "liquidity": "UNMEASURED",
+        "loss_reasons": {
+          "NO_LINKED_LEGACY_SIDE": 1,
+          "UNVERIFIED_FIRST_PUBLIC_AND_TRADE_STOP": 1
+        },
+        "period": "2026-05",
+        "venue": "polymarket"
+      },
+      {
+        "category": "entertainment",
+        "counts": {
+          "attributed": 0,
+          "legacy_proxy": 1,
+          "legacy_taker_observed": 1,
+          "listed": 1,
+          "matched": 0,
+          "scored": 0,
+          "time_qualified": 0
+        },
+        "legacy_side_proxy": "YES",
+        "liquidity": "UNMEASURED",
+        "loss_reasons": {
+          "LEGACY_PROXY_NOT_READJUDICATED_ASSERTION": 1,
+          "UNVERIFIED_FIRST_PUBLIC_AND_TRADE_STOP": 1
+        },
+        "period": "2026-05",
+        "venue": "polymarket"
+      },
+      {
+        "category": "sports",
+        "counts": {
+          "attributed": 0,
+          "legacy_proxy": 0,
+          "legacy_taker_observed": 0,
+          "listed": 1,
+          "matched": 0,
+          "scored": 0,
+          "time_qualified": 0
+        },
+        "legacy_side_proxy": "UNKNOWN",
+        "liquidity": "UNMEASURED",
+        "loss_reasons": {
+          "NO_LINKED_LEGACY_SIDE": 1,
+          "UNVERIFIED_FIRST_PUBLIC_AND_TRADE_STOP": 1
+        },
+        "period": "2026-05",
+        "venue": "polymarket"
+      },
+      {
+        "category": "sports",
+        "counts": {
+          "attributed": 0,
+          "legacy_proxy": 0,
+          "legacy_taker_observed": 0,
+          "listed": 2,
+          "matched": 0,
+          "scored": 0,
+          "time_qualified": 0
+        },
+        "legacy_side_proxy": "UNKNOWN",
+        "liquidity": "UNMEASURED",
+        "loss_reasons": {
+          "NO_LINKED_LEGACY_SIDE": 2,
+          "OUTSIDE_LEGACY_MARKET_LIFE": 2
+        },
+        "period": "2026-06",
+        "venue": "polymarket"
+      }
+    ],
+    "reason": "Only legacy evidence review represented; no released population or input permutation replay.",
+    "status": "PARTIAL"
+  },
+  "N1": {
+    "reason": "Legacy curated review population is not an outcome-independent live-market manifest.",
+    "reviewed_markets": 721,
+    "status": "FAIL"
+  },
+  "N2": {
+    "matched": 0,
+    "reason": "No live universe or observed tradability receipts to support matching.",
+    "status": "FAIL"
+  },
+  "T1": {
+    "eligible_outside_life": 0,
+    "eligible_rows": 0,
+    "legacy_cutoffs_quarantined": 146,
+    "status": "PARTIAL"
+  },
+  "T2": {
+    "day_precision_guard_hours": 24,
+    "legacy_precision": {
+      "day": 11,
+      "day_fallback": 331,
+      "hour": 26,
+      "inferred_close_minus_1h": 19,
+      "minute": 189,
+      "quarter_hour": 133,
+      "window": 12
+    },
+    "status": "PARTIAL",
+    "verified_precision": {}
+  }
+}

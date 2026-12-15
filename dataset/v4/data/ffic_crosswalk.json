@@ -1,0 +1,114 @@
+[
+  {
+    "id": "fficd-001",
+    "known_at": 1797292800,
+    "linked_case_id": "election-2024",
+    "market_prefixes": [
+      "0xdd22472e",
+      "0xc6485bb7",
+      "0x55c55189",
+      "0x230144e3"
+    ],
+    "reason": "Election positions and a public polling explanation do not show private access.",
+    "source_id": "ffic-v1",
+    "status": "REJECTED"
+  },
+  {
+    "id": "fficd-002",
+    "known_at": 1797292800,
+    "linked_case_id": "iran-strike-2024-10",
+    "market_prefixes": [
+      "0xc1b6d712",
+      "0x93727420",
+      "0xc8312853"
+    ],
+    "reason": "Repeated coverage of the same strike; unusual YES buying does not independently corroborate private access.",
+    "source_id": "ffic-v1",
+    "status": "LINKED"
+  },
+  {
+    "id": "fficd-003",
+    "known_at": 1797292800,
+    "linked_case_id": null,
+    "market_prefixes": [
+      "0x6d0e09d0",
+      "0x4c5701bc",
+      "0xd4bbf7f6",
+      "0x9823d715",
+      "0x3488f31e",
+      "0x70909f0b"
+    ],
+    "reason": "Conflict grouping spans several facts; do not treat the inventory as one verified episode or infer side from its outcomes.",
+    "source_id": "ffic-v1",
+    "status": "REVIEWED"
+  },
+  {
+    "id": "fficd-004",
+    "known_at": 1797292800,
+    "linked_case_id": "maduro-2026-01",
+    "market_prefixes": [
+      "0xbfa45527",
+      "0x3b4b3c1b",
+      "0x92a5c555",
+      "0xdfaaf716",
+      "0x79801a0f",
+      "0x3ad10b05",
+      "0xe377cc3f",
+      "0x7f3c6b90",
+      "0x62b0cd59",
+      "0xbea5d517",
+      "0x3f8c674a"
+    ],
+    "reason": "Coverage overlaps the Maduro operation; an indictment is not an adjudicated finding.",
+    "source_id": "ffic-v1",
+    "status": "LINKED"
+  },
+  {
+    "id": "fficd-005",
+    "known_at": 1797292800,
+    "linked_case_id": "btc-etf-2024",
+    "market_prefixes": [
+      "0xb36886bb"
+    ],
+    "reason": "Unusual flow and the false public SEC post do not link a specific position to prior access.",
+    "source_id": "ffic-v1",
+    "status": "REVIEWED"
+  },
+  {
+    "id": "fficd-006",
+    "known_at": 1797292800,
+    "linked_case_id": "google-yis-2025",
+    "market_prefixes": [
+      "0x54361608",
+      "0x45126353",
+      "0x26477123"
+    ],
+    "reason": "Overlaps the Year in Search allegations; press or court filings repeating the same evidence are not independent sources.",
+    "source_id": "ffic-v1",
+    "status": "LINKED"
+  },
+  {
+    "id": "fficd-007",
+    "known_at": 1797292800,
+    "linked_case_id": "ftx-sbf",
+    "market_prefixes": [
+      "0xf4078ddd",
+      "0x2b8608c1",
+      "0x02c8326d"
+    ],
+    "reason": "No attributed pre-disclosure position independently established by this mapping.",
+    "source_id": "ffic-v1",
+    "status": "REVIEWED"
+  },
+  {
+    "id": "fficd-008",
+    "known_at": 1797292800,
+    "linked_case_id": "romania-election-2024",
+    "market_prefixes": [
+      "0x9872fe47"
+    ],
+    "reason": "No attributed pre-disclosure position independently established by this mapping.",
+    "source_id": "ffic-v1",
+    "status": "REVIEWED"
+  }
+]

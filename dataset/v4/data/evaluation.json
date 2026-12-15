@@ -1,0 +1,13 @@
+{
+  "task_a": {
+    "episodes": {
+      "NO": 0,
+      "YES": 0
+    },
+    "status": "REFUSED_MISSING_SIDE"
+  },
+  "task_b": {
+    "episodes": 0,
+    "status": "REFUSED_NO_GOLD_EPISODES"
+  }
+}

@@ -1,0 +1,213 @@
+{
+  "market_assertions": [
+    {"id":"nobel-2025-actor-a-yes","case_id":"nobel-peace-2025","market_id":"0x14a3dfeba8b22a32feb0f10763db68bc4d2abeb5bff90e9ae20de53793b35a1d","entity_id":"nobel-2025-actor-a","side":"YES","source_id":"protos-nobel","roles":["alleged_side"]}
+  ],
+  "documents": [
+    {"id":"protos-nobel","case_id":"nobel-peace-2025","published":"2025-10-10","url":"https://protos.com/polymarket-traders-accused-of-insider-trading-nobel-peace-prize/","type":"news","licence":"Rights not cleared; link and hash only","access":"Reports suspicions of inside access; no independent evidence tying the first described account to the prize selection.","position":"Specifically alleges that account bought YES in the Machado Nobel market before the announcement; not a net-position reconstruction.","sides":["YES"],"disposition":"SPECIFIC_ALLEGATION_ONLY"},
+    {"id":"beincrypto-google","case_id":"google-yis-2025","published":"2025-12-05","url":"https://beincrypto.com/alleged-google-insider-trade-polymarket","type":"news","licence":"Rights not cleared; link and hash only","access":"Retrospective reporting of suspected insider trading, not a finding or independent proof of access.","position":"Reports YES buys on d4vd and NO bets against multiple search favorites; related PMIT claim has an open contradiction. NO candidates need exact contract and position verification.","sides":["YES","NO"],"disposition":"OPEN_LEGACY_CONTRADICTION"},
+    {
+      "access": "Order paragraphs 16\u201323 document advance access to speeches.",
+      "case_id": "kalshi-teleprompter-2026",
+      "disposition": "UNMAPPED_SIDE",
+      "id": "cftc-26-06",
+      "licence": "US federal agency document; link and hash only",
+      "position": "Order documents both YES and NO trades across mention contracts, but does not match each direction to an exact ticker and independently verified timing.",
+      "published": "2026-08-28",
+      "sides": [
+        "YES",
+        "NO"
+      ],
+      "type": "regulator_finding",
+      "url": "https://www.cftc.gov/media/14536/Enf_PerezConsentOrder082826/download"
+    },
+    {
+      "access": "Rule 5.17(y) settlement and suspension.",
+      "case_id": "kalshi-teleprompter-2026",
+      "disposition": "UNMAPPED_SIDE",
+      "id": "kalshi-kda-2026-0011",
+      "licence": "Rights not cleared; link and hash only",
+      "position": "Does not provide a contract-by-contract position ledger.",
+      "published": "2026-08-28",
+      "sides": [],
+      "type": "venue_settlement",
+      "url": "https://kalshi-public-docs.s3.amazonaws.com/regulatory/notices/KDA-2026-0011%20Perez%20Notice%20of%20Settlement.docx.pdf"
+    },
+    {
+      "access": "Disciplinary committee found that a source-agency employee traded on material nonpublic information.",
+      "case_id": "kalshi-mrbeast-2025",
+      "disposition": "UNMAPPED_SIDE",
+      "id": "kalshi-kda-2026-0001",
+      "licence": "Rights not cleared; link and hash only",
+      "position": "Notice identifies a series of contracts, not ticker-level side or transaction windows.",
+      "published": "2026-02-25",
+      "sides": [],
+      "type": "venue_finding",
+      "url": "https://kalshi-public-docs.s3.amazonaws.com/regulatory/notices/Notice%20of%20Disciplinary%20Action%20(2.25.2026)%20(1).pdf"
+    },
+    {
+      "access": "Alleges use of affiliate-internal data; no finding of merits in the complaint.",
+      "case_id": "google-yis-2025",
+      "disposition": "ALLEGATION_NOT_ADJUDICATED",
+      "id": "cftc-google-complaint",
+      "licence": "US federal agency document; link and hash only",
+      "position": "Alleged purchases and sales in Year in Search markets do not establish a complete pre-disclosure net position or independent attribution.",
+      "published": "2026-05-27",
+      "sides": [],
+      "type": "complaint",
+      "url": "https://www.cftc.gov/media/14046/ENF_SpagnuoloComplaint052726/download"
+    },
+    {
+      "access": "Alleges advance access to operational information; an indictment is not a finding.",
+      "case_id": "maduro-2026-01",
+      "disposition": "ALLEGATION_NOT_ADJUDICATED",
+      "id": "doj-maduro-indictment",
+      "licence": "US federal agency document; link and hash only",
+      "position": "Paragraphs 10\u201311 allege YES purchases. No independent attribution or position reconstruction established in this review.",
+      "published": "2026-04-23",
+      "sides": [
+        "YES"
+      ],
+      "type": "indictment",
+      "url": "https://www.justice.gov/usao-sdny/media/1437781/dl"
+    },
+    {
+      "access": "Criminal docket cross-check; filings may repeat the same allegation.",
+      "case_id": "google-yis-2025",
+      "disposition": "DUPLICATE_EVIDENCE",
+      "id": "recap-google",
+      "licence": "Rights not cleared; link and hash only",
+      "position": "No new independently verified net direction established.",
+      "published": "2026-06-25",
+      "sides": [],
+      "type": "docket",
+      "url": "https://www.courtlistener.com/docket/73534867/united-states-v-spagnuolo/"
+    },
+    {
+      "access": "Criminal docket cross-check; an indictment is not a judgment.",
+      "case_id": "maduro-2026-01",
+      "disposition": "DUPLICATE_EVIDENCE",
+      "id": "recap-maduro",
+      "licence": "Rights not cleared; link and hash only",
+      "position": "No new independently verified net direction established.",
+      "published": "2026-04-23",
+      "sides": [],
+      "type": "docket",
+      "url": "https://www.courtlistener.com/docket/73237187/united-states-v-van-dyke/"
+    },
+    {
+      "access": "Reporting explicitly could not establish private access from the trading pattern.",
+      "case_id": "peace-deal-2026-06",
+      "disposition": "ALLEGED_FLOW_ONLY",
+      "id": "bloomberg-peace-deal",
+      "licence": "Rights not cleared; link and hash only",
+      "position": "Reports a wallet accumulated YES on a permanent peace-deal market; no complete net exposure or clock reviewed here.",
+      "published": "2026-06-17",
+      "sides": [
+        "YES"
+      ],
+      "type": "news",
+      "url": "https://www.bloomberg.com/graphics/2026-polymarket-bets-iran-war-insider-trading/"
+    },
+    {
+      "access": "Accounts reportedly pressured a journalist about a resolution source; this is not evidence of pre-disclosure private access.",
+      "case_id": "polymarket-journalist-pressure-2026-03",
+      "disposition": "RESOLUTION_PRESSURE_NOT_PRIVATE_ACCESS",
+      "id": "times-of-israel-pressure",
+      "licence": "Rights not cleared; link and hash only",
+      "position": "Reported NO bettors; no complete net position or trading window established.",
+      "published": "2026-03-17",
+      "sides": [
+        "NO"
+      ],
+      "type": "news",
+      "url": "https://cointelegraph.com/news/polymarket-users-threaten-journalist-change-iran-missile-report"
+    }
+  ],
+  "episode_aliases": {
+    "iran-strike-2025-06-0xoracle": "us-iran-strike-2025-06",
+    "nvidia-ceo-return-kalshi-2026-11": "nvidia-ceo-return-2026-11",
+    "railgun-venezuela-control": "maduro-2026-01"
+  },
+  "ffic_cases": {
+    "fficd-001": [
+      "election-2024",
+      "REJECTED",
+      "Election positions and a public polling explanation do not show private access."
+    ],
+    "fficd-002": [
+      "iran-strike-2024-10",
+      "LINKED",
+      "Repeated coverage of the same strike; unusual YES buying does not independently corroborate private access."
+    ],
+    "fficd-003": [
+      null,
+      "REVIEWED",
+      "Conflict grouping spans several facts; do not treat the inventory as one verified episode or infer side from its outcomes."
+    ],
+    "fficd-004": [
+      "maduro-2026-01",
+      "LINKED",
+      "Coverage overlaps the Maduro operation; an indictment is not an adjudicated finding."
+    ],
+    "fficd-005": [
+      "btc-etf-2024",
+      "REVIEWED",
+      "Unusual flow and the false public SEC post do not link a specific position to prior access."
+    ],
+    "fficd-006": [
+      "google-yis-2025",
+      "LINKED",
+      "Overlaps the Year in Search allegations; press or court filings repeating the same evidence are not independent sources."
+    ],
+    "fficd-007": [
+      "ftx-sbf",
+      "REVIEWED",
+      "No attributed pre-disclosure position independently established by this mapping."
+    ],
+    "fficd-008": [
+      "romania-election-2024",
+      "REVIEWED",
+      "No attributed pre-disclosure position independently established by this mapping."
+    ]
+  },
+  "ffic_revision": "032729a5f6ca93feed87e5d6e28a37b4de300753",
+  "freeze_date": "2026-12-15",
+  "sweep": [
+    {
+      "id": "cftc",
+      "query": "prediction market insider trading Kalshi Polymarket consent order NO trade",
+      "scope": "Targeted public index search; not an exhaustive enforcement census.",
+      "url": "https://www.cftc.gov/LawRegulation/EnforcementActions/index.htm"
+    },
+    {
+      "id": "sec",
+      "query": "prediction market insider Polymarket Kalshi litigation",
+      "scope": "Targeted public index search; no qualifying trade-specific enforcement candidate found, not a completeness claim.",
+      "url": "https://www.sec.gov/litigation/litreleases"
+    },
+    {
+      "id": "doj",
+      "query": "prediction market insider trading Polymarket Kalshi indictment guilty plea",
+      "scope": "Targeted search; the Google and Maduro cases are already in PMIT.",
+      "url": "https://www.justice.gov/news"
+    },
+    {
+      "id": "recap",
+      "query": "Polymarket insider trading Spagnuolo Van Dyke docket",
+      "scope": "Checked reported related dockets; charges and motions are not findings of insider side.",
+      "url": "https://www.courtlistener.com/"
+    },
+    {
+      "id": "kalshi",
+      "query": "disciplinary action traded NO contracts insider bets settlement advance knowledge",
+      "scope": "Targeted search and direct notices; the public index returned HTTP 429 during review.",
+      "url": "https://kalshi.com/regulatory/disciplinary-actions"
+    },
+    {
+      "id": "news",
+      "query": "Polymarket insider trader bought No shares pre announcement negative position allegation insider prediction market",
+      "scope": "Targeted news search for NO and losing positions; stories of profitable transactions alone do not establish access.",
+      "url": "https://corpgov.law.harvard.edu/2026/03/25/from-iran-to-taylor-swift-informed-trading-in-prediction-markets/"
+    }
+  ]
+}
