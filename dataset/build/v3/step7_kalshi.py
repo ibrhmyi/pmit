@@ -111,7 +111,19 @@ def run() -> None:
         close_ts = parse_iso_unix(r.get("close_time_utc")) or (open_ts + 30 * 86400)
         t_news = ((close_ts - 3600) // 60) * 60
         lp = last_price.get(ticker)
-        yes_won = 1 if (lp is not None and float(lp) >= 0.5) else 0
+        # Prefer authoritative Kalshi settlement API result; fall back to final minute bar only if present.
+        # Never default missing history to NO.
+        yes_won = None
+        try:
+            mdata = http_get_json(f"{KALSHI_API}/markets/{ticker}", {}, timeout=10, retries=2)
+            m_res = str((mdata.get("market") or {}).get("result") or "").lower()
+            if m_res in ("yes", "no"):
+                yes_won = 1 if m_res == "yes" else 0
+        except Exception:
+            pass
+        if yes_won is None and lp is not None and pd.notna(lp):
+            yes_won = 1 if float(lp) >= 0.5 else 0
+        res_label = "YES" if yes_won == 1 else ("NO" if yes_won == 0 else None)
         vol = float(r.get("n_contracts") or 0.0)
         dur_days = max(0.0, (close_ts - open_ts) / 86400.0)
         src_url = url_map.get(cid) or f"https://kalshi.com/markets/{r.get('series_ticker', '').lower()}"
@@ -133,7 +145,7 @@ def run() -> None:
                 "label_tier": tier,
                 "evidence_grade": grade,
                 "is_positive": True,
-                "resolution": "YES" if yes_won == 1 else "NO",
+                "resolution": res_label,
                 "yes_won": yes_won,
                 "t_news_unix": t_news,
                 "t_news_utc": unix_to_iso(t_news),
