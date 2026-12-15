@@ -529,7 +529,11 @@ def run() -> None:
             gid, hit = fut.result()
             if hit is not None:
                 m = (events["event_group_id"] == gid) & (events["label_tier"] == "tier_c")
-                m_valid = m & (events["resolved_unix"] + 3600 >= hit["t_news_unix"])
+                m_valid = (
+                    m
+                    & (events["created_unix"] <= hit["t_news_unix"])
+                    & (events["resolved_unix"] + 3600 >= hit["t_news_unix"])
+                )
                 n_upd = int(m_valid.sum())
                 if n_upd > 0:
                     for col, val in hit.items():
@@ -560,7 +564,11 @@ def run() -> None:
         )
         if hit is not None:
             m = (events["venue"] == "kalshi") & (events["source_case_id"] == cid)
-            m_valid = m & (events["resolved_unix"] + 3600 >= hit["t_news_unix"])
+            m_valid = (
+                m
+                & (events["created_unix"] <= hit["t_news_unix"])
+                & (events["resolved_unix"] + 3600 >= hit["t_news_unix"])
+            )
             n_upd = int(m_valid.sum())
             if n_upd > 0:
                 # Preserve primary enforcement source_url if it is already an external CFTC/Kalshi/news URL
