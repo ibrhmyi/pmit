@@ -1,0 +1,30 @@
+{
+  "all": {
+    "by_text_type": {
+      "question": 77,
+      "slug": 112,
+      "title": 11
+    },
+    "by_venue": {
+      "kalshi": 11,
+      "polymarket": 189
+    },
+    "markets": 200,
+    "n_case_groups": 49
+  },
+  "chunk_size": 25,
+  "seed": 193,
+  "without_named_groups": {
+    "by_text_type": {
+      "question": 73,
+      "slug": 108,
+      "title": 11
+    },
+    "by_venue": {
+      "kalshi": 11,
+      "polymarket": 181
+    },
+    "markets": 192,
+    "n_case_groups": 47
+  }
+}

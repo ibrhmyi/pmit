@@ -1,0 +1,2 @@
+first_seen_utc,url,claim_date,venue,summary,query_id,decision,reason_code,screened_utc,notes
+2026-12-05T20:03:04Z,https://www.cftc.gov/PressRoom/PressReleases/9334-26,2026-12-04,,CFTC press release matched the intake query; relevance not verified,W02,pending_screen,,,

@@ -1,0 +1,125 @@
+{
+  "all": {
+    "comparison_counts": {
+      "disagree": 8,
+      "match": 190,
+      "template_only": 2
+    },
+    "markets": 200,
+    "n_case_groups": 49,
+    "paired_tag_agreement": {
+      "case_group_mean_agreement": 0.960204081632653,
+      "markets": 198,
+      "matching_markets": 190,
+      "n_case_groups": 49,
+      "row_agreement": 0.9595959595959596
+    },
+    "tag_distribution": {
+      "abstained": {
+        "pilot_markets": 2,
+        "pilot_minus_template_markets": 2,
+        "template_markets": 0
+      },
+      "crowd": {
+        "pilot_markets": 0,
+        "pilot_minus_template_markets": 0,
+        "template_markets": 0
+      },
+      "none": {
+        "pilot_markets": 87,
+        "pilot_minus_template_markets": -6,
+        "template_markets": 93
+      },
+      "single person": {
+        "pilot_markets": 13,
+        "pilot_minus_template_markets": 3,
+        "template_markets": 10
+      },
+      "small group": {
+        "pilot_markets": 98,
+        "pilot_minus_template_markets": 1,
+        "template_markets": 97
+      }
+    }
+  },
+  "extractor": "Google Gemini 4 Neon (separate Devin child session)",
+  "freeze": {
+    "commit": "e28d4d06761f9e2e4ff84e2c7b2819daa261c96b",
+    "sha256": "0f37775c3f5f0c7826bd443855cadd3c34b83d7ddad9787517549f32edd56e98"
+  },
+  "verification": {
+    "cutoff_eligible_markets": 200,
+    "distinct_bases": 200,
+    "distinct_normalized_bases": 200,
+    "near_duplicate_method": "SequenceMatcher ratio on casefolded word tokens (punctuation ignored)",
+    "near_duplicate_pairs": [
+      {
+        "input_ids": [
+          "15d2f6422827c9531e797fda",
+          "f3e29999b4b359b91a0b5056"
+        ],
+        "similarity": 0.8571
+      },
+      {
+        "input_ids": [
+          "16bd0af4cfd487eb8e5ca85e",
+          "3cefe2ed560bad89e15e5811"
+        ],
+        "similarity": 0.8462
+      },
+      {
+        "input_ids": [
+          "6de641e87101e7704db7a2dd",
+          "d3e7886d615e463412f95363"
+        ],
+        "similarity": 0.8571
+      }
+    ],
+    "near_duplicate_rows": 6,
+    "near_duplicate_threshold": 0.8,
+    "withheld_name_hash_hits": 0
+  },
+  "without_named_groups": {
+    "comparison_counts": {
+      "disagree": 8,
+      "match": 182,
+      "template_only": 2
+    },
+    "markets": 192,
+    "n_case_groups": 47,
+    "paired_tag_agreement": {
+      "case_group_mean_agreement": 0.9585106382978723,
+      "markets": 190,
+      "matching_markets": 182,
+      "n_case_groups": 47,
+      "row_agreement": 0.9578947368421052
+    },
+    "tag_distribution": {
+      "abstained": {
+        "pilot_markets": 2,
+        "pilot_minus_template_markets": 2,
+        "template_markets": 0
+      },
+      "crowd": {
+        "pilot_markets": 0,
+        "pilot_minus_template_markets": 0,
+        "template_markets": 0
+      },
+      "none": {
+        "pilot_markets": 84,
+        "pilot_minus_template_markets": -6,
+        "template_markets": 90
+      },
+      "single person": {
+        "pilot_markets": 13,
+        "pilot_minus_template_markets": 3,
+        "template_markets": 10
+      },
+      "small group": {
+        "pilot_markets": 93,
+        "pilot_minus_template_markets": 1,
+        "template_markets": 92
+      }
+    }
+  }
+}

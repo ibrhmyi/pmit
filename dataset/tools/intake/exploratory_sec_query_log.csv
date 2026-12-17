@@ -1,0 +1,2 @@
+utc,query_id,source,query,n_hits,n_screened,n_included,n_excluded,notes,phase
+2026-12-06T16:56:35Z,W03,SEC,sec.gov press-release RSS; post-freeze items explicitly mentioning a prediction-market term,25,0,0,0,0 new item(s) to screen; 0 already listed,intake_exploratory
