@@ -1,0 +1,5 @@
+n,median_days,iqr_low,iqr_high,mean_days,min_days,max_days,share_same_day_or_earlier,share_within_7d,venue_clean,n_groups
+28,48.0,1.0,399.0,210.75,-7.0,839.0,0.17857142857142858,0.39285714285714285,polymarket,25
+3,95.0,48.0,186.0,124.33333333333333,1.0,277.0,0.0,0.3333333333333333,kalshi,3
+1,29.0,29.0,29.0,29.0,29.0,29.0,0.0,0.0,betfair,1
+1,-62.0,-62.0,-62.0,-62.0,-62.0,-62.0,1.0,1.0,kalshi;polymarket,1

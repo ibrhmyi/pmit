@@ -1,0 +1,7 @@
+n,median_days,iqr_low,iqr_high,mean_days,min_days,max_days,share_same_day_or_earlier,share_within_7d,source_family_clean,n_groups
+11,1.0,-3.5,436.5,244.54545454545453,-62.0,839.0,0.36363636363636365,0.5454545454545454,v1_unassigned,10
+9,399.0,8.0,399.0,250.77777777777777,0.0,574.0,0.2222222222222222,0.2222222222222222,onchain_analyst,9
+6,8.0,3.25,15.0,10.833333333333334,1.0,29.0,0.0,0.5,investigative_press,6
+5,145.0,95.0,355.0,190.2,1.0,355.0,0.0,0.2,watchdog_ngo,4
+1,277.0,277.0,277.0,277.0,277.0,277.0,0.0,0.0,exchange_disciplinary,1
+1,1.0,1.0,1.0,1.0,1.0,1.0,0.0,1.0,regulator_prosecutor,1
