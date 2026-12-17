@@ -1,0 +1,58 @@
+{
+  "app_tests": {
+    "command": "PYTHONPATH=app python -m pytest -q app/tests",
+    "passed": 49,
+    "failed": 0,
+    "python": "3.10.12"
+  },
+  "existing_dataset_tests": {
+    "command": "PMITC_RELEASE=\"$PWD/app/.private/release-test\" python -m pytest -q dataset/tests",
+    "passed": 148,
+    "failed": 0,
+    "data_provenance": "Full public release copied/downloaded with pmit_app.fetch_release and every manifest SHA-256 verified. Original release and protocol unchanged."
+  },
+  "pilot_tests": {
+    "command": "python -m pytest -q pilot/tests",
+    "passed": 4,
+    "failed": 0
+  },
+  "build": {
+    "command": "PYTHONPATH=app python -m pmit_app.build",
+    "case_records": 111,
+    "all_case_record_groups": 97,
+    "all_groups_without_two_dominant_clusters": 95,
+    "positive_case_groups": 49,
+    "positive_groups_without_two_dominant_clusters": 47
+  },
+  "public_audit": {
+    "command": "PYTHONPATH=app python -m pmit_app.audit_site",
+    "pages": 112,
+    "disclaimers": "pass",
+    "local_links": "pass",
+    "public_wallet_provenance": "pass",
+    "withheld_names": "pass",
+    "private_boundary": "pass"
+  },
+  "browser": {
+    "revision": "6ff4d17",
+    "result": "passed",
+    "viewports": ["desktop Chrome", "390px mobile Chrome", "320px mobile Chrome"],
+    "comparison_vertices_checked": 47,
+    "comparison_vertices_matched": 47,
+    "comparison_coordinate_revision": "cb408ac (unchanged chart geometry in final UI)",
+    "recording": "https://app.devin.ai/sessions/38a1a0c5f00a4185996af6dbd73282da?testRecording=23730e4b-ee71-4b91-80a7-a5d4f2aa7c11",
+    "untested": ["Hosted GitHub Pages deployment before merge", "Private logger (covered separately by shell checks)", "Physical phone; touch was Chrome emulation", "Generic missing Polymarket cutoff branch: all 1287 generated markets had a cutoff", "Final empty-path explanatory sentence after recording: syntax checked, not separately browser-recorded"]
+  },
+  "ci_observed": {
+    "revision": "3138c3a (last functional change; final evidence-only commit checked on PR)",
+    "checks": {
+      "build (3.10)": "passed",
+      "build (3.13)": "passed",
+      "pmit-v2-integrity": "passed",
+      "pilot-checks": "passed",
+      "Vercel": "passed (earlier main/PR failure recovered without deployment changes)",
+      "Vercel Preview Comments": "passed",
+      "Pages deploy": "skipped on PR by design"
+    }
+  }
+}

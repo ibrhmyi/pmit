@@ -1,0 +1,48 @@
+{
+  "score_rows": 338,
+  "distinct_trade_scores": 337,
+  "duplicate_score_rows": 1,
+  "duplicate_policy": "Original ledger unchanged; evaluate the first frozen score per trade ID only.",
+  "first_score_hour_utc": "2026-12-05T20:00:00Z",
+  "last_score_hour_utc": "2026-12-06T16:00:00Z",
+  "live_score_span_seconds_lower_bound": 75180,
+  "meets_two_hour_requirement": false,
+  "observed_poll_seconds_excluding_gaps": 6240,
+  "longest_contiguous_poll_span_seconds": 6204,
+  "longest_contiguous_scored_span_seconds_lower_bound": 5940,
+  "gaps_over_five_minutes": 1,
+  "coverage_policy": "A completed run must span >=2h in both distinct scores and polling, with no poll gap >300s in that continuous segment. Suspension gaps never count.",
+  "poll_rows": 188,
+  "baseline_scored": 12,
+  "history_complete_scores": 47,
+  "prospective_timestamp_invariant_violations": 0,
+  "collection_stopped": false,
+  "collector_provenance": [
+    {
+      "version": "pmit-forward-v1",
+      "configuration": {
+        "batch": 8,
+        "duration": 7500.0,
+        "interval": 30.0,
+        "max_pages": 2
+      },
+      "source_sha256": "f5ad7e5f0278d285b1e1cde8a82533721bc00cc52c3cff0887397d7816d26931"
+    }
+  ],
+  "abstentions": {
+    "no_prior_buy_on_token": 35,
+    "history_page_budget_exhausted": 290
+  },
+  "errors": {
+    "ValueError": 58,
+    "HTTPError": 13
+  },
+  "events_head_sha256": "5c98b001d10d49651b16adac3b0c49ffb05e1949d159989d00fffaf076912e92",
+  "scores_head_sha256": "9808572154d06adde657c98cd3a44e32fd163f859fcb874a41d8c0013d8a9f7c",
+  "private_files": {
+    "scores.jsonl": "1943e9c66e0bd33eb3441fd5aedbb18beb8b5c81a25019782cf7668e885610a3",
+    "events.jsonl": "2babfc79cd11c5025d4062f9d324d2a97c9fb769a8deb9357c8070288fbada9e"
+  },
+  "evidence_policy": "Real collection aggregates only. No per-score timestamps, values, feature vectors, IDs or row hashes: those could be linked to public trades. Exact raw logs remain private. Hours are coarsened.",
+  "integrity_limit": "Local hash chain, not trusted external timestamping or a WORM filesystem."
+}

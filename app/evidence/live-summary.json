@@ -1,0 +1,47 @@
+{
+  "score_rows": 915,
+  "distinct_trade_scores": 915,
+  "duplicate_score_rows": 0,
+  "duplicate_policy": "Original ledger unchanged; evaluate the first frozen score per trade ID only.",
+  "first_score_hour_utc": "2026-12-06T16:00:00Z",
+  "last_score_hour_utc": "2026-12-06T19:00:00Z",
+  "live_score_span_seconds_lower_bound": 7500,
+  "meets_two_hour_requirement": true,
+  "observed_poll_seconds_excluding_gaps": 7500,
+  "longest_contiguous_poll_span_seconds": 7500,
+  "longest_contiguous_scored_span_seconds_lower_bound": 7500,
+  "gaps_over_five_minutes": 0,
+  "coverage_policy": "A completed run must span >=2h in both distinct scores and polling, with no poll gap >300s in that continuous segment. Suspension gaps never count.",
+  "poll_rows": 221,
+  "baseline_scored": 40,
+  "history_complete_scores": 132,
+  "prospective_timestamp_invariant_violations": 0,
+  "collection_stopped": true,
+  "collector_provenance": [
+    {
+      "version": "pmit-forward-v1",
+      "configuration": {
+        "batch": 8,
+        "duration": 7500.0,
+        "interval": 30.0,
+        "max_pages": 2
+      },
+      "source_sha256": "6844015d96d5e0b65414d4d638e2db53c0568092fc3423a4c9ee9d31696bbb3a"
+    }
+  ],
+  "abstentions": {
+    "history_page_budget_exhausted": 783,
+    "no_prior_buy_on_token": 92
+  },
+  "errors": {
+    "ValueError": 114
+  },
+  "events_head_sha256": "43eb839f9c84b5f948ee84375a410fec6e579fcc7fe07a1fe2785b5d797cf888",
+  "scores_head_sha256": "86c601da276270825304621e60dc6c3ca488e438f00699c3733270ee5538bfab",
+  "private_files": {
+    "scores.jsonl": "17f43b1801375c6229989f4b298fcdef9742e7563922ce2d7839e6146ad0f8aa",
+    "events.jsonl": "679afa94b4177596896522d75c39f6cc5ea7890ef2ce04017518679642ed4af0"
+  },
+  "evidence_policy": "Real collection aggregates only. No per-score timestamps, values, feature vectors, IDs or row hashes: those could be linked to public trades. Exact raw logs remain private. Hours are coarsened.",
+  "integrity_limit": "Local hash chain, not trusted external timestamping or a WORM filesystem."
+}
