@@ -1,0 +1,25 @@
+query_id,parent_query_id,source,url
+D01,C01,Nominis,https://www.nominis.io/insights/nominis-maps-13-6-million-polymarket-accounts-to-metamask-and-non-custodial-wallets-and-traces-a-suspected-insider
+D02,C02,Lookonchain,https://www.lookonchain.com/feeds/84731
+D03,C03,Blacklight,https://blacklight.observer/pm/boneohio
+D04,C05,Public RECAP filing,https://storage.courtlistener.com/recap/gov.uscourts.nysd.662484/gov.uscourts.nysd.662484.77.0.pdf
+D05,C05,Public RECAP filing,https://storage.courtlistener.com/recap/gov.uscourts.nysd.667057/gov.uscourts.nysd.667057.66.0.pdf
+D06,C05,Public RECAP filing,https://storage.courtlistener.com/recap/gov.uscourts.nysd.662484/gov.uscourts.nysd.662484.76.0.pdf
+D07,C05,Public DOJ filing,https://www.justice.gov/usao-sdny/media/1437781/dl
+D08,C05,Public RECAP filing,https://storage.courtlistener.com/recap/gov.uscourts.nysd.662483/gov.uscourts.nysd.662483.62.0.pdf
+D09,W02,CFTC rule press release,https://www.cftc.gov/PressRoom/PressReleases/9334-26
+D10,C09,Polymarket integrity posts,https://integrity.polymarket.com/
+D11,C09,Polymarket transparency posts,https://polymarket.com/transparency
+D12,C02,Bubblemaps blog index,https://blog.bubblemaps.io/
+D13,C01,BasisDesk tracker,https://basisdesk.news/polymarket/insider-tracker
+D14,C07,Polymarket rule filing,https://www.cftc.gov/filings/orgrules/rules12032662170.pdf
+D15,R01,Industry press follow-up,https://www.igamingnews.com/article/cftc-cracks-down-on-prediction-market-insider-trading-264415/
+D16,R01,Industry press docket follow-up,https://www.gamblinginsider.com/news/208152/us-soldier-polymarket-evidence-trial-kalshi-coinbase-amicus-briefs
+D17,R02,Poll allegation follow-up,https://coinsinsight.com/1111929118/NYT-Reports-Unusual-Prediction-Market-Trades-Before-Poll-Release
+D18,C05,PACER public access instructions,https://pacer.uscourts.gov/find-case
+D19,C08,Kalshi market integrity page,https://kalshi.com/market-integrity/insider-trading
+D20,C02,Public Bubblemaps thread index,https://x.com/bubblemaps
+D21,C02,Public ZachXBT thread index,https://x.com/zachxbt
+D22,C09,Public Polymarket post index,https://x.com/Polymarket
+D23,C09,Public Polymarket Money post index,https://x.com/PolymarketMoney
+D24,C02,Public Lookonchain thread index,https://x.com/lookonchain

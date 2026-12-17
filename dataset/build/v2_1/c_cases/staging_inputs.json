@@ -1,0 +1,114 @@
+{
+  "cases": [
+    {
+      "case_id": "tennis-hua-hin-qualifying-2026-11-15",
+      "title": "Hua Hin M15 qualifying retirement (2026-11-15)",
+      "category": "sports",
+      "platform": "polymarket",
+      "family": "informed_trading",
+      "case_grade": "E5",
+      "grades_present": "E5",
+      "event_date": "2026-11-15",
+      "first_claim_date": "2026-12-03",
+      "n_claims": 1,
+      "n_sources": 1,
+      "n_wallet_addresses": 2,
+      "status_note": "Unverified second-hand allegation. Wallet links and fills do not attribute control of the match or access to a faster feed.",
+      "venue": "polymarket",
+      "venue_tier": "crypto_prediction_market",
+      "conduct_type": "unclear",
+      "is_positive_conduct": "false",
+      "event_type": "sports_adjacent",
+      "detected_by": "onchain_analyst",
+      "first_flag_utc": "2026-12-01T17:01:00Z",
+      "first_flag_source": "https://nitter.gq/TheDonPoly/status/2127810438150963379",
+      "read_level": "page",
+      "status": "pending",
+      "dedupe": "new_case",
+      "discovery_phase": "A73"
+    }
+  ],
+  "claims": [
+    {
+      "claim_id": "A73-CL0002",
+      "case_id": "tennis-hua-hin-qualifying-2026-11-15",
+      "platform": "polymarket",
+      "family": "informed_trading",
+      "subject_type": "market",
+      "subject": "Hua Hin M15 qualifying retirement (2026-11-15)",
+      "claim_text": "An analyst relays a spectator's allegations that the retiring player feigned cramps and that a companion may have been courtsiding, which could give a bettor faster access to live information.",
+      "evidence_grade": "E5",
+      "stance": "alleges",
+      "verified": "pending",
+      "event_date": "2026-11-15",
+      "claim_date": "2026-12-03",
+      "source_class": "S5",
+      "source_name": "TheDonPoly",
+      "url": "https://nitter.gq/TheDonPoly/status/2128517984511549765",
+      "post_url": "https://x.com/TheDonPoly/status/2128517984511549765",
+      "accessed_date": "2026-12-06",
+      "notes": "The earlier public market analysis links two wallets; matching fills do not tie them to the spectator or player. No independently verified public retirement timestamp. See review_v2_api.csv and review_claim_evidence.csv.",
+      "read_level": "page",
+      "read_via": "chrome",
+      "status": "pending",
+      "dedupe": "new_case",
+      "discovery_phase": "A73"
+    },
+    {
+      "claim_id": "A73-CL0001",
+      "case_id": "israel-rising-lion-2025-06",
+      "platform": "polymarket",
+      "family": "informed_trading",
+      "subject_type": "address",
+      "subject": "0x0afc7ce56285bde1fbe3a75efaffdfc86d6530b2",
+      "claim_text": "Nominis reports a June 11 2025 funding sequence: a Solana bridge deposit at 22:03 UTC, a Polygon receipt at 22:04 UTC, and a forwarding transfer at 22:05 UTC to a second account it attributes to the same trader.",
+      "evidence_grade": "E5",
+      "stance": "alleges",
+      "verified": "pending",
+      "event_date": "2025-06-13",
+      "claim_date": "2026-12-03",
+      "source_class": "S5",
+      "source_name": "Nominis",
+      "url": "https://www.nominis.io/insights/nominis-maps-13-6-million-polymarket-accounts-to-metamask-and-non-custodial-wallets-and-traces-a-suspected-insider",
+      "accessed_date": "2026-12-05",
+      "notes": "The subject address is the released CL0016 proxy, not a reconstruction from this source. The account linkage and timing are source allegations; the article does not establish a fill by the second account. See review_claim_evidence.csv (U36).",
+      "read_level": "page",
+      "read_via": "page_reader",
+      "status": "pending",
+      "dedupe": "new_claim_existing_case",
+      "v1_claim_id": "CL0016",
+      "discovery_phase": "A73"
+    }
+  ],
+  "wallets": [
+    {
+      "wallet": "0x7fe2109f866d758feb7b596776fa6a4d9f3a5638",
+      "address_valid_40hex": "true",
+      "prefix_only": "false",
+      "case_key": "tennis-hua-hin-qualifying-2026-11-15",
+      "claim_id": "A73-CL0002",
+      "source_url": "https://nitter.gq/TheDonPoly/status/2127810438150963379",
+      "address_read_via": "chrome_dom",
+      "condition_id": "0x2573e3322ac208ddd9b05acc2a95c940c4757eb7900dec7a22b86a9eba369224",
+      "notes": "Full source link and Data API v2 matching fills. A pattern-associated wallet, not attributed to the reported on-court or courtsiding conduct."
+    },
+    {
+      "wallet": "0x869909eeaa3637081a7383b177c20dedd7957bb2",
+      "address_valid_40hex": "true",
+      "prefix_only": "false",
+      "case_key": "tennis-hua-hin-qualifying-2026-11-15",
+      "claim_id": "A73-CL0002",
+      "source_url": "https://nitter.gq/TheDonPoly/status/2127810438150963379",
+      "address_read_via": "chrome_dom",
+      "condition_id": "0x2573e3322ac208ddd9b05acc2a95c940c4757eb7900dec7a22b86a9eba369224",
+      "notes": "Full source link and Data API v2 matching fills. A pattern-associated wallet, not attributed to the reported on-court or courtsiding conduct."
+    }
+  ],
+  "a37_group_by_new_case": {"tennis-hua-hin-qualifying-2026-11-15": "tennis-hua-hin-qualifying-2026-11-15"},
+  "a37_group_by_existing_case": {"israel-rising-lion-2025-06": "israel-rising-lion-2025-06"},
+  "markets_by_new_case": {
+    "tennis-hua-hin-qualifying-2026-11-15": [
+      {"condition_id": "0x2573e3322ac208ddd9b05acc2a95c940c4757eb7900dec7a22b86a9eba369224", "event_id": "1386729"}
+    ]
+  }
+}

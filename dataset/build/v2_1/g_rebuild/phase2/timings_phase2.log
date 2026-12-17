@@ -1,0 +1,31 @@
+[2026-12-07T00:22:13Z] start v21
+[2026-12-07T00:22:15Z] done v21 2s
+[2026-12-07T00:22:15Z] start wl
+[2026-12-07T00:27:37Z] done wl 322s
+[2026-12-07T00:27:37Z] start fills
+[2026-12-07T00:52:18Z] done fills 1481s
+[2026-12-07T00:52:18Z] start labels
+[2026-12-07T00:52:20Z] done labels 2s
+[2026-12-07T00:52:20Z] start mm_dir
+[2026-12-07T00:58:35Z] done mm_dir 375s
+[2026-12-07T00:58:35Z] start coord
+[2026-12-07T00:59:57Z] done coord 82s
+[2026-12-07T00:59:57Z] start episodes
+[2026-12-07T01:40:32Z] done episodes 2435s
+[2026-12-07T01:40:32Z] start positions
+[2026-12-07T01:58:52Z] done positions 1100s
+[2026-12-07T01:58:52Z] start post
+[2026-12-07T02:00:04Z] done post 72s
+[2026-12-07T02:00:04Z] start tables
+[2026-12-07T02:09:37Z] FAIL tables (see /home/ubuntu/work/logs/rebuild22/tables.log)
+[2026-12-07T02:26:15Z] start tables
+[2026-12-07T02:26:41Z] start tables
+[2026-12-07T02:36:25Z] done tables 584s
+[2026-12-07T02:36:25Z] start bench
+[2026-12-07T05:24:25Z] done bench 10080s
+[2026-12-07T05:24:25Z] start docs
+[2026-12-07T05:24:42Z] done docs 17s
+[2026-12-07T05:24:42Z] start p4
+[2026-12-07T06:03:00Z] done p4 2298s
+[2026-12-07T06:03:00Z] start tests
+[2026-12-07T06:03:55Z] done tests 55s

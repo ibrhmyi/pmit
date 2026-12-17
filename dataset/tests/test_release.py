@@ -96,7 +96,12 @@ def test_foreign_keys():
     assert set(load("contradictions").claim_id) <= set(load("claims").claim_id)
     if "kalshi_markets" in TABLES:  # v2.0 (A66, A68)
         km = load("kalshi_markets"); assert set(km.case_id) <= cases
-        kmm = load("kalshi_market_minutes"); assert set(zip(kmm.case_id, kmm.ticker)) <= set(zip(km.case_id, km.ticker))
+        kmm = load("kalshi_market_minutes")
+        if "market_set" in kmm.columns:  # v2.1 (A75): twin / placebo bars belong to a kalshi_comparison_markets row
+            kc = load("kalshi_comparison_markets"); assert set(zip(kc.case_id, kc.case_ticker)) <= set(zip(km.case_id, km.ticker))
+            o = kmm[kmm.market_set != "case"]; assert set(zip(o.case_id, o.ticker, o.market_set)) <= set(zip(kc.case_id, kc.comparison_ticker, kc.market_set))
+            kmm = kmm[kmm.market_set == "case"]
+        assert set(zip(kmm.case_id, kmm.ticker)) <= set(zip(km.case_id, km.ticker))
         ag = load("aggregate_disclosures"); assert set(ag.related_case_id.dropna()) <= cases
         cs = load("cases"); assert set(cs.split_from_case_id.dropna()) <= cases
 
@@ -106,13 +111,29 @@ def test_v2_kalshi_market_level_only():
     if "kalshi_markets" not in TABLES:
         pytest.skip("v1 schema")
     bad = re.compile(r"(trader|account|user|member|owner|customer|participant|counterparty|kyc|email|wallet)", re.I)
-    for t in ["kalshi_markets", "kalshi_market_minutes"]:
+    for t in [x for x in ["kalshi_markets", "kalshi_market_minutes", "kalshi_comparison_markets"] if x in TABLES]:
         assert not [c["name"] for c in TABLES[t]["cols"] if bad.search(c["name"])], t
     m = load("kalshi_market_minutes")
     for c in ["open_yes_price_usd", "high_yes_price_usd", "low_yes_price_usd", "close_yes_price_usd", "vwap_yes_price_usd"]:
         assert m[c].dropna().between(0, 1).all(), c
     tick = set(load("kalshi_markets").ticker)
     assert not tick & set(load("markets").condition_id)
+    if "kalshi_comparison_markets" in TABLES:  # A75: a case market is never a twin or placebo; each comparison is used once
+        kc = load("kalshi_comparison_markets")
+        assert not tick & set(kc.comparison_ticker) and not kc.comparison_ticker.duplicated().any()
+
+
+def test_v21_funding_tables_descriptive_only():
+    """A74: funding_edges / wallet_funding cover labelled wallets only, use lowercase addresses, and feed no benchmark model or score."""
+    if "funding_edges" not in TABLES:
+        pytest.skip("v2.0 schema")
+    fe, wf, w = load("funding_edges"), load("wallet_funding"), load("wallets")
+    assert fe.wallet_from.str.fullmatch(ADDR).all() and fe.wallet_to.str.fullmatch(ADDR).all() and wf.wallet.str.fullmatch(ADDR).all()
+    assert set(zip(wf.wallet, wf.case_id)) <= set(zip(w.wallet, w.case_id))
+    assert (wf.label_strict | wf.label_standard | wf.label_broad).all()
+    assert (fe.amount_usdc > 0).all() and set(fe.token) <= {"USDC", "USDC.e", "POL"}
+    bench = open(os.path.join(PKG, "benchmarks", "pmitc_bench.py")).read()
+    assert not re.search(r"funding_edges|wallet_funding|bet_share_of_deposit|hours_funding_to_first_trade", bench)
 
 
 def test_v2_labels_only_in_positive_cases():
@@ -307,11 +328,12 @@ def test_numeric_columns_carry_units(t):
 
 def test_market_cut_not_after_sourced_case_time():
     """A25/A25.1: per-market cuts never fall after the case's sourced exact time nor after the day-level case date ends."""
-    m = load("markets", ["case_id", "t_news_market_source_case", "question", "t_news_precision", "t_news_utc", "t_news_precise_utc", "t_news_precise_precision", "t_news_market_utc", "t_news_market_day_utc", "t_news_market_method"])
+    m = load("markets", ["case_id", "condition_id", "t_news_market_source_case", "question", "t_news_precision", "t_news_utc", "t_news_precise_utc", "t_news_precise_precision", "t_news_market_utc", "t_news_market_day_utc", "t_news_market_method"])
     m = m[m.t_news_market_utc.notna()]
-    # A25.1 / A36.1: never later than the sourced exact time of the case the market's time comes from
-    src = m.drop_duplicates("case_id").set_index("case_id")[["t_news_precise_utc", "t_news_precise_precision"]]
-    sp = m.t_news_market_source_case.map(src.t_news_precise_utc); spp = m.t_news_market_source_case.map(src.t_news_precise_precision)
+    # A25.1 / A36.1: never later than the sourced exact time of the case the market's time comes from (A79: per market, as A71 sets it per question group)
+    src = m.set_index(["case_id", "condition_id"])[["t_news_precise_utc", "t_news_precise_precision"]]
+    k = pd.MultiIndex.from_arrays([m.t_news_market_source_case, m.condition_id])
+    sp = src.t_news_precise_utc.reindex(k).set_axis(m.index); spp = src.t_news_precise_precision.reindex(k).set_axis(m.index)
     sourced = spp != "day_fallback"
     assert (m[sourced].t_news_market_utc <= sp[sourced]).all()
     dl = m[m.t_news_market_method == "market_deadline"]
@@ -648,6 +670,10 @@ def test_a61_day_cut_is_day_of_precise_cut():
 def test_a62_verification_flags():
     """A62: verified only where the log confirms; superseded rows carry the logged earlier time as their cut."""
     lg = pd.read_csv(os.path.join(D, "logs", "event_time_verification.csv"), dtype=str)
+    for v21 in ("a_times/event_time_verification_v21.csv", "b_cuts/cut_verification_v21.csv"):  # A71 W ids, A72 U ids
+        f = os.path.join(D, "build", "v2_1", v21)
+        if os.path.exists(f):
+            lg = pd.concat([lg, pd.read_csv(f, dtype=str)[["verification_id"]]])
     m = load("markets", ["t_news_verification_id", "t_news_precise_verified"])
     assert set(m.t_news_precise_verified.dropna()) <= {"true", "superseded_A62", "later_A62", "pending"}
     v = m[m.t_news_verification_id.notna()]

@@ -1,0 +1,5 @@
+case_id,platform,condition_id,event_id,ticker,event_ticker,contract,alleged_side,verification_url
+sweden-pm-coalition-announcement-2026-11,polymarket,0x8a42bb4cb9b9f157b539611f6a8c122388f652570cfc3c07d538e7df2bb78894,166435,,,Incumbent is the next prime minister,Yes,https://gamma-api.polymarket.com/events/slug/next-prime-minister-of-sweden
+sweden-pm-coalition-announcement-2026-11,polymarket,0x58d5cc2bf06a3289b127049239aee051f3b941f219efebbca02d3f50f0eb2a64,166435,,,Opposition leader is the next prime minister,No,https://gamma-api.polymarket.com/events/slug/next-prime-minister-of-sweden
+kalshi-former-lawmaker-pardons-2025-01,kalshi,,,KXBIDENPARDON-25JAN21B-AK,KXBIDENPARDON-25JAN21B,Pardon for a former member of Congress,,https://api.elections.kalshi.com/trade-api/v2/historical/markets/KXBIDENPARDON-25JAN21B-AK
+kalshi-former-lawmaker-pardons-2025-01,kalshi,,,KXPREEMPT-25,KXPREEMPT-25,Any preemptive presidential pardons,,https://api.elections.kalshi.com/trade-api/v2/historical/markets/KXPREEMPT-25

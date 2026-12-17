@@ -1,0 +1,16 @@
+queue_row,snapshot,query_id,target,method,read_status,observation
+1,round2_review_observed,B01,1,chrome,read,Original historical article attributes roughly $630000 in profit across three wallets to the January Venezuela market.
+5,round2_archive_check,B01,11,chrome,read,Same original URL as row 11. The historical ceasefire article reports public analyst flags and the alleged outsized bets; not a new A73 event.
+8,round2_review_observed,B01,8,chrome,read,Original historical tweet-count market article distinguishes alleged self-directed activity from proof of inside information.
+10,round2_archive_check,B02,10,wayback_chrome,pending_review,February 24 Wayback copy shows the earlier teaser and does not verify the later 70000 USD deposit claim. T35 is related but not the queued article.
+11,round2_review_observed,B01,11,chrome,read,Original historical ceasefire report describes freshly funded accounts and unusually large profits.
+12,round2_browser_observed,B02,12,wayback_chrome,read,April 8 Wayback copy retrieved the ceasefire article at the exact original URL. Independent live Chrome retry also returned the same article (round2_archive_check).
+13,round2_archive_check,B01,13,chrome,http_410,Original remains gone. Wayback lists no capture and archive.today shows a security check. T32 also returns 410; T33 is related historical primary analysis.
+19,round2_review_observed,B01,23,chrome,read,Same original URL as row 23. Article revisits the pre-freeze poll-market allegations and reports on-chain analyses disputing the inside-information interpretation.
+23,round2_review_observed,B01,23,chrome,read,Original pre-freeze rebuttal reports the bets fit the trader's historical patterns and that some positions followed poll publication.
+26,round2_review_observed,B01,26,chrome,pending_review,Only a dated subscriber preview was visible; the full Bloomberg article was not read. Related public NRK and official prize material are historical.
+30,round2_review_observed,B01,30,chrome,read,Original article reports the pre-freeze Public Citizen request to investigate early Nvidia-market positioning.
+34,round2_review_observed,B01,34,chrome,index_only,Original CourtListener search page rendered; it is a case-law index with zero hits and not the target enforcement docket. Public RECAP coverage is separate.
+35,round2_review_observed,B01,35,chrome,index_only,Original CourtListener search page rendered; it is a case-law index with zero hits and not the target enforcement docket. Public CFTC complaints are separate.
+36,round2_review_observed,B01,36,chrome,index_only,Original CourtListener search page rendered; it is a case-law index with zero hits and not the target enforcement docket. Related public DOJ and RECAP records are separate.
+42,round2_review_observed,B01,42,chrome,read,Original Kalshi enforcement post is dated April 22 2026 and describes three political candidates trading their own races. It is not the Notice Search archive.

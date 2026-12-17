@@ -1,0 +1,14 @@
+query_id,block,order,source,channel,query
+C01,core,1,On-chain analyst threads,web_search,"(Polymarket OR Kalshi) (wallet OR on-chain) (insider OR suspicious) after:2026-11-29 before:2026-12-06"
+C02,core,2,Bubblemaps and ZachXBT,web_search,"(Bubblemaps OR ZachXBT OR Lookonchain) Polymarket wallet after:2026-11-29 before:2026-12-06"
+C03,core,3,Public X analyst posts,web_search,"site:x.com Polymarket (insider OR suspicious) wallet after:2026-11-29 before:2026-12-06"
+C04,core,4,CourtListener public docket search,direct_listing,"https://www.courtlistener.com/?q=%28Polymarket+OR+Kalshi+OR+%22event+contracts%22%29&type=r&filed_after=2026-11-30&filed_before=2026-12-05"
+C05,core,5,CourtListener and public PACER or DOJ records,web_search,"(site:courtlistener.com OR site:pacer.uscourts.gov OR site:justice.gov) (Polymarket OR Kalshi OR event contracts) (insider OR manipulation OR charges) after:2026-11-29 before:2026-12-06"
+C06,core,6,CFTC official press release index,direct_listing,https://www.cftc.gov/PressRoom/PressReleases
+C07,core,7,CFTC enforcement releases,web_search,"site:cftc.gov (Polymarket OR Kalshi OR event contracts) (insider OR enforcement OR manipulation) after:2026-11-29 before:2026-12-06"
+C08,core,8,Kalshi official notices and posts,web_search,"(site:kalshi.com OR site:kalshi-public-docs.s3.amazonaws.com OR site:x.com/Kalshi) (disciplinary OR enforcement OR insider trading) after:2026-11-29 before:2026-12-06"
+C09,core,9,Polymarket official posts,web_search,"(site:polymarket.com OR site:news.polymarket.com OR site:x.com/Polymarket OR site:x.com/PolymarketMoney) (insider OR wallet OR enforcement OR investigation) after:2026-11-29 before:2026-12-06"
+C10,core,10,Polymarket official news,direct_listing,https://news.polymarket.com/
+R01,reserve,11,Prediction market enforcement,web_search,"(prediction markets OR event contracts) (enforcement action OR insider allegation OR trader sanctioned) after:2026-11-29 before:2026-12-06"
+R02,reserve,12,Polymarket wallet evidence,web_search,"Polymarket (wallet cluster OR suspicious bet OR information leak) after:2026-11-29 before:2026-12-06"
+R03,reserve,13,Kalshi public notices,direct_listing,https://kalshi.com/regulatory

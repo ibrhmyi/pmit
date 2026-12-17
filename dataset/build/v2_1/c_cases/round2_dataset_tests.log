@@ -1,0 +1,8 @@
+Command: PMITC_RELEASE=/home/ubuntu/pmit-c-release /home/ubuntu/pmit-c-venv/bin/python -B -m pytest -q -p no:cacheprovider dataset/tests
+Interpreter: Python 3.10.12 (repository documents Python 3.13).
+Fixture: checkout dataset/release with missing Parquet files from the public Hugging Face dataset ibrhmyi/pmit, assembled outside the repo. Fixture MANIFEST.json matches the current base byte-for-byte.
+
+........................................................................ [ 48%]
+........................................................................ [ 97%]
+....                                                                     [100%]
+148 passed in 47.50s

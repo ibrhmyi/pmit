@@ -1,0 +1,61 @@
+query_id,n_hits,observation
+B04,2,Chrome rendered a public dated RECAP index. Two matches in one arbitration-related docket; visible filing descriptions were corporate disclosures and a relatedness statement.
+B05,,Chrome 403; T31 direct HTTP index read is separate.
+B06,,Live Kalshi Notice Search returned no substantive rendered body.
+B07,,Wayback availability listed a May 17 capture; browser got a timeout or empty page. No in-window notice archive verified.
+B08,,Polymarket newsroom landing shell did not expose an index of dated post bodies.
+B09,,Dated official X search showed a sign-in prompt. Public profile highlights and newsletter previews are not a complete timeline.
+B10,,Dated analyst X search showed a sign-in prompt. Browser profiles exposed select posts and the checked Nitter mirror returned 403.
+B11,,Round-one H18 follow-up: institutional T01 is dated before freeze; historical rebuttal was verified at queue rows 19 and 23.
+B12,,Round-one H19 follow-up: institutional investigation reporting T02/T25 and official award announcement J09 predate the freeze.
+B13,,Round-one H20 follow-up: Public Citizen request T03 is dated November 24. It requests an inquiry rather than reports an agency finding.
+B14,,Public matches resolve to known or pre-freeze filings. T04 and T05 are reviewed separately.
+B15,,Indexed notices did not establish a complete official archive. Known release and newsletter are distinct from the Notice Search page.
+B16,,Historical analyst reporting and limited public direct posts. The one tested Nitter endpoint returned 403.
+B17,,Round-one H23 backstop: matching known prosecution and procedural filing T05; not separately alleged informed traders.
+B18,,Round-one H24 backstop: only dated specific fresh lead was automated T06; no new independent case.
+B19,,Current-day search: reviewed D01 again via existing evidence and T06/T19/T20/T21/T22; no qualifying new case.
+B20,,Current-day primary search: T23/T24 correspond to pre-freeze prosecutions. Other results do not establish a dated new prediction-market enforcement case.
+B21,,Public docket follow-up did not establish a new trading allegation. T36 was a different pre-freeze civil attachment.
+B22,,Alternative for queue row 10. T34 was blocked and T35 is a historical public analyst thread; it does not make the exact queued article complete.
+B23,,Alternative for queue row 13. Regional publisher URL T32 was also gone; historical analyst T33 was readable.
+B24,,DOJ release ties T23 to a September 15 pre-freeze disclosure about alleged crypto perpetual-futures trading rather than prediction-market trading.
+T01,1,Public institution post corroborates the historical poll case; no in-window first publication.
+T02,1,February 2026 investigation update; historical.
+T03,1,Read November 24 public advocacy request; historical.
+T04,1,Historical RECAP charging document for an existing prosecution.
+T05,1,Same November 30 filing already read as D04; not a new group.
+T06,1,Automated traffic and position anomaly report; excluded from staging.
+T07,1,Publisher index; no new specific case established.
+T08,,Public analyst profile highlights; not a date-bounded timeline.
+T09,,Nitter mirror returned 403.
+T10,,December 4 newsletter preview discussed cryptography markets; subscription prompt prevents full read.
+T11,1,Public historical thread unroll; not in window.
+T12,1,Public analyst blog index.
+T13,1,November 25 analyst publication; pre-freeze.
+T14,1,Kalshi News index is public but not a complete enforcement archive.
+T15,1,Lookonchain public news index is reachable; reviewed visible posts.
+T16,,Chrome 403; first-round release body reviewed as D09.
+T17,,Chrome 403; first-round index coverage noted under C06.
+T18,,Chrome 403; first-round index coverage noted under C06.
+T19,1,Newspaper contract self-certification and eligibility rules; no specific allegation of past trading.
+T20,1,Sports labor market reporting discusses prospective risks; no specific trading allegation.
+T21,1,Bitcoin market odds followed label change; no allegation of inside information or outcome control.
+T22,1,Automated wallet cluster alert and abbreviated address; no qualifying allegation.
+T23,1,Public DOJ complaint; T37 confirms September 15 disclosure and underlying crypto perpetual-futures trading rather than prediction-market trading.
+T24,1,Public DOJ complaint in known pre-freeze corporate case.
+T25,1,October 2025 Norwegian report on historical investigation.
+T26,,Public analyst profile highlights; no complete timeline.
+T27,,Public analyst profile highlights; no complete timeline.
+T28,,Official profile highlights; no complete timeline.
+T29,,Official profile highlights; no complete timeline.
+T30,,HTTP response returned unsupported content type in the shared extractor; original shipped intake RSS observation remains separate.
+T31,1,Press-release listing accessible by standard HTTP. This is an index read rather than a new case.
+T32,,Regional publisher URL also returned 410.
+T33,1,Historical public analyst source for related Venezuela trades; not exact MEXC page.
+T34,,Alternative publisher follow-up returned 403.
+T35,1,Historical public analyst thread was accessible; no new publication.
+T36,1,Pre-freeze August civil complaint attached in October. Not the freeze-day arbitration docket.
+T37,1,September 15 official release on pre-freeze crypto perpetual-futures case; not an A73 case.
+T38,,Mirror serves a shutdown/fundraising notice rather than dated analyst posts.
+T39,,Mirror serves a shutdown/fundraising notice rather than dated official posts.

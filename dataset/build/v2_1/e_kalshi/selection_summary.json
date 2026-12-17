@@ -1,0 +1,913 @@
+{
+  "all": {
+    "case_rows": 42,
+    "case_tickers": 40,
+    "independent_case_groups": 12,
+    "market_sets": {
+      "placebo": {
+        "by_case_benchmark_group_id": {
+          "kalshi-kda-2026-0002": 3,
+          "kalshi-kda-2026-0004": 9,
+          "kalshi-kda-2026-0007": 3,
+          "kalshi-kda-2026-0009": 9,
+          "kalshi-ke-2026-0003": 9,
+          "kalshi-maine-senate-dropout-2026-07": 12,
+          "kalshi-mrbeast-2025": 15,
+          "kalshi-sotu-attendance": 12,
+          "kalshi-teleprompter-2026": 15,
+          "kalshi-wh-press-sec-2026-10": 12,
+          "nvidia-ceo-return-kalshi-2026-11": 9
+        },
+        "by_case_duration_band": {
+          "1-7d": {
+            "missing": 0,
+            "selected": 24,
+            "slots": 24
+          },
+          "30-90d": {
+            "missing": 0,
+            "selected": 36,
+            "slots": 36
+          },
+          "7-30d": {
+            "missing": 0,
+            "selected": 27,
+            "slots": 27
+          },
+          "90-365d": {
+            "missing": 0,
+            "selected": 18,
+            "slots": 18
+          },
+          "<1d": {
+            "missing": 0,
+            "selected": 0,
+            "slots": 0
+          },
+          ">=365d": {
+            "missing": 18,
+            "selected": 3,
+            "slots": 21
+          }
+        },
+        "by_case_series_ticker": {
+          "KXATTENDSOTU": 12,
+          "KXGOVCA": 3,
+          "KXGOVMENOMD": 3,
+          "KXMRBEASTMENTION": 15,
+          "KXNC01R": 3,
+          "KXNC04D": 6,
+          "KXNEXTPRESSEC": 12,
+          "KXNVDACEO": 9,
+          "KXPLATNERDROPOUT": 12,
+          "KXSENATEVAD": 9,
+          "KXTRUMPMENTION": 15,
+          "KXTX21R": 9
+        },
+        "by_comparison_duration_band": {
+          "1-7d": 24,
+          "30-90d": 36,
+          "7-30d": 27,
+          "90-365d": 18,
+          ">=365d": 3
+        },
+        "by_comparison_series_ticker": {
+          "KXBNBMINY": 2,
+          "KXBTC": 23,
+          "KXBTCMAX100": 6,
+          "KXBTCMAX125": 1,
+          "KXBTCMAX150": 7,
+          "KXBTCMAXM": 5,
+          "KXBTCMAXMON": 5,
+          "KXBTCMAXY": 1,
+          "KXBTCMINMON": 4,
+          "KXBTCMINY": 7,
+          "KXDOGEMAX1": 2,
+          "KXDOGEMINY": 1,
+          "KXETHATH": 1,
+          "KXETHMAXY": 3,
+          "KXETHMINY": 3,
+          "KXHIGHMIA": 2,
+          "KXRAINAUSM": 2,
+          "KXRAINBOSM": 2,
+          "KXRAINDCHI": 1,
+          "KXRAINDLV": 1,
+          "KXRAINDPHIL": 1,
+          "KXRAINDPIT": 1,
+          "KXRAINMINM": 1,
+          "KXRAINNYC": 2,
+          "KXRAINNYCM": 16,
+          "KXRAINSGFM": 1,
+          "KXRAINSTLM": 1,
+          "KXSOLMINY": 1,
+          "KXXRPMAXM": 5
+        },
+        "by_relaxation": {
+          "none": 108
+        },
+        "by_rule": {
+          "crypto_price": 77,
+          "weather_reading": 31
+        },
+        "fallback_case_series": [],
+        "independent_case_groups_with_match": 11,
+        "null_t_ref_utc": 30,
+        "reliable_t_ref": 36,
+        "selected": 108,
+        "shortfall": 18,
+        "shortfalls": [
+          {
+            "benchmark_group_id": "kalshi-kda-2026-0002",
+            "case_duration_band": ">=365d",
+            "case_id": "kalshi-kda-2026-0002",
+            "case_series_ticker": "KXGOVCA",
+            "case_ticker": "KXGOVCA-26-CBIA",
+            "eligible_before_allocation": 3,
+            "market_set": "placebo",
+            "missing": 2,
+            "reason": "global_pool_exhausted",
+            "rule": "strict_a14_same_band",
+            "selected": 1
+          },
+          {
+            "benchmark_group_id": "kalshi-kda-2026-0002",
+            "case_duration_band": ">=365d",
+            "case_id": "kalshi-kda-2026-0002",
+            "case_series_ticker": "KXGOVCA",
+            "case_ticker": "KXGOVCA-26-SHIL",
+            "eligible_before_allocation": 3,
+            "market_set": "placebo",
+            "missing": 2,
+            "reason": "global_pool_exhausted",
+            "rule": "strict_a14_same_band",
+            "selected": 1
+          },
+          {
+            "benchmark_group_id": "kalshi-kda-2026-0002",
+            "case_duration_band": ">=365d",
+            "case_id": "kalshi-kda-2026-0002",
+            "case_series_ticker": "KXGOVCA",
+            "case_ticker": "KXGOVCA-26-XBEC",
+            "eligible_before_allocation": 3,
+            "market_set": "placebo",
+            "missing": 2,
+            "reason": "global_pool_exhausted",
+            "rule": "strict_a14_same_band",
+            "selected": 1
+          },
+          {
+            "benchmark_group_id": "kalshi-kda-2026-0007",
+            "case_duration_band": ">=365d",
+            "case_id": "kalshi-kda-2026-0007",
+            "case_series_ticker": "KXGOVMENOMD",
+            "case_ticker": "KXGOVMENOMD-26-HPIN",
+            "eligible_before_allocation": 3,
+            "market_set": "placebo",
+            "missing": 3,
+            "reason": "global_pool_exhausted",
+            "rule": "strict_a14_same_band",
+            "selected": 0
+          },
+          {
+            "benchmark_group_id": "kalshi-kda-2026-0007",
+            "case_duration_band": ">=365d",
+            "case_id": "kalshi-kda-2026-0007",
+            "case_series_ticker": "KXGOVMENOMD",
+            "case_ticker": "KXGOVMENOMD-26-TJAC",
+            "eligible_before_allocation": 3,
+            "market_set": "placebo",
+            "missing": 3,
+            "reason": "global_pool_exhausted",
+            "rule": "strict_a14_same_band",
+            "selected": 0
+          },
+          {
+            "benchmark_group_id": "kalshi-kda-2026-0008",
+            "case_duration_band": ">=365d",
+            "case_id": "kalshi-kda-2026-0008",
+            "case_series_ticker": "KXGOVCA",
+            "case_ticker": "KXGOVCA-26-SHIL",
+            "eligible_before_allocation": 3,
+            "market_set": "placebo",
+            "missing": 3,
+            "reason": "global_pool_exhausted",
+            "rule": "strict_a14_same_band",
+            "selected": 0
+          },
+          {
+            "benchmark_group_id": "kalshi-kda-2026-0008",
+            "case_duration_band": ">=365d",
+            "case_id": "kalshi-kda-2026-0008",
+            "case_series_ticker": "KXGOVCA",
+            "case_ticker": "KXGOVCA-26-XBEC",
+            "eligible_before_allocation": 3,
+            "market_set": "placebo",
+            "missing": 3,
+            "reason": "global_pool_exhausted",
+            "rule": "strict_a14_same_band",
+            "selected": 0
+          }
+        ],
+        "slots": 126
+      },
+      "twin": {
+        "by_case_benchmark_group_id": {
+          "kalshi-kda-2026-0002": 9,
+          "kalshi-kda-2026-0004": 9,
+          "kalshi-kda-2026-0007": 9,
+          "kalshi-kda-2026-0008": 6,
+          "kalshi-kda-2026-0009": 9,
+          "kalshi-ke-2026-0003": 9,
+          "kalshi-maine-senate-dropout-2026-07": 1,
+          "kalshi-mrbeast-2025": 15,
+          "kalshi-sotu-attendance": 12,
+          "kalshi-teleprompter-2026": 15,
+          "kalshi-wh-press-sec-2026-10": 12,
+          "nvidia-ceo-return-kalshi-2026-11": 9
+        },
+        "by_case_duration_band": {
+          "1-7d": {
+            "missing": 9,
+            "selected": 15,
+            "slots": 24
+          },
+          "30-90d": {
+            "missing": 2,
+            "selected": 34,
+            "slots": 36
+          },
+          "7-30d": {
+            "missing": 0,
+            "selected": 27,
+            "slots": 27
+          },
+          "90-365d": {
+            "missing": 0,
+            "selected": 18,
+            "slots": 18
+          },
+          "<1d": {
+            "missing": 0,
+            "selected": 0,
+            "slots": 0
+          },
+          ">=365d": {
+            "missing": 0,
+            "selected": 21,
+            "slots": 21
+          }
+        },
+        "by_case_series_ticker": {
+          "KXATTENDSOTU": 12,
+          "KXGOVCA": 15,
+          "KXGOVMENOMD": 9,
+          "KXMRBEASTMENTION": 15,
+          "KXNC01R": 3,
+          "KXNC04D": 6,
+          "KXNEXTPRESSEC": 12,
+          "KXNVDACEO": 9,
+          "KXPLATNERDROPOUT": 1,
+          "KXSENATEVAD": 9,
+          "KXTRUMPMENTION": 15,
+          "KXTX21R": 9
+        },
+        "by_comparison_duration_band": {
+          "30-90d": 34,
+          "7-30d": 27,
+          "90-365d": 18,
+          "<1d": 15,
+          ">=365d": 21
+        },
+        "by_comparison_series_ticker": {
+          "KXAMBMALAY": 1,
+          "KXBRAZILSENATE": 5,
+          "KXBRBALLOT": 1,
+          "KXBRPRES": 4,
+          "KXCABLEAVE": 1,
+          "KXCBDCBAN": 1,
+          "KXCONGRESSTESTIFY": 1,
+          "KXFUNDRAISING": 4,
+          "KXGOVAZNOMR": 1,
+          "KXGOVCAPRIMARY": 1,
+          "KXGOVMENOMR": 7,
+          "KXGOVNYNOMR": 3,
+          "KXGOVSDNOMR": 2,
+          "KXGOVTSHUTLENGTH": 1,
+          "KXLABORSECCONF": 1,
+          "KXME02D": 2,
+          "KXMNDAYCARECHARGE": 2,
+          "KXMOVCOSTARICAPRESR1": 6,
+          "KXMRBEASTMENTION": 15,
+          "KXNC11D": 3,
+          "KXNGUARDCITY": 1,
+          "KXPLATNERDROPOUT": 1,
+          "KXPROMISEACT": 1,
+          "KXSEOULMAYOR": 6,
+          "KXSWEDENPARLI": 1,
+          "KXSWENCOUNTERS": 4,
+          "KXTEXASDEM1ROUND": 1,
+          "KXTRUMPAPPROVALBELOW": 1,
+          "KXTRUMPMEET": 2,
+          "KXTRUMPMEETING": 1,
+          "KXTRUMPMENTION": 15,
+          "KXTRUMPUFC": 1,
+          "KXTX34R": 4,
+          "KXTXSENCOMBO": 4,
+          "KXUSDCADEVENT": 9,
+          "KXWHVISIT": 1
+        },
+        "by_relaxation": {
+          "none": 31,
+          "series_to_category_duration_band": 84
+        },
+        "by_rule": {
+          "same_category_duration_band": 84,
+          "same_series": 31
+        },
+        "fallback_case_series": [
+          "KXATTENDSOTU",
+          "KXGOVCA",
+          "KXGOVMENOMD",
+          "KXNC01R",
+          "KXNC04D",
+          "KXNEXTPRESSEC",
+          "KXNVDACEO",
+          "KXSENATEVAD",
+          "KXTX21R"
+        ],
+        "independent_case_groups_with_match": 12,
+        "null_t_ref_utc": 42,
+        "reliable_t_ref": 31,
+        "selected": 115,
+        "shortfall": 11,
+        "shortfalls": [
+          {
+            "benchmark_group_id": "kalshi-maine-senate-dropout-2026-07",
+            "case_duration_band": "30-90d",
+            "case_id": "kalshi-maine-senate-dropout-2026-07",
+            "case_series_ticker": "KXPLATNERDROPOUT",
+            "case_ticker": "KXPLATNERDROPOUT-26",
+            "eligible_before_allocation": 1,
+            "market_set": "twin",
+            "missing": 2,
+            "reason": "fewer_than_three_eligible",
+            "rule": "same_series",
+            "selected": 1
+          },
+          {
+            "benchmark_group_id": "kalshi-maine-senate-dropout-2026-07",
+            "case_duration_band": "1-7d",
+            "case_id": "kalshi-maine-senate-dropout-2026-07",
+            "case_series_ticker": "KXPLATNERDROPOUT",
+            "case_ticker": "KXPLATNERDROPOUT-26-JUL10",
+            "eligible_before_allocation": 1,
+            "market_set": "twin",
+            "missing": 3,
+            "reason": "global_pool_exhausted",
+            "rule": "same_series",
+            "selected": 0
+          },
+          {
+            "benchmark_group_id": "kalshi-maine-senate-dropout-2026-07",
+            "case_duration_band": "1-7d",
+            "case_id": "kalshi-maine-senate-dropout-2026-07",
+            "case_series_ticker": "KXPLATNERDROPOUT",
+            "case_ticker": "KXPLATNERDROPOUT-26-JUL8",
+            "eligible_before_allocation": 1,
+            "market_set": "twin",
+            "missing": 3,
+            "reason": "global_pool_exhausted",
+            "rule": "same_series",
+            "selected": 0
+          },
+          {
+            "benchmark_group_id": "kalshi-maine-senate-dropout-2026-07",
+            "case_duration_band": "1-7d",
+            "case_id": "kalshi-maine-senate-dropout-2026-07",
+            "case_series_ticker": "KXPLATNERDROPOUT",
+            "case_ticker": "KXPLATNERDROPOUT-26-JUL9",
+            "eligible_before_allocation": 1,
+            "market_set": "twin",
+            "missing": 3,
+            "reason": "global_pool_exhausted",
+            "rule": "same_series",
+            "selected": 0
+          }
+        ],
+        "slots": 126
+      }
+    }
+  },
+  "candidate_scope": {
+    "case_series_fully_paged": 12,
+    "fallback_archive": {
+      "categories": {
+        "Elections": {
+          "already_fully_paged_series": 7,
+          "duration_bands": [
+            "30-90d",
+            "90-365d",
+            ">=365d"
+          ],
+          "manifest_series": 2391,
+          "official_series": 2711
+        },
+        "Financials": {
+          "already_fully_paged_series": 1,
+          "duration_bands": [
+            "7-30d"
+          ],
+          "manifest_series": 1508,
+          "official_series": 1631
+        },
+        "Politics": {
+          "already_fully_paged_series": 2,
+          "duration_bands": [
+            "30-90d",
+            "7-30d",
+            "90-365d"
+          ],
+          "manifest_series": 2459,
+          "official_series": 2686
+        }
+      },
+      "endpoint": "/historical/markets",
+      "exhaustive": false,
+      "manifest": "fallback_archive_series.json",
+      "scope": "Official-category series with complete archived pagination in the stopped run's cache"
+    },
+    "fallback_live": {
+      "endpoint": "/markets",
+      "frozen_page_scope": [
+        {
+          "complete": true,
+          "lower_unix_seconds": 1771421904,
+          "pages": 1,
+          "upper_unix_seconds": 1773529781
+        },
+        {
+          "complete": true,
+          "lower_unix_seconds": 1780004684,
+          "pages": 1,
+          "upper_unix_seconds": 1782477110
+        },
+        {
+          "complete": false,
+          "lower_unix_seconds": 1790971510,
+          "pages": 785,
+          "upper_unix_seconds": 1792181111
+        },
+        {
+          "complete": false,
+          "lower_unix_seconds": 1793160443,
+          "pages": 715,
+          "upper_unix_seconds": 1794370044
+        },
+        {
+          "complete": false,
+          "lower_unix_seconds": 1794841815,
+          "pages": 940,
+          "upper_unix_seconds": 1796051416
+        }
+      ],
+      "series_assignment": "longest official series ticker at an event ticker hyphen boundary",
+      "unassigned_series_events_in_needed_bands": 0,
+      "window_rounds": [
+        {
+          "new_close_windows_unix_seconds": [
+            [
+              1771421904,
+              1773529781
+            ],
+            [
+              1780004684,
+              1782477110
+            ],
+            [
+              1790971510,
+              1792181111
+            ],
+            [
+              1793160443,
+              1794370044
+            ],
+            [
+              1794841815,
+              1796051416
+            ]
+          ],
+          "radius_days": 7,
+          "rows_without_three_proven_live_window_matches": 11
+        }
+      ]
+    },
+    "placebo_series_fully_paged": {
+      "Climate and Weather": 306,
+      "Crypto": 179
+    }
+  },
+  "excluded_groups": [
+    "bubblemaps-military-cluster",
+    "zachxbt-axiom-2026-02"
+  ],
+  "markets_excluded_by_identifier_name_gate": 0,
+  "without_named_groups": {
+    "case_rows": 42,
+    "case_tickers": 40,
+    "independent_case_groups": 12,
+    "market_sets": {
+      "placebo": {
+        "by_case_benchmark_group_id": {
+          "kalshi-kda-2026-0002": 3,
+          "kalshi-kda-2026-0004": 9,
+          "kalshi-kda-2026-0007": 3,
+          "kalshi-kda-2026-0009": 9,
+          "kalshi-ke-2026-0003": 9,
+          "kalshi-maine-senate-dropout-2026-07": 12,
+          "kalshi-mrbeast-2025": 15,
+          "kalshi-sotu-attendance": 12,
+          "kalshi-teleprompter-2026": 15,
+          "kalshi-wh-press-sec-2026-10": 12,
+          "nvidia-ceo-return-kalshi-2026-11": 9
+        },
+        "by_case_duration_band": {
+          "1-7d": {
+            "missing": 0,
+            "selected": 24,
+            "slots": 24
+          },
+          "30-90d": {
+            "missing": 0,
+            "selected": 36,
+            "slots": 36
+          },
+          "7-30d": {
+            "missing": 0,
+            "selected": 27,
+            "slots": 27
+          },
+          "90-365d": {
+            "missing": 0,
+            "selected": 18,
+            "slots": 18
+          },
+          "<1d": {
+            "missing": 0,
+            "selected": 0,
+            "slots": 0
+          },
+          ">=365d": {
+            "missing": 18,
+            "selected": 3,
+            "slots": 21
+          }
+        },
+        "by_case_series_ticker": {
+          "KXATTENDSOTU": 12,
+          "KXGOVCA": 3,
+          "KXGOVMENOMD": 3,
+          "KXMRBEASTMENTION": 15,
+          "KXNC01R": 3,
+          "KXNC04D": 6,
+          "KXNEXTPRESSEC": 12,
+          "KXNVDACEO": 9,
+          "KXPLATNERDROPOUT": 12,
+          "KXSENATEVAD": 9,
+          "KXTRUMPMENTION": 15,
+          "KXTX21R": 9
+        },
+        "by_comparison_duration_band": {
+          "1-7d": 24,
+          "30-90d": 36,
+          "7-30d": 27,
+          "90-365d": 18,
+          ">=365d": 3
+        },
+        "by_comparison_series_ticker": {
+          "KXBNBMINY": 2,
+          "KXBTC": 23,
+          "KXBTCMAX100": 6,
+          "KXBTCMAX125": 1,
+          "KXBTCMAX150": 7,
+          "KXBTCMAXM": 5,
+          "KXBTCMAXMON": 5,
+          "KXBTCMAXY": 1,
+          "KXBTCMINMON": 4,
+          "KXBTCMINY": 7,
+          "KXDOGEMAX1": 2,
+          "KXDOGEMINY": 1,
+          "KXETHATH": 1,
+          "KXETHMAXY": 3,
+          "KXETHMINY": 3,
+          "KXHIGHMIA": 2,
+          "KXRAINAUSM": 2,
+          "KXRAINBOSM": 2,
+          "KXRAINDCHI": 1,
+          "KXRAINDLV": 1,
+          "KXRAINDPHIL": 1,
+          "KXRAINDPIT": 1,
+          "KXRAINMINM": 1,
+          "KXRAINNYC": 2,
+          "KXRAINNYCM": 16,
+          "KXRAINSGFM": 1,
+          "KXRAINSTLM": 1,
+          "KXSOLMINY": 1,
+          "KXXRPMAXM": 5
+        },
+        "by_relaxation": {
+          "none": 108
+        },
+        "by_rule": {
+          "crypto_price": 77,
+          "weather_reading": 31
+        },
+        "fallback_case_series": [],
+        "independent_case_groups_with_match": 11,
+        "null_t_ref_utc": 30,
+        "reliable_t_ref": 36,
+        "selected": 108,
+        "shortfall": 18,
+        "shortfalls": [
+          {
+            "benchmark_group_id": "kalshi-kda-2026-0002",
+            "case_duration_band": ">=365d",
+            "case_id": "kalshi-kda-2026-0002",
+            "case_series_ticker": "KXGOVCA",
+            "case_ticker": "KXGOVCA-26-CBIA",
+            "eligible_before_allocation": 3,
+            "market_set": "placebo",
+            "missing": 2,
+            "reason": "global_pool_exhausted",
+            "rule": "strict_a14_same_band",
+            "selected": 1
+          },
+          {
+            "benchmark_group_id": "kalshi-kda-2026-0002",
+            "case_duration_band": ">=365d",
+            "case_id": "kalshi-kda-2026-0002",
+            "case_series_ticker": "KXGOVCA",
+            "case_ticker": "KXGOVCA-26-SHIL",
+            "eligible_before_allocation": 3,
+            "market_set": "placebo",
+            "missing": 2,
+            "reason": "global_pool_exhausted",
+            "rule": "strict_a14_same_band",
+            "selected": 1
+          },
+          {
+            "benchmark_group_id": "kalshi-kda-2026-0002",
+            "case_duration_band": ">=365d",
+            "case_id": "kalshi-kda-2026-0002",
+            "case_series_ticker": "KXGOVCA",
+            "case_ticker": "KXGOVCA-26-XBEC",
+            "eligible_before_allocation": 3,
+            "market_set": "placebo",
+            "missing": 2,
+            "reason": "global_pool_exhausted",
+            "rule": "strict_a14_same_band",
+            "selected": 1
+          },
+          {
+            "benchmark_group_id": "kalshi-kda-2026-0007",
+            "case_duration_band": ">=365d",
+            "case_id": "kalshi-kda-2026-0007",
+            "case_series_ticker": "KXGOVMENOMD",
+            "case_ticker": "KXGOVMENOMD-26-HPIN",
+            "eligible_before_allocation": 3,
+            "market_set": "placebo",
+            "missing": 3,
+            "reason": "global_pool_exhausted",
+            "rule": "strict_a14_same_band",
+            "selected": 0
+          },
+          {
+            "benchmark_group_id": "kalshi-kda-2026-0007",
+            "case_duration_band": ">=365d",
+            "case_id": "kalshi-kda-2026-0007",
+            "case_series_ticker": "KXGOVMENOMD",
+            "case_ticker": "KXGOVMENOMD-26-TJAC",
+            "eligible_before_allocation": 3,
+            "market_set": "placebo",
+            "missing": 3,
+            "reason": "global_pool_exhausted",
+            "rule": "strict_a14_same_band",
+            "selected": 0
+          },
+          {
+            "benchmark_group_id": "kalshi-kda-2026-0008",
+            "case_duration_band": ">=365d",
+            "case_id": "kalshi-kda-2026-0008",
+            "case_series_ticker": "KXGOVCA",
+            "case_ticker": "KXGOVCA-26-SHIL",
+            "eligible_before_allocation": 3,
+            "market_set": "placebo",
+            "missing": 3,
+            "reason": "global_pool_exhausted",
+            "rule": "strict_a14_same_band",
+            "selected": 0
+          },
+          {
+            "benchmark_group_id": "kalshi-kda-2026-0008",
+            "case_duration_band": ">=365d",
+            "case_id": "kalshi-kda-2026-0008",
+            "case_series_ticker": "KXGOVCA",
+            "case_ticker": "KXGOVCA-26-XBEC",
+            "eligible_before_allocation": 3,
+            "market_set": "placebo",
+            "missing": 3,
+            "reason": "global_pool_exhausted",
+            "rule": "strict_a14_same_band",
+            "selected": 0
+          }
+        ],
+        "slots": 126
+      },
+      "twin": {
+        "by_case_benchmark_group_id": {
+          "kalshi-kda-2026-0002": 9,
+          "kalshi-kda-2026-0004": 9,
+          "kalshi-kda-2026-0007": 9,
+          "kalshi-kda-2026-0008": 6,
+          "kalshi-kda-2026-0009": 9,
+          "kalshi-ke-2026-0003": 9,
+          "kalshi-maine-senate-dropout-2026-07": 1,
+          "kalshi-mrbeast-2025": 15,
+          "kalshi-sotu-attendance": 12,
+          "kalshi-teleprompter-2026": 15,
+          "kalshi-wh-press-sec-2026-10": 12,
+          "nvidia-ceo-return-kalshi-2026-11": 9
+        },
+        "by_case_duration_band": {
+          "1-7d": {
+            "missing": 9,
+            "selected": 15,
+            "slots": 24
+          },
+          "30-90d": {
+            "missing": 2,
+            "selected": 34,
+            "slots": 36
+          },
+          "7-30d": {
+            "missing": 0,
+            "selected": 27,
+            "slots": 27
+          },
+          "90-365d": {
+            "missing": 0,
+            "selected": 18,
+            "slots": 18
+          },
+          "<1d": {
+            "missing": 0,
+            "selected": 0,
+            "slots": 0
+          },
+          ">=365d": {
+            "missing": 0,
+            "selected": 21,
+            "slots": 21
+          }
+        },
+        "by_case_series_ticker": {
+          "KXATTENDSOTU": 12,
+          "KXGOVCA": 15,
+          "KXGOVMENOMD": 9,
+          "KXMRBEASTMENTION": 15,
+          "KXNC01R": 3,
+          "KXNC04D": 6,
+          "KXNEXTPRESSEC": 12,
+          "KXNVDACEO": 9,
+          "KXPLATNERDROPOUT": 1,
+          "KXSENATEVAD": 9,
+          "KXTRUMPMENTION": 15,
+          "KXTX21R": 9
+        },
+        "by_comparison_duration_band": {
+          "30-90d": 34,
+          "7-30d": 27,
+          "90-365d": 18,
+          "<1d": 15,
+          ">=365d": 21
+        },
+        "by_comparison_series_ticker": {
+          "KXAMBMALAY": 1,
+          "KXBRAZILSENATE": 5,
+          "KXBRBALLOT": 1,
+          "KXBRPRES": 4,
+          "KXCABLEAVE": 1,
+          "KXCBDCBAN": 1,
+          "KXCONGRESSTESTIFY": 1,
+          "KXFUNDRAISING": 4,
+          "KXGOVAZNOMR": 1,
+          "KXGOVCAPRIMARY": 1,
+          "KXGOVMENOMR": 7,
+          "KXGOVNYNOMR": 3,
+          "KXGOVSDNOMR": 2,
+          "KXGOVTSHUTLENGTH": 1,
+          "KXLABORSECCONF": 1,
+          "KXME02D": 2,
+          "KXMNDAYCARECHARGE": 2,
+          "KXMOVCOSTARICAPRESR1": 6,
+          "KXMRBEASTMENTION": 15,
+          "KXNC11D": 3,
+          "KXNGUARDCITY": 1,
+          "KXPLATNERDROPOUT": 1,
+          "KXPROMISEACT": 1,
+          "KXSEOULMAYOR": 6,
+          "KXSWEDENPARLI": 1,
+          "KXSWENCOUNTERS": 4,
+          "KXTEXASDEM1ROUND": 1,
+          "KXTRUMPAPPROVALBELOW": 1,
+          "KXTRUMPMEET": 2,
+          "KXTRUMPMEETING": 1,
+          "KXTRUMPMENTION": 15,
+          "KXTRUMPUFC": 1,
+          "KXTX34R": 4,
+          "KXTXSENCOMBO": 4,
+          "KXUSDCADEVENT": 9,
+          "KXWHVISIT": 1
+        },
+        "by_relaxation": {
+          "none": 31,
+          "series_to_category_duration_band": 84
+        },
+        "by_rule": {
+          "same_category_duration_band": 84,
+          "same_series": 31
+        },
+        "fallback_case_series": [
+          "KXATTENDSOTU",
+          "KXGOVCA",
+          "KXGOVMENOMD",
+          "KXNC01R",
+          "KXNC04D",
+          "KXNEXTPRESSEC",
+          "KXNVDACEO",
+          "KXSENATEVAD",
+          "KXTX21R"
+        ],
+        "independent_case_groups_with_match": 12,
+        "null_t_ref_utc": 42,
+        "reliable_t_ref": 31,
+        "selected": 115,
+        "shortfall": 11,
+        "shortfalls": [
+          {
+            "benchmark_group_id": "kalshi-maine-senate-dropout-2026-07",
+            "case_duration_band": "30-90d",
+            "case_id": "kalshi-maine-senate-dropout-2026-07",
+            "case_series_ticker": "KXPLATNERDROPOUT",
+            "case_ticker": "KXPLATNERDROPOUT-26",
+            "eligible_before_allocation": 1,
+            "market_set": "twin",
+            "missing": 2,
+            "reason": "fewer_than_three_eligible",
+            "rule": "same_series",
+            "selected": 1
+          },
+          {
+            "benchmark_group_id": "kalshi-maine-senate-dropout-2026-07",
+            "case_duration_band": "1-7d",
+            "case_id": "kalshi-maine-senate-dropout-2026-07",
+            "case_series_ticker": "KXPLATNERDROPOUT",
+            "case_ticker": "KXPLATNERDROPOUT-26-JUL10",
+            "eligible_before_allocation": 1,
+            "market_set": "twin",
+            "missing": 3,
+            "reason": "global_pool_exhausted",
+            "rule": "same_series",
+            "selected": 0
+          },
+          {
+            "benchmark_group_id": "kalshi-maine-senate-dropout-2026-07",
+            "case_duration_band": "1-7d",
+            "case_id": "kalshi-maine-senate-dropout-2026-07",
+            "case_series_ticker": "KXPLATNERDROPOUT",
+            "case_ticker": "KXPLATNERDROPOUT-26-JUL8",
+            "eligible_before_allocation": 1,
+            "market_set": "twin",
+            "missing": 3,
+            "reason": "global_pool_exhausted",
+            "rule": "same_series",
+            "selected": 0
+          },
+          {
+            "benchmark_group_id": "kalshi-maine-senate-dropout-2026-07",
+            "case_duration_band": "1-7d",
+            "case_id": "kalshi-maine-senate-dropout-2026-07",
+            "case_series_ticker": "KXPLATNERDROPOUT",
+            "case_ticker": "KXPLATNERDROPOUT-26-JUL9",
+            "eligible_before_allocation": 1,
+            "market_set": "twin",
+            "missing": 3,
+            "reason": "global_pool_exhausted",
+            "rule": "same_series",
+            "selected": 0
+          }
+        ],
+        "slots": 126
+      }
+    }
+  }
+}

@@ -1,5 +1,16 @@
 # Changelog
 
+## v2.1.0 (2026-12-07): exact news times, fewer unreliable cuts, money graph, Kalshi twins, amendments A71-A80
+Every amendment was dated and committed in PROTOCOL.md before it was computed with. Build notes: `build/v2_1/REPORT.md`, `build/v2_1/DECISIONS.md`, `build/v2_1/CRITIQUE.md`.
+- **A71/A79, exact news times.** Cited, independently confirmed times at minute, quarter-hour or hour precision replace day fallbacks per market question group; W026 (1 market, 2025-12-04T08:00Z) and W136 (27 markets, 2024-08-06T12:45Z) are quarter-hour, cut at the start of the bin; 36 shared W026 markets keep the A36 midnight cut.
+- **A72, unreliable cuts.** `t_news_reliable = false` 356 rows in 12 cases -> 316 in 9; every remaining row has one reason code.
+- **A73, new cases.** Post-freeze cases are staged only under `v2/staging/v2_1/`; none enters a release table or label set.
+- **A74, money graph.** New descriptive tables `funding_edges` (19) and `wallet_funding` (153); 283 of 284 claimed links confirmed on-chain. Not a model or score input.
+- **A75/A80, Kalshi.** New `kalshi_comparison_markets` (223 twin/placebo markets) and `kalshi_market_minutes.market_set` (+23,381 twin and +150,288 placebo minute rows); market-level only, no trader identifiers.
+- **A76/A78, handles.** 0 of 5 unresolved handles resolved; none guessed.
+- **A77, rebuild.** P4 double run passes; benchmarks for seeds 192-196; evaluable folds unchanged (precise strict 2, standard 5, broad 5; day 1, 2, 2), with 2-3 more positives per label set.
+- Known drift from the from-scratch rebuild: +344 `label_other` Data API fills (+154,611.77 USDC) and 120 filled `redemption_delay_hours_post` cells versus v2.0.0.
+
 ## v2.0.0 (2026-12-02, run 15): v2 metadata integration, amendments A66-A70
 Every amendment was dated and committed before it was computed with; the Phase-B notes to A66/A67 (implementation decisions) and the three notes to A70 P4 (determinism, results-motivated) are dated in PROTOCOL.md. Inputs: `origin/claude/pmitc-v2-merge` @ `f741311` (23 of 23 SHA-256 verified, `logs/v2_input_freeze.json`). Nothing was uploaded.
 - **A66, integration.** Cases 66 -> 111 (26 new actor-cases, 19 v1 splits, 27 v1 cases enriched; new columns `actor_case_id`, `venue`, `venue_tier`, `event_type`, `conduct_type`, `charge_basis`, `source_family`, `is_positive`, `split_from_case_id`, `v2_dedupe`); claims 124 -> 280 (v2 claims appended unedited; `origin`, `read_level`; the AGGREGATE_ONLY claim B-CL0111 excluded, owner decision); wallets +47 (address, case) pairs (+1 by A67); markets +180 rows (92 new condition ids) with incremental placebo and twin selection (every v1 row kept; 9 v1 twins that became case markets removed); claim positions +114 (252 unspecified-side rows not mapped). New table `aggregate_disclosures` (37). Only `is_positive` cases carry labels; wallets of non-positive cases are `polarity = non_positive_case` (never labels, never controls). Existing v1 (case, market) cuts are kept (`logs/v2_cuts_kept_v1.csv`).

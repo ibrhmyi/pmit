@@ -1,0 +1,70 @@
+{
+  "excluded_group_ids": [
+    "bubblemaps-military-cluster",
+    "zachxbt-axiom-2026-02"
+  ],
+  "all": {
+    "retried": {
+      "rows": 5,
+      "independent_groups": 4
+    },
+    "resolved": {
+      "rows": 0,
+      "independent_groups": 0
+    },
+    "unresolved": {
+      "rows": 5,
+      "independent_groups": 4
+    },
+    "net_new_wallets": {
+      "rows": 0,
+      "independent_groups": 0
+    },
+    "by_decision": {
+      "no_claimed_market_side": {
+        "rows": 1,
+        "independent_groups": 1
+      },
+      "no_fills": {
+        "rows": 1,
+        "independent_groups": 1
+      },
+      "no_name_match": {
+        "rows": 3,
+        "independent_groups": 3
+      }
+    }
+  },
+  "excluding_groups": {
+    "retried": {
+      "rows": 5,
+      "independent_groups": 4
+    },
+    "resolved": {
+      "rows": 0,
+      "independent_groups": 0
+    },
+    "unresolved": {
+      "rows": 5,
+      "independent_groups": 4
+    },
+    "net_new_wallets": {
+      "rows": 0,
+      "independent_groups": 0
+    },
+    "by_decision": {
+      "no_claimed_market_side": {
+        "rows": 1,
+        "independent_groups": 1
+      },
+      "no_fills": {
+        "rows": 1,
+        "independent_groups": 1
+      },
+      "no_name_match": {
+        "rows": 3,
+        "independent_groups": 3
+      }
+    }
+  }
+}

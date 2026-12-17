@@ -1,0 +1,3 @@
+utc,query_id,source,query,n_hits,n_screened,n_included,n_excluded,notes,phase
+2026-12-05T20:02:32Z,W01,Kalshi,kalshi-public-docs S3 regulatory/ listing; keys modified after 2026-11-30 naming a disciplinary file,6258,73,0,0,0 new item(s) to screen; 0 already listed,intake_weekly
+2026-12-05T20:02:32Z,W02,CFTC,cftc.gov general press-release RSS; items after 2026-11-30 matching the C01 terms,10,1,0,0,1 new item(s) to screen; 0 already listed,intake_weekly

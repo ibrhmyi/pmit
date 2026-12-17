@@ -1,0 +1,6 @@
+handle,case_id,benchmark_group_id,prior_status,query,candidate_count,match_tier,fills_found,case_fills_found,confirming_buys,decision,resolved_address,already_in_wallets,checked_utc,notes
+ricosuave666,israel-rising-lion-2025-06,israel-rising-lion-2025-06,rejected_exact_match_no_fills,https://gamma-api.polymarket.com/public-search?q=ricosuave666&search_profiles=true&limit_per_type=50,1,exact,0,0,0,no_fills,,,2026-12-05T20:06:46Z,
+rundeep,israel-rising-lion-2025-06,israel-rising-lion-2025-06,failed_no_exact_match,https://gamma-api.polymarket.com/public-search?q=rundeep&search_profiles=true&limit_per_type=50,1,case_insensitive,,,,no_claimed_market_side,,,2026-12-05T20:06:46Z,
+AlphaRaccoon,google-yis-2025,cftc-foia-google-yis-other-traders-2026-07,failed_no_exact_match,https://gamma-api.polymarket.com/public-search?q=AlphaRaccoon&search_profiles=true&limit_per_type=50,0,,,,,no_name_match,,,2026-12-05T20:06:46Z,
+Burdensome-Mix,maduro-2026-01,maduro-2026-01,failed_no_exact_match,https://gamma-api.polymarket.com/public-search?q=Burdensome-Mix&search_profiles=true&limit_per_type=50,0,,,,,no_name_match,,,2026-12-05T20:06:46Z,
+OnlyBibi2026,netanyahu-odds-support-2026,netanyahu-odds-support-2026,failed_no_profiles,https://gamma-api.polymarket.com/public-search?q=OnlyBibi2026&search_profiles=true&limit_per_type=50,0,,,,,no_name_match,,,2026-12-05T20:06:46Z,

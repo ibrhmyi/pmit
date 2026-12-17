@@ -1,0 +1,8 @@
+Command: PMITC_RELEASE=/home/ubuntu/pmit-c-release /home/ubuntu/pmit-c-venv/bin/python -B -m pytest -q -p no:cacheprovider dataset/tests
+Fixture: public release with the missing Parquet files in /home/ubuntu/pmit-c-release. No release inputs were edited by this review.
+Interpreter: Python 3.10.12.
+
+........................................................................ [ 48%]
+........................................................................ [ 97%]
+....                                                                     [100%]
+148 passed in 42.13s

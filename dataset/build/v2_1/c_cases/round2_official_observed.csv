@@ -1,0 +1,5 @@
+query_id,target,method,attempted_utc,url_sha256,final_url_sha256,http_status,status,response_sha256,rendered_sha256,body_chars,archive_timestamp
+T23,T23,http_document,2026-12-06T16:58:14+00:00,5012b65c24eed00f9a056f671c9de954425fc92801b4fc622065adece35c56fc,,200,text_retrieved,5d0f4a9127ee3e206874af9119826a31d04988ec1c139aa6f032baddcab535cc,,21742,
+T24,T24,http_document,2026-12-06T16:58:14+00:00,9611b03e265fd7cde083fed3b792f0e44d06fb128fb48bd66c29ee26cc065f0a,,200,text_retrieved,f470d40e9d62d30acd12798615e3b22a3b3c1a424bdae603276ec0f7a4ada52b,,21996,
+T30,T30,http_document,2026-12-06T16:58:14+00:00,fda5c3631d46ab967b0aee81a879642a21a96efcc80c0e717d58ff69a6e06402,,200,unsupported_content_type,95ee9be47b9dc109edda3be75b5fc01ed36e924cf1303dbc9c0f00f0128e790d,,0,
+T31,T31,http_document,2026-12-06T16:58:14+00:00,c35a0a455e177d334799b37d851c9c1f4e0ade2017f25f787f055145c7d9aab4,,200,text_retrieved,b3624cb7d1b3b5f35be81555e3ec57a8ddb0a1d1d413c6797ae323dd2cacc387,,4725,

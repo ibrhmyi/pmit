@@ -1,0 +1,31 @@
+queue_row,url_sha256_prefix,published_date,read_status,read_via,observation
+2,dc016069589a,,read,,Reports the analyst's rejection of a claimed funding link; matching exchange transfers did not establish ownership.
+3,ba6638b99a94,,read,,Reports a claimed link between accounts that traded two military-strike markets; this is historical coverage.
+4,e9afd6283971,,read,,Reports four fresh wallets and a claimed combined 663000 USD profit on a ceasefire market.
+6,fa3daafebc40,2026-02-27,read,page_reader,Reports the eight most profitable wallets together made about 1.2 million USD; on-chain allegation attributed to a researcher.
+7,3aae6c4ba543,,read,,Reports three World Cup accounts linked by an exchange deposit address; does not establish ownership.
+9,3014f73a4238,,read,,Discusses platform posts about suspected informed trading and describes a 68000 USD Fed chair bet.
+14,a76e6921c2d2,2026-01-04,read,,Original analyst post makes a tentative funding inference; its trading-account link is truncated in the visible text.
+15,e8f854a156d0,2026-11-07,read,page_reader,Reports trades before two poll releases; the account address is not supplied in the readable article.
+16,d1283c80f955,,read,,Reports more than 50 referrals in two quarters; no account-level evidence in the reviewed coverage.
+17,fb252491e715,2026-08-21,read,,Official letter cites prior examples and requests stronger platform safeguards; it is not a new adjudication.
+18,c3e1122c4f6a,,read,,Reports platform surveillance and enforcement in political contracts; predates the A73 window.
+20,3014f73a4238,,read,,Same article as row 9; does not establish a new post-freeze wallet allegation.
+21,3b0e89e0848e,,read,,Reports historic market activity and contested suspicions; no fresh post-freeze claim.
+24,221a0eeb1137,,read,,Reports that Kalshi stopped offering certain presidential speech contracts after a CFTC order.
+25,68d4b245c6d6,2026-08-21,read,page_reader,Reports platform referrals through an unnamed official; the referrals are not adjudications.
+27,2789d7ee6291,,read,,Reports an employer's allegation of staff use of confidential information; no public wallet in the reviewed article.
+28,03c8f12325ec,,read,,Reported 16872 USD figure is secondary coverage; not independently verified here.
+29,03c8f12325ec,,read,,Same article as row 28; generalized claims do not identify a new case.
+31,331c55ad77d0,2026-03-05,read,,Official letter calls for an investigation and cites aggregate activity; not a finding.
+32,10d65e09db34,2026-04-23,read,,Official platform post confirms it referred an existing classified-information allegation to DOJ.
+33,0fbde0bd5dc3,2026-07-31,read,,Official release states a 35000 USD payment for manipulative trading of a speech event contract.
+37,c1537cd5ea81,2026-05-27,read,,Official release describes an SDNY complaint concerning search-result event contracts.
+38,ffed38dbbc5b,2026-04-23,read,,Official release describes the SDNY civil complaint concerning a classified-information allegation.
+39,0fbde0bd5dc3,2026-07-31,read,,Same release as row 33; order-specific market evidence was not independently extracted here.
+40,c35a0a455e17,,index_only,,Public press index was readable; the original queued URL did not identify the target order.
+41,c715c6c295c5,2026-02-25,read,,Official advisory cites two Kalshi cases already published by the venue.
+43,23a1856d9165,,read,,Analyst reports two clusters with 16 accounts and about 350000 USD profit; pre-freeze so no A73 wallet extraction.
+44,331c55ad77d0,2026-03-05,read,,Same official letter as row 31; aggregate wallet references are not account-level identification.
+45,7892e39be21e,,read,page_reader,Public dataset documentation is readable; not a case allegation and no platform limit was relied upon.
+46,a07bd889b020,2026-08-11,read,,Terms page was readable; not a case allegation and no conclusion on redistribution rights is made here.

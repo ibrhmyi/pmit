@@ -184,7 +184,7 @@ ax_bar.set_title(f"All {len(c_all)} cases", fontsize=9.5, color="#374151", loc="
 
 # Main header + footer
 fig.suptitle(
-    "PMIT Dataset v2.0.0 — Suspected Informed Trading on Prediction Markets",
+    "PMIT Dataset v2.1.0 — Suspected Informed Trading on Prediction Markets",
     x=0.04,
     y=0.975,
     ha="left",
